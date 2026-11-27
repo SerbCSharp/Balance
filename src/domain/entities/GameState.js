@@ -5,6 +5,18 @@ export class GameState {
     this.selectedBuildingType = null;
     this.hoveredCell = null;
     this.nextId = 2;
+
+    this.stock = {
+      grain: 0,
+      flour: 0,
+      bread: 0,
+    };
+
+    this.stats = {
+      grossIncomePerSec: 0,
+      upkeepPerSec: 0,
+      netIncomePerSec: 0,
+    };
   }
 
   selectBuildingType(type) {
@@ -16,3 +28,4 @@ export class GameState {
     this.hoveredCell = cell;
   }
 }
+

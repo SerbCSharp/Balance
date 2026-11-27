@@ -1,5 +1,6 @@
 import { InitGame } from "./application/InitGame.js";
 import { BuildStructure } from "./application/BuildStructure.js";
+import { SimulationTick } from "./application/SimulationTick.js";
 import { WorldPresenter } from "./adapters/WorldPresenter.js";
 import { Scene } from "./presentation/three/Scene.js";
 import { TerrainMesh } from "./presentation/three/TerrainMesh.js";
@@ -11,6 +12,7 @@ import { BuildMenu } from "./presentation/ui/BuildMenu.js";
 
 const gameState = new InitGame().build();
 const buildStructure = new BuildStructure(gameState);
+const simulationTick = new SimulationTick(gameState);
 const presenter = new WorldPresenter(2);
 
 const app = new Scene();
@@ -63,5 +65,17 @@ new BoardInput({
   },
 });
 
-app.runAnimation();
+let lastAffordMask = "";
+
+app.runAnimation((dt) => {
+  simulationTick.update(dt);
+  const view = presenter.present(gameState);
+  topBarHud.sync(view);
+
+  const affordMask = view.catalog.map((c) => (c.canAfford ? "1" : "0")).join("");
+  if (affordMask !== lastAffordMask) {
+    lastAffordMask = affordMask;
+    buildMenu.sync(view.catalog);
+  }
+});
 
