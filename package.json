@@ -1,17 +1,17 @@
 {
   "name": "balance",
-  "version": "1.0.0",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "vite": "^8.3.5"
+  },
   "dependencies": {
-    "three": "^0.184.0",
-    "troika-three-text": "^0.52.4",
-    "vite": "^8.0.16"
+    "three": "^0.187.0"
   }
 }
