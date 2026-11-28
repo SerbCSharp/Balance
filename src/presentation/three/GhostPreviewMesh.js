@@ -1,8 +1,10 @@
 import * as THREE from "three";
+import { getBuildingDimensions } from "./BuildingDimensions.js";
 
 export class GhostPreviewMesh {
   constructor() {
     this.group = new THREE.Group();
+    this.geometryCache = new Map();
 
     this.validMaterial = new THREE.MeshBasicMaterial({
       color: 0x2ecc71,
@@ -18,15 +20,20 @@ export class GhostPreviewMesh {
       depthWrite: false,
     });
 
-    this.geometries = {
-      ROAD: new THREE.BoxGeometry(1.95, 0.08, 1.95),
-      MARKET: new THREE.BoxGeometry(1.75, 1.25, 1.75),
-      DEFAULT: new THREE.BoxGeometry(1.4, 0.9, 1.4),
-    };
-
-    this.mesh = new THREE.Mesh(this.geometries.DEFAULT, this.validMaterial);
+    this.mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      this.validMaterial,
+    );
     this.mesh.visible = false;
     this.group.add(this.mesh);
+  }
+
+  _getGeometry(type) {
+    if (!this.geometryCache.has(type)) {
+      const { w, h, d } = getBuildingDimensions(type);
+      this.geometryCache.set(type, new THREE.BoxGeometry(w, h, d));
+    }
+    return this.geometryCache.get(type);
   }
 
   sync(ghost) {
@@ -35,32 +42,13 @@ export class GhostPreviewMesh {
       return;
     }
 
-    const isRoad = ghost.type === "ROAD";
-    const isMarket = ghost.type === "MARKET";
-    const height = isRoad ? 0.08 : isMarket ? 1.25 : 0.9;
-
-    this.mesh.geometry = isRoad
-      ? this.geometries.ROAD
-      : isMarket
-        ? this.geometries.MARKET
-        : this.geometries.DEFAULT;
-
+    const { h } = getBuildingDimensions(ghost.type);
+    this.mesh.geometry = this._getGeometry(ghost.type);
     this.mesh.material = ghost.canBuild
       ? this.validMaterial
       : this.invalidMaterial;
 
-    this.mesh.position.set(
-      ghost.worldPos.x,
-      height / 2 + 0.01,
-      ghost.worldPos.z,
-    );
+    this.mesh.position.set(ghost.worldPos.x, h / 2 + 0.01, ghost.worldPos.z);
     this.mesh.visible = true;
-  }
-
-  dispose() {
-    Object.values(this.geometries).forEach((g) => g.dispose());
-    this.validMaterial.dispose();
-    this.invalidMaterial.dispose();
-    this.group.clear();
   }
 }

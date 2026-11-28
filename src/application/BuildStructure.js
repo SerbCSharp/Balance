@@ -1,4 +1,3 @@
-import { getBuildingSpec } from "../domain/config/BuildingCatalog.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
 
 export class BuildStructure {
@@ -12,17 +11,7 @@ export class BuildStructure {
       return false;
     }
 
-    const spec = getBuildingSpec(type);
-    this.gameState.money -= spec.cost;
-
-    const id = `${type.toLowerCase()}_${this.gameState.nextId++}`;
-    this.gameState.grid.setAt(x, y, {
-      id,
-      type,
-      x,
-      y,
-    });
-
+    this.gameState.placeBuilding(type, x, y);
     return true;
   }
 }

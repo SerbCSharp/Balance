@@ -1,86 +1,108 @@
-import { getBuildingSpec } from "../domain/config/BuildingCatalog.js";
-import { LogisticsRules } from "../domain/rules/LogisticsRules.js";
+import { LaborRules } from "../domain/rules/LaborRules.js";
+import { DispatchRules } from "../domain/rules/DispatchRules.js";
+import { ConsumptionRules } from "../domain/rules/ConsumptionRules.js";
+
+const TICK_DURATION = 1.0;
 
 export class SimulationTick {
   constructor(gameState) {
     this.gameState = gameState;
+    this.accumulator = 0;
   }
 
   update(dt) {
-    const { grid, stock } = this.gameState;
-    const roadDistances = LogisticsRules.computeRoadNetwork(grid);
+    this._updateCarriers(dt);
 
-    let totalUpkeep = 0;
-    let totalGrossIncome = 0;
+    this.accumulator += dt;
+    while (this.accumulator >= TICK_DURATION) {
+      this.accumulator -= TICK_DURATION;
+      this._stepEconomyTick();
+    }
+  }
 
-    const farms = [];
-    const mills = [];
-    const bakeries = [];
-    const houses = [];
+  _updateCarriers(dt) {
+    const buildingsById = new Map(
+      this.gameState.grid.getAll().map((b) => [b.id, b]),
+    );
 
-    for (const b of grid.getAll()) {
-      const logi = LogisticsRules.evaluateCellLogistics(
-        grid,
-        roadDistances,
-        b.type,
-        b.x,
-        b.y,
+    for (const carrier of this.gameState.carriers) {
+      const event = carrier.step(dt);
+      if (event === "ARRIVED_TARGET") {
+        const dest = buildingsById.get(carrier.targetBuildingId);
+        if (dest && carrier.cargo) {
+          dest.deliverResource(carrier.cargo.resource, carrier.cargo.amount);
+        }
+        carrier.startReturn();
+      } else if (event === "ARRIVED_HOME") {
+        const home = buildingsById.get(carrier.homeBuildingId);
+        if (home) {
+          carrier.resetToHome(home.x, home.y);
+        }
+      }
+    }
+  }
+
+  _stepEconomyTick() {
+    const buildings = this.gameState.grid.getAll();
+    const buildingsById = new Map(buildings.map((b) => [b.id, b]));
+
+    // 1. Распределение рабочих
+    const labor = LaborRules.allocateWorkers(buildings);
+
+    // 2. Производство на предприятиях
+    for (const b of buildings) {
+      b.tickCycle();
+    }
+
+    // 3. Жилые дома покупают свежий хлеб у Пекарен и Рынков в радиусе 4 клеток
+    const residents = ConsumptionRules.processHouses(buildings);
+
+    // 4. Отправка свободных тележек (излишки сверх локального резерва уходят на Рынок)
+    for (const carrier of this.gameState.carriers) {
+      if (carrier.state !== "IDLE") continue;
+      const home = buildingsById.get(carrier.homeBuildingId);
+      if (!home) continue;
+
+      const plan = DispatchRules.planDispatch(
+        this.gameState.grid,
+        home,
+        buildings,
       );
-      totalUpkeep += logi.upkeep;
-
-      if (!logi.connected) continue;
-
-      if (b.type === "FARM") farms.push(b);
-      else if (b.type === "MILL") mills.push(b);
-      else if (b.type === "BAKERY") bakeries.push(b);
-      else if (b.type === "HOUSE") houses.push(b);
-    }
-
-    // 1. Фермы производят Зерно
-    for (const f of farms) {
-      const spec = getBuildingSpec(f.type);
-      stock.grain += spec.produces.rate * dt;
-    }
-
-    // 2. Мельницы перерабатывают Зерно → Мука
-    for (const m of mills) {
-      const spec = getBuildingSpec(m.type);
-      const needed = spec.consumes.rate * dt;
-      if (stock.grain >= needed) {
-        stock.grain -= needed;
-        stock.flour += spec.produces.rate * dt;
+      if (plan) {
+        home.outputBuffer[plan.resource] = +(
+          home.outputBuffer[plan.resource] - plan.amount
+        ).toFixed(2);
+        plan.target.reserveInput(plan.resource, plan.amount);
+        carrier.assignDelivery({
+          targetBuildingId: plan.target.id,
+          resource: plan.resource,
+          amount: plan.amount,
+          path: plan.path,
+        });
       }
     }
 
-    // 3. Пекарни выпекают Мука → Хлеб
-    for (const bk of bakeries) {
-      const spec = getBuildingSpec(bk.type);
-      const needed = spec.consumes.rate * dt;
-      if (stock.flour >= needed) {
-        stock.flour -= needed;
-        stock.bread += spec.produces.rate * dt;
+    // 5. Подсчёт общих запасов для HUD
+    const stored = { grain: 0, flour: 0, bread: 0 };
+    for (const b of buildings) {
+      for (const res of ["grain", "flour", "bread"]) {
+        stored[res] += (b.inputBuffer[res] || 0) + (b.outputBuffer[res] || 0);
       }
     }
-
-    // 4. Жилые дома потребляют Хлеб и платят налоги
-    for (const h of houses) {
-      const spec = getBuildingSpec(h.type);
-      const needed = spec.consumes.rate * dt;
-      if (stock.bread >= needed) {
-        stock.bread -= needed;
-        totalGrossIncome += spec.incomeFed;
-      } else {
-        totalGrossIncome += spec.incomeBase;
+    for (const c of this.gameState.carriers) {
+      if (c.cargo) {
+        stored[c.cargo.resource] += c.cargo.amount;
       }
     }
-
-    const netIncome = totalGrossIncome - totalUpkeep;
-    this.gameState.money += netIncome * dt;
 
     this.gameState.stats = {
-      grossIncomePerSec: totalGrossIncome,
-      upkeepPerSec: totalUpkeep,
-      netIncomePerSec: netIncome,
+      ...labor,
+      ...residents,
+      stored: {
+        grain: +stored.grain.toFixed(1),
+        flour: +stored.flour.toFixed(1),
+        bread: +stored.bread.toFixed(1),
+      },
     };
   }
 }

@@ -6,7 +6,6 @@ export class Scene {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color("#87b5d6");
     this.scene.fog = new THREE.FogExp2("#87b5d6", 0.008);
-    this.animationFrameId = null;
 
     this.camera = new THREE.PerspectiveCamera(
       45,
@@ -65,7 +64,7 @@ export class Scene {
     let lastTime = performance.now();
 
     const loop = (now) => {
-      this.animationFrameId = requestAnimationFrame(loop);
+      requestAnimationFrame(loop);
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
@@ -74,14 +73,6 @@ export class Scene {
       this.renderer.render(this.scene, this.camera);
     };
 
-    this.animationFrameId = requestAnimationFrame(loop);
-  }
-
-  dispose() {
-    if (this.animationFrameId) cancelAnimationFrame(this.animationFrameId);
-    window.removeEventListener("resize", this._onResize);
-    this.controls.dispose();
-    this.renderer.dispose();
-    this.renderer.domElement.remove();
+    requestAnimationFrame(loop);
   }
 }

@@ -3,7 +3,20 @@ import {
   getBuildingSpec,
 } from "../domain/config/BuildingCatalog.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
-import { LogisticsRules } from "../domain/rules/LogisticsRules.js";
+
+const STATUS_LABELS = {
+  OK: { text: "Работает стабильно", isError: false },
+  NO_WORKERS: { text: "Нет рабочих (постройте дома)", isError: true },
+  NO_INPUT: { text: "Не хватает сырья", isError: true },
+  STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
+  NO_BREAD: { text: "Нет хлеба в радиусе 4 кл.", isError: true },
+};
+
+const RESOURCE_NAMES = {
+  grain: "Зерно",
+  flour: "Мука",
+  bread: "Хлеб",
+};
 
 export class WorldPresenter {
   constructor(cellSize = 2) {
@@ -18,8 +31,7 @@ export class WorldPresenter {
   }
 
   present(gameState) {
-    const { grid, selectedBuildingType, hoveredCell, stock, stats } = gameState;
-    const roadDistances = LogisticsRules.computeRoadNetwork(grid);
+    const { grid, selectedBuildingType, hoveredCell, stats } = gameState;
 
     let ghost = null;
     if (selectedBuildingType && hoveredCell) {
@@ -29,13 +41,6 @@ export class WorldPresenter {
         grid.width,
         grid.height,
       );
-      const logi = LogisticsRules.evaluateCellLogistics(
-        grid,
-        roadDistances,
-        selectedBuildingType,
-        hoveredCell.x,
-        hoveredCell.y,
-      );
       ghost = {
         type: selectedBuildingType,
         canBuild: PlacementRules.canBuild(
@@ -44,30 +49,22 @@ export class WorldPresenter {
           hoveredCell.x,
           hoveredCell.y,
         ),
-        connected: logi.connected,
-        upkeep: logi.upkeep.toFixed(1),
         worldPos: { x: pos.x, y: 0, z: pos.z },
       };
     }
 
+    const hoveredBuilding = hoveredCell
+      ? grid.getAt(hoveredCell.x, hoveredCell.y)
+      : null;
+
     return {
-      money: Math.floor(gameState.money),
-      stats: {
-        gross: stats.grossIncomePerSec.toFixed(1),
-        upkeep: stats.upkeepPerSec.toFixed(1),
-        net: stats.netIncomePerSec.toFixed(1),
-        isPositive: stats.netIncomePerSec >= 0,
-      },
-      stock: {
-        grain: Math.floor(stock.grain),
-        flour: Math.floor(stock.flour),
-        bread: Math.floor(stock.bread),
-      },
-      selectedBuildingType,
+      stats,
       ghost,
+      inspected: hoveredBuilding
+        ? this._presentInspected(hoveredBuilding)
+        : null,
       catalog: BUILDING_CATALOG.map((item) => ({
         ...item,
-        canAfford: gameState.money >= item.cost,
         isSelected: selectedBuildingType === item.type,
       })),
       grid: {
@@ -78,22 +75,58 @@ export class WorldPresenter {
       buildings: grid.getAll().map((b) => {
         const spec = getBuildingSpec(b.type);
         const pos = this.toWorld(b.x, b.y, grid.width, grid.height);
-        const logi = LogisticsRules.evaluateCellLogistics(
-          grid,
-          roadDistances,
-          b.type,
-          b.x,
-          b.y,
-        );
         return {
           id: b.id,
           type: b.type,
           color: spec ? spec.color : 0xffffff,
-          connected: logi.connected,
+          hasProblem: b.status !== "OK",
           worldPos: { x: pos.x, y: 0, z: pos.z },
         };
       }),
+      carriers: gameState.carriers
+        .filter((c) => c.state !== "IDLE")
+        .map((c) => {
+          const pos = this.toWorld(c.x, c.y, grid.width, grid.height);
+          return {
+            id: c.id,
+            resource: c.cargo?.resource || null,
+            worldPos: { x: pos.x, y: 0, z: pos.z },
+          };
+        }),
+    };
+  }
+
+  _presentInspected(b) {
+    const spec = getBuildingSpec(b.type);
+    const statusInfo = STATUS_LABELS[b.status] || {
+      text: b.status,
+      isError: false,
+    };
+
+    const inputs = Object.entries(b.inputBuffer).map(([res, amt]) => ({
+      name: RESOURCE_NAMES[res] || res,
+      amount: amt.toFixed(2),
+      capacity: spec.inputCapacity || 8,
+    }));
+
+    const outputs = Object.entries(b.outputBuffer).map(([res, amt]) => ({
+      name: RESOURCE_NAMES[res] || res,
+      amount: amt.toFixed(2),
+      capacity: spec.storageCapacity || spec.outputCapacity || 10,
+    }));
+
+    return {
+      name: spec.name,
+      type: b.type,
+      statusText: statusInfo.text,
+      isError: statusInfo.isError,
+      workers:
+        spec.workersNeeded > 0
+          ? `${b.assignedWorkers} / ${spec.workersNeeded}`
+          : null,
+      residents: spec.residents || null,
+      inputs,
+      outputs,
     };
   }
 }
-

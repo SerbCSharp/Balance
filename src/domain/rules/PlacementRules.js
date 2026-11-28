@@ -8,7 +8,6 @@ export class PlacementRules {
 
     if (!gameState.grid.isInside(x, y)) return false;
     if (gameState.grid.getAt(x, y) !== null) return false;
-    if (gameState.money < spec.cost) return false;
 
     return true;
   }

@@ -10,6 +10,7 @@ export class BoardInput {
     cellSize,
     onHoverCell,
     onClickCell,
+    onRightClickCell,
     onCancelBuild,
   }) {
     this.camera = camera;
@@ -21,6 +22,7 @@ export class BoardInput {
 
     this.onHoverCell = onHoverCell;
     this.onClickCell = onClickCell;
+    this.onRightClickCell = onRightClickCell;
     this.onCancelBuild = onCancelBuild;
 
     this.raycaster = new THREE.Raycaster();
@@ -45,8 +47,12 @@ export class BoardInput {
     if (hits.length === 0) return null;
 
     const hit = hits.at(0);
-    const x = Math.round(hit.point.x / this.cellSize + (this.gridWidth - 1) / 2);
-    const y = Math.round(hit.point.z / this.cellSize + (this.gridHeight - 1) / 2);
+    const x = Math.round(
+      hit.point.x / this.cellSize + (this.gridWidth - 1) / 2,
+    );
+    const y = Math.round(
+      hit.point.z / this.cellSize + (this.gridHeight - 1) / 2,
+    );
 
     if (x < 0 || x >= this.gridWidth || y < 0 || y >= this.gridHeight) {
       return null;
@@ -71,7 +77,6 @@ export class BoardInput {
   };
 
   _onPointerUp = (e) => {
-    if (e.button !== 0) return;
     const moved = Math.hypot(
       e.clientX - this.downPos.x,
       e.clientY - this.downPos.y,
@@ -79,14 +84,17 @@ export class BoardInput {
     if (moved > 5) return;
 
     const cell = this._getCellFromEvent(e);
-    if (cell) {
+    if (!cell) return;
+
+    if (e.button === 0) {
       this.onClickCell?.(cell.x, cell.y);
+    } else if (e.button === 2) {
+      this.onRightClickCell?.(cell.x, cell.y);
     }
   };
 
   _onContextMenu = (e) => {
     e.preventDefault();
-    this.onCancelBuild?.();
   };
 
   _onKeyDown = (e) => {
@@ -94,12 +102,4 @@ export class BoardInput {
       this.onCancelBuild?.();
     }
   };
-
-  dispose() {
-    this.domElement.removeEventListener("pointermove", this._onPointerMove);
-    this.domElement.removeEventListener("pointerdown", this._onPointerDown);
-    this.domElement.removeEventListener("pointerup", this._onPointerUp);
-    this.domElement.removeEventListener("contextmenu", this._onContextMenu);
-    window.removeEventListener("keydown", this._onKeyDown);
-  }
 }

@@ -17,6 +17,10 @@ export class WorldGrid {
     this.cells.set(`${x},${y}`, structure);
   }
 
+  removeAt(x, y) {
+    this.cells.delete(`${x},${y}`);
+  }
+
   getAll() {
     return [...this.cells.values()];
   }

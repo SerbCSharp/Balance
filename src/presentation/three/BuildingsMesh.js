@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { getBuildingDimensions } from "./BuildingDimensions.js";
 
 export class BuildingsMesh {
   constructor() {
@@ -26,7 +27,7 @@ export class BuildingsMesh {
       }
 
       if (entry.alert) {
-        entry.alert.visible = !b.connected;
+        entry.alert.visible = b.hasProblem;
       }
     });
 
@@ -34,19 +35,7 @@ export class BuildingsMesh {
   }
 
   _createBuildingMesh(b) {
-    let w = 1.4;
-    let h = 0.9;
-    let d = 1.4;
-
-    if (b.type === "ROAD") {
-      w = 1.95;
-      h = 0.06;
-      d = 1.95;
-    } else if (b.type === "MARKET") {
-      w = 1.75;
-      h = 1.25;
-      d = 1.75;
-    }
+    const { w, h, d } = getBuildingDimensions(b.type);
 
     const root = new THREE.Group();
     const mesh = new THREE.Mesh(
@@ -62,11 +51,10 @@ export class BuildingsMesh {
     if (b.type !== "ROAD" && b.type !== "MARKET") {
       alert = new THREE.Mesh(this.alertGeo, this.alertMat);
       alert.position.set(b.worldPos.x, h + 0.35, b.worldPos.z);
-      alert.visible = !b.connected;
+      alert.visible = b.hasProblem;
       root.add(alert);
     }
 
     return { root, alert };
   }
 }
-

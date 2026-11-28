@@ -16,9 +16,9 @@ export class TopBarHud {
       zIndex: "10",
     });
 
-    this.financeBox = this._createBox();
+    this.peopleBox = this._createBox();
     this.stockBox = this._createBox();
-    this.el.append(this.financeBox, this.stockBox);
+    this.el.append(this.peopleBox, this.stockBox);
     document.body.appendChild(this.el);
   }
 
@@ -32,40 +32,31 @@ export class TopBarHud {
       borderRadius: "10px",
       background: "rgba(20, 26, 36, 0.9)",
       color: "#f8fafc",
-      fontSize: "15px",
+      fontSize: "14px",
       fontWeight: "600",
       border: "1px solid rgba(255, 255, 255, 0.14)",
     });
     return box;
   }
 
-  sync({ money, stats, stock, ghost }) {
-    const netColor = stats.isPositive ? "#4ade80" : "#f87171";
-    const sign = stats.isPositive ? "+" : "";
+  sync({ stats }) {
+    const {
+      totalResidents,
+      fedResidents,
+      employedWorkers,
+      totalWorkersNeeded,
+      stored,
+    } = stats;
 
-    let ghostHint = "";
-    if (ghost && ghost.canBuild) {
-      ghostHint = ghost.connected
-        ? `<span style="color:#fbbf24; font-size:13px;">Логистика: -$${ghost.upkeep}/с</span>`
-        : `<span style="color:#f87171; font-size:13px;">Нет дороги к Рынку!</span>`;
-    }
-
-    this.financeBox.innerHTML = `
-      <span>Капитал: <b style="color:#4ade80; font-size:17px;">$${money}</b></span>
-      <span style="color:${netColor};">${sign}$${stats.net}/с</span>
-      <span style="color:#94a3b8; font-size:13px;">(доход +$${stats.gross} / логистика -$${stats.upkeep})</span>
-      ${ghostHint}
+    this.peopleBox.innerHTML = `
+      <span>👥 Жители: <b style="color:#4ade80;">${fedResidents}/${totalResidents}</b> с хлебом</span>
+      <span>👷 Рабочие: <b style="color:#38bdf8;">${employedWorkers}/${totalWorkersNeeded}</b></span>
     `;
 
     this.stockBox.innerHTML = `
-      <span>🌾 Зерно: <b>${stock.grain}</b></span>
-      <span>🥡 Мука: <b>${stock.flour}</b></span>
-      <span>🍞 Хлеб: <b>${stock.bread}</b></span>
+      <span>🌾 Зерно: <b>${stored.grain} т</b></span>
+      <span>🥡 Мука: <b>${stored.flour} т</b></span>
+      <span>🍞 Хлеб: <b>${stored.bread} т</b></span>
     `;
   }
-
-  dispose() {
-    this.el.remove();
-  }
 }
-
