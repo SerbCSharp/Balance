@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { getBuildingDimensions } from "./BuildingDimensions.js";
+import { BuildingModelFactory } from "./BuildingModelFactory.js";
 
 export class BuildingsMesh {
   constructor() {
@@ -18,43 +18,44 @@ export class BuildingsMesh {
       }
     }
 
-    buildings.forEach((b) => {
+    for (const b of buildings) {
       let entry = this.meshes.get(b.id);
       if (!entry) {
-        entry = this._createBuildingMesh(b);
+        entry = this._createEntry(b);
         this.meshes.set(b.id, entry);
         this.group.add(entry.root);
       }
 
+      entry.isWorking = !b.hasProblem;
       if (entry.alert) {
         entry.alert.visible = b.hasProblem;
       }
-    });
+    }
 
     return this.group;
   }
 
-  _createBuildingMesh(b) {
-    const { w, h, d } = getBuildingDimensions(b.type);
+  update(dt) {
+    for (const entry of this.meshes.values()) {
+      entry.animate?.(dt, entry.isWorking);
+    }
+  }
+
+  _createEntry(b) {
+    const { mesh, height, animate } = BuildingModelFactory.create(b.type);
 
     const root = new THREE.Group();
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.55 }),
-    );
-    mesh.position.set(b.worldPos.x, h / 2, b.worldPos.z);
-    mesh.castShadow = b.type !== "ROAD";
-    mesh.receiveShadow = true;
+    root.position.set(b.worldPos.x, 0, b.worldPos.z);
     root.add(mesh);
 
     let alert = null;
     if (b.type !== "ROAD" && b.type !== "MARKET") {
       alert = new THREE.Mesh(this.alertGeo, this.alertMat);
-      alert.position.set(b.worldPos.x, h + 0.35, b.worldPos.z);
+      alert.position.set(0, height + 0.35, 0);
       alert.visible = b.hasProblem;
       root.add(alert);
     }
 
-    return { root, alert };
+    return { root, alert, animate, isWorking: !b.hasProblem };
   }
 }

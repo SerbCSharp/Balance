@@ -31,12 +31,17 @@ export class BuildMenu {
         this.container.appendChild(btn);
       }
 
+      btn.dataset.canAfford = item.canAfford ? "1" : "0";
+      btn.dataset.isSelected = item.isSelected ? "1" : "0";
+
       btn.style.border = item.isSelected
         ? "2px solid #4ade80"
         : "1px solid rgba(255, 255, 255, 0.16)";
       btn.style.background = item.isSelected
         ? "rgba(74, 222, 128, 0.18)"
         : "rgba(34, 42, 56, 0.9)";
+      btn.style.color = item.canAfford ? "#f8fafc" : "#64748b";
+      btn.style.cursor = item.canAfford ? "pointer" : "not-allowed";
     });
   }
 
@@ -50,20 +55,21 @@ export class BuildMenu {
       gap: "4px",
       padding: "10px 14px",
       borderRadius: "8px",
-      minWidth: "120px",
-      color: "#f8fafc",
-      cursor: "pointer",
+      minWidth: "125px",
     });
 
     btn.innerHTML = `
       <span style="font-size:13px; font-weight:700;">${item.name}</span>
+      <span style="font-size:12px; color:#fbbf24; font-weight:600;">${item.cost} ₽</span>
       <span style="font-size:11px; color:#94a3b8; text-align:center;">${item.desc}</span>
     `;
 
     btn.addEventListener("pointerdown", (e) => e.stopPropagation());
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      this.onSelectBuilding(item.type);
+      if (btn.dataset.canAfford === "1" || btn.dataset.isSelected === "1") {
+        this.onSelectBuilding(item.type);
+      }
     });
 
     return btn;

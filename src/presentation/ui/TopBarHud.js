@@ -16,9 +16,10 @@ export class TopBarHud {
       zIndex: "10",
     });
 
+    this.financeBox = this._createBox();
     this.peopleBox = this._createBox();
     this.stockBox = this._createBox();
-    this.el.append(this.peopleBox, this.stockBox);
+    this.el.append(this.financeBox, this.peopleBox, this.stockBox);
     document.body.appendChild(this.el);
   }
 
@@ -27,36 +28,52 @@ export class TopBarHud {
     Object.assign(box.style, {
       display: "flex",
       alignItems: "center",
-      gap: "16px",
-      padding: "10px 18px",
+      gap: "14px",
+      padding: "10px 16px",
       borderRadius: "10px",
       background: "rgba(20, 26, 36, 0.9)",
       color: "#f8fafc",
-      fontSize: "14px",
+      fontSize: "13px",
       fontWeight: "600",
       border: "1px solid rgba(255, 255, 255, 0.14)",
     });
     return box;
   }
 
-  sync({ stats }) {
+  sync({ cityBudget, householdMoney, stats }) {
     const {
       totalResidents,
       fedResidents,
       employedWorkers,
       totalWorkersNeeded,
+      incomeTaxPerTick,
+      salesTaxPerTick,
+      upkeepPerTick,
+      netBudgetPerTick,
       stored,
     } = stats;
 
+    const isPositive = netBudgetPerTick >= 0;
+    const netColor = isPositive ? "#4ade80" : "#f87171";
+    const sign = isPositive ? "+" : "";
+    const budgetColor = cityBudget >= 0 ? "#4ade80" : "#f87171";
+
+    this.financeBox.innerHTML = `
+      <span>🏛 Бюджет: <b style="color:${budgetColor}; font-size:15px;">${cityBudget} ₽</b></span>
+      <span style="color:${netColor};">${sign}${netBudgetPerTick.toFixed(1)} ₽/т</span>
+      <span style="color:#94a3b8; font-size:12px;">(НДФЛ +${incomeTaxPerTick.toFixed(1)} | НДС +${salesTaxPerTick.toFixed(1)} | Сод. -${upkeepPerTick.toFixed(1)})</span>
+      <span>👛 Жители: <b style="color:#fbbf24;">${householdMoney} ₽</b></span>
+    `;
+
     this.peopleBox.innerHTML = `
-      <span>👥 Жители: <b style="color:#4ade80;">${fedResidents}/${totalResidents}</b> с хлебом</span>
-      <span>👷 Рабочие: <b style="color:#38bdf8;">${employedWorkers}/${totalWorkersNeeded}</b></span>
+      <span>👥 <b style="color:#4ade80;">${fedResidents}/${totalResidents}</b></span>
+      <span>👷 <b style="color:#38bdf8;">${employedWorkers}/${totalWorkersNeeded}</b></span>
     `;
 
     this.stockBox.innerHTML = `
-      <span>🌾 Зерно: <b>${stored.grain} т</b></span>
-      <span>🥡 Мука: <b>${stored.flour} т</b></span>
-      <span>🍞 Хлеб: <b>${stored.bread} т</b></span>
+      <span>🌾 <b>${stored.grain} т</b></span>
+      <span>🥡 <b>${stored.flour} т</b></span>
+      <span>🍞 <b>${stored.bread} т</b></span>
     `;
   }
 }

@@ -1,5 +1,5 @@
 export const ECONOMY_CONFIG = {
-  STARTING_CITY_BUDGET: 1500,
+  STARTING_CITY_BUDGET: 2200,
   STARTING_HOUSEHOLD_MONEY: 300,
   SALES_TAX_RATE: 0.21, // 21% налог с продаж хлеба в бюджет
   INCOME_TAX_RATE: 0.13, // 13% налог на зарплату в бюджет

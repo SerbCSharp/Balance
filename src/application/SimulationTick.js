@@ -1,4 +1,5 @@
 import { LaborRules } from "../domain/rules/LaborRules.js";
+import { EconomyRules } from "../domain/rules/EconomyRules.js";
 import { DispatchRules } from "../domain/rules/DispatchRules.js";
 import { ConsumptionRules } from "../domain/rules/ConsumptionRules.js";
 
@@ -46,18 +47,18 @@ export class SimulationTick {
     const buildings = this.gameState.grid.getAll();
     const buildingsById = new Map(buildings.map((b) => [b.id, b]));
 
-    // 1. Распределение рабочих
     const labor = LaborRules.allocateWorkers(buildings);
 
-    // 2. Производство на предприятиях
     for (const b of buildings) {
       b.tickCycle();
     }
 
-    // 3. Жилые дома покупают свежий хлеб у Пекарен и Рынков в радиусе 4 клеток
-    const residents = ConsumptionRules.processHouses(buildings);
+    const payroll = EconomyRules.processPayrollAndUpkeep(
+      this.gameState,
+      buildings,
+    );
+    const residents = ConsumptionRules.processHouses(this.gameState, buildings);
 
-    // 4. Отправка свободных тележек (излишки сверх локального резерва уходят на Рынок)
     for (const carrier of this.gameState.carriers) {
       if (carrier.state !== "IDLE") continue;
       const home = buildingsById.get(carrier.homeBuildingId);
@@ -82,7 +83,6 @@ export class SimulationTick {
       }
     }
 
-    // 5. Подсчёт общих запасов для HUD
     const stored = { grain: 0, flour: 0, bread: 0 };
     for (const b of buildings) {
       for (const res of ["grain", "flour", "bread"]) {
@@ -95,9 +95,17 @@ export class SimulationTick {
       }
     }
 
+    const netBudgetPerTick = +(
+      payroll.incomeTaxPerTick +
+      residents.salesTaxPerTick -
+      payroll.upkeepPerTick
+    ).toFixed(2);
+
     this.gameState.stats = {
       ...labor,
       ...residents,
+      ...payroll,
+      netBudgetPerTick,
       stored: {
         grain: +stored.grain.toFixed(1),
         flour: +stored.flour.toFixed(1),

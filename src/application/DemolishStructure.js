@@ -1,3 +1,6 @@
+import { getBuildingSpec } from "../domain/config/BuildingCatalog.js";
+import { ECONOMY_CONFIG } from "../domain/config/EconomyConfig.js";
+
 export class DemolishStructure {
   constructor(gameState) {
     this.gameState = gameState;
@@ -6,6 +9,14 @@ export class DemolishStructure {
   execute(x, y) {
     const target = this.gameState.grid.getAt(x, y);
     if (!target) return false;
+
+    const spec = getBuildingSpec(target.type);
+    const refund = Math.floor(
+      (spec?.cost || 0) * ECONOMY_CONFIG.DEMOLISH_REFUND_RATE,
+    );
+    this.gameState.cityBudget = +(this.gameState.cityBudget + refund).toFixed(
+      2,
+    );
 
     const allBuildings = this.gameState.grid.getAll();
     const byId = new Map(allBuildings.map((b) => [b.id, b]));

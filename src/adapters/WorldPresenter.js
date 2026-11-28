@@ -10,6 +10,7 @@ const STATUS_LABELS = {
   NO_INPUT: { text: "Не хватает сырья", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
   NO_BREAD: { text: "Нет хлеба в радиусе 4 кл.", isError: true },
+  NO_MONEY: { text: "У жителей нет денег на хлеб", isError: true },
 };
 
 const RESOURCE_NAMES = {
@@ -31,7 +32,14 @@ export class WorldPresenter {
   }
 
   present(gameState) {
-    const { grid, selectedBuildingType, hoveredCell, stats } = gameState;
+    const {
+      grid,
+      selectedBuildingType,
+      hoveredCell,
+      stats,
+      cityBudget,
+      householdMoney,
+    } = gameState;
 
     let ghost = null;
     if (selectedBuildingType && hoveredCell) {
@@ -58,6 +66,8 @@ export class WorldPresenter {
       : null;
 
     return {
+      cityBudget: Math.floor(cityBudget),
+      householdMoney: Math.floor(householdMoney),
       stats,
       ghost,
       inspected: hoveredBuilding
@@ -65,6 +75,7 @@ export class WorldPresenter {
         : null,
       catalog: BUILDING_CATALOG.map((item) => ({
         ...item,
+        canAfford: cityBudget >= (item.cost || 0),
         isSelected: selectedBuildingType === item.type,
       })),
       grid: {

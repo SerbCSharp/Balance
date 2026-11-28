@@ -76,5 +76,6 @@ new BoardInput({
 
 app.runAnimation((dt) => {
   simulationTick.update(dt);
+  buildingsMesh.update(dt);
   render();
 });
