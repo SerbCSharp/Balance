@@ -1,9 +1,11 @@
 export class Carrier {
-  constructor({ id, homeBuildingId, x, y, speed = 3.5 }) {
+  constructor({ id, homeBuildingId, x, y, speed = 1.8 }) {
     this.id = id;
     this.homeBuildingId = homeBuildingId;
     this.x = x;
     this.y = y;
+    this.dirX = 0;
+    this.dirZ = 1;
     this.speed = speed;
 
     this.state = "IDLE";
@@ -21,6 +23,7 @@ export class Carrier {
     this.pathIndex = 0;
     this.segmentProgress = 0;
     this.state = "TO_TARGET";
+    this._updateDirection();
   }
 
   startReturn() {
@@ -30,6 +33,7 @@ export class Carrier {
     this.pathIndex = 0;
     this.segmentProgress = 0;
     this.state = "RETURNING";
+    this._updateDirection();
   }
 
   resetToHome(homeX, homeY) {
@@ -41,6 +45,18 @@ export class Carrier {
     this.path = [];
     this.pathIndex = 0;
     this.segmentProgress = 0;
+  }
+
+  _updateDirection() {
+    if (this.path.length < 2) return;
+    const curr = this.path[this.pathIndex];
+    const next = this.path[Math.min(this.pathIndex + 1, this.path.length - 1)];
+    const dx = next.x - curr.x;
+    const dz = next.y - curr.y;
+    if (dx !== 0 || dz !== 0) {
+      this.dirX = dx;
+      this.dirZ = dz;
+    }
   }
 
   step(dt) {
@@ -58,8 +74,15 @@ export class Carrier {
 
     const curr = this.path[this.pathIndex];
     const next = this.path[Math.min(this.pathIndex + 1, this.path.length - 1)];
-    this.x = curr.x + (next.x - curr.x) * this.segmentProgress;
-    this.y = curr.y + (next.y - curr.y) * this.segmentProgress;
+    const dx = next.x - curr.x;
+    const dz = next.y - curr.y;
+    if (dx !== 0 || dz !== 0) {
+      this.dirX = dx;
+      this.dirZ = dz;
+    }
+
+    this.x = curr.x + dx * this.segmentProgress;
+    this.y = curr.y + dz * this.segmentProgress;
 
     if (this.pathIndex >= this.path.length - 1) {
       this.x = next.x;

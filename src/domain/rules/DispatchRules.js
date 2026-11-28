@@ -1,7 +1,7 @@
 import { RoadPathfinder } from "./RoadPathfinder.js";
 
 const MIN_BATCH = 1.3;
-const MAX_BATCH = 4.0;
+const MAX_BATCH = 6.0;
 const BAKERY_LOCAL_RESERVE = 2.0; // Сколько хлеба пекарня оставляет на своём прилавке для соседних домов
 
 export class DispatchRules {
