@@ -2,14 +2,21 @@ import {
   BUILDING_CATALOG,
   getBuildingSpec,
 } from "../domain/config/BuildingCatalog.js";
+import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
+import { ResearchRules } from "../domain/rules/ResearchRules.js";
 
 const STATUS_LABELS = {
   OK: { text: "Работает стабильно", isError: false },
   NO_WORKERS: { text: "Нет рабочих (постройте дома)", isError: true },
+  NO_EDUCATED_WORKERS: {
+    text: "Нужны горожане из каменных домов (Ур. 2)",
+    isError: true,
+  },
+  IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
   NO_INPUT: { text: "Не хватает сырья", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
-  NO_BREAD: { text: "Нет хлеба в радиусе 4 кл.", isError: true },
+  NO_BREAD: { text: "Нет хлеба в радиусе 6 кл.", isError: true },
   NO_MONEY: { text: "У жителей нет денег на хлеб", isError: true },
 };
 
@@ -46,10 +53,11 @@ export class WorldPresenter {
     };
   }
 
-  present(gameState) {
+  present(gameState, upgradeBuilding) {
     const {
       grid,
       selectedBuildingType,
+      selectedBuildingId,
       hoveredCell,
       stats,
       cityBudget,
@@ -76,29 +84,43 @@ export class WorldPresenter {
       };
     }
 
+    const allBuildings = grid.getAll();
+    const selectedBuilding = selectedBuildingId
+      ? allBuildings.find((b) => b.id === selectedBuildingId)
+      : null;
     const hoveredBuilding = hoveredCell
       ? grid.getAt(hoveredCell.x, hoveredCell.y)
       : null;
+    const targetBuilding = selectedBuilding || hoveredBuilding;
+
     const hoveredDeposit =
-      !hoveredBuilding && hoveredCell
+      !targetBuilding && hoveredCell
         ? grid.getDepositAt(hoveredCell.x, hoveredCell.y)
         : null;
 
     let inspected = null;
-    if (hoveredBuilding) {
-      inspected = this._presentInspected(hoveredBuilding);
+    if (targetBuilding) {
+      inspected = this._presentInspected(
+        targetBuilding,
+        Boolean(selectedBuilding),
+        upgradeBuilding,
+      );
     } else if (hoveredDeposit && DEPOSIT_INFO[hoveredDeposit]) {
       inspected = {
         name: DEPOSIT_INFO[hoveredDeposit].name,
         type: "DEPOSIT",
         statusText: DEPOSIT_INFO[hoveredDeposit].statusText,
         isError: false,
+        isPinned: false,
         workers: null,
         residents: null,
         inputs: [],
         outputs: [],
+        upgrade: null,
       };
     }
+
+    const hasUniversity = allBuildings.some((b) => b.type === "UNIVERSITY");
 
     return {
       cityBudget: Math.floor(cityBudget),
@@ -106,6 +128,7 @@ export class WorldPresenter {
       stats,
       ghost,
       inspected,
+      research: hasUniversity ? ResearchRules.presentTechList(gameState) : null,
       catalog: BUILDING_CATALOG.map((item) => ({
         ...item,
         canAfford: cityBudget >= (item.cost || 0),
@@ -123,14 +146,15 @@ export class WorldPresenter {
           worldPos: { x: pos.x, y: 0, z: pos.z },
         };
       }),
-      buildings: grid.getAll().map((b) => {
+      buildings: allBuildings.map((b) => {
         const spec = getBuildingSpec(b.type);
         const pos = this.toWorld(b.x, b.y, grid.width, grid.height);
         return {
           id: b.id,
           type: b.type,
+          tier: b.tier,
           color: spec ? spec.color : 0xffffff,
-          hasProblem: b.status !== "OK",
+          hasProblem: b.status !== "OK" && b.status !== "IDLE_RESEARCH",
           worldPos: { x: pos.x, y: 0, z: pos.z },
         };
       }),
@@ -148,7 +172,7 @@ export class WorldPresenter {
     };
   }
 
-  _presentInspected(b) {
+  _presentInspected(b, isPinned, upgradeBuilding) {
     const spec = getBuildingSpec(b.type);
     const statusInfo = STATUS_LABELS[b.status] || {
       text: b.status,
@@ -161,24 +185,51 @@ export class WorldPresenter {
       capacity: spec.inputCapacity || 8,
     }));
 
-    const outputs = Object.entries(b.outputBuffer).map(([res, amt]) => ({
-      name: RESOURCE_NAMES[res] || res,
-      amount: amt.toFixed(2),
-      capacity: spec.storageCapacity || spec.outputCapacity || 10,
-    }));
+    const outputs = Object.entries(b.outputBuffer)
+      .filter(([, amt]) => b.type !== "MARKET" || amt > 0)
+      .map(([res, amt]) => ({
+        name: RESOURCE_NAMES[res] || res,
+        amount: amt.toFixed(2),
+        capacity: spec.storageCapacity || spec.outputCapacity || 10,
+      }));
+
+    const upgradeTech = getUpgradeTechForBuilding(b.type);
+    let upgrade = null;
+    if (upgradeTech && b.tier < 2 && upgradeBuilding) {
+      const check = upgradeBuilding.canUpgrade(b);
+      const costParts = [`${upgradeTech.upgradeCost.money} ₽`];
+      for (const [res, amt] of Object.entries(upgradeTech.upgradeCost)) {
+        if (res !== "money") {
+          costParts.push(`${amt} т ${RESOURCE_NAMES[res] || res}`);
+        }
+      }
+      upgrade = {
+        buildingId: b.id,
+        techName: upgradeTech.name,
+        costText: costParts.join(" + "),
+        canUpgrade: check.ok,
+        reason: check.ok ? null : check.reason,
+      };
+    }
+
+    const showTier = b.tier >= 2 || Boolean(upgradeTech);
+    const displayName = showTier ? `${spec.name} (Ур. ${b.tier})` : spec.name;
 
     return {
-      name: spec.name,
+      id: b.id,
+      name: displayName,
       type: b.type,
       statusText: statusInfo.text,
       isError: statusInfo.isError,
+      isPinned,
       workers:
         spec.workersNeeded > 0
           ? `${b.assignedWorkers} / ${spec.workersNeeded}`
           : null,
-      residents: spec.residents || null,
+      residents: b.type === "HOUSE" ? b.getResidents() : null,
       inputs,
       outputs,
+      upgrade,
     };
   }
 }

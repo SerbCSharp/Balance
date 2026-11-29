@@ -20,6 +20,10 @@ export class BuildingsMesh {
 
     for (const b of buildings) {
       let entry = this.meshes.get(b.id);
+      if (entry && entry.tier !== b.tier) {
+        this.group.remove(entry.root);
+        entry = null;
+      }
       if (!entry) {
         entry = this._createEntry(b);
         this.meshes.set(b.id, entry);
@@ -42,7 +46,10 @@ export class BuildingsMesh {
   }
 
   _createEntry(b) {
-    const { mesh, height, animate } = BuildingModelFactory.create(b.type);
+    const { mesh, height, animate } = BuildingModelFactory.create(
+      b.type,
+      b.tier,
+    );
 
     const root = new THREE.Group();
     root.position.set(b.worldPos.x, 0, b.worldPos.z);
@@ -56,6 +63,12 @@ export class BuildingsMesh {
       root.add(alert);
     }
 
-    return { root, alert, animate, isWorking: !b.hasProblem };
+    return {
+      root,
+      alert,
+      animate,
+      tier: b.tier,
+      isWorking: !b.hasProblem,
+    };
   }
 }

@@ -2,6 +2,7 @@ import { LaborRules } from "../domain/rules/LaborRules.js";
 import { EconomyRules } from "../domain/rules/EconomyRules.js";
 import { DispatchRules } from "../domain/rules/DispatchRules.js";
 import { ConsumptionRules } from "../domain/rules/ConsumptionRules.js";
+import { ResearchRules } from "../domain/rules/ResearchRules.js";
 
 const TICK_DURATION = 1.0;
 
@@ -53,6 +54,7 @@ export class SimulationTick {
       b.tickCycle();
     }
 
+    const research = ResearchRules.tickResearch(this.gameState, buildings);
     const payroll = EconomyRules.processPayrollAndUpkeep(
       this.gameState,
       buildings,
@@ -83,41 +85,48 @@ export class SimulationTick {
       }
     }
 
-    const stored = { grain: 0, flour: 0, bread: 0 };
+    const stored = {
+      grain: 0,
+      flour: 0,
+      bread: 0,
+      clay: 0,
+      brick: 0,
+      ore: 0,
+      iron: 0,
+    };
     for (const b of buildings) {
-      for (const res of [
-        "grain",
-        "flour",
-        "bread",
-        "clay",
-        "brick",
-        "ore",
-        "iron",
-      ]) {
+      for (const res of Object.keys(stored)) {
         stored[res] += (b.inputBuffer[res] || 0) + (b.outputBuffer[res] || 0);
       }
     }
     for (const c of this.gameState.carriers) {
-      if (c.cargo) {
+      if (c.cargo && stored[c.cargo.resource] !== undefined) {
         stored[c.cargo.resource] += c.cargo.amount;
       }
     }
 
     const netBudgetPerTick = +(
       payroll.incomeTaxPerTick +
-      residents.salesTaxPerTick -
-      payroll.upkeepPerTick
+      residents.salesTaxPerTick +
+      residents.rentPerTick -
+      payroll.upkeepPerTick -
+      research.researchExpensePerTick
     ).toFixed(2);
 
     this.gameState.stats = {
       ...labor,
       ...residents,
       ...payroll,
+      ...research,
       netBudgetPerTick,
       stored: {
         grain: +stored.grain.toFixed(1),
         flour: +stored.flour.toFixed(1),
         bread: +stored.bread.toFixed(1),
+        clay: +stored.clay.toFixed(1),
+        brick: +stored.brick.toFixed(1),
+        ore: +stored.ore.toFixed(1),
+        iron: +stored.iron.toFixed(1),
       },
     };
   }

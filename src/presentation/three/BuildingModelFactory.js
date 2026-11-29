@@ -52,7 +52,17 @@ const MATS = {
 };
 
 export class BuildingModelFactory {
-  static create(type) {
+  static create(type, tier = 1) {
+    if (type === "HOUSE" && tier >= 2) {
+      return this._createStoneHouse();
+    }
+    if (type === "MILL" && tier >= 2) {
+      return this._createMechanicalMill();
+    }
+    if (type === "UNIVERSITY") {
+      return this._createUniversity();
+    }
+
     switch (type) {
       case "ROAD":
         return this._createRoad();
@@ -87,7 +97,6 @@ export class BuildingModelFactory {
     return mesh;
   }
 
-  // Аккуратная двускатная крыша с выступающими карнизами
   static _createPitchedRoof(
     width,
     length,
@@ -123,7 +132,6 @@ export class BuildingModelFactory {
     rightSlope.castShadow = true;
     rightSlope.receiveShadow = true;
 
-    // Конёк сверху
     const ridge = new THREE.Mesh(
       new THREE.BoxGeometry(0.12, 0.1, length + 0.18),
       MATS.darkWood,
@@ -131,7 +139,6 @@ export class BuildingModelFactory {
     ridge.position.set(0, height + 0.02, 0);
     ridge.castShadow = true;
 
-    // Треугольные фронтоны спереди и сзади
     const gableShape = new THREE.Shape();
     gableShape.moveTo(-halfW, 0);
     gableShape.lineTo(halfW, 0);
@@ -183,12 +190,9 @@ export class BuildingModelFactory {
   static _createHouse() {
     const group = new THREE.Group();
 
-    // Каменный цоколь
     group.add(this._box(1.26, 0.12, 1.06, MATS.stone, 0, 0.06, 0));
-    // Основной этаж (штукатурка)
     group.add(this._box(1.2, 0.62, 1.0, MATS.plaster, 0, 0.43, 0));
 
-    // Фахверковые деревянные балки по углам и поясу
     const corners = [
       [-0.58, -0.48],
       [0.58, -0.48],
@@ -200,23 +204,18 @@ export class BuildingModelFactory {
     }
     group.add(this._box(1.24, 0.07, 1.04, MATS.darkWood, 0, 0.73, 0));
 
-    // Настоящая двускатная черепичная крыша
     group.add(this._createPitchedRoof(1.24, 1.04, 0.48, MATS.roofTile, 0.75));
 
-    // Дверь и каменное крылечко спереди
     group.add(this._box(0.36, 0.08, 0.22, MATS.stone, -0.22, 0.04, 0.56));
     group.add(this._box(0.24, 0.42, 0.05, MATS.darkWood, -0.22, 0.31, 0.51));
 
-    // Тёплое окошко с деревянной рамой на фасаде и сбоку
     group.add(this._box(0.26, 0.24, 0.05, MATS.darkWood, 0.26, 0.44, 0.51));
     group.add(this._box(0.2, 0.18, 0.06, MATS.windowWarm, 0.26, 0.44, 0.515));
     group.add(this._box(0.05, 0.24, 0.26, MATS.windowWarm, 0.61, 0.44, 0));
 
-    // Аккуратная труба с колпаком
     group.add(this._box(0.18, 0.45, 0.18, MATS.brick, -0.35, 1.08, -0.22));
     group.add(this._box(0.24, 0.05, 0.24, MATS.stone, -0.35, 1.32, -0.22));
 
-    // Зелёный кустик у угла дома
     const bush = new THREE.Mesh(
       new THREE.DodecahedronGeometry(0.18, 0),
       MATS.bush,
@@ -226,6 +225,27 @@ export class BuildingModelFactory {
     group.add(bush);
 
     return { mesh: group, height: 1.4, animate: null };
+  }
+
+  static _createStoneHouse() {
+    const group = new THREE.Group();
+
+    group.add(this._box(1.38, 0.58, 1.18, MATS.stone, 0, 0.29, 0));
+    group.add(this._box(1.34, 0.58, 1.14, MATS.brick, 0, 0.87, 0));
+    group.add(this._box(1.4, 0.08, 1.2, MATS.darkWood, 0, 0.58, 0));
+
+    group.add(this._createPitchedRoof(1.38, 1.18, 0.52, MATS.roofSlate, 1.16));
+
+    group.add(this._box(0.4, 0.08, 0.24, MATS.warmStone, -0.26, 0.04, 0.65));
+    group.add(this._box(0.26, 0.44, 0.05, MATS.darkWood, -0.26, 0.26, 0.6));
+
+    group.add(this._box(0.24, 0.22, 0.06, MATS.windowWarm, 0.28, 0.34, 0.6));
+    group.add(this._box(0.24, 0.22, 0.06, MATS.windowWarm, -0.26, 0.88, 0.58));
+    group.add(this._box(0.24, 0.22, 0.06, MATS.windowWarm, 0.28, 0.88, 0.58));
+
+    group.add(this._box(0.22, 0.52, 0.22, MATS.stone, -0.4, 1.48, -0.25));
+
+    return { mesh: group, height: 1.85, animate: null };
   }
 
   static _createFarm() {
@@ -308,15 +328,10 @@ export class BuildingModelFactory {
       },
     };
   }
-
   static _createBakery() {
     const group = new THREE.Group();
-
-    // Каменный фундамент
     group.add(this._box(1.5, 0.12, 1.25, MATS.stone, -0.05, 0.06, 0));
-    // Основной зал пекарни (тёплый камень + кирпичный низ)
     group.add(this._box(1.15, 0.68, 1.05, MATS.warmStone, -0.18, 0.46, -0.05));
-    // Двускатная сланцевая крыша основного корпуса
     group.add(
       this._createPitchedRoof(
         1.18,
@@ -328,8 +343,6 @@ export class BuildingModelFactory {
         -0.05,
       ),
     );
-
-    // Кирпичная купольная печь сбоку
     const ovenBase = this._box(0.54, 0.52, 0.65, MATS.brick, 0.58, 0.38, -0.15);
     const ovenDome = new THREE.Mesh(
       new THREE.CylinderGeometry(0.28, 0.32, 0.54, 10),
@@ -339,16 +352,12 @@ export class BuildingModelFactory {
     ovenDome.position.set(0.58, 0.64, -0.15);
     ovenDome.castShadow = true;
     group.add(ovenBase, ovenDome);
-    // Высокая кирпичная труба печи
     group.add(this._box(0.26, 1.38, 0.26, MATS.brick, 0.62, 0.72, -0.25));
     group.add(this._box(0.34, 0.06, 0.34, MATS.stone, 0.62, 1.42, -0.25));
-    // Витрина-прилавок с навесом и румяными караваями хлеба спереди
     group.add(this._box(0.85, 0.28, 0.32, MATS.wood, -0.2, 0.26, 0.6));
-    // Навес над прилавком
     const awning = this._box(0.95, 0.05, 0.44, MATS.roofRed, -0.2, 0.62, 0.62);
     awning.rotation.x = 0.22;
     group.add(awning);
-    // Караваи хлеба на прилавке
     const loafPositions = [-0.42, -0.2, 0.02];
     for (const lx of loafPositions) {
       const loaf = new THREE.Mesh(
@@ -359,9 +368,7 @@ export class BuildingModelFactory {
       loaf.position.set(lx, 0.44, 0.6);
       group.add(loaf);
     }
-    // Поленница дров справа у печи
     group.add(this._box(0.32, 0.26, 0.42, MATS.darkWood, 0.62, 0.25, 0.42));
-    // Клубы дыма из трубы
     const puffs = [];
     for (let i = 0; i < 3; i++) {
       const puff = new THREE.Mesh(
@@ -388,7 +395,6 @@ export class BuildingModelFactory {
       },
     };
   }
-
   static _createClayPit() {
     const group = new THREE.Group();
     const clayMat = new THREE.MeshStandardMaterial({
@@ -396,19 +402,15 @@ export class BuildingModelFactory {
       roughness: 0.9,
     });
     group.add(this._box(1.82, 0.08, 1.82, clayMat, 0, 0.04, 0, false));
-    // Деревянный навес и тачка с глиной
     group.add(this._box(0.75, 0.52, 0.65, MATS.wood, -0.42, 0.3, -0.42));
     group.add(this._box(0.85, 0.06, 0.75, MATS.roofRed, -0.42, 0.58, -0.42));
-    // Кучи добытой глины
     group.add(this._box(0.55, 0.32, 0.55, clayMat, 0.38, 0.2, 0.32));
     group.add(this._box(0.42, 0.24, 0.42, clayMat, 0.42, 0.16, -0.35));
     return { mesh: group, height: 0.75, animate: null };
   }
-
   static _createBrickworks() {
     const group = new THREE.Group();
     group.add(this._box(1.6, 0.12, 1.4, MATS.stone, 0, 0.06, 0));
-    // Длинная печь для обжига кирпича
     group.add(this._box(1.25, 0.68, 0.95, MATS.brick, -0.1, 0.46, -0.1));
     group.add(
       this._createPitchedRoof(
@@ -421,7 +423,6 @@ export class BuildingModelFactory {
         -0.1,
       ),
     );
-    // Высокая заводская труба
     const stack = new THREE.Mesh(
       new THREE.CylinderGeometry(0.14, 0.2, 1.45, 10),
       MATS.brick,
@@ -429,12 +430,10 @@ export class BuildingModelFactory {
     stack.position.set(0.55, 0.82, -0.25);
     stack.castShadow = true;
     group.add(stack);
-    // Штабеля готового красного кирпича спереди
     group.add(this._box(0.38, 0.28, 0.28, MATS.brick, -0.35, 0.26, 0.55));
     group.add(this._box(0.38, 0.24, 0.28, MATS.brick, 0.12, 0.24, 0.55));
     return { mesh: group, height: 1.6, animate: null };
   }
-
   static _createIronMine() {
     const group = new THREE.Group();
     const oreMat = new THREE.MeshStandardMaterial({
@@ -442,7 +441,6 @@ export class BuildingModelFactory {
       roughness: 0.75,
       metalness: 0.3,
     });
-    // Скальный массив
     const rock = new THREE.Mesh(
       new THREE.DodecahedronGeometry(0.75, 0),
       oreMat,
@@ -450,12 +448,113 @@ export class BuildingModelFactory {
     rock.position.set(-0.15, 0.55, -0.2);
     rock.castShadow = true;
     group.add(rock);
-    // Деревянный портал шахты и копер
     group.add(this._box(0.58, 0.56, 0.52, MATS.darkWood, 0.25, 0.28, 0.25));
     group.add(this._box(0.42, 0.38, 0.08, MATS.roofSlate, 0.25, 0.22, 0.52));
-    // Рельсы/вагонетка с рудой
     group.add(this._box(0.34, 0.24, 0.42, oreMat, -0.45, 0.16, 0.48));
     return { mesh: group, height: 1.35, animate: null };
+  }
+
+  static _createUniversity() {
+    const group = new THREE.Group();
+    // Широкое каменное основание и лестница
+    group.add(this._box(1.85, 0.16, 1.65, MATS.stone, 0, 0.08, 0));
+    // Главный учебный корпус
+    group.add(this._box(1.65, 0.78, 1.15, MATS.plaster, 0, 0.55, -0.1));
+    group.add(
+      this._createPitchedRoof(1.68, 1.18, 0.45, MATS.roofSlate, 0.94, 0, -0.1),
+    );
+
+    // 4 белые колонны на парадном фасаде
+    for (const cx of [-0.55, -0.2, 0.2, 0.55]) {
+      const col = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.065, 0.72, 8),
+        MATS.warmStone,
+      );
+      col.position.set(cx, 0.52, 0.54);
+      col.castShadow = true;
+      group.add(col);
+    }
+    // Фронтон портика
+    group.add(this._box(1.35, 0.12, 0.24, MATS.warmStone, 0, 0.92, 0.54));
+
+    // Башня обсерватории с бирюзовым куполом
+    const tower = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.36, 0.65, 12),
+      MATS.warmStone,
+    );
+    tower.position.set(0.55, 1.35, -0.15);
+    tower.castShadow = true;
+
+    const domeMat = new THREE.MeshStandardMaterial({
+      color: 0x1abc9c,
+      roughness: 0.4,
+      metalness: 0.2,
+    });
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.33, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+      domeMat,
+    );
+    dome.position.set(0.55, 1.67, -0.15);
+    group.add(tower, dome);
+
+    return { mesh: group, height: 2.05, animate: null };
+  }
+
+  static _createMechanicalMill() {
+    const group = new THREE.Group();
+    const ironMat = new THREE.MeshStandardMaterial({
+      color: 0x576574,
+      roughness: 0.4,
+      metalness: 0.6,
+    });
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xe67e22,
+      roughness: 0.35,
+      metalness: 0.7,
+    });
+
+    // Мощный кирпично-каменный корпус мельницы Ур. 2
+    group.add(this._box(1.55, 0.16, 1.45, MATS.stone, 0, 0.08, 0));
+    group.add(this._box(1.25, 1.05, 1.15, MATS.brick, -0.1, 0.68, 0));
+    group.add(
+      this._createPitchedRoof(1.28, 1.18, 0.48, MATS.roofSlate, 1.2, -0.1, 0),
+    );
+
+    // Медный паровой котёл и труба сбоку
+    const boiler = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.7, 10),
+      brassMat,
+    );
+    boiler.rotation.x = Math.PI / 2;
+    boiler.position.set(0.62, 0.42, 0.1);
+    boiler.castShadow = true;
+    group.add(boiler);
+    group.add(this._box(0.2, 1.45, 0.2, ironMat, 0.62, 0.88, -0.25));
+
+    // Большое шестерёнчатое маховое колесо на фасаде
+    const wheel = new THREE.Group();
+    wheel.position.set(-0.1, 0.75, 0.62);
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.05, 8, 16),
+      ironMat,
+    );
+    wheel.add(rim);
+    for (let i = 0; i < 4; i++) {
+      const spoke = this._box(0.06, 0.82, 0.05, brassMat, 0, 0, 0);
+      spoke.rotation.z = (i * Math.PI) / 4;
+      wheel.add(spoke);
+    }
+    group.add(wheel);
+
+    return {
+      mesh: group,
+      height: 1.75,
+      animate: (dt, isWorking) => {
+        if (isWorking) {
+          wheel.rotation.z -= dt * 3.2;
+        }
+      },
+    };
   }
 
   static _createSmithy() {
@@ -478,14 +577,11 @@ export class BuildingModelFactory {
         -0.1,
       ),
     );
-    // Каменный горн и труба
     group.add(this._box(0.46, 1.35, 0.46, MATS.stone, 0.52, 0.72, -0.2));
-    // Наковальня и штабель железных слитков перед кузницей
     group.add(this._box(0.24, 0.26, 0.18, ironMat, 0.45, 0.25, 0.42));
     group.add(this._box(0.45, 0.2, 0.28, ironMat, -0.25, 0.22, 0.52));
     return { mesh: group, height: 1.45, animate: null };
   }
-
   static _createFallback() {
     const mesh = this._box(1.4, 0.9, 1.4, MATS.stone);
     return { mesh, height: 0.9, animate: null };

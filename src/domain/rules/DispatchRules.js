@@ -1,12 +1,17 @@
 import { RoadPathfinder } from "./RoadPathfinder.js";
 
-const MIN_BATCH = 1.3;
-const MAX_BATCH = 6.0;
-const BAKERY_LOCAL_RESERVE = 2.0; // Сколько хлеба пекарня оставляет на своём прилавке для соседних домов
+const MIN_BATCH = 1.0;
+const BASE_MAX_BATCH = 6.0;
+const UPGRADED_MARKET_MAX_BATCH = 12.0;
+const BAKERY_LOCAL_RESERVE = 2.0;
 
 export class DispatchRules {
   static planDispatch(grid, homeBuilding, allBuildings) {
     const reserve = homeBuilding.type === "BAKERY" ? BAKERY_LOCAL_RESERVE : 0;
+    const maxBatch =
+      homeBuilding.type === "MARKET" && homeBuilding.tier >= 2
+        ? UPGRADED_MARKET_MAX_BATCH
+        : BASE_MAX_BATCH;
 
     const entries = Object.entries(homeBuilding.outputBuffer)
       .map(([res, amount]) => [res, +(amount - reserve).toFixed(2)])
@@ -22,6 +27,7 @@ export class DispatchRules {
       allBuildings.filter(
         (b) => b.id !== homeBuilding.id && b.type !== "MARKET",
       ),
+      maxBatch,
     );
     if (directPlan) return directPlan;
 
@@ -32,13 +38,14 @@ export class DispatchRules {
         homeBuilding,
         entries,
         allBuildings.filter((b) => b.type === "MARKET"),
+        maxBatch,
       );
     }
 
     return null;
   }
 
-  static _findPlan(grid, origin, entries, targets) {
+  static _findPlan(grid, origin, entries, targets, maxBatch) {
     for (const [resource, sendable] of entries) {
       const validTargets = targets.filter(
         (b) => b.getFreeInputSpace(resource) >= MIN_BATCH,
@@ -54,7 +61,7 @@ export class DispatchRules {
 
       if (best) {
         const freeSpace = best.target.getFreeInputSpace(resource);
-        const amount = +Math.min(sendable, freeSpace, MAX_BATCH).toFixed(2);
+        const amount = +Math.min(sendable, freeSpace, maxBatch).toFixed(2);
         return { target: best.target, resource, amount, path: best.path };
       }
     }

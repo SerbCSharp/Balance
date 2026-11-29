@@ -2,6 +2,7 @@ import { WorldGrid } from "./domain/entities/WorldGrid.js";
 import { GameState } from "./domain/entities/GameState.js";
 import { BuildStructure } from "./application/BuildStructure.js";
 import { DemolishStructure } from "./application/DemolishStructure.js";
+import { UpgradeBuilding } from "./application/UpgradeBuilding.js";
 import { SimulationTick } from "./application/SimulationTick.js";
 import { WorldPresenter } from "./adapters/WorldPresenter.js";
 import { Scene } from "./presentation/three/Scene.js";
@@ -13,6 +14,7 @@ import { BoardInput } from "./presentation/three/BoardInput.js";
 import { TopBarHud } from "./presentation/ui/TopBarHud.js";
 import { BuildMenu } from "./presentation/ui/BuildMenu.js";
 import { BuildingInspector } from "./presentation/ui/BuildingInspector.js";
+import { ResearchPanel } from "./presentation/ui/ResearchPanel.js";
 
 const grid = new WorldGrid(30, 30);
 grid.generateDeposits();
@@ -26,6 +28,7 @@ gameState.placeBuilding(
 
 const buildStructure = new BuildStructure(gameState);
 const demolishStructure = new DemolishStructure(gameState);
+const upgradeBuilding = new UpgradeBuilding(gameState);
 const simulationTick = new SimulationTick(gameState);
 const presenter = new WorldPresenter(2);
 
@@ -38,16 +41,23 @@ const topBarHud = new TopBarHud();
 const buildMenu = new BuildMenu({
   onSelectBuilding: (type) => gameState.selectBuildingType(type),
 });
-const buildingInspector = new BuildingInspector();
+const researchPanel = new ResearchPanel({
+  onStartResearch: (techId) => gameState.startResearch(techId),
+});
+const buildingInspector = new BuildingInspector({
+  onUpgradeBuilding: (buildingId) => upgradeBuilding.execute(buildingId),
+  onClose: () => gameState.selectBuilding(null),
+});
 
 function render() {
-  const view = presenter.present(gameState);
+  const view = presenter.present(gameState, upgradeBuilding);
   topBarHud.sync(view);
   buildMenu.sync(view.catalog);
   buildingsMesh.sync(view.buildings);
   carriersMesh.sync(view.carriers);
   ghostPreviewMesh.sync(view.ghost);
   buildingInspector.sync(view.inspected);
+  researchPanel.sync(view.research);
   return view;
 }
 
@@ -66,15 +76,27 @@ new BoardInput({
   gridHeight: initialView.grid.height,
   cellSize: initialView.grid.cellSize,
   onHoverCell: (cell) => gameState.setHoveredCell(cell),
-  onClickCell: (x, y) => buildStructure.execute(x, y),
+  onClickCell: (x, y) => {
+    if (gameState.selectedBuildingType) {
+      buildStructure.execute(x, y);
+    } else {
+      const clicked = gameState.grid.getAt(x, y);
+      gameState.selectBuilding(clicked ? clicked.id : null);
+    }
+  },
   onRightClickCell: (x, y) => {
     if (gameState.selectedBuildingType) {
       gameState.selectBuildingType(null);
+    } else if (gameState.selectedBuildingId) {
+      gameState.selectBuilding(null);
     } else {
       demolishStructure.execute(x, y);
     }
   },
-  onCancelBuild: () => gameState.selectBuildingType(null),
+  onCancelBuild: () => {
+    gameState.selectBuildingType(null);
+    gameState.selectBuilding(null);
+  },
 });
 
 app.runAnimation((dt) => {

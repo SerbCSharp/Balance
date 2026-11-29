@@ -1,0 +1,73 @@
+import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
+
+export class UpgradeBuilding {
+  constructor(gameState) {
+    this.gameState = gameState;
+  }
+
+  canUpgrade(building) {
+    if (!building || building.tier >= 2)
+      return { ok: false, reason: "Макс. уровень" };
+    const tech = getUpgradeTechForBuilding(building.type);
+    if (!tech) return { ok: false, reason: "Не улучшается" };
+    if (!this.gameState.unlockedTechs.has(tech.id)) {
+      return { ok: false, reason: `Нужна технология: ${tech.name}` };
+    }
+
+    const cost = tech.upgradeCost;
+    if (this.gameState.cityBudget < (cost.money || 0)) {
+      return { ok: false, reason: "Не хватает бюджета" };
+    }
+
+    const stored = this.gameState.stats.stored || {};
+    for (const [res, amt] of Object.entries(cost)) {
+      if (res === "money") continue;
+      if ((stored[res] || 0) < amt) {
+        return { ok: false, reason: `Не хватает ресурсов (${res})` };
+      }
+    }
+
+    return { ok: true, tech, cost };
+  }
+
+  execute(buildingId) {
+    const building = this.gameState.grid
+      .getAll()
+      .find((b) => b.id === buildingId);
+    const check = this.canUpgrade(building);
+    if (!check.ok) return false;
+
+    const { cost } = check;
+    this.gameState.cityBudget = +(
+      this.gameState.cityBudget - (cost.money || 0)
+    ).toFixed(2);
+
+    // Списываем материалы с Рынков/Складов
+    const markets = this.gameState.grid
+      .getAll()
+      .filter((b) => b.type === "MARKET");
+    for (const [res, needed] of Object.entries(cost)) {
+      if (res === "money") continue;
+      let left = needed;
+      for (const m of markets) {
+        const take = Math.min(left, m.outputBuffer[res] || 0);
+        m.outputBuffer[res] = +(m.outputBuffer[res] - take).toFixed(2);
+        left = +(left - take).toFixed(2);
+        if (left <= 0) break;
+      }
+    }
+
+    building.tier = 2;
+
+    // Если улучшили Рынок до Торгового узла (Ур. 2) — ускоряем его повозки
+    if (building.type === "MARKET") {
+      for (const c of this.gameState.carriers) {
+        if (c.homeBuildingId === building.id) {
+          c.speed = 2.7;
+        }
+      }
+    }
+
+    return true;
+  }
+}

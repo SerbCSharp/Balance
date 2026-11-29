@@ -40,6 +40,7 @@ export class Building {
       };
     }
 
+    this.tier = 1;
     this.assignedWorkers = 0;
     this.workProgress = 0;
     this.status = "OK";
@@ -49,12 +50,25 @@ export class Building {
     return getBuildingSpec(this.type);
   }
 
+  getResidents() {
+    if (this.type !== "HOUSE") return 0;
+    const base = this.getSpec()?.residents || 4;
+    return this.tier >= 2 ? base * 2 : base;
+  }
+
+  getOutputMultiplier() {
+    if (this.tier < 2) return 1;
+    if (this.type === "MILL") return 2.5;
+    if (this.type === "FARM" || this.type === "BAKERY") return 2.0;
+    return 1;
+  }
+
   getFreeInputSpace(resource) {
     const spec = this.getSpec();
     if (this.type === "MARKET") {
       const used =
-        Object.values(this.outputBuffer).reduce((a, b) => a + b, 0) +
-        Object.values(this.reservedInput).reduce((a, b) => a + b, 0);
+        (this.outputBuffer[resource] || 0) +
+        (this.reservedInput[resource] || 0);
       return Math.max(0, spec.storageCapacity - used);
     }
     if (!spec?.consumes || spec.consumes.resource !== resource) return 0;
@@ -96,22 +110,26 @@ export class Building {
       return;
     }
 
+    const mult = this.getOutputMultiplier();
     const outRes = spec.produces.resource;
+    const producedOut = +(spec.produces.amount * mult).toFixed(2);
     const outCap = spec.outputCapacity || 10;
-    if ((this.outputBuffer[outRes] || 0) + spec.produces.amount > outCap) {
+
+    if ((this.outputBuffer[outRes] || 0) + producedOut > outCap) {
       this.status = "STORAGE_FULL";
       return;
     }
 
     if (this.workProgress === 0 && spec.consumes) {
       const inRes = spec.consumes.resource;
-      if ((this.inputBuffer[inRes] || 0) < spec.consumes.amount) {
+      const neededIn = +(spec.consumes.amount * mult).toFixed(2);
+      if ((this.inputBuffer[inRes] || 0) < neededIn) {
         this.status = "NO_INPUT";
         return;
       }
-      this.inputBuffer[inRes] = +(
-        this.inputBuffer[inRes] - spec.consumes.amount
-      ).toFixed(2);
+      this.inputBuffer[inRes] = +(this.inputBuffer[inRes] - neededIn).toFixed(
+        2,
+      );
     }
 
     this.status = "OK";
@@ -122,7 +140,7 @@ export class Building {
       this.workProgress = +(this.workProgress - spec.cycleTicks).toFixed(3);
       if (this.workProgress < 0.001) this.workProgress = 0;
       this.outputBuffer[outRes] = +(
-        (this.outputBuffer[outRes] || 0) + spec.produces.amount
+        (this.outputBuffer[outRes] || 0) + producedOut
       ).toFixed(2);
     }
   }

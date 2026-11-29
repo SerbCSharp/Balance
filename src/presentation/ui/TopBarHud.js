@@ -48,6 +48,8 @@ export class TopBarHud {
       totalWorkersNeeded,
       incomeTaxPerTick,
       salesTaxPerTick,
+      rentPerTick,
+      researchExpensePerTick,
       upkeepPerTick,
       netBudgetPerTick,
       stored,
@@ -58,10 +60,15 @@ export class TopBarHud {
     const sign = isPositive ? "+" : "";
     const budgetColor = cityBudget >= 0 ? "#4ade80" : "#f87171";
 
+    const researchPart =
+      researchExpensePerTick > 0
+        ? ` | Наука -${researchExpensePerTick.toFixed(1)}`
+        : "";
+
     this.financeBox.innerHTML = `
       <span>🏛 Бюджет: <b style="color:${budgetColor}; font-size:15px;">${cityBudget} ₽</b></span>
       <span style="color:${netColor};">${sign}${netBudgetPerTick.toFixed(1)} ₽/т</span>
-      <span style="color:#94a3b8; font-size:12px;">(НДФЛ +${incomeTaxPerTick.toFixed(1)} | НДС +${salesTaxPerTick.toFixed(1)} | Сод. -${upkeepPerTick.toFixed(1)})</span>
+      <span style="color:#94a3b8; font-size:12px;">(НДФЛ +${incomeTaxPerTick.toFixed(1)} | НДС +${salesTaxPerTick.toFixed(1)} | Аренда +${rentPerTick.toFixed(1)} | Сод. -${upkeepPerTick.toFixed(1)}${researchPart})</span>
       <span>👛 Жители: <b style="color:#fbbf24;">${householdMoney} ₽</b></span>
     `;
 

@@ -45,18 +45,62 @@ export class WorldGrid {
 
   generateDeposits() {
     const patches = [
-      // 3 жилы глины (по 3-4 клетки)
-      { type: "CLAY", cells: [[4, 5], [5, 5], [4, 6], [5, 6]] },
-      { type: "CLAY", cells: [[23, 6], [24, 6], [24, 7]] },
-      { type: "CLAY", cells: [[6, 24], [7, 24], [7, 25]] },
+      // 3 жилы глины
+      {
+        type: "CLAY",
+        cells: [
+          { x: 4, y: 5 },
+          { x: 5, y: 5 },
+          { x: 4, y: 6 },
+          { x: 5, y: 6 },
+        ],
+      },
+      {
+        type: "CLAY",
+        cells: [
+          { x: 23, y: 6 },
+          { x: 24, y: 6 },
+          { x: 24, y: 7 },
+        ],
+      },
+      {
+        type: "CLAY",
+        cells: [
+          { x: 6, y: 24 },
+          { x: 7, y: 24 },
+          { x: 7, y: 25 },
+        ],
+      },
       // 3 жилы железной руды
-      { type: "IRON", cells: [[24, 23], [25, 23], [24, 24], [25, 24]] },
-      { type: "IRON", cells: [[5, 14], [5, 15], [6, 15]] },
-      { type: "IRON", cells: [[15, 4], [16, 4], [16, 5]] },
+      {
+        type: "IRON",
+        cells: [
+          { x: 24, y: 23 },
+          { x: 25, y: 23 },
+          { x: 24, y: 24 },
+          { x: 25, y: 24 },
+        ],
+      },
+      {
+        type: "IRON",
+        cells: [
+          { x: 5, y: 14 },
+          { x: 5, y: 15 },
+          { x: 6, y: 15 },
+        ],
+      },
+      {
+        type: "IRON",
+        cells: [
+          { x: 15, y: 4 },
+          { x: 16, y: 4 },
+          { x: 16, y: 5 },
+        ],
+      },
     ];
 
     for (const patch of patches) {
-      for (const [x, y] of patch.cells) {
+      for (const { x, y } of patch.cells) {
         if (this.isInside(x, y)) {
           this.setDepositAt(x, y, patch.type);
         }
