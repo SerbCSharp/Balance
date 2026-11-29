@@ -2,6 +2,7 @@ export class BuildingInspector {
   constructor({ onUpgradeBuilding, onClose }) {
     this.onUpgradeBuilding = onUpgradeBuilding;
     this.onClose = onClose;
+    this.lastHtml = "";
 
     this.el = document.createElement("div");
     Object.assign(this.el.style, {
@@ -28,6 +29,7 @@ export class BuildingInspector {
   sync(inspected) {
     if (!inspected) {
       this.el.style.display = "none";
+      this.lastHtml = "";
       return;
     }
 
@@ -101,7 +103,10 @@ export class BuildingInspector {
       `);
     }
 
-    this.el.innerHTML = lines.join("");
+    const html = lines.join("");
+    if (html === this.lastHtml) return;
+    this.lastHtml = html;
+    this.el.innerHTML = html;
 
     const upgBtn = this.el.querySelector("button[data-upgrade]");
     if (upgBtn && inspected.upgrade?.canUpgrade) {

@@ -1,6 +1,7 @@
 export class ResearchPanel {
   constructor({ onStartResearch }) {
     this.onStartResearch = onStartResearch;
+    this.lastHtml = "";
 
     this.el = document.createElement("div");
     Object.assign(this.el.style, {
@@ -27,6 +28,7 @@ export class ResearchPanel {
   sync(techList) {
     if (!techList) {
       this.el.style.display = "none";
+      this.lastHtml = "";
       return;
     }
 
@@ -68,7 +70,10 @@ export class ResearchPanel {
       `);
     }
 
-    this.el.innerHTML = rows.join("");
+    const html = rows.join("");
+    if (html === this.lastHtml) return;
+    this.lastHtml = html;
+    this.el.innerHTML = html;
 
     this.el.querySelectorAll("button[data-tech]").forEach((btn) => {
       btn.addEventListener("click", (e) => {

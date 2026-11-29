@@ -120,6 +120,46 @@ export class WorldPresenter {
       };
     }
 
+    let serviceRange = null;
+    if (
+      (selectedBuildingType === "BAKERY" ||
+        selectedBuildingType === "MARKET") &&
+      hoveredCell
+    ) {
+      const spec = getBuildingSpec(selectedBuildingType);
+      const pos = this.toWorld(
+        hoveredCell.x,
+        hoveredCell.y,
+        grid.width,
+        grid.height,
+      );
+      serviceRange = {
+        cellX: hoveredCell.x,
+        cellY: hoveredCell.y,
+        radiusCells: spec.serviceRadius || 6,
+        radiusWorld: (spec.serviceRadius || 6) * this.cellSize,
+        worldPos: { x: pos.x, z: pos.z },
+      };
+    } else if (
+      targetBuilding &&
+      (targetBuilding.type === "BAKERY" || targetBuilding.type === "MARKET")
+    ) {
+      const spec = getBuildingSpec(targetBuilding.type);
+      const pos = this.toWorld(
+        targetBuilding.x,
+        targetBuilding.y,
+        grid.width,
+        grid.height,
+      );
+      serviceRange = {
+        cellX: targetBuilding.x,
+        cellY: targetBuilding.y,
+        radiusCells: spec.serviceRadius || 6,
+        radiusWorld: (spec.serviceRadius || 6) * this.cellSize,
+        worldPos: { x: pos.x, z: pos.z },
+      };
+    }
+
     const hasUniversity = allBuildings.some((b) => b.type === "UNIVERSITY");
 
     return {
@@ -127,6 +167,7 @@ export class WorldPresenter {
       householdMoney: Math.floor(householdMoney),
       stats,
       ghost,
+      serviceRange,
       inspected,
       research: hasUniversity ? ResearchRules.presentTechList(gameState) : null,
       catalog: BUILDING_CATALOG.map((item) => ({

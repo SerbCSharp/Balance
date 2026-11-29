@@ -53,14 +53,12 @@ const MATS = {
 
 export class BuildingModelFactory {
   static create(type, tier = 1) {
-    if (type === "HOUSE" && tier >= 2) {
-      return this._createStoneHouse();
-    }
-    if (type === "MILL" && tier >= 2) {
-      return this._createMechanicalMill();
-    }
-    if (type === "UNIVERSITY") {
-      return this._createUniversity();
+    if (tier >= 2) {
+      if (type === "HOUSE") return this._createStoneHouse();
+      if (type === "MILL") return this._createMechanicalMill();
+      if (type === "FARM") return this._createUpgradedFarm();
+      if (type === "BAKERY") return this._createUpgradedBakery();
+      if (type === "MARKET") return this._createUpgradedMarket();
     }
 
     switch (type) {
@@ -76,6 +74,8 @@ export class BuildingModelFactory {
         return this._createMill();
       case "BAKERY":
         return this._createBakery();
+      case "UNIVERSITY":
+        return this._createUniversity();
       case "CLAY_PIT":
         return this._createClayPit();
       case "BRICKWORKS":
@@ -187,6 +187,30 @@ export class BuildingModelFactory {
     return { mesh: group, height: 1.55, animate: null };
   }
 
+  static _createUpgradedMarket() {
+    const group = new THREE.Group();
+    group.add(this._box(1.92, 0.16, 1.92, MATS.stone, 0, 0.08, 0));
+    group.add(this._box(1.45, 0.85, 1.25, MATS.warmStone, 0, 0.58, -0.1));
+    group.add(
+      this._createPitchedRoof(1.48, 1.28, 0.48, MATS.roofPurple, 1.0, 0, -0.1),
+    );
+
+    group.add(this._box(0.45, 0.5, 0.45, MATS.brick, 0, 1.55, -0.1));
+    const spire = new THREE.Mesh(
+      new THREE.ConeGeometry(0.36, 0.48, 4),
+      MATS.goldTent,
+    );
+    spire.position.set(0, 2.02, -0.1);
+    spire.rotation.y = Math.PI / 4;
+    spire.castShadow = true;
+    group.add(spire);
+
+    group.add(this._box(1.55, 0.3, 0.38, MATS.wood, 0, 0.31, 0.68));
+    group.add(this._box(1.65, 0.06, 0.46, MATS.goldTent, 0, 0.68, 0.68));
+
+    return { mesh: group, height: 2.25, animate: null };
+  }
+
   static _createHouse() {
     const group = new THREE.Group();
 
@@ -274,10 +298,46 @@ export class BuildingModelFactory {
     return { mesh: group, height: 1.0, animate: null };
   }
 
+  static _createUpgradedFarm() {
+    const group = new THREE.Group();
+    group.add(this._box(1.92, 0.06, 1.92, MATS.soil, 0, 0.03, 0, false));
+    group.add(this._box(0.85, 0.68, 0.72, MATS.brick, -0.45, 0.4, -0.48));
+    group.add(
+      this._createPitchedRoof(
+        0.88,
+        0.75,
+        0.36,
+        MATS.roofSlate,
+        0.74,
+        -0.45,
+        -0.48,
+      ),
+    );
+    const silo = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 1.05, 10),
+      MATS.warmStone,
+    );
+    silo.position.set(0.22, 0.58, -0.52);
+    silo.castShadow = true;
+    const siloCap = new THREE.Mesh(
+      new THREE.ConeGeometry(0.26, 0.25, 10),
+      MATS.roofRed,
+    );
+    siloCap.position.set(0.22, 1.22, -0.52);
+    group.add(silo, siloCap);
+    const rows = [
+      { x: 0.62, z: -0.35, w: 0.42, d: 0.65 },
+      { x: -0.1, z: 0.32, w: 1.55, d: 0.36 },
+      { x: -0.1, z: 0.74, w: 1.55, d: 0.36 },
+    ];
+    for (const r of rows) {
+      group.add(this._box(r.w, 0.32, r.d, MATS.wheat, r.x, 0.22, r.z));
+    }
+    return { mesh: group, height: 1.4, animate: null };
+  }
   static _createMill() {
     const group = new THREE.Group();
     group.add(this._box(1.2, 0.25, 1.2, MATS.stone, 0, 0.125, 0));
-
     const tower = new THREE.Mesh(
       new THREE.CylinderGeometry(0.42, 0.58, 1.15, 8),
       MATS.plaster,
@@ -286,7 +346,6 @@ export class BuildingModelFactory {
     tower.castShadow = true;
     tower.receiveShadow = true;
     group.add(tower);
-
     const cap = new THREE.Mesh(
       new THREE.ConeGeometry(0.52, 0.5, 8),
       MATS.roofRed,
@@ -294,36 +353,78 @@ export class BuildingModelFactory {
     cap.position.set(0, 1.64, 0);
     cap.castShadow = true;
     group.add(cap);
-
     const rotor = new THREE.Group();
     rotor.position.set(0, 1.25, 0.52);
-
     const hub = this._box(0.16, 0.16, 0.22, MATS.darkWood, 0, 0, 0);
     rotor.add(hub);
-
     for (let i = 0; i < 4; i++) {
       const blade = new THREE.Group();
       blade.rotation.z = (i * Math.PI) / 2;
-
       const beam = this._box(0.06, 0.82, 0.06, MATS.darkWood, 0, 0.42, 0.04);
       const sail = new THREE.Mesh(
         new THREE.PlaneGeometry(0.24, 0.56),
         MATS.sail,
       );
       sail.position.set(0.12, 0.52, 0.05);
-
       blade.add(beam, sail);
       rotor.add(blade);
     }
-
     group.add(rotor);
-
     return {
       mesh: group,
       height: 1.9,
       animate: (dt, isWorking) => {
         if (isWorking) {
           rotor.rotation.z -= dt * 1.8;
+        }
+      },
+    };
+  }
+  static _createMechanicalMill() {
+    const group = new THREE.Group();
+    const ironMat = new THREE.MeshStandardMaterial({
+      color: 0x576574,
+      roughness: 0.4,
+      metalness: 0.6,
+    });
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xe67e22,
+      roughness: 0.35,
+      metalness: 0.7,
+    });
+    group.add(this._box(1.55, 0.16, 1.45, MATS.stone, 0, 0.08, 0));
+    group.add(this._box(1.25, 1.05, 1.15, MATS.brick, -0.1, 0.68, 0));
+    group.add(
+      this._createPitchedRoof(1.28, 1.18, 0.48, MATS.roofSlate, 1.2, -0.1, 0),
+    );
+    const boiler = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.7, 10),
+      brassMat,
+    );
+    boiler.rotation.x = Math.PI / 2;
+    boiler.position.set(0.62, 0.42, 0.1);
+    boiler.castShadow = true;
+    group.add(boiler);
+    group.add(this._box(0.2, 1.45, 0.2, ironMat, 0.62, 0.88, -0.25));
+    const wheel = new THREE.Group();
+    wheel.position.set(-0.1, 0.75, 0.62);
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.05, 8, 16),
+      ironMat,
+    );
+    wheel.add(rim);
+    for (let i = 0; i < 4; i++) {
+      const spoke = this._box(0.06, 0.82, 0.05, brassMat, 0, 0, 0);
+      spoke.rotation.z = (i * Math.PI) / 4;
+      wheel.add(spoke);
+    }
+    group.add(wheel);
+    return {
+      mesh: group,
+      height: 1.75,
+      animate: (dt, isWorking) => {
+        if (isWorking) {
+          wheel.rotation.z -= dt * 3.2;
         }
       },
     };
@@ -395,6 +496,104 @@ export class BuildingModelFactory {
       },
     };
   }
+  static _createUpgradedBakery() {
+    const group = new THREE.Group();
+    group.add(this._box(1.75, 0.14, 1.45, MATS.stone, 0, 0.07, 0));
+    group.add(this._box(1.25, 0.92, 1.15, MATS.brick, -0.2, 0.6, -0.05));
+    group.add(
+      this._createPitchedRoof(
+        1.28,
+        1.18,
+        0.48,
+        MATS.roofTile,
+        1.06,
+        -0.2,
+        -0.05,
+      ),
+    );
+    for (const oz of [-0.32, 0.22]) {
+      const dome = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.28, 0.5, 10),
+        MATS.warmStone,
+      );
+      dome.rotation.z = Math.PI / 2;
+      dome.position.set(0.58, 0.48, oz);
+      dome.castShadow = true;
+      group.add(dome);
+    }
+    group.add(this._box(0.32, 1.58, 0.32, MATS.brick, 0.62, 0.85, -0.28));
+    group.add(this._box(0.4, 0.06, 0.4, MATS.stone, 0.62, 1.65, -0.28));
+    group.add(this._box(1.05, 0.3, 0.34, MATS.wood, -0.2, 0.29, 0.65));
+    const awning = this._box(1.15, 0.06, 0.48, MATS.goldTent, -0.2, 0.68, 0.67);
+    awning.rotation.x = 0.22;
+    group.add(awning);
+    for (const lx of [-0.52, -0.3, -0.08, 0.14]) {
+      const loaf = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.06, 0.08, 4, 6),
+        MATS.breadLoaf,
+      );
+      loaf.rotation.z = Math.PI / 2;
+      loaf.position.set(lx, 0.48, 0.65);
+      group.add(loaf);
+    }
+    const puffs = [];
+    for (let i = 0; i < 3; i++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13 + i * 0.03, 7, 6),
+        MATS.smoke,
+      );
+      puff.position.set(0.62, 1.72 + i * 0.25, -0.28);
+      group.add(puff);
+      puffs.push({ mesh: puff, phase: i / 3 });
+    }
+    return {
+      mesh: group,
+      height: 1.75,
+      animate: (dt, isWorking) => {
+        for (const p of puffs) {
+          p.mesh.visible = isWorking;
+          if (!isWorking) continue;
+          p.phase = (p.phase + dt * 0.65) % 1;
+          p.mesh.position.y = 1.7 + p.phase * 0.8;
+          p.mesh.position.x = 0.62 + Math.sin(p.phase * Math.PI * 2) * 0.09;
+          p.mesh.scale.setScalar(0.65 + p.phase * 0.95);
+        }
+      },
+    };
+  }
+  static _createUniversity() {
+    const group = new THREE.Group();
+    group.add(this._box(1.85, 0.16, 1.65, MATS.stone, 0, 0.08, 0));
+    group.add(this._box(1.65, 0.78, 1.15, MATS.plaster, 0, 0.55, -0.1));
+    group.add(
+      this._createPitchedRoof(1.68, 1.18, 0.45, MATS.roofSlate, 0.94, 0, -0.1),
+    );
+    for (const cx of [-0.55, -0.2, 0.2, 0.55]) {
+      const col = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.065, 0.72, 8),
+        MATS.warmStone,
+      );
+      col.position.set(cx, 0.52, 0.54);
+      col.castShadow = true;
+      group.add(col);
+    }
+    group.add(this._box(1.35, 0.12, 0.24, MATS.warmStone, 0, 0.92, 0.54));
+    group.add(this._box(0.46, 0.45, 0.46, MATS.warmStone, 0, 1.45, 0.1));
+    group.add(this._box(0.28, 0.28, 0.04, MATS.windowWarm, 0, 1.46, 0.34));
+    const spireMat = new THREE.MeshStandardMaterial({
+      color: 0x1abc9c,
+      roughness: 0.4,
+    });
+    const spire = new THREE.Mesh(
+      new THREE.ConeGeometry(0.36, 0.48, 4),
+      spireMat,
+    );
+    spire.position.set(0, 1.91, 0.1);
+    spire.rotation.y = Math.PI / 4;
+    spire.castShadow = true;
+    group.add(spire);
+    return { mesh: group, height: 2.15, animate: null };
+  }
   static _createClayPit() {
     const group = new THREE.Group();
     const clayMat = new THREE.MeshStandardMaterial({
@@ -453,110 +652,6 @@ export class BuildingModelFactory {
     group.add(this._box(0.34, 0.24, 0.42, oreMat, -0.45, 0.16, 0.48));
     return { mesh: group, height: 1.35, animate: null };
   }
-
-  static _createUniversity() {
-    const group = new THREE.Group();
-    // Широкое каменное основание и лестница
-    group.add(this._box(1.85, 0.16, 1.65, MATS.stone, 0, 0.08, 0));
-    // Главный учебный корпус
-    group.add(this._box(1.65, 0.78, 1.15, MATS.plaster, 0, 0.55, -0.1));
-    group.add(
-      this._createPitchedRoof(1.68, 1.18, 0.45, MATS.roofSlate, 0.94, 0, -0.1),
-    );
-
-    // 4 белые колонны на парадном фасаде
-    for (const cx of [-0.55, -0.2, 0.2, 0.55]) {
-      const col = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.065, 0.72, 8),
-        MATS.warmStone,
-      );
-      col.position.set(cx, 0.52, 0.54);
-      col.castShadow = true;
-      group.add(col);
-    }
-    // Фронтон портика
-    group.add(this._box(1.35, 0.12, 0.24, MATS.warmStone, 0, 0.92, 0.54));
-
-    // Башня обсерватории с бирюзовым куполом
-    const tower = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.36, 0.65, 12),
-      MATS.warmStone,
-    );
-    tower.position.set(0.55, 1.35, -0.15);
-    tower.castShadow = true;
-
-    const domeMat = new THREE.MeshStandardMaterial({
-      color: 0x1abc9c,
-      roughness: 0.4,
-      metalness: 0.2,
-    });
-    const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.33, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-      domeMat,
-    );
-    dome.position.set(0.55, 1.67, -0.15);
-    group.add(tower, dome);
-
-    return { mesh: group, height: 2.05, animate: null };
-  }
-
-  static _createMechanicalMill() {
-    const group = new THREE.Group();
-    const ironMat = new THREE.MeshStandardMaterial({
-      color: 0x576574,
-      roughness: 0.4,
-      metalness: 0.6,
-    });
-    const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xe67e22,
-      roughness: 0.35,
-      metalness: 0.7,
-    });
-
-    // Мощный кирпично-каменный корпус мельницы Ур. 2
-    group.add(this._box(1.55, 0.16, 1.45, MATS.stone, 0, 0.08, 0));
-    group.add(this._box(1.25, 1.05, 1.15, MATS.brick, -0.1, 0.68, 0));
-    group.add(
-      this._createPitchedRoof(1.28, 1.18, 0.48, MATS.roofSlate, 1.2, -0.1, 0),
-    );
-
-    // Медный паровой котёл и труба сбоку
-    const boiler = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.24, 0.7, 10),
-      brassMat,
-    );
-    boiler.rotation.x = Math.PI / 2;
-    boiler.position.set(0.62, 0.42, 0.1);
-    boiler.castShadow = true;
-    group.add(boiler);
-    group.add(this._box(0.2, 1.45, 0.2, ironMat, 0.62, 0.88, -0.25));
-
-    // Большое шестерёнчатое маховое колесо на фасаде
-    const wheel = new THREE.Group();
-    wheel.position.set(-0.1, 0.75, 0.62);
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.42, 0.05, 8, 16),
-      ironMat,
-    );
-    wheel.add(rim);
-    for (let i = 0; i < 4; i++) {
-      const spoke = this._box(0.06, 0.82, 0.05, brassMat, 0, 0, 0);
-      spoke.rotation.z = (i * Math.PI) / 4;
-      wheel.add(spoke);
-    }
-    group.add(wheel);
-
-    return {
-      mesh: group,
-      height: 1.75,
-      animate: (dt, isWorking) => {
-        if (isWorking) {
-          wheel.rotation.z -= dt * 3.2;
-        }
-      },
-    };
-  }
-
   static _createSmithy() {
     const group = new THREE.Group();
     const ironMat = new THREE.MeshStandardMaterial({

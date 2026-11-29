@@ -10,6 +10,7 @@ import { TerrainMesh } from "./presentation/three/TerrainMesh.js";
 import { BuildingsMesh } from "./presentation/three/BuildingsMesh.js";
 import { CarriersMesh } from "./presentation/three/CarriersMesh.js";
 import { GhostPreviewMesh } from "./presentation/three/GhostPreviewMesh.js";
+import { ServiceRangeMesh } from "./presentation/three/ServiceRangeMesh.js";
 import { BoardInput } from "./presentation/three/BoardInput.js";
 import { TopBarHud } from "./presentation/ui/TopBarHud.js";
 import { BuildMenu } from "./presentation/ui/BuildMenu.js";
@@ -37,6 +38,11 @@ const terrainMesh = new TerrainMesh();
 const buildingsMesh = new BuildingsMesh();
 const carriersMesh = new CarriersMesh();
 const ghostPreviewMesh = new GhostPreviewMesh();
+const serviceRangeMesh = new ServiceRangeMesh(
+  grid.width,
+  grid.height,
+  presenter.cellSize,
+);
 const topBarHud = new TopBarHud();
 const buildMenu = new BuildMenu({
   onSelectBuilding: (type) => gameState.selectBuildingType(type),
@@ -56,6 +62,7 @@ function render() {
   buildingsMesh.sync(view.buildings);
   carriersMesh.sync(view.carriers);
   ghostPreviewMesh.sync(view.ghost);
+  serviceRangeMesh.sync(view.serviceRange);
   buildingInspector.sync(view.inspected);
   researchPanel.sync(view.research);
   return view;
@@ -67,6 +74,7 @@ terrainMesh.buildDeposits(initialView.deposits);
 app.add(buildingsMesh.group);
 app.add(carriersMesh.group);
 app.add(ghostPreviewMesh.group);
+app.add(serviceRangeMesh.group);
 
 new BoardInput({
   camera: app.camera,
