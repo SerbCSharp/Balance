@@ -4,6 +4,10 @@ const CARGO_COLORS = {
   grain: 0xf1c40f,
   flour: 0xf8fafc,
   bread: 0xd35400,
+  clay: 0xb5651d,
+  brick: 0xc0392b,
+  ore: 0x4b5563,
+  iron: 0x94a3b8,
 };
 
 const MATS = {
@@ -40,7 +44,7 @@ export class CarriersMesh {
       }
     }
 
-    const time = performance.now() * 0.015;
+    const time = performance.now() * 0.009;
 
     for (const c of carriers) {
       let entry = this.meshes.get(c.id);
@@ -58,7 +62,6 @@ export class CarriersMesh {
       while (diff < -Math.PI) diff += Math.PI * 2;
       entry.root.rotation.y += diff * 0.28;
 
-      // Анимация бега лошадки (перебор ног и лёгкий шаг корпуса)
       const swing = Math.sin(time) * 0.45;
       entry.legs.fl.rotation.x = swing;
       entry.legs.br.rotation.x = swing;
@@ -85,7 +88,6 @@ export class CarriersMesh {
   _createCartWithHorse() {
     const root = new THREE.Group();
 
-    // --- 1. Повозка ---
     const cartZ = -0.24;
     root.add(this._box(0.46, 0.05, 0.64, MATS.wood, 0, 0.19, cartZ));
     root.add(this._box(0.04, 0.16, 0.64, MATS.darkWood, -0.21, 0.29, cartZ));
@@ -93,7 +95,6 @@ export class CarriersMesh {
     root.add(this._box(0.46, 0.16, 0.04, MATS.darkWood, 0, 0.29, cartZ - 0.3));
     root.add(this._box(0.46, 0.14, 0.04, MATS.darkWood, 0, 0.28, cartZ + 0.3));
 
-    // 4 колеса
     const wheelOffsets = [
       [-0.25, 0.15, cartZ - 0.18],
       [0.25, 0.15, cartZ - 0.18],
@@ -107,11 +108,9 @@ export class CarriersMesh {
       root.add(wheel);
     }
 
-    // Оглобли
     root.add(this._box(0.025, 0.025, 0.44, MATS.darkWood, -0.12, 0.26, 0.22));
     root.add(this._box(0.025, 0.025, 0.44, MATS.darkWood, 0.12, 0.26, 0.22));
 
-    // --- 2. Возница на передке повозки ---
     const driver = new THREE.Group();
     driver.position.set(0, 0.26, cartZ + 0.22);
     const torso = new THREE.Mesh(
@@ -132,7 +131,6 @@ export class CarriersMesh {
     driver.add(torso, head, hatBrim);
     root.add(driver);
 
-    // --- 3. Груз (мешки/ящики) ---
     const cargoMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       roughness: 0.6,
@@ -142,11 +140,9 @@ export class CarriersMesh {
     cargoGroup.add(this._box(0.3, 0.16, 0.2, cargoMat, 0, 0.29, cartZ + 0.08));
     root.add(cargoGroup);
 
-    // --- 4. Обтекаемая лошадка из капсул ---
     const horse = new THREE.Group();
     const horseZ = 0.36;
 
-    // Мускулистое туловище (горизонтальная капсула)
     const body = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.095, 0.24, 6, 10),
       MATS.horse,
@@ -156,7 +152,6 @@ export class CarriersMesh {
     body.castShadow = true;
     horse.add(body);
 
-    // Изящная шея
     const neck = new THREE.Mesh(
       new THREE.CylinderGeometry(0.045, 0.075, 0.22, 8),
       MATS.horse,
@@ -166,7 +161,6 @@ export class CarriersMesh {
     neck.castShadow = true;
     horse.add(neck);
 
-    // Сужающаяся морда
     const snout = new THREE.Mesh(
       new THREE.CylinderGeometry(0.03, 0.05, 0.17, 8),
       MATS.horse,
@@ -176,7 +170,6 @@ export class CarriersMesh {
     snout.castShadow = true;
     horse.add(snout);
 
-    // Острые ушки
     const earGeo = new THREE.ConeGeometry(0.018, 0.05, 5);
     const leftEar = new THREE.Mesh(earGeo, MATS.horseDark);
     leftEar.position.set(-0.025, 0.56, horseZ + 0.19);
@@ -184,7 +177,6 @@ export class CarriersMesh {
     rightEar.position.set(0.025, 0.56, horseZ + 0.19);
     horse.add(leftEar, rightEar);
 
-    // Грива и хвост
     const mane = this._box(
       0.025,
       0.18,
@@ -203,7 +195,6 @@ export class CarriersMesh {
     tail.position.set(0, 0.24, horseZ - 0.22);
     horse.add(mane, tail);
 
-    // 4 анимированные ноги (с точкой вращения в плече/бедре)
     const makeLeg = (lx, lz) => {
       const pivot = new THREE.Group();
       pivot.position.set(lx, 0.24, lz);

@@ -66,6 +66,14 @@ export class BuildingModelFactory {
         return this._createMill();
       case "BAKERY":
         return this._createBakery();
+      case "CLAY_PIT":
+        return this._createClayPit();
+      case "BRICKWORKS":
+        return this._createBrickworks();
+      case "IRON_MINE":
+        return this._createIronMine();
+      case "SMITHY":
+        return this._createSmithy();
       default:
         return this._createFallback();
     }
@@ -380,6 +388,104 @@ export class BuildingModelFactory {
       },
     };
   }
+
+  static _createClayPit() {
+    const group = new THREE.Group();
+    const clayMat = new THREE.MeshStandardMaterial({
+      color: 0xb5651d,
+      roughness: 0.9,
+    });
+    group.add(this._box(1.82, 0.08, 1.82, clayMat, 0, 0.04, 0, false));
+    // Деревянный навес и тачка с глиной
+    group.add(this._box(0.75, 0.52, 0.65, MATS.wood, -0.42, 0.3, -0.42));
+    group.add(this._box(0.85, 0.06, 0.75, MATS.roofRed, -0.42, 0.58, -0.42));
+    // Кучи добытой глины
+    group.add(this._box(0.55, 0.32, 0.55, clayMat, 0.38, 0.2, 0.32));
+    group.add(this._box(0.42, 0.24, 0.42, clayMat, 0.42, 0.16, -0.35));
+    return { mesh: group, height: 0.75, animate: null };
+  }
+
+  static _createBrickworks() {
+    const group = new THREE.Group();
+    group.add(this._box(1.6, 0.12, 1.4, MATS.stone, 0, 0.06, 0));
+    // Длинная печь для обжига кирпича
+    group.add(this._box(1.25, 0.68, 0.95, MATS.brick, -0.1, 0.46, -0.1));
+    group.add(
+      this._createPitchedRoof(
+        1.28,
+        0.98,
+        0.4,
+        MATS.roofSlate,
+        0.78,
+        -0.1,
+        -0.1,
+      ),
+    );
+    // Высокая заводская труба
+    const stack = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.2, 1.45, 10),
+      MATS.brick,
+    );
+    stack.position.set(0.55, 0.82, -0.25);
+    stack.castShadow = true;
+    group.add(stack);
+    // Штабеля готового красного кирпича спереди
+    group.add(this._box(0.38, 0.28, 0.28, MATS.brick, -0.35, 0.26, 0.55));
+    group.add(this._box(0.38, 0.24, 0.28, MATS.brick, 0.12, 0.24, 0.55));
+    return { mesh: group, height: 1.6, animate: null };
+  }
+
+  static _createIronMine() {
+    const group = new THREE.Group();
+    const oreMat = new THREE.MeshStandardMaterial({
+      color: 0x4b5563,
+      roughness: 0.75,
+      metalness: 0.3,
+    });
+    // Скальный массив
+    const rock = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.75, 0),
+      oreMat,
+    );
+    rock.position.set(-0.15, 0.55, -0.2);
+    rock.castShadow = true;
+    group.add(rock);
+    // Деревянный портал шахты и копер
+    group.add(this._box(0.58, 0.56, 0.52, MATS.darkWood, 0.25, 0.28, 0.25));
+    group.add(this._box(0.42, 0.38, 0.08, MATS.roofSlate, 0.25, 0.22, 0.52));
+    // Рельсы/вагонетка с рудой
+    group.add(this._box(0.34, 0.24, 0.42, oreMat, -0.45, 0.16, 0.48));
+    return { mesh: group, height: 1.35, animate: null };
+  }
+
+  static _createSmithy() {
+    const group = new THREE.Group();
+    const ironMat = new THREE.MeshStandardMaterial({
+      color: 0x718093,
+      roughness: 0.35,
+      metalness: 0.7,
+    });
+    group.add(this._box(1.55, 0.12, 1.35, MATS.stone, 0, 0.06, 0));
+    group.add(this._box(1.15, 0.68, 0.95, MATS.warmStone, -0.15, 0.46, -0.1));
+    group.add(
+      this._createPitchedRoof(
+        1.18,
+        0.98,
+        0.44,
+        MATS.roofSlate,
+        0.78,
+        -0.15,
+        -0.1,
+      ),
+    );
+    // Каменный горн и труба
+    group.add(this._box(0.46, 1.35, 0.46, MATS.stone, 0.52, 0.72, -0.2));
+    // Наковальня и штабель железных слитков перед кузницей
+    group.add(this._box(0.24, 0.26, 0.18, ironMat, 0.45, 0.25, 0.42));
+    group.add(this._box(0.45, 0.2, 0.28, ironMat, -0.25, 0.22, 0.52));
+    return { mesh: group, height: 1.45, animate: null };
+  }
+
   static _createFallback() {
     const mesh = this._box(1.4, 0.9, 1.4, MATS.stone);
     return { mesh, height: 0.9, animate: null };

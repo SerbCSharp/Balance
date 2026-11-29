@@ -27,7 +27,7 @@ export class Scene {
     this.controls.dampingFactor = 0.07;
     this.controls.maxPolarAngle = Math.PI / 2.2;
     this.controls.minDistance = 8;
-    this.controls.maxDistance = 65;
+    this.controls.maxDistance = 85;
 
     this._setupLights();
     window.addEventListener("resize", this._onResize);
@@ -41,7 +41,7 @@ export class Scene {
     sun.position.set(25, 40, 20);
     sun.castShadow = true;
 
-    const d = 28;
+    const d = 35;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;

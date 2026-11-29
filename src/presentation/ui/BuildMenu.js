@@ -6,12 +6,15 @@ export class BuildMenu {
     this.container = document.createElement("div");
     Object.assign(this.container.style, {
       position: "fixed",
-      bottom: "20px",
+      bottom: "16px",
       left: "50%",
       transform: "translateX(-50%)",
       display: "flex",
-      gap: "10px",
-      padding: "10px 14px",
+      flexWrap: "wrap",
+      justifyContent: "center",
+      maxWidth: "96vw",
+      gap: "8px",
+      padding: "10px 12px",
       borderRadius: "12px",
       background: "rgba(20, 26, 36, 0.9)",
       border: "1px solid rgba(255, 255, 255, 0.15)",
@@ -52,16 +55,16 @@ export class BuildMenu {
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      gap: "4px",
-      padding: "10px 14px",
+      gap: "3px",
+      padding: "8px 10px",
       borderRadius: "8px",
-      minWidth: "125px",
+      minWidth: "105px",
     });
 
     btn.innerHTML = `
-      <span style="font-size:13px; font-weight:700;">${item.name}</span>
+      <span style="font-size:12px; font-weight:700;">${item.name}</span>
       <span style="font-size:12px; color:#fbbf24; font-weight:600;">${item.cost} ₽</span>
-      <span style="font-size:11px; color:#94a3b8; text-align:center;">${item.desc}</span>
+      <span style="font-size:10px; color:#94a3b8; text-align:center;">${item.desc}</span>
     `;
 
     btn.addEventListener("pointerdown", (e) => e.stopPropagation());

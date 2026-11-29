@@ -85,7 +85,15 @@ export class SimulationTick {
 
     const stored = { grain: 0, flour: 0, bread: 0 };
     for (const b of buildings) {
-      for (const res of ["grain", "flour", "bread"]) {
+      for (const res of [
+        "grain",
+        "flour",
+        "bread",
+        "clay",
+        "brick",
+        "ore",
+        "iron",
+      ]) {
         stored[res] += (b.inputBuffer[res] || 0) + (b.outputBuffer[res] || 0);
       }
     }

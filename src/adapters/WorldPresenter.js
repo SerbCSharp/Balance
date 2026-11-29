@@ -17,6 +17,21 @@ const RESOURCE_NAMES = {
   grain: "Зерно",
   flour: "Мука",
   bread: "Хлеб",
+  clay: "Глина",
+  brick: "Кирпич",
+  ore: "Руда",
+  iron: "Железо",
+};
+
+const DEPOSIT_INFO = {
+  CLAY: {
+    name: "Месторождение глины",
+    statusText: "Постройте здесь Глиняный карьер",
+  },
+  IRON: {
+    name: "Залежи железной руды",
+    statusText: "Постройте здесь Железный рудник",
+  },
 };
 
 export class WorldPresenter {
@@ -64,15 +79,33 @@ export class WorldPresenter {
     const hoveredBuilding = hoveredCell
       ? grid.getAt(hoveredCell.x, hoveredCell.y)
       : null;
+    const hoveredDeposit =
+      !hoveredBuilding && hoveredCell
+        ? grid.getDepositAt(hoveredCell.x, hoveredCell.y)
+        : null;
+
+    let inspected = null;
+    if (hoveredBuilding) {
+      inspected = this._presentInspected(hoveredBuilding);
+    } else if (hoveredDeposit && DEPOSIT_INFO[hoveredDeposit]) {
+      inspected = {
+        name: DEPOSIT_INFO[hoveredDeposit].name,
+        type: "DEPOSIT",
+        statusText: DEPOSIT_INFO[hoveredDeposit].statusText,
+        isError: false,
+        workers: null,
+        residents: null,
+        inputs: [],
+        outputs: [],
+      };
+    }
 
     return {
       cityBudget: Math.floor(cityBudget),
       householdMoney: Math.floor(householdMoney),
       stats,
       ghost,
-      inspected: hoveredBuilding
-        ? this._presentInspected(hoveredBuilding)
-        : null,
+      inspected,
       catalog: BUILDING_CATALOG.map((item) => ({
         ...item,
         canAfford: cityBudget >= (item.cost || 0),
@@ -83,6 +116,13 @@ export class WorldPresenter {
         height: grid.height,
         cellSize: this.cellSize,
       },
+      deposits: grid.getAllDeposits().map((d) => {
+        const pos = this.toWorld(d.x, d.y, grid.width, grid.height);
+        return {
+          type: d.type,
+          worldPos: { x: pos.x, y: 0, z: pos.z },
+        };
+      }),
       buildings: grid.getAll().map((b) => {
         const spec = getBuildingSpec(b.type);
         const pos = this.toWorld(b.x, b.y, grid.width, grid.height);

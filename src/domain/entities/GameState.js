@@ -23,7 +23,15 @@ export class GameState {
       salesTaxPerTick: 0,
       upkeepPerTick: 0,
       netBudgetPerTick: 0,
-      stored: { grain: 0, flour: 0, bread: 0 },
+      stored: {
+        grain: 0,
+        flour: 0,
+        bread: 0,
+        clay: 0,
+        brick: 0,
+        ore: 0,
+        iron: 0,
+      },
     };
   }
 

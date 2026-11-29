@@ -10,6 +10,13 @@ export class PlacementRules {
     if (gameState.grid.getAt(x, y) !== null) return false;
     if (gameState.cityBudget < (spec.cost || 0)) return false;
 
+    const deposit = gameState.grid.getDepositAt(x, y);
+    if (spec.requiresDeposit) {
+      if (deposit !== spec.requiresDeposit) return false;
+    } else if (deposit !== null) {
+      return false;
+    }
+
     return true;
   }
 }

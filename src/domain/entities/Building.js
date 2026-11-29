@@ -20,8 +20,24 @@ export class Building {
       this.outputBuffer[spec.produces.resource] = 0;
     }
     if (type === "MARKET") {
-      this.outputBuffer = { grain: 0, flour: 0, bread: 0 };
-      this.reservedInput = { grain: 0, flour: 0, bread: 0 };
+      this.outputBuffer = {
+        grain: 0,
+        flour: 0,
+        bread: 0,
+        clay: 0,
+        brick: 0,
+        ore: 0,
+        iron: 0,
+      };
+      this.reservedInput = {
+        grain: 0,
+        flour: 0,
+        bread: 0,
+        clay: 0,
+        brick: 0,
+        ore: 0,
+        iron: 0,
+      };
     }
 
     this.assignedWorkers = 0;

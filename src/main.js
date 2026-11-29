@@ -14,7 +14,9 @@ import { TopBarHud } from "./presentation/ui/TopBarHud.js";
 import { BuildMenu } from "./presentation/ui/BuildMenu.js";
 import { BuildingInspector } from "./presentation/ui/BuildingInspector.js";
 
-const grid = new WorldGrid(20, 20);
+const grid = new WorldGrid(30, 30);
+grid.generateDeposits();
+
 const gameState = new GameState({ grid });
 gameState.placeBuilding(
   "MARKET",
@@ -51,6 +53,7 @@ function render() {
 
 const initialView = render();
 app.add(terrainMesh.build(initialView.grid));
+terrainMesh.buildDeposits(initialView.deposits);
 app.add(buildingsMesh.group);
 app.add(carriersMesh.group);
 app.add(ghostPreviewMesh.group);

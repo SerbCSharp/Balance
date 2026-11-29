@@ -74,6 +74,9 @@ export class TopBarHud {
       <span>🌾 <b>${stored.grain} т</b></span>
       <span>🥡 <b>${stored.flour} т</b></span>
       <span>🍞 <b>${stored.bread} т</b></span>
+      <span style="color:#64748b;">|</span>
+      <span>🧱 <b>${stored.brick} т</b></span>
+      <span>⚙️ <b>${stored.iron} т</b></span>
     `;
   }
 }
