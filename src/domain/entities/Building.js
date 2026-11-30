@@ -41,6 +41,8 @@ export class Building {
     }
 
     this.tier = 1;
+    this.assignedBasic = 0;
+    this.assignedEducated = 0;
     this.assignedWorkers = 0;
     this.workProgress = 0;
     this.status = "OK";

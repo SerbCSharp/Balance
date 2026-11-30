@@ -26,12 +26,24 @@ export class Carrier {
     this._updateDirection();
   }
 
-  startReturn() {
-    this.cargo = null;
+  startReturn(keepCargo = false) {
+    if (!keepCargo) {
+      this.cargo = null;
+    }
     this.targetBuildingId = null;
-    this.path = [...this.path].reverse();
-    this.pathIndex = 0;
-    this.segmentProgress = 0;
+
+    // Если повозка разворачивается на полпути, корректно инвертируем текущий сегмент
+    if (this.path.length >= 2 && this.pathIndex < this.path.length - 1) {
+      const traveled = this.path.slice(0, this.pathIndex + 2).reverse();
+      this.path = traveled;
+      this.segmentProgress = Math.max(0, 1 - this.segmentProgress);
+      this.pathIndex = 0;
+    } else {
+      this.path = [...this.path].reverse();
+      this.pathIndex = 0;
+      this.segmentProgress = 0;
+    }
+
     this.state = "RETURNING";
     this._updateDirection();
   }

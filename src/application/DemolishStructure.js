@@ -30,8 +30,9 @@ export class DemolishStructure {
         return false;
       }
 
+      // Если снесли здание назначения — разворачиваем повозку, сохраняя груз
       if (c.targetBuildingId === target.id && c.state === "TO_TARGET") {
-        c.startReturn();
+        c.startReturn(true);
       }
       return true;
     });

@@ -34,10 +34,17 @@ export class SimulationTick {
         if (dest && carrier.cargo) {
           dest.deliverResource(carrier.cargo.resource, carrier.cargo.amount);
         }
-        carrier.startReturn();
+        carrier.startReturn(false);
       } else if (event === "ARRIVED_HOME") {
         const home = buildingsById.get(carrier.homeBuildingId);
         if (home) {
+          // Если повозка вернулась с невыгруженным товаром (цель снесли), возвращаем его на склад
+          if (carrier.cargo) {
+            const { resource, amount } = carrier.cargo;
+            home.outputBuffer[resource] = +(
+              (home.outputBuffer[resource] || 0) + amount
+            ).toFixed(2);
+          }
           carrier.resetToHome(home.x, home.y);
         }
       }

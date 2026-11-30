@@ -23,7 +23,6 @@ export class BuildMenu {
       userSelect: "none",
     });
 
-    // Верхний ряд: вкладки категорий / цепочек
     this.tabsBar = document.createElement("div");
     Object.assign(this.tabsBar.style, {
       display: "flex",
@@ -34,7 +33,6 @@ export class BuildMenu {
       border: "1px solid rgba(255, 255, 255, 0.14)",
     });
 
-    // Нижний ряд: здания выбранной категории
     this.itemsBar = document.createElement("div");
     Object.assign(this.itemsBar.style, {
       display: "flex",
@@ -49,12 +47,19 @@ export class BuildMenu {
     this.wrapper.append(this.tabsBar, this.itemsBar);
     document.body.appendChild(this.wrapper);
 
-    window.addEventListener("keydown", (e) => {
-      const idx = Number(e.key) - 1;
-      if (idx >= 0 && idx < BUILDING_CATEGORIES.length) {
-        this._setCategory(BUILDING_CATEGORIES[idx].id);
-      }
-    });
+    window.addEventListener("keydown", this._onKeyDown);
+  }
+
+  _onKeyDown = (e) => {
+    const idx = Number(e.key) - 1;
+    if (idx >= 0 && idx < BUILDING_CATEGORIES.length) {
+      this._setCategory(BUILDING_CATEGORIES[idx].id);
+    }
+  };
+
+  destroy() {
+    window.removeEventListener("keydown", this._onKeyDown);
+    this.wrapper.remove();
   }
 
   _buildTabs() {
@@ -91,7 +96,6 @@ export class BuildMenu {
   sync(catalog) {
     this.lastCatalog = catalog;
 
-    // Обновляем стиль вкладок
     for (const [id, tab] of this.tabButtons.entries()) {
       const isActive = id === this.activeCategory;
       tab.style.background = isActive
@@ -103,7 +107,6 @@ export class BuildMenu {
       tab.style.color = isActive ? "#f8fafc" : "#94a3b8";
     }
 
-    // Показываем только здания активной категории
     const visibleItems = catalog.filter(
       (item) => item.category === this.activeCategory,
     );

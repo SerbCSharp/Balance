@@ -9,11 +9,22 @@ export class BuildingsMesh {
     this.alertMat = new THREE.MeshBasicMaterial({ color: 0xff1744 });
   }
 
+  _disposeEntry(entry) {
+    this.group.remove(entry.root);
+    entry.root.traverse((obj) => {
+      if (!obj.isMesh) return;
+      // Не удаляем общую геометрию восклицательного знака
+      if (obj.geometry && obj.geometry !== this.alertGeo) {
+        obj.geometry.dispose();
+      }
+    });
+  }
+
   sync(buildings) {
     const activeIds = new Set(buildings.map((b) => b.id));
     for (const [id, entry] of this.meshes.entries()) {
       if (!activeIds.has(id)) {
-        this.group.remove(entry.root);
+        this._disposeEntry(entry);
         this.meshes.delete(id);
       }
     }
@@ -21,7 +32,7 @@ export class BuildingsMesh {
     for (const b of buildings) {
       let entry = this.meshes.get(b.id);
       if (entry && entry.tier !== b.tier) {
-        this.group.remove(entry.root);
+        this._disposeEntry(entry);
         entry = null;
       }
       if (!entry) {

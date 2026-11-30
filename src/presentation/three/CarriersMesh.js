@@ -27,6 +27,8 @@ const MATS = {
   hat: new THREE.MeshStandardMaterial({ color: 0xf39c12, roughness: 0.8 }),
 };
 
+const SHARED_MATS = new Set(Object.values(MATS));
+
 export class CarriersMesh {
   constructor() {
     this.group = new THREE.Group();
@@ -35,11 +37,24 @@ export class CarriersMesh {
     this.wheelGeo.rotateZ(Math.PI / 2);
   }
 
+  _disposeEntry(entry) {
+    this.group.remove(entry.root);
+    entry.root.traverse((obj) => {
+      if (!obj.isMesh) return;
+      if (obj.geometry && obj.geometry !== this.wheelGeo) {
+        obj.geometry.dispose();
+      }
+      if (obj.material && !SHARED_MATS.has(obj.material)) {
+        obj.material.dispose();
+      }
+    });
+  }
+
   sync(carriers) {
     const activeIds = new Set(carriers.map((c) => c.id));
     for (const [id, entry] of this.meshes.entries()) {
       if (!activeIds.has(id)) {
-        this.group.remove(entry.root);
+        this._disposeEntry(entry);
         this.meshes.delete(id);
       }
     }

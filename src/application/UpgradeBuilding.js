@@ -5,6 +5,20 @@ export class UpgradeBuilding {
     this.gameState = gameState;
   }
 
+  _getMarketStock() {
+    const stock = {};
+    const markets = this.gameState.grid
+      .getAll()
+      .filter((b) => b.type === "MARKET");
+
+    for (const m of markets) {
+      for (const [res, amt] of Object.entries(m.outputBuffer)) {
+        stock[res] = +((stock[res] || 0) + amt).toFixed(2);
+      }
+    }
+    return stock;
+  }
+
   canUpgrade(building) {
     if (!building || building.tier >= 2)
       return { ok: false, reason: "Макс. уровень" };
@@ -19,11 +33,11 @@ export class UpgradeBuilding {
       return { ok: false, reason: "Не хватает бюджета" };
     }
 
-    const stored = this.gameState.stats.stored || {};
+    const marketStock = this._getMarketStock();
     for (const [res, amt] of Object.entries(cost)) {
       if (res === "money") continue;
-      if ((stored[res] || 0) < amt) {
-        return { ok: false, reason: `Не хватает ресурсов (${res})` };
+      if ((marketStock[res] || 0) < amt) {
+        return { ok: false, reason: `На рынках не хватает: ${res}` };
       }
     }
 
@@ -42,7 +56,7 @@ export class UpgradeBuilding {
       this.gameState.cityBudget - (cost.money || 0)
     ).toFixed(2);
 
-    // Списываем материалы с Рынков/Складов
+    // Списываем материалы строго с Рынков/Складов
     const markets = this.gameState.grid
       .getAll()
       .filter((b) => b.type === "MARKET");
