@@ -60,8 +60,6 @@ export class LaborRules {
         currentBasic -= shift;
         overflowBasic -= shift;
 
-        // Если в городе есть свободные горожане (например, жители того же дома после апгрейда),
-        // они сохраняют свои рабочие места вместо увольнения
         const freeEduPool = Math.max(0, totalEducated - currentEducated);
         const keepAsEdu = Math.min(shift, freeEduPool);
         wp.assignedEducated += keepAsEdu;
@@ -87,15 +85,44 @@ export class LaborRules {
     let freeBasicWorkers = Math.max(0, totalBasic - currentBasic);
     let freeEducatedWorkers = Math.max(0, totalEducated - currentEducated);
 
-    // 3. Добираем новичков только на открытые вакансии (сначала в здания с образованием)
+    // 2.5. Если появились свободные базовые рабочие, заменяем ими горожан на обычных предприятиях,
+    // чтобы освободить образованные кадры для Университета
+    for (let i = sorted.length - 1; i >= 0 && freeBasicWorkers > 0; i--) {
+      const wp = sorted[i];
+      if (wp.getSpec().requiresEducated || wp.assignedEducated <= 0) continue;
+
+      const swap = Math.min(wp.assignedEducated, freeBasicWorkers);
+      wp.assignedEducated -= swap;
+      wp.assignedBasic += swap;
+      freeBasicWorkers -= swap;
+      freeEducatedWorkers += swap;
+    }
+
+    // 3. Нанимаем в здания с обязательным образованием (Университет):
+    // сначала из свободного резерва, при нехватке — переманиваем горожан с обычных предприятий
     for (const wp of sorted) {
       const spec = wp.getSpec();
       if (!spec.requiresEducated) continue;
-      const deficit = spec.workersNeeded - wp.assignedEducated;
+      let deficit = spec.workersNeeded - wp.assignedEducated;
+
       if (deficit > 0 && freeEducatedWorkers > 0) {
         const hire = Math.min(deficit, freeEducatedWorkers);
         wp.assignedEducated += hire;
         freeEducatedWorkers -= hire;
+        deficit -= hire;
+      }
+
+      if (deficit > 0) {
+        for (let i = sorted.length - 1; i >= 0 && deficit > 0; i--) {
+          const donor = sorted[i];
+          if (donor.getSpec().requiresEducated || donor.assignedEducated <= 0) {
+            continue;
+          }
+          const poach = Math.min(deficit, donor.assignedEducated);
+          donor.assignedEducated -= poach;
+          wp.assignedEducated += poach;
+          deficit -= poach;
+        }
       }
     }
 

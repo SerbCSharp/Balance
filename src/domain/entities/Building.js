@@ -65,13 +65,22 @@ export class Building {
     return 1;
   }
 
+  getStorageCapacity() {
+    const spec = this.getSpec();
+    if (this.type === "MARKET") {
+      const base = spec?.storageCapacity || 100;
+      return this.tier >= 2 ? base * 2 : base;
+    }
+    return spec?.outputCapacity || 10;
+  }
+
   getFreeInputSpace(resource) {
     const spec = this.getSpec();
     if (this.type === "MARKET") {
       const used =
         (this.outputBuffer[resource] || 0) +
         (this.reservedInput[resource] || 0);
-      return Math.max(0, spec.storageCapacity - used);
+      return Math.max(0, this.getStorageCapacity() - used);
     }
     if (!spec?.consumes || spec.consumes.resource !== resource) return 0;
     const used =
@@ -115,7 +124,7 @@ export class Building {
     const mult = this.getOutputMultiplier();
     const outRes = spec.produces.resource;
     const producedOut = +(spec.produces.amount * mult).toFixed(2);
-    const outCap = spec.outputCapacity || 10;
+    const outCap = this.getStorageCapacity();
 
     if ((this.outputBuffer[outRes] || 0) + producedOut > outCap) {
       this.status = "STORAGE_FULL";

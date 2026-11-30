@@ -1,3 +1,4 @@
+// src/presentation/three/ServiceRangeMesh.js
 import * as THREE from "three";
 
 export class ServiceRangeMesh {
@@ -28,15 +29,25 @@ export class ServiceRangeMesh {
       depthWrite: false,
     });
 
+    // Базовое кольцо радиусом 1 — размер меняем через scale
     this.ringMesh = new THREE.Mesh(
-      new THREE.RingGeometry(1, 1.04, 48).rotateX(-Math.PI / 2),
+      new THREE.RingGeometry(0.992, 1.008, 64).rotateX(-Math.PI / 2),
       this.ringMat,
     );
     this.ringMesh.position.y = 0.025;
     this.group.add(this.ringMesh);
 
-    this.tilesGroup = new THREE.Group();
-    this.group.add(this.tilesGroup);
+    this.tilePool = [];
+  }
+
+  _getTile(index) {
+    if (index >= this.tilePool.length) {
+      const tile = new THREE.Mesh(this.tileGeo, this.tileMat);
+      tile.position.y = 0.015;
+      this.group.add(tile);
+      this.tilePool.push(tile);
+    }
+    return this.tilePool[index];
   }
 
   sync(serviceRange) {
@@ -51,25 +62,18 @@ export class ServiceRangeMesh {
     if (key === this.lastKey) return;
     this.lastKey = key;
 
-    // Обновляем внешнее кольцо радиуса
-    this.ringMesh.geometry.dispose();
     const r = serviceRange.radiusWorld;
-    this.ringMesh.geometry = new THREE.RingGeometry(
-      r - 0.08,
-      r + 0.08,
-      64,
-    ).rotateX(-Math.PI / 2);
+    this.ringMesh.scale.set(r, 1, r);
     this.ringMesh.position.set(
       serviceRange.worldPos.x,
       0.025,
       serviceRange.worldPos.z,
     );
 
-    // Перестраиваем подсветку всех клеток, попадающих в радиус
-    this.tilesGroup.clear();
     const rad = serviceRange.radiusCells;
     const cx = serviceRange.cellX;
     const cy = serviceRange.cellY;
+    let usedCount = 0;
 
     for (let dx = -rad; dx <= rad; dx++) {
       for (let dy = -rad; dy <= rad; dy++) {
@@ -83,10 +87,15 @@ export class ServiceRangeMesh {
         const wx = (gx - (this.gridWidth - 1) / 2) * this.cellSize;
         const wz = (gy - (this.gridHeight - 1) / 2) * this.cellSize;
 
-        const tile = new THREE.Mesh(this.tileGeo, this.tileMat);
-        tile.position.set(wx, 0.015, wz);
-        this.tilesGroup.add(tile);
+        const tile = this._getTile(usedCount++);
+        tile.position.x = wx;
+        tile.position.z = wz;
+        tile.visible = true;
       }
+    }
+
+    for (let i = usedCount; i < this.tilePool.length; i++) {
+      this.tilePool[i].visible = false;
     }
   }
 }

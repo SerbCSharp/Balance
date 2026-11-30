@@ -49,6 +49,34 @@ const MATS = {
     transparent: true,
     opacity: 0.55,
   }),
+  ironDark: new THREE.MeshStandardMaterial({
+    color: 0x576574,
+    roughness: 0.4,
+    metalness: 0.6,
+  }),
+  ironBright: new THREE.MeshStandardMaterial({
+    color: 0x718093,
+    roughness: 0.35,
+    metalness: 0.7,
+  }),
+  brass: new THREE.MeshStandardMaterial({
+    color: 0xe67e22,
+    roughness: 0.35,
+    metalness: 0.7,
+  }),
+  spireTeal: new THREE.MeshStandardMaterial({
+    color: 0x1abc9c,
+    roughness: 0.4,
+  }),
+  clay: new THREE.MeshStandardMaterial({
+    color: 0xb5651d,
+    roughness: 0.9,
+  }),
+  ore: new THREE.MeshStandardMaterial({
+    color: 0x4b5563,
+    roughness: 0.75,
+    metalness: 0.3,
+  }),
 };
 
 export class BuildingModelFactory {
@@ -275,7 +303,6 @@ export class BuildingModelFactory {
   static _createFarm() {
     const group = new THREE.Group();
     group.add(this._box(1.88, 0.06, 1.88, MATS.soil, 0, 0.03, 0, false));
-
     group.add(this._box(0.65, 0.55, 0.65, MATS.wood, -0.52, 0.33, -0.52));
     const barnRoof = new THREE.Mesh(
       new THREE.ConeGeometry(0.55, 0.38, 4),
@@ -285,7 +312,6 @@ export class BuildingModelFactory {
     barnRoof.rotation.y = Math.PI / 4;
     barnRoof.castShadow = true;
     group.add(barnRoof);
-
     const rows = [
       { x: 0.35, z: -0.45, w: 0.85, d: 0.32 },
       { x: 0.35, z: 0.05, w: 0.85, d: 0.32 },
@@ -294,10 +320,8 @@ export class BuildingModelFactory {
     for (const r of rows) {
       group.add(this._box(r.w, 0.24, r.d, MATS.wheat, r.x, 0.18, r.z));
     }
-
     return { mesh: group, height: 1.0, animate: null };
   }
-
   static _createUpgradedFarm() {
     const group = new THREE.Group();
     group.add(this._box(1.92, 0.06, 1.92, MATS.soil, 0, 0.03, 0, false));
@@ -382,16 +406,6 @@ export class BuildingModelFactory {
   }
   static _createMechanicalMill() {
     const group = new THREE.Group();
-    const ironMat = new THREE.MeshStandardMaterial({
-      color: 0x576574,
-      roughness: 0.4,
-      metalness: 0.6,
-    });
-    const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xe67e22,
-      roughness: 0.35,
-      metalness: 0.7,
-    });
     group.add(this._box(1.55, 0.16, 1.45, MATS.stone, 0, 0.08, 0));
     group.add(this._box(1.25, 1.05, 1.15, MATS.brick, -0.1, 0.68, 0));
     group.add(
@@ -399,22 +413,22 @@ export class BuildingModelFactory {
     );
     const boiler = new THREE.Mesh(
       new THREE.CylinderGeometry(0.24, 0.24, 0.7, 10),
-      brassMat,
+      MATS.brass,
     );
     boiler.rotation.x = Math.PI / 2;
     boiler.position.set(0.62, 0.42, 0.1);
     boiler.castShadow = true;
     group.add(boiler);
-    group.add(this._box(0.2, 1.45, 0.2, ironMat, 0.62, 0.88, -0.25));
+    group.add(this._box(0.2, 1.45, 0.2, MATS.ironDark, 0.62, 0.88, -0.25));
     const wheel = new THREE.Group();
     wheel.position.set(-0.1, 0.75, 0.62);
     const rim = new THREE.Mesh(
       new THREE.TorusGeometry(0.42, 0.05, 8, 16),
-      ironMat,
+      MATS.ironDark,
     );
     wheel.add(rim);
     for (let i = 0; i < 4; i++) {
-      const spoke = this._box(0.06, 0.82, 0.05, brassMat, 0, 0, 0);
+      const spoke = this._box(0.06, 0.82, 0.05, MATS.brass, 0, 0, 0);
       spoke.rotation.z = (i * Math.PI) / 4;
       wheel.add(spoke);
     }
@@ -580,13 +594,9 @@ export class BuildingModelFactory {
     group.add(this._box(1.35, 0.12, 0.24, MATS.warmStone, 0, 0.92, 0.54));
     group.add(this._box(0.46, 0.45, 0.46, MATS.warmStone, 0, 1.45, 0.1));
     group.add(this._box(0.28, 0.28, 0.04, MATS.windowWarm, 0, 1.46, 0.34));
-    const spireMat = new THREE.MeshStandardMaterial({
-      color: 0x1abc9c,
-      roughness: 0.4,
-    });
     const spire = new THREE.Mesh(
       new THREE.ConeGeometry(0.36, 0.48, 4),
-      spireMat,
+      MATS.spireTeal,
     );
     spire.position.set(0, 1.91, 0.1);
     spire.rotation.y = Math.PI / 4;
@@ -596,15 +606,11 @@ export class BuildingModelFactory {
   }
   static _createClayPit() {
     const group = new THREE.Group();
-    const clayMat = new THREE.MeshStandardMaterial({
-      color: 0xb5651d,
-      roughness: 0.9,
-    });
-    group.add(this._box(1.82, 0.08, 1.82, clayMat, 0, 0.04, 0, false));
+    group.add(this._box(1.82, 0.08, 1.82, MATS.clay, 0, 0.04, 0, false));
     group.add(this._box(0.75, 0.52, 0.65, MATS.wood, -0.42, 0.3, -0.42));
     group.add(this._box(0.85, 0.06, 0.75, MATS.roofRed, -0.42, 0.58, -0.42));
-    group.add(this._box(0.55, 0.32, 0.55, clayMat, 0.38, 0.2, 0.32));
-    group.add(this._box(0.42, 0.24, 0.42, clayMat, 0.42, 0.16, -0.35));
+    group.add(this._box(0.55, 0.32, 0.55, MATS.clay, 0.38, 0.2, 0.32));
+    group.add(this._box(0.42, 0.24, 0.42, MATS.clay, 0.42, 0.16, -0.35));
     return { mesh: group, height: 0.75, animate: null };
   }
   static _createBrickworks() {
@@ -635,30 +641,20 @@ export class BuildingModelFactory {
   }
   static _createIronMine() {
     const group = new THREE.Group();
-    const oreMat = new THREE.MeshStandardMaterial({
-      color: 0x4b5563,
-      roughness: 0.75,
-      metalness: 0.3,
-    });
     const rock = new THREE.Mesh(
       new THREE.DodecahedronGeometry(0.75, 0),
-      oreMat,
+      MATS.ore,
     );
     rock.position.set(-0.15, 0.55, -0.2);
     rock.castShadow = true;
     group.add(rock);
     group.add(this._box(0.58, 0.56, 0.52, MATS.darkWood, 0.25, 0.28, 0.25));
     group.add(this._box(0.42, 0.38, 0.08, MATS.roofSlate, 0.25, 0.22, 0.52));
-    group.add(this._box(0.34, 0.24, 0.42, oreMat, -0.45, 0.16, 0.48));
+    group.add(this._box(0.34, 0.24, 0.42, MATS.ore, -0.45, 0.16, 0.48));
     return { mesh: group, height: 1.35, animate: null };
   }
   static _createSmithy() {
     const group = new THREE.Group();
-    const ironMat = new THREE.MeshStandardMaterial({
-      color: 0x718093,
-      roughness: 0.35,
-      metalness: 0.7,
-    });
     group.add(this._box(1.55, 0.12, 1.35, MATS.stone, 0, 0.06, 0));
     group.add(this._box(1.15, 0.68, 0.95, MATS.warmStone, -0.15, 0.46, -0.1));
     group.add(
@@ -673,8 +669,8 @@ export class BuildingModelFactory {
       ),
     );
     group.add(this._box(0.46, 1.35, 0.46, MATS.stone, 0.52, 0.72, -0.2));
-    group.add(this._box(0.24, 0.26, 0.18, ironMat, 0.45, 0.25, 0.42));
-    group.add(this._box(0.45, 0.2, 0.28, ironMat, -0.25, 0.22, 0.52));
+    group.add(this._box(0.24, 0.26, 0.18, MATS.ironBright, 0.45, 0.25, 0.42));
+    group.add(this._box(0.45, 0.2, 0.28, MATS.ironBright, -0.25, 0.22, 0.52));
     return { mesh: group, height: 1.45, animate: null };
   }
   static _createFallback() {

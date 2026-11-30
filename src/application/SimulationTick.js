@@ -13,42 +13,66 @@ export class SimulationTick {
   }
 
   update(dt) {
-    this._updateCarriers(dt);
+    const carrierChanged = this._updateCarriers(dt);
 
+    let economyStepped = false;
     this.accumulator += dt;
     while (this.accumulator >= TICK_DURATION) {
       this.accumulator -= TICK_DURATION;
       this._stepEconomyTick();
+      economyStepped = true;
     }
+
+    return economyStepped || carrierChanged;
   }
 
   _updateCarriers(dt) {
+    let inventoryChanged = false;
     const buildingsById = new Map(
       this.gameState.grid.getAll().map((b) => [b.id, b]),
     );
 
+    const survivingCarriers = [];
+
     for (const carrier of this.gameState.carriers) {
       const event = carrier.step(dt);
+
       if (event === "ARRIVED_TARGET") {
         const dest = buildingsById.get(carrier.targetBuildingId);
         if (dest && carrier.cargo) {
           dest.deliverResource(carrier.cargo.resource, carrier.cargo.amount);
+          inventoryChanged = true;
         }
+
+        // Если родное здание повозки уже снесли — удаляем повозку сразу после выгрузки
+        if (carrier.orphaned || !buildingsById.has(carrier.homeBuildingId)) {
+          continue;
+        }
+
         carrier.startReturn(false);
+        survivingCarriers.push(carrier);
       } else if (event === "ARRIVED_HOME") {
         const home = buildingsById.get(carrier.homeBuildingId);
-        if (home) {
-          // Если повозка вернулась с невыгруженным товаром (цель снесли), возвращаем его на склад
-          if (carrier.cargo) {
-            const { resource, amount } = carrier.cargo;
-            home.outputBuffer[resource] = +(
-              (home.outputBuffer[resource] || 0) + amount
-            ).toFixed(2);
-          }
-          carrier.resetToHome(home.x, home.y);
+        if (!home) {
+          continue;
         }
+
+        if (carrier.cargo) {
+          const { resource, amount } = carrier.cargo;
+          home.outputBuffer[resource] = +(
+            (home.outputBuffer[resource] || 0) + amount
+          ).toFixed(2);
+          inventoryChanged = true;
+        }
+        carrier.resetToHome(home.x, home.y);
+        survivingCarriers.push(carrier);
+      } else {
+        survivingCarriers.push(carrier);
       }
     }
+
+    this.gameState.carriers = survivingCarriers;
+    return inventoryChanged;
   }
 
   _stepEconomyTick() {

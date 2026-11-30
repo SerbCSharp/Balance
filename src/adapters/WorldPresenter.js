@@ -231,7 +231,7 @@ export class WorldPresenter {
       .map(([res, amt]) => ({
         name: RESOURCE_NAMES[res] || res,
         amount: amt.toFixed(2),
-        capacity: spec.storageCapacity || spec.outputCapacity || 10,
+        capacity: b.getStorageCapacity(),
       }));
 
     const upgradeTech = getUpgradeTechForBuilding(b.type);

@@ -33,6 +33,11 @@ const upgradeBuilding = new UpgradeBuilding(gameState);
 const simulationTick = new SimulationTick(gameState);
 const presenter = new WorldPresenter(2);
 
+let needsFullRender = true;
+const markDirty = () => {
+  needsFullRender = true;
+};
+
 const app = new Scene();
 const terrainMesh = new TerrainMesh();
 const buildingsMesh = new BuildingsMesh();
@@ -45,17 +50,44 @@ const serviceRangeMesh = new ServiceRangeMesh(
 );
 const topBarHud = new TopBarHud();
 const buildMenu = new BuildMenu({
-  onSelectBuilding: (type) => gameState.selectBuildingType(type),
+  onSelectBuilding: (type) => {
+    gameState.selectBuildingType(type);
+    markDirty();
+  },
 });
 const researchPanel = new ResearchPanel({
-  onStartResearch: (techId) => gameState.startResearch(techId),
+  onStartResearch: (techId) => {
+    gameState.startResearch(techId);
+    markDirty();
+  },
 });
 const buildingInspector = new BuildingInspector({
-  onUpgradeBuilding: (buildingId) => upgradeBuilding.execute(buildingId),
-  onClose: () => gameState.selectBuilding(null),
+  onUpgradeBuilding: (buildingId) => {
+    upgradeBuilding.execute(buildingId);
+    markDirty();
+  },
+  onClose: () => {
+    gameState.selectBuilding(null);
+    markDirty();
+  },
 });
 
-function render() {
+function renderCarriersOnly() {
+  const activeCarriers = gameState.carriers
+    .filter((c) => c.state !== "IDLE")
+    .map((c) => {
+      const pos = presenter.toWorld(c.x, c.y, grid.width, grid.height);
+      return {
+        id: c.id,
+        resource: c.cargo?.resource || null,
+        rotationY: Math.atan2(c.dirX, c.dirZ),
+        worldPos: { x: pos.x, y: 0, z: pos.z },
+      };
+    });
+  carriersMesh.sync(activeCarriers);
+}
+
+function renderFull() {
   const view = presenter.present(gameState, upgradeBuilding);
   topBarHud.sync(view);
   buildMenu.sync(view.catalog);
@@ -65,10 +97,11 @@ function render() {
   serviceRangeMesh.sync(view.serviceRange);
   buildingInspector.sync(view.inspected);
   researchPanel.sync(view.research);
+  needsFullRender = false;
   return view;
 }
 
-const initialView = render();
+const initialView = renderFull();
 app.add(terrainMesh.build(initialView.grid));
 terrainMesh.buildDeposits(initialView.deposits);
 app.add(buildingsMesh.group);
@@ -83,7 +116,10 @@ new BoardInput({
   gridWidth: initialView.grid.width,
   gridHeight: initialView.grid.height,
   cellSize: initialView.grid.cellSize,
-  onHoverCell: (cell) => gameState.setHoveredCell(cell),
+  onHoverCell: (cell) => {
+    gameState.setHoveredCell(cell);
+    markDirty();
+  },
   onClickCell: (x, y) => {
     if (gameState.selectedBuildingType) {
       buildStructure.execute(x, y);
@@ -91,6 +127,7 @@ new BoardInput({
       const clicked = gameState.grid.getAt(x, y);
       gameState.selectBuilding(clicked ? clicked.id : null);
     }
+    markDirty();
   },
   onRightClickCell: (x, y) => {
     if (gameState.selectedBuildingType) {
@@ -100,15 +137,22 @@ new BoardInput({
     } else {
       demolishStructure.execute(x, y);
     }
+    markDirty();
   },
   onCancelBuild: () => {
     gameState.selectBuildingType(null);
     gameState.selectBuilding(null);
+    markDirty();
   },
 });
 
 app.runAnimation((dt) => {
-  simulationTick.update(dt);
+  const stateChanged = simulationTick.update(dt);
   buildingsMesh.update(dt);
-  render();
+
+  if (stateChanged || needsFullRender) {
+    renderFull();
+  } else {
+    renderCarriersOnly();
+  }
 });
