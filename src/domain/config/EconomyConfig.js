@@ -3,9 +3,9 @@ export const ECONOMY_CONFIG = {
   STARTING_HOUSEHOLD_MONEY: 300,
   SALES_TAX_RATE: 0.21,
   INCOME_TAX_RATE: 0.13,
-  WAGE_PER_WORKER_PER_TICK: 10.0,
-  SCIENTIST_WAGE_PER_TICK: 15.0, // Расход бюджета на 1 учёного в Университете при исследовании
-  BREAD_PRICE_PER_TON: 58.0,
+  WAGE_PER_WORKER_PER_TICK: 6.0,
+  SCIENTIST_WAGE_PER_TICK: 12.0, // Расход бюджета на 1 учёного в Университете при исследовании
+  BREAD_PRICE_PER_TON: 90.0,
   BRICK_PRICE_PER_TON: 45.0,
   HOUSE_UPGRADE_BRICKS: 4.0,
   HOUSE_RENT_TIER_1: 1.5,
