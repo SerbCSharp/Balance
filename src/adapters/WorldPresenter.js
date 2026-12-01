@@ -7,6 +7,8 @@ import { RESOURCE_NAMES } from "../domain/config/ResourceNames.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
 
+const SERVICE_BUILDING_TYPES = new Set(["BAKERY", "MARKET"]);
+
 const STATUS_LABELS = {
   OK: { text: "Работает стабильно", isError: false },
   NO_WORKERS: { text: "Нет рабочих (постройте дома)", isError: true },
@@ -14,10 +16,7 @@ const STATUS_LABELS = {
     text: "Нужны горожане из каменных домов (Ур. 2)",
     isError: true,
   },
-  NO_BUDGET: {
-    text: "Не хватает бюджета на науку",
-    isError: true,
-  },
+  NO_BUDGET: { text: "Не хватает бюджета на науку", isError: true },
   IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
   NO_INPUT: { text: "Не хватает сырья", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
@@ -74,26 +73,6 @@ export class WorldPresenter {
       householdMoney,
     } = gameState;
 
-    let ghost = null;
-    if (selectedBuildingType && hoveredCell) {
-      const pos = this.toWorld(
-        hoveredCell.x,
-        hoveredCell.y,
-        grid.width,
-        grid.height,
-      );
-      ghost = {
-        type: selectedBuildingType,
-        canBuild: PlacementRules.canBuild(
-          gameState,
-          selectedBuildingType,
-          hoveredCell.x,
-          hoveredCell.y,
-        ),
-        worldPos: { x: pos.x, y: 0, z: pos.z },
-      };
-    }
-
     const allBuildings = grid.getAll();
     const selectedBuilding = selectedBuildingId
       ? allBuildings.find((b) => b.id === selectedBuildingId)
@@ -103,82 +82,26 @@ export class WorldPresenter {
       : null;
     const targetBuilding = selectedBuilding || hoveredBuilding;
 
-    const hoveredDeposit =
-      !targetBuilding && hoveredCell
-        ? grid.getDepositAt(hoveredCell.x, hoveredCell.y)
-        : null;
-
-    let inspected = null;
-    if (targetBuilding) {
-      inspected = this._presentInspected(
-        targetBuilding,
-        Boolean(selectedBuilding),
-        upgradeBuilding,
-      );
-    } else if (hoveredDeposit && DEPOSIT_INFO[hoveredDeposit]) {
-      inspected = {
-        name: DEPOSIT_INFO[hoveredDeposit].name,
-        type: "DEPOSIT",
-        statusText: DEPOSIT_INFO[hoveredDeposit].statusText,
-        isError: false,
-        isPinned: false,
-        workers: null,
-        residents: null,
-        inputs: [],
-        outputs: [],
-        upgrade: null,
-      };
-    }
-
-    let serviceRange = null;
-    if (
-      (selectedBuildingType === "BAKERY" ||
-        selectedBuildingType === "MARKET") &&
-      hoveredCell
-    ) {
-      const spec = getBuildingSpec(selectedBuildingType);
-      const pos = this.toWorld(
-        hoveredCell.x,
-        hoveredCell.y,
-        grid.width,
-        grid.height,
-      );
-      serviceRange = {
-        cellX: hoveredCell.x,
-        cellY: hoveredCell.y,
-        radiusCells: spec.serviceRadius || 6,
-        radiusWorld: (spec.serviceRadius || 6) * this.cellSize,
-        worldPos: { x: pos.x, z: pos.z },
-      };
-    } else if (
-      targetBuilding &&
-      (targetBuilding.type === "BAKERY" || targetBuilding.type === "MARKET")
-    ) {
-      const spec = getBuildingSpec(targetBuilding.type);
-      const pos = this.toWorld(
-        targetBuilding.x,
-        targetBuilding.y,
-        grid.width,
-        grid.height,
-      );
-      serviceRange = {
-        cellX: targetBuilding.x,
-        cellY: targetBuilding.y,
-        radiusCells: spec.serviceRadius || 6,
-        radiusWorld: (spec.serviceRadius || 6) * this.cellSize,
-        worldPos: { x: pos.x, z: pos.z },
-      };
-    }
-
     const hasUniversity = allBuildings.some((b) => b.type === "UNIVERSITY");
 
     return {
       cityBudget: Math.floor(cityBudget),
       householdMoney: Math.floor(householdMoney),
       stats,
-      ghost,
-      serviceRange,
-      inspected,
+      ghost: this._presentGhost(gameState),
+      serviceRange: this._presentServiceRange(
+        grid,
+        selectedBuildingType,
+        hoveredCell,
+        targetBuilding,
+      ),
+      inspected: this._presentInspectionTarget(
+        grid,
+        targetBuilding,
+        Boolean(selectedBuilding),
+        hoveredCell,
+        upgradeBuilding,
+      ),
       research: hasUniversity ? ResearchRules.presentTechList(gameState) : null,
       catalog: BUILDING_CATALOG.map((item) => ({
         ...item,
@@ -213,7 +136,93 @@ export class WorldPresenter {
     };
   }
 
-  _presentInspected(b, isPinned, upgradeBuilding) {
+  _presentGhost(gameState) {
+    const { grid, selectedBuildingType, hoveredCell } = gameState;
+    if (!selectedBuildingType || !hoveredCell) return null;
+
+    const pos = this.toWorld(
+      hoveredCell.x,
+      hoveredCell.y,
+      grid.width,
+      grid.height,
+    );
+    return {
+      type: selectedBuildingType,
+      canBuild: PlacementRules.canBuild(
+        gameState,
+        selectedBuildingType,
+        hoveredCell.x,
+        hoveredCell.y,
+      ),
+      worldPos: { x: pos.x, y: 0, z: pos.z },
+    };
+  }
+
+  _presentServiceRange(grid, selectedBuildingType, hoveredCell, targetBuilding) {
+    let source = null;
+
+    if (SERVICE_BUILDING_TYPES.has(selectedBuildingType) && hoveredCell) {
+      source = {
+        type: selectedBuildingType,
+        x: hoveredCell.x,
+        y: hoveredCell.y,
+      };
+    } else if (targetBuilding && SERVICE_BUILDING_TYPES.has(targetBuilding.type)) {
+      source = targetBuilding;
+    }
+
+    if (!source) return null;
+
+    const spec = getBuildingSpec(source.type);
+    const radiusCells = spec?.serviceRadius || 6;
+    const pos = this.toWorld(source.x, source.y, grid.width, grid.height);
+
+    return {
+      cellX: source.x,
+      cellY: source.y,
+      radiusCells,
+      radiusWorld: radiusCells * this.cellSize,
+      worldPos: { x: pos.x, z: pos.z },
+    };
+  }
+
+  _presentInspectionTarget(
+    grid,
+    targetBuilding,
+    isPinned,
+    hoveredCell,
+    upgradeBuilding,
+  ) {
+    if (targetBuilding) {
+      return this._presentBuildingDetails(
+        targetBuilding,
+        isPinned,
+        upgradeBuilding,
+      );
+    }
+
+    const depositType = hoveredCell
+      ? grid.getDepositAt(hoveredCell.x, hoveredCell.y)
+      : null;
+    const depositInfo = depositType ? DEPOSIT_INFO[depositType] : null;
+
+    if (!depositInfo) return null;
+
+    return {
+      name: depositInfo.name,
+      type: "DEPOSIT",
+      statusText: depositInfo.statusText,
+      isError: false,
+      isPinned: false,
+      workers: null,
+      residents: null,
+      inputs: [],
+      outputs: [],
+      upgrade: null,
+    };
+  }
+
+  _presentBuildingDetails(b, isPinned, upgradeBuilding) {
     const spec = getBuildingSpec(b.type);
     const statusInfo = STATUS_LABELS[b.status] || {
       text: b.status,

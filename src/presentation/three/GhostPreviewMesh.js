@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { BuildingModelFactory } from "./BuildingModelFactory.js";
 
+const MAX_CELL_FOOTPRINT = 1.94;
+
 export class GhostPreviewMesh {
   constructor() {
     this.group = new THREE.Group();
@@ -35,9 +37,10 @@ export class GhostPreviewMesh {
       const size = new THREE.Vector3();
       box.getSize(size);
 
-      const w = Math.max(0.2, size.x);
+      const w = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.x));
       const h = Math.max(0.08, size.y);
-      const d = Math.max(0.2, size.z);
+      const d = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.z));
+
       this.geometryCache.set(type, {
         geometry: new THREE.BoxGeometry(w, h, d),
         height: h,

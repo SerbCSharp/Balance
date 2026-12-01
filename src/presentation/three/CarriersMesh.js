@@ -28,20 +28,34 @@ const MATS = {
 };
 
 const SHARED_MATS = new Set(Object.values(MATS));
+const GEO_CACHE = new Map();
+
+function getCachedGeometry(key, factory) {
+  let geo = GEO_CACHE.get(key);
+  if (!geo) {
+    geo = factory();
+    geo.userData.sharedGeometry = true;
+    GEO_CACHE.set(key, geo);
+  }
+  return geo;
+}
 
 export class CarriersMesh {
   constructor() {
     this.group = new THREE.Group();
     this.meshes = new Map();
-    this.wheelGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.05, 14);
-    this.wheelGeo.rotateZ(Math.PI / 2);
+    this.wheelGeo = getCachedGeometry("carrier_wheel", () => {
+      const geo = new THREE.CylinderGeometry(0.15, 0.15, 0.05, 14);
+      geo.rotateZ(Math.PI / 2);
+      return geo;
+    });
   }
 
   _disposeEntry(entry) {
     this.group.remove(entry.root);
     entry.root.traverse((obj) => {
       if (!obj.isMesh) return;
-      if (obj.geometry && obj.geometry !== this.wheelGeo) {
+      if (obj.geometry && !obj.geometry.userData?.sharedGeometry) {
         obj.geometry.dispose();
       }
       if (obj.material && !SHARED_MATS.has(obj.material)) {
@@ -93,8 +107,21 @@ export class CarriersMesh {
     }
   }
 
+  _boxGeo(w, h, d) {
+    const key = `box_${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}`;
+    return getCachedGeometry(key, () => new THREE.BoxGeometry(w, h, d));
+  }
+
+  _cylGeo(rt, rb, h, seg) {
+    const key = `cyl_${rt.toFixed(3)}_${rb.toFixed(3)}_${h.toFixed(3)}_${seg}`;
+    return getCachedGeometry(
+      key,
+      () => new THREE.CylinderGeometry(rt, rb, h, seg),
+    );
+  }
+
   _box(w, h, d, mat, x, y, z) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const mesh = new THREE.Mesh(this._boxGeo(w, h, d), mat);
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
     return mesh;
@@ -128,20 +155,17 @@ export class CarriersMesh {
 
     const driver = new THREE.Group();
     driver.position.set(0, 0.26, cartZ + 0.22);
-    const torso = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.08, 0.16, 8),
-      MATS.shirt,
-    );
+    const torso = new THREE.Mesh(this._cylGeo(0.06, 0.08, 0.16, 8), MATS.shirt);
     torso.position.y = 0.08;
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.055, 8, 8),
+      getCachedGeometry(
+        "driver_head",
+        () => new THREE.SphereGeometry(0.055, 8, 8),
+      ),
       MATS.skin,
     );
     head.position.y = 0.2;
-    const hatBrim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.1, 0.1, 0.015, 10),
-      MATS.hat,
-    );
+    const hatBrim = new THREE.Mesh(this._cylGeo(0.1, 0.1, 0.015, 10), MATS.hat);
     hatBrim.position.y = 0.24;
     driver.add(torso, head, hatBrim);
     root.add(driver);
@@ -159,7 +183,10 @@ export class CarriersMesh {
     const horseZ = 0.36;
 
     const body = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.095, 0.24, 6, 10),
+      getCachedGeometry(
+        "horse_body",
+        () => new THREE.CapsuleGeometry(0.095, 0.24, 6, 10),
+      ),
       MATS.horse,
     );
     body.rotation.x = Math.PI / 2;
@@ -168,7 +195,7 @@ export class CarriersMesh {
     horse.add(body);
 
     const neck = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.075, 0.22, 8),
+      this._cylGeo(0.045, 0.075, 0.22, 8),
       MATS.horse,
     );
     neck.position.set(0, 0.43, horseZ + 0.16);
@@ -176,16 +203,16 @@ export class CarriersMesh {
     neck.castShadow = true;
     horse.add(neck);
 
-    const snout = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.03, 0.05, 0.17, 8),
-      MATS.horse,
-    );
+    const snout = new THREE.Mesh(this._cylGeo(0.03, 0.05, 0.17, 8), MATS.horse);
     snout.rotation.x = Math.PI / 2 + 0.25;
     snout.position.set(0, 0.49, horseZ + 0.25);
     snout.castShadow = true;
     horse.add(snout);
 
-    const earGeo = new THREE.ConeGeometry(0.018, 0.05, 5);
+    const earGeo = getCachedGeometry(
+      "horse_ear",
+      () => new THREE.ConeGeometry(0.018, 0.05, 5),
+    );
     const leftEar = new THREE.Mesh(earGeo, MATS.horseDark);
     leftEar.position.set(-0.025, 0.56, horseZ + 0.19);
     const rightEar = new THREE.Mesh(earGeo, MATS.horseDark);
@@ -203,20 +230,21 @@ export class CarriersMesh {
     );
     mane.rotation.x = 0.42;
     const tail = new THREE.Mesh(
-      new THREE.ConeGeometry(0.03, 0.22, 6),
+      getCachedGeometry(
+        "horse_tail",
+        () => new THREE.ConeGeometry(0.03, 0.22, 6),
+      ),
       MATS.horseDark,
     );
     tail.rotation.x = -0.35;
     tail.position.set(0, 0.24, horseZ - 0.22);
     horse.add(mane, tail);
 
+    const legGeo = this._cylGeo(0.022, 0.016, 0.24, 6);
     const makeLeg = (lx, lz) => {
       const pivot = new THREE.Group();
       pivot.position.set(lx, 0.24, lz);
-      const legMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.022, 0.016, 0.24, 6),
-        MATS.horse,
-      );
+      const legMesh = new THREE.Mesh(legGeo, MATS.horse);
       legMesh.position.y = -0.12;
       legMesh.castShadow = true;
       pivot.add(legMesh);
