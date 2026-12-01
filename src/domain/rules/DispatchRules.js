@@ -23,10 +23,12 @@ export class DispatchRules {
 
     if (entries.length === 0) return null;
 
+    const network = RoadPathfinder.buildRoadNetwork(grid, homeBuilding);
+    if (!network) return null;
+
     // 1. Прямые производственные потребители (Ферма -> Мельница, Рынок -> Кузница и т.д.)
     const directPlan = this._findPlan(
-      grid,
-      homeBuilding,
+      network,
       entries,
       allBuildings.filter(
         (b) => b.id !== homeBuilding.id && b.type !== "MARKET",
@@ -38,8 +40,7 @@ export class DispatchRules {
     // 2. Излишки с предприятий на ближайший Рынок/Склад
     if (homeBuilding.type !== "MARKET") {
       return this._findPlan(
-        grid,
-        homeBuilding,
+        network,
         entries,
         allBuildings.filter((b) => b.type === "MARKET"),
         maxBatch,
@@ -48,7 +49,7 @@ export class DispatchRules {
 
     // 3. Балансировка товаров между Рынками при дефиците на одном из них
     return this._findMarketRebalancePlan(
-      grid,
+      network,
       homeBuilding,
       allBuildings.filter(
         (b) => b.type === "MARKET" && b.id !== homeBuilding.id,
@@ -57,30 +58,41 @@ export class DispatchRules {
     );
   }
 
-  static _findPlan(grid, origin, entries, targets, maxBatch) {
+  static _findPlan(network, entries, targets, maxBatch) {
     for (const [resource, sendable] of entries) {
       const validTargets = targets.filter(
         (b) => b.getFreeInputSpace(resource) >= MIN_BATCH,
       );
 
-      let best = null;
+      let bestTarget = null;
+      let bestDist = Infinity;
+
       for (const target of validTargets) {
-        const path = RoadPathfinder.findPath(grid, origin, target);
-        if (path && (!best || path.length < best.path.length)) {
-          best = { target, path };
+        const dist = network.getDistanceTo(target);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestTarget = target;
         }
       }
 
-      if (best) {
-        const freeSpace = best.target.getFreeInputSpace(resource);
+      if (bestTarget) {
+        const path = network.getPathTo(bestTarget);
+        if (!path) continue;
+
+        const freeSpace = bestTarget.getFreeInputSpace(resource);
         const amount = +Math.min(sendable, freeSpace, maxBatch).toFixed(2);
-        return { target: best.target, resource, amount, path: best.path };
+        return { target: bestTarget, resource, amount, path };
       }
     }
     return null;
   }
 
-  static _findMarketRebalancePlan(grid, originMarket, otherMarkets, maxBatch) {
+  static _findMarketRebalancePlan(
+    network,
+    originMarket,
+    otherMarkets,
+    maxBatch,
+  ) {
     if (otherMarkets.length === 0) return null;
 
     for (const [resource, sourceAmount] of Object.entries(
@@ -108,27 +120,29 @@ export class DispatchRules {
         );
         if (amount < MIN_BATCH) continue;
 
-        const path = RoadPathfinder.findPath(grid, originMarket, target);
-        if (!path) continue;
+        const dist = network.getDistanceTo(target);
+        if (dist === Infinity) continue;
 
         // Приоритет отдаём рынку с наименьшим текущим запасом ресурса, затем — ближайшему
         const isBetter =
           !best ||
           targetEffective < best.targetEffective ||
-          (targetEffective === best.targetEffective &&
-            path.length < best.path.length);
+          (targetEffective === best.targetEffective && dist < best.dist);
 
         if (isBetter) {
-          best = { target, amount, path, targetEffective };
+          best = { target, amount, dist, targetEffective };
         }
       }
 
       if (best) {
+        const path = network.getPathTo(best.target);
+        if (!path) continue;
+
         return {
           target: best.target,
           resource,
           amount: best.amount,
-          path: best.path,
+          path,
         };
       }
     }
