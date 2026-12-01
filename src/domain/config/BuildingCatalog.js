@@ -24,7 +24,7 @@ export const BUILDING_CATALOG = [
     carrierCount: 3,
     serviceRadius: 6,
     color: 0x9b59b6,
-    desc: "Склад (по 100 т/товар) и раздача хлеба",
+    desc: "Склад (по 100 т/товар) и продажа хлеба",
   },
   {
     type: "HOUSE",
@@ -60,7 +60,7 @@ export const BUILDING_CATALOG = [
     outputCapacity: 24,
     carrierCount: 2,
     color: 0xf1c40f,
-    desc: "3 раб. → 1.3 т зерна / 2 тика",
+    desc: "3 раб. → 1.3 т зерна / 2 тика (на рынок)",
   },
   {
     type: "MILL",
@@ -76,7 +76,7 @@ export const BUILDING_CATALOG = [
     outputCapacity: 24,
     carrierCount: 2,
     color: 0xe67e22,
-    desc: "1 раб. + 2.6 т зерна → 2.0 т муки",
+    desc: "1 раб. + 2.6 т зерна → 2.0 т муки (на рынок)",
   },
   {
     type: "BAKERY",
@@ -90,10 +90,9 @@ export const BUILDING_CATALOG = [
     produces: { resource: "bread", amount: 1.35 },
     inputCapacity: 12,
     outputCapacity: 24,
-    serviceRadius: 6,
     carrierCount: 2,
     color: 0xd35400,
-    desc: "2 раб. + 1.0 т муки → 1.35 т хлеба",
+    desc: "2 раб. + 1.0 т муки → 1.35 т хлеба (на рынок)",
   },
   {
     type: "CLAY_PIT",
@@ -162,4 +161,3 @@ export const BUILDING_CATALOG = [
 export function getBuildingSpec(type) {
   return BUILDING_CATALOG.find((b) => b.type === type) || null;
 }
-

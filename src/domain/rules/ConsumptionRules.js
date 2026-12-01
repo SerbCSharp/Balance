@@ -5,9 +5,6 @@ const round2 = (val) => +val.toFixed(2);
 export class ConsumptionRules {
   static processHouses(gameState, buildings) {
     const houses = buildings.filter((b) => b.type === "HOUSE");
-    const suppliers = buildings.filter(
-      (b) => b.type === "BAKERY" || b.type === "MARKET",
-    );
     const markets = buildings.filter((b) => b.type === "MARKET");
 
     let totalResidents = 0;
@@ -20,14 +17,16 @@ export class ConsumptionRules {
       const spec = house.getSpec();
       const residents = house.getResidents();
       const neededBread = round2(residents * spec.breadPerPersonPerTick);
-      const breadCost = round2(neededBread * ECONOMY_CONFIG.BREAD_PRICE_PER_TON);
+      const breadCost = round2(
+        neededBread * ECONOMY_CONFIG.BREAD_PRICE_PER_TON,
+      );
       totalResidents += residents;
 
-      // 1. Покупка хлеба (первый приоритет для жителей)
-      const provider = suppliers.find((s) => {
-        const radius = s.getSpec().serviceRadius || 6;
-        const dist = Math.hypot(house.x - s.x, house.y - s.y);
-        return dist <= radius && (s.outputBuffer.bread || 0) >= neededBread;
+      // 1. Покупка хлеба только с Рынка в радиусе обслуживания
+      const provider = markets.find((m) => {
+        const radius = m.getSpec().serviceRadius || 6;
+        const dist = Math.hypot(house.x - m.x, house.y - m.y);
+        return dist <= radius && (m.outputBuffer.bread || 0) >= neededBread;
       });
 
       if (!provider) {
@@ -49,7 +48,7 @@ export class ConsumptionRules {
       fedResidents += residents;
       totalBreadSold = round2(totalBreadSold + neededBread);
 
-      // 2. Арендная плата в бюджет города (взимается из остатка после покупки еды)
+      // 2. Арендная плата в бюджет города
       const rent =
         house.tier >= 2
           ? ECONOMY_CONFIG.HOUSE_RENT_TIER_2
@@ -59,7 +58,7 @@ export class ConsumptionRules {
         totalRentCollected = round2(totalRentCollected + rent);
       }
 
-      // 3. Самостоятельный выкуп кирпича для апгрейда дома (Ур. 1 -> Ур. 2)
+      // 3. Самостоятельный выкуп кирпича с Рынка для улучшения дома (Ур. 1 -> Ур. 2)
       if (house.tier === 1) {
         const brickNeeded = ECONOMY_CONFIG.HOUSE_UPGRADE_BRICKS;
         const brickCost = round2(

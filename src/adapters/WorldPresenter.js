@@ -8,8 +8,6 @@ import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
 import { MAX_COMMUTE_DISTANCE } from "../domain/rules/LaborRules.js";
 
-const SERVICE_BUILDING_TYPES = new Set(["BAKERY", "MARKET"]);
-
 const STATUS_LABELS = {
   OK: { text: "Работает стабильно", isError: false },
   NO_WORKERS: {
@@ -24,7 +22,7 @@ const STATUS_LABELS = {
   IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
   NO_INPUT: { text: "Не хватает сырья", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
-  NO_BREAD: { text: "Нет хлеба в радиусе 6 кл.", isError: true },
+  NO_BREAD: { text: "Нет хлеба на рынке в радиусе 6 кл.", isError: true },
   NO_MONEY: { text: "У жителей нет денег на хлеб", isError: true },
 };
 
@@ -162,7 +160,12 @@ export class WorldPresenter {
     };
   }
 
-  _presentServiceRange(grid, selectedBuildingType, hoveredCell, targetBuilding) {
+  _presentServiceRange(
+    grid,
+    selectedBuildingType,
+    hoveredCell,
+    targetBuilding,
+  ) {
     let source = null;
 
     if (selectedBuildingType && hoveredCell) {
@@ -181,14 +184,14 @@ export class WorldPresenter {
     if (!spec) return null;
 
     let radiusCells = null;
-    let color = 0x38bdf8; // Голубой для зоны раздачи хлеба/услуг
+    let color = 0x38bdf8;
 
-    if (SERVICE_BUILDING_TYPES.has(source.type)) {
+    if (source.type === "MARKET") {
       radiusCells = spec.serviceRadius || 6;
       color = 0x38bdf8;
     } else if ((spec.workersNeeded || 0) > 0) {
       radiusCells = MAX_COMMUTE_DISTANCE;
-      color = 0xf59e0b; // Янтарный для зоны найма рабочих
+      color = 0xf59e0b;
     }
 
     if (!radiusCells) return null;

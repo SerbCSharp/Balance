@@ -48,30 +48,42 @@ export class ResearchRules {
     }
 
     if (!gameState.activeResearch || activeScientists === 0) {
-      return { researchExpensePerTick: 0 };
+      return { researchExpensePerTick: 0, scientistIncomeTaxPerTick: 0 };
     }
 
-    const expense = +(
+    const grossExpense = +(
       activeScientists * ECONOMY_CONFIG.SCIENTIST_WAGE_PER_TICK
     ).toFixed(2);
 
-    if (gameState.cityBudget < expense) {
+    if (gameState.cityBudget < grossExpense) {
       for (const uni of readyUniversities) {
         uni.status = "NO_BUDGET";
       }
-      return { researchExpensePerTick: 0 };
+      return { researchExpensePerTick: 0, scientistIncomeTaxPerTick: 0 };
     }
 
     for (const uni of readyUniversities) {
       uni.status = "OK";
     }
 
-    gameState.cityBudget = +(gameState.cityBudget - expense).toFixed(2);
+    const incomeTax = +(grossExpense * ECONOMY_CONFIG.INCOME_TAX_RATE).toFixed(
+      2,
+    );
+    const netWages = +(grossExpense - incomeTax).toFixed(2);
+
+    gameState.householdMoney = +(gameState.householdMoney + netWages).toFixed(
+      2,
+    );
+    gameState.cityBudget = +(
+      gameState.cityBudget -
+      grossExpense +
+      incomeTax
+    ).toFixed(2);
 
     const tech = getTechSpec(gameState.activeResearch.techId);
     if (!tech) {
       gameState.activeResearch = null;
-      return { researchExpensePerTick: 0 };
+      return { researchExpensePerTick: 0, scientistIncomeTaxPerTick: 0 };
     }
 
     const speed = activeScientists / 2;
@@ -84,7 +96,10 @@ export class ResearchRules {
       gameState.activeResearch = null;
     }
 
-    return { researchExpensePerTick: expense };
+    return {
+      researchExpensePerTick: grossExpense,
+      scientistIncomeTaxPerTick: incomeTax,
+    };
   }
 
   static presentTechList(gameState) {
@@ -118,4 +133,3 @@ export class ResearchRules {
     });
   }
 }
-

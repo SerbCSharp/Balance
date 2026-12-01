@@ -101,9 +101,4 @@ export class RoadPathfinder {
       },
     };
   }
-
-  static findPath(grid, startBuilding, targetBuilding) {
-    const network = this.buildRoadNetwork(grid, startBuilding);
-    return network ? network.getPathTo(targetBuilding) : null;
-  }
 }

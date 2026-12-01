@@ -2,8 +2,8 @@ import { getBuildingSpec } from "../domain/config/BuildingCatalog.js";
 import { ECONOMY_CONFIG } from "../domain/config/EconomyConfig.js";
 
 const SALVAGE_PRICES = {
-  grain: 20,
-  flour: 35,
+  grain: 12,
+  flour: 20,
   bread: ECONOMY_CONFIG.BREAD_PRICE_PER_TON * 0.5,
   clay: 15,
   brick: ECONOMY_CONFIG.BRICK_PRICE_PER_TON * 0.5,
@@ -26,6 +26,7 @@ export class DemolishStructure {
     );
 
     const allBuildings = this.gameState.grid.getAll();
+    const buildingsById = new Map(allBuildings.map((b) => [b.id, b]));
     const otherMarkets = allBuildings
       .filter((b) => b.type === "MARKET" && b.id !== target.id)
       .sort(
@@ -34,17 +35,41 @@ export class DemolishStructure {
           Math.hypot(b.x - target.x, b.y - target.y),
       );
 
-    // 1. Спасаем ресурсы из входного и выходного буферов сносимого здания
-    let salvageCash = 0;
+    // 1. Собираем ресурсы со складов сносимого здания и из его повозок в пути
     const totalStock = {};
+    const addStock = (res, amt) => {
+      if (amt > 0) {
+        totalStock[res] = +((totalStock[res] || 0) + amt).toFixed(2);
+      }
+    };
+
     for (const buf of [target.inputBuffer, target.outputBuffer]) {
       for (const [res, amt] of Object.entries(buf || {})) {
-        if (amt > 0) {
-          totalStock[res] = +((totalStock[res] || 0) + amt).toFixed(2);
-        }
+        addStock(res, amt);
       }
     }
 
+    this.gameState.carriers = this.gameState.carriers.filter((c) => {
+      if (c.homeBuildingId === target.id) {
+        if (c.cargo) {
+          addStock(c.cargo.resource, c.cargo.amount);
+          if (c.state === "TO_TARGET" && c.targetBuildingId) {
+            buildingsById
+              .get(c.targetBuildingId)
+              ?.releaseReservation(c.cargo.resource, c.cargo.amount);
+          }
+        }
+        return false;
+      }
+
+      if (c.targetBuildingId === target.id && c.state === "TO_TARGET") {
+        c.startReturn(true);
+      }
+      return true;
+    });
+
+    // 2. Переносим спасённые ресурсы на ближайший Рынок или компенсируем в бюджет
+    let salvageCash = 0;
     for (const [res, amt] of Object.entries(totalStock)) {
       let left = amt;
       for (const market of otherMarkets) {
@@ -58,7 +83,6 @@ export class DemolishStructure {
         if (left <= 0) break;
       }
 
-      // Если рынков нет или они переполнены — компенсируем остаток в бюджет
       if (left > 0) {
         salvageCash += left * (SALVAGE_PRICES[res] || 15);
       }
@@ -69,24 +93,6 @@ export class DemolishStructure {
       refund +
       salvageCash
     ).toFixed(2);
-
-    // 2. Обрабатываем повозки, связанные со снесённым зданием
-    this.gameState.carriers = this.gameState.carriers.filter((c) => {
-      // Повозка снесённого здания: если везёт груз — пусть сначала завершит доставку
-      if (c.homeBuildingId === target.id) {
-        if (c.state === "TO_TARGET" && c.cargo && c.targetBuildingId) {
-          c.orphaned = true;
-          return true;
-        }
-        return false;
-      }
-
-      // Чужая повозка ехала к снесённому зданию — разворачиваем её с грузом домой
-      if (c.targetBuildingId === target.id && c.state === "TO_TARGET") {
-        c.startReturn(true);
-      }
-      return true;
-    });
 
     if (this.gameState.selectedBuildingId === target.id) {
       this.gameState.selectedBuildingId = null;

@@ -44,8 +44,7 @@ export class SimulationTick {
           inventoryChanged = true;
         }
 
-        // Если родное здание повозки уже снесли — удаляем повозку сразу после выгрузки
-        if (carrier.orphaned || !buildingsById.has(carrier.homeBuildingId)) {
+        if (!buildingsById.has(carrier.homeBuildingId)) {
           continue;
         }
 
@@ -136,8 +135,12 @@ export class SimulationTick {
       }
     }
 
+    const totalIncomeTaxPerTick = +(
+      payroll.incomeTaxPerTick + (research.scientistIncomeTaxPerTick || 0)
+    ).toFixed(2);
+
     const netBudgetPerTick = +(
-      payroll.incomeTaxPerTick +
+      totalIncomeTaxPerTick +
       residents.salesTaxPerTick +
       residents.salesRevenuePerTick +
       residents.rentPerTick -
@@ -150,6 +153,7 @@ export class SimulationTick {
       ...residents,
       ...payroll,
       ...research,
+      incomeTaxPerTick: totalIncomeTaxPerTick,
       netBudgetPerTick,
       stored: {
         grain: +stored.grain.toFixed(1),
