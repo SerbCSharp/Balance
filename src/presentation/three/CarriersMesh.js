@@ -64,7 +64,14 @@ export class CarriersMesh {
     });
   }
 
-  sync(carriers) {
+  dispose() {
+    for (const entry of this.meshes.values()) {
+      this._disposeEntry(entry);
+    }
+    this.meshes.clear();
+  }
+
+  sync(carriers, dt = 1 / 60) {
     const activeIds = new Set(carriers.map((c) => c.id));
     for (const [id, entry] of this.meshes.entries()) {
       if (!activeIds.has(id)) {
@@ -74,11 +81,13 @@ export class CarriersMesh {
     }
 
     const time = performance.now() * 0.009;
+    const turnAlpha = 1 - Math.exp(-14 * dt);
 
     for (const c of carriers) {
       let entry = this.meshes.get(c.id);
       if (!entry) {
         entry = this._createCartWithHorse();
+        entry.root.rotation.y = c.rotationY;
         this.group.add(entry.root);
         this.meshes.set(c.id, entry);
       }
@@ -89,7 +98,7 @@ export class CarriersMesh {
       let diff = targetAngle - entry.root.rotation.y;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      entry.root.rotation.y += diff * 0.28;
+      entry.root.rotation.y += diff * turnAlpha;
 
       const swing = Math.sin(time) * 0.45;
       entry.legs.fl.rotation.x = swing;

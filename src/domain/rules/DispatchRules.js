@@ -2,7 +2,6 @@ import { RoadPathfinder } from "./RoadPathfinder.js";
 
 const MIN_BATCH = 1.0;
 const BASE_MAX_BATCH = 6.0;
-const UPGRADED_MARKET_MAX_BATCH = 12.0;
 const BAKERY_LOCAL_RESERVE = 2.0;
 
 // Пороги для балансировки между Рынками (защита от перекидывания товаров туда-сюда)
@@ -12,10 +11,7 @@ const MARKET_TRANSFER_MAX_TARGET = 8.0; // Везём только если на
 export class DispatchRules {
   static planDispatch(grid, homeBuilding, allBuildings) {
     const reserve = homeBuilding.type === "BAKERY" ? BAKERY_LOCAL_RESERVE : 0;
-    const maxBatch =
-      homeBuilding.type === "MARKET" && homeBuilding.tier >= 2
-        ? UPGRADED_MARKET_MAX_BATCH
-        : BASE_MAX_BATCH;
+    const maxBatch = homeBuilding.getMaxBatch(BASE_MAX_BATCH);
 
     const entries = Object.entries(homeBuilding.outputBuffer)
       .map(([res, amount]) => [res, +(amount - reserve).toFixed(2)])

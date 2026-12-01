@@ -22,10 +22,8 @@ export class GhostPreviewMesh {
       depthWrite: false,
     });
 
-    this.mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 1, 1),
-      this.validMaterial,
-    );
+    this.defaultGeometry = new THREE.BoxGeometry(1, 1, 1);
+    this.mesh = new THREE.Mesh(this.defaultGeometry, this.validMaterial);
     this.mesh.visible = false;
     this.group.add(this.mesh);
   }
@@ -74,5 +72,15 @@ export class GhostPreviewMesh {
       ghost.worldPos.z,
     );
     this.mesh.visible = true;
+  }
+
+  dispose() {
+    this.defaultGeometry.dispose();
+    for (const entry of this.geometryCache.values()) {
+      entry.geometry.dispose();
+    }
+    this.geometryCache.clear();
+    this.validMaterial.dispose();
+    this.invalidMaterial.dispose();
   }
 }

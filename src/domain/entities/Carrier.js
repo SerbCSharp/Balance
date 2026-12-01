@@ -31,23 +31,26 @@ export class Carrier {
       this.cargo = null;
     }
     this.targetBuildingId = null;
+    this.state = "RETURNING";
 
-    if (this.pathIndex === 0 && this.segmentProgress === 0) {
-      this.path = this.path.length > 0 ? [this.path[0]] : [];
+    const maxSegment = this.path.length - 2;
+    if (maxSegment < 0 || (this.pathIndex === 0 && this.segmentProgress === 0)) {
+      this.path = [];
       this.pathIndex = 0;
       this.segmentProgress = 0;
-    } else if (this.path.length >= 2 && this.pathIndex < this.path.length - 1) {
-      const traveled = this.path.slice(0, this.pathIndex + 2).reverse();
-      this.path = traveled;
-      this.segmentProgress = Math.max(0, 1 - this.segmentProgress);
-      this.pathIndex = 0;
-    } else {
-      this.path = [...this.path].reverse();
-      this.pathIndex = 0;
-      this.segmentProgress = 0;
+      return;
     }
 
-    this.state = "RETURNING";
+    this.path = [...this.path].reverse();
+
+    if (this.pathIndex > maxSegment) {
+      this.pathIndex = 0;
+      this.segmentProgress = 0;
+    } else {
+      this.pathIndex = maxSegment - this.pathIndex;
+      this.segmentProgress = Math.max(0, 1 - this.segmentProgress);
+    }
+
     this._updateDirection();
   }
 
@@ -63,7 +66,7 @@ export class Carrier {
   }
 
   _updateDirection() {
-    if (this.path.length < 2) return;
+    if (this.path.length < 2) return null;
     const curr = this.path[this.pathIndex];
     const next = this.path[Math.min(this.pathIndex + 1, this.path.length - 1)];
     const dx = next.x - curr.x;
@@ -72,6 +75,7 @@ export class Carrier {
       this.dirX = dx;
       this.dirZ = dz;
     }
+    return { curr, next, dx, dz };
   }
 
   step(dt) {
@@ -87,21 +91,13 @@ export class Carrier {
       this.pathIndex++;
     }
 
-    const curr = this.path[this.pathIndex];
-    const next = this.path[Math.min(this.pathIndex + 1, this.path.length - 1)];
-    const dx = next.x - curr.x;
-    const dz = next.y - curr.y;
-    if (dx !== 0 || dz !== 0) {
-      this.dirX = dx;
-      this.dirZ = dz;
-    }
-
-    this.x = curr.x + dx * this.segmentProgress;
-    this.y = curr.y + dz * this.segmentProgress;
+    const seg = this._updateDirection();
+    this.x = seg.curr.x + seg.dx * this.segmentProgress;
+    this.y = seg.curr.y + seg.dz * this.segmentProgress;
 
     if (this.pathIndex >= this.path.length - 1) {
-      this.x = next.x;
-      this.y = next.y;
+      this.x = seg.next.x;
+      this.y = seg.next.y;
       return this.state === "TO_TARGET" ? "ARRIVED_TARGET" : "ARRIVED_HOME";
     }
 

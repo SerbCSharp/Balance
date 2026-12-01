@@ -7,8 +7,7 @@ export class EconomyRules {
     let totalUpkeep = 0;
 
     for (const b of buildings) {
-      const spec = b.getSpec();
-      totalUpkeep += spec?.upkeep || 0;
+      totalUpkeep += b.getUpkeep();
 
       // Университет оплачивается отдельно через бюджет науки в ResearchRules
       if (b.type === "UNIVERSITY") continue;
@@ -50,3 +49,4 @@ export class EconomyRules {
     };
   }
 }
+

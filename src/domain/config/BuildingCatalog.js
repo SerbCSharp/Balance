@@ -70,13 +70,13 @@ export const BUILDING_CATALOG = [
     upkeep: 1.5,
     workersNeeded: 1,
     cycleTicks: 1,
-    consumes: { resource: "grain", amount: 1.3 },
-    produces: { resource: "flour", amount: 1.0 },
-    inputCapacity: 12,
+    consumes: { resource: "grain", amount: 2.6 },
+    produces: { resource: "flour", amount: 2.0 },
+    inputCapacity: 16,
     outputCapacity: 24,
     carrierCount: 2,
     color: 0xe67e22,
-    desc: "1 раб. + 1.3 т зерна → 1.0 т муки",
+    desc: "1 раб. + 2.6 т зерна → 2.0 т муки",
   },
   {
     type: "BAKERY",
@@ -162,3 +162,4 @@ export const BUILDING_CATALOG = [
 export function getBuildingSpec(type) {
   return BUILDING_CATALOG.find((b) => b.type === type) || null;
 }
+

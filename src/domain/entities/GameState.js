@@ -25,6 +25,7 @@ export class GameState {
       totalWorkersNeeded: 0,
       incomeTaxPerTick: 0,
       salesTaxPerTick: 0,
+      salesRevenuePerTick: 0,
       rentPerTick: 0,
       researchExpensePerTick: 0,
       upkeepPerTick: 0,

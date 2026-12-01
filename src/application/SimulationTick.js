@@ -139,6 +139,7 @@ export class SimulationTick {
     const netBudgetPerTick = +(
       payroll.incomeTaxPerTick +
       residents.salesTaxPerTick +
+      residents.salesRevenuePerTick +
       residents.rentPerTick -
       payroll.upkeepPerTick -
       research.researchExpensePerTick

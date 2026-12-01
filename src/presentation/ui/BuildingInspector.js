@@ -5,98 +5,79 @@ export class BuildingInspector {
     this.lastHtml = "";
 
     this.el = document.createElement("div");
-    Object.assign(this.el.style, {
-      position: "fixed",
-      top: "70px",
-      right: "16px",
-      minWidth: "255px",
-      padding: "12px 16px",
-      borderRadius: "10px",
-      background: "rgba(20, 26, 36, 0.95)",
-      color: "#f8fafc",
-      fontFamily: "system-ui, sans-serif",
-      fontSize: "13px",
-      border: "1px solid rgba(255, 255, 255, 0.18)",
-      userSelect: "none",
-      zIndex: "10",
-      display: "none",
-    });
-
+    this.el.className = "inspector-panel";
     this.el.addEventListener("pointerdown", (e) => e.stopPropagation());
     document.body.appendChild(this.el);
   }
 
   sync(inspected) {
     if (!inspected) {
-      this.el.style.display = "none";
+      this.el.classList.remove("is-visible", "is-pinned");
       this.lastHtml = "";
       return;
     }
 
-    this.el.style.display = "block";
-    this.el.style.pointerEvents = inspected.isPinned ? "auto" : "none";
-    this.el.style.border = inspected.isPinned
-      ? "1px solid #38bdf8"
-      : "1px solid rgba(255, 255, 255, 0.18)";
+    this.el.classList.add("is-visible");
+    this.el.classList.toggle("is-pinned", inspected.isPinned);
 
-    const statusColor = inspected.isError ? "#f87171" : "#4ade80";
+    const statusClass = inspected.isError ? "text-red" : "text-green";
     const closeBtn = inspected.isPinned
-      ? `<button data-close="1" style="background:none; border:none; color:#94a3b8; font-size:15px; cursor:pointer;">✕</button>`
+      ? `<button data-close="1" class="inspector-close">✕</button>`
       : "";
 
     const lines = [
-      `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-         <span style="font-size:15px; font-weight:700;">${inspected.name}</span>
+      `<div class="inspector-header">
+         <span class="inspector-title">${inspected.name}</span>
          ${closeBtn}
        </div>`,
     ];
 
     if (inspected.type !== "ROAD") {
       lines.push(
-        `<div style="color:${statusColor}; font-weight:600; margin-bottom:8px;">● ${inspected.statusText}</div>`,
+        `<div class="inspector-status ${statusClass}">● ${inspected.statusText}</div>`,
       );
     }
 
     if (inspected.workers) {
       lines.push(
-        `<div style="color:#cbd5e1; margin-bottom:4px;">👷 Рабочие: <b>${inspected.workers}</b></div>`,
+        `<div class="inspector-row">👷 Рабочие: <b>${inspected.workers}</b></div>`,
       );
     }
 
     if (inspected.residents) {
       lines.push(
-        `<div style="color:#cbd5e1; margin-bottom:4px;">👥 Жителей: <b>${inspected.residents} чел.</b></div>`,
+        `<div class="inspector-row">👥 Жителей: <b>${inspected.residents} чел.</b></div>`,
       );
     }
 
     for (const inp of inspected.inputs) {
       lines.push(
-        `<div style="color:#fbbf24;">📥 Сырьё (${inp.name}): <b>${inp.amount} / ${inp.capacity} т</b></div>`,
+        `<div class="text-amber">📥 Сырьё (${inp.name}): <b>${inp.amount} / ${inp.capacity} т</b></div>`,
       );
     }
 
     for (const out of inspected.outputs) {
       lines.push(
-        `<div style="color:#38bdf8;">📤 Склад (${out.name}): <b>${out.amount} / ${out.capacity} т</b></div>`,
+        `<div class="text-blue">📤 Склад (${out.name}): <b>${out.amount} / ${out.capacity} т</b></div>`,
       );
     }
 
     if (inspected.upgrade) {
       const upg = inspected.upgrade;
       const isInteractive = inspected.isPinned && upg.canUpgrade;
-      const btnStyle = isInteractive
-        ? "background:#16a34a; color:#fff; cursor:pointer;"
-        : "background:#334155; color:#94a3b8; cursor:not-allowed;";
+      const btnClass = isInteractive
+        ? "inspector-upgrade-btn is-ready"
+        : "inspector-upgrade-btn";
 
       const hint = !inspected.isPinned
-        ? `<div style="color:#94a3b8; font-size:11px; margin-top:4px;">Кликните по зданию, чтобы открыть меню улучшения</div>`
+        ? `<div class="inspector-hint text-muted">Кликните по зданию, чтобы открыть меню улучшения</div>`
         : upg.reason
-          ? `<div style="color:#f87171; font-size:11px; margin-top:4px;">${upg.reason}</div>`
+          ? `<div class="inspector-hint text-red">${upg.reason}</div>`
           : "";
 
       lines.push(`
-        <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12);">
-          <button data-upgrade="${upg.buildingId}" style="width:100%; padding:7px 10px; border-radius:7px; border:none; font-weight:700; font-size:12px; ${btnStyle}">
+        <div class="inspector-upgrade-section">
+          <button data-upgrade="${upg.buildingId}" class="${btnClass}">
             ⬆ Улучшить до Ур. 2 (${upg.costText})
           </button>
           ${hint}
@@ -126,3 +107,4 @@ export class BuildingInspector {
     }
   }
 }
+

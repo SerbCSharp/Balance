@@ -80,16 +80,16 @@ const buildingInspector = new BuildingInspector({
   },
 });
 
-function renderCarriersOnly() {
-  carriersMesh.sync(presenter.presentCarriers(gameState));
+function renderCarriersOnly(dt) {
+  carriersMesh.sync(presenter.presentCarriers(gameState), dt);
 }
 
-function renderFull() {
+function renderFull(dt = 1 / 60) {
   const view = presenter.present(gameState, upgradeBuilding);
   topBarHud.sync(view);
   buildMenu.sync(view.catalog);
   buildingsMesh.sync(view.buildings);
-  carriersMesh.sync(view.carriers);
+  carriersMesh.sync(view.carriers, dt);
   ghostPreviewMesh.sync(view.ghost);
   serviceRangeMesh.sync(view.serviceRange);
   buildingInspector.sync(view.inspected);
@@ -106,7 +106,7 @@ app.add(carriersMesh.group);
 app.add(ghostPreviewMesh.group);
 app.add(serviceRangeMesh.group);
 
-new BoardInput({
+const boardInput = new BoardInput({
   camera: app.camera,
   domElement: app.renderer.domElement,
   groundMesh: terrainMesh.ground,
@@ -148,8 +148,17 @@ app.runAnimation((dt) => {
   buildingsMesh.update(dt);
 
   if (stateChanged || needsFullRender) {
-    renderFull();
+    renderFull(dt);
   } else {
-    renderCarriersOnly();
+    renderCarriersOnly(dt);
   }
+});
+
+window.addEventListener("beforeunload", () => {
+  boardInput.destroy();
+  buildMenu.destroy();
+  terrainMesh.dispose();
+  carriersMesh.dispose();
+  ghostPreviewMesh.dispose();
+  app.renderer.dispose();
 });

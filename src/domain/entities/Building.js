@@ -1,4 +1,8 @@
 import { getBuildingSpec } from "../config/BuildingCatalog.js";
+import { RESOURCE_NAMES } from "../config/ResourceNames.js";
+import { getUpgradeTechForBuilding } from "../config/TechCatalog.js";
+
+const round2 = (val) => +val.toFixed(2);
 
 export class Building {
   constructor({ id, type, x, y }) {
@@ -20,24 +24,10 @@ export class Building {
       this.outputBuffer[spec.produces.resource] = 0;
     }
     if (type === "MARKET") {
-      this.outputBuffer = {
-        grain: 0,
-        flour: 0,
-        bread: 0,
-        clay: 0,
-        brick: 0,
-        ore: 0,
-        iron: 0,
-      };
-      this.reservedInput = {
-        grain: 0,
-        flour: 0,
-        bread: 0,
-        clay: 0,
-        brick: 0,
-        ore: 0,
-        iron: 0,
-      };
+      for (const res of Object.keys(RESOURCE_NAMES)) {
+        this.outputBuffer[res] = 0;
+        this.reservedInput[res] = 0;
+      }
     }
 
     this.tier = 1;
@@ -58,9 +48,28 @@ export class Building {
 
   getOutputMultiplier() {
     if (this.tier < 2) return 1;
-    if (this.type === "MILL") return 2.5;
-    if (this.type === "FARM" || this.type === "BAKERY") return 2.0;
-    return 1;
+    const tech = getUpgradeTechForBuilding(this.type);
+    return tech?.bonuses?.outputMultiplier || 1;
+  }
+
+  getInputMultiplier() {
+    if (this.tier < 2) return 1;
+    const tech = getUpgradeTechForBuilding(this.type);
+    return tech?.bonuses?.inputMultiplier ?? this.getOutputMultiplier();
+  }
+
+  getUpkeep() {
+    const base = this.getSpec()?.upkeep || 0;
+    if (this.tier < 2) return base;
+    const tech = getUpgradeTechForBuilding(this.type);
+    const mult = tech?.bonuses?.upkeepMultiplier || 1;
+    return round2(base * mult);
+  }
+
+  getMaxBatch(baseBatch = 6.0) {
+    if (this.tier < 2) return baseBatch;
+    const tech = getUpgradeTechForBuilding(this.type);
+    return tech?.bonuses?.maxBatch || baseBatch;
   }
 
   getStorageCapacity() {
@@ -78,36 +87,33 @@ export class Building {
       const used =
         (this.outputBuffer[resource] || 0) +
         (this.reservedInput[resource] || 0);
-      return Math.max(0, this.getStorageCapacity() - used);
+      return Math.max(0, round2(this.getStorageCapacity() - used));
     }
     if (!spec?.consumes || spec.consumes.resource !== resource) return 0;
+
     const used =
       (this.inputBuffer[resource] || 0) + (this.reservedInput[resource] || 0);
-    return Math.max(0, (spec.inputCapacity || 8) - used);
+    return Math.max(0, round2((spec.inputCapacity || 8) - used));
   }
 
   reserveInput(resource, amount) {
-    this.reservedInput[resource] = (this.reservedInput[resource] || 0) + amount;
+    this.reservedInput[resource] = round2(
+      (this.reservedInput[resource] || 0) + amount,
+    );
   }
 
   releaseReservation(resource, amount) {
     this.reservedInput[resource] = Math.max(
       0,
-      (this.reservedInput[resource] || 0) - amount,
+      round2((this.reservedInput[resource] || 0) - amount),
     );
   }
 
   deliverResource(resource, amount) {
     this.releaseReservation(resource, amount);
-    if (this.type === "MARKET") {
-      this.outputBuffer[resource] = +(
-        (this.outputBuffer[resource] || 0) + amount
-      ).toFixed(2);
-    } else {
-      this.inputBuffer[resource] = +(
-        (this.inputBuffer[resource] || 0) + amount
-      ).toFixed(2);
-    }
+    const targetBuffer =
+      this.type === "MARKET" ? this.outputBuffer : this.inputBuffer;
+    targetBuffer[resource] = round2((targetBuffer[resource] || 0) + amount);
   }
 
   tickCycle() {
@@ -121,7 +127,7 @@ export class Building {
 
     const mult = this.getOutputMultiplier();
     const outRes = spec.produces.resource;
-    const producedOut = +(spec.produces.amount * mult).toFixed(2);
+    const producedOut = round2(spec.produces.amount * mult);
     const outCap = this.getStorageCapacity();
 
     if ((this.outputBuffer[outRes] || 0) + producedOut > outCap) {
@@ -131,14 +137,12 @@ export class Building {
 
     if (this.workProgress === 0 && spec.consumes) {
       const inRes = spec.consumes.resource;
-      const neededIn = +(spec.consumes.amount * mult).toFixed(2);
+      const neededIn = round2(spec.consumes.amount * this.getInputMultiplier());
       if ((this.inputBuffer[inRes] || 0) < neededIn) {
         this.status = "NO_INPUT";
         return;
       }
-      this.inputBuffer[inRes] = +(this.inputBuffer[inRes] - neededIn).toFixed(
-        2,
-      );
+      this.inputBuffer[inRes] = round2(this.inputBuffer[inRes] - neededIn);
     }
 
     this.status = "OK";
@@ -148,9 +152,10 @@ export class Building {
     if (this.workProgress >= spec.cycleTicks) {
       this.workProgress = +(this.workProgress - spec.cycleTicks).toFixed(3);
       if (this.workProgress < 0.001) this.workProgress = 0;
-      this.outputBuffer[outRes] = +(
-        (this.outputBuffer[outRes] || 0) + producedOut
-      ).toFixed(2);
+      this.outputBuffer[outRes] = round2(
+        (this.outputBuffer[outRes] || 0) + producedOut,
+      );
     }
   }
 }
+

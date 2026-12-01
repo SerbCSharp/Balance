@@ -1,8 +1,6 @@
 import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
 import { getResourceName } from "../domain/config/ResourceNames.js";
 
-const UPGRADED_MARKET_CART_SPEED = 2.7;
-
 export class UpgradeBuilding {
   constructor(gameState) {
     this.gameState = gameState;
@@ -57,7 +55,7 @@ export class UpgradeBuilding {
     const check = this.canUpgrade(building);
     if (!check.ok) return false;
 
-    const { cost } = check;
+    const { tech, cost } = check;
     this.gameState.cityBudget = +(
       this.gameState.cityBudget - (cost.money || 0)
     ).toFixed(2);
@@ -78,10 +76,11 @@ export class UpgradeBuilding {
 
     building.tier = 2;
 
-    if (building.type === "MARKET") {
+    const speedMult = tech.bonuses?.cartSpeedMultiplier;
+    if (speedMult) {
       for (const c of this.gameState.carriers) {
         if (c.homeBuildingId === building.id) {
-          c.speed = UPGRADED_MARKET_CART_SPEED;
+          c.speed = +(c.speed * speedMult).toFixed(2);
         }
       }
     }

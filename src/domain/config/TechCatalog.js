@@ -8,26 +8,37 @@ export const TECH_CATALOG = [
     requiresTech: null,
     targetBuilding: "FARM",
     upgradeCost: { money: 200, iron: 4 },
+    bonuses: {
+      outputMultiplier: 2.0,
+    },
   },
   {
     id: "GEAR_DRIVE",
     name: "Шестерёнчатый привод",
-    desc: "Открывает Механическую мельницу Ур. 2 (помол ×2.5)",
+    desc: "Мельница Ур. 2: помол ×2.5 и меньше потерь (1.2 т зерна → 1.0 т муки)",
     ticksNeeded: 15,
     requiredResources: ["iron"],
     requiresTech: null,
     targetBuilding: "MILL",
     upgradeCost: { money: 350, iron: 6 },
+    bonuses: {
+      outputMultiplier: 2.5,
+      inputMultiplier: 6.0 / 2.6,
+    },
   },
   {
     id: "VAULTED_OVENS",
     name: "Сводчатые печи",
-    desc: "Открывает Пекарню Ур. 2 (выпечка ×2)",
+    desc: "Пекарня Ур. 2: выпечка ×2 и экономия дров (содержание −30%)",
     ticksNeeded: 15,
     requiredResources: ["brick", "iron"],
     requiresTech: null,
     targetBuilding: "BAKERY",
     upgradeCost: { money: 350, brick: 6, iron: 3 },
+    bonuses: {
+      outputMultiplier: 2.0,
+      upkeepMultiplier: 0.7,
+    },
   },
   {
     id: "SPRUNG_CARTS",
@@ -38,6 +49,10 @@ export const TECH_CATALOG = [
     requiresTech: "GEAR_DRIVE",
     targetBuilding: "MARKET",
     upgradeCost: { money: 450, iron: 6 },
+    bonuses: {
+      maxBatch: 12.0,
+      cartSpeedMultiplier: 1.5,
+    },
   },
 ];
 
@@ -48,3 +63,4 @@ export function getTechSpec(id) {
 export function getUpgradeTechForBuilding(buildingType) {
   return TECH_CATALOG.find((t) => t.targetBuilding === buildingType) || null;
 }
+
