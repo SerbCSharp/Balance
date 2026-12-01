@@ -1,4 +1,3 @@
-// src/presentation/three/ServiceRangeMesh.js
 import * as THREE from "three";
 
 export class ServiceRangeMesh {
@@ -29,7 +28,6 @@ export class ServiceRangeMesh {
       depthWrite: false,
     });
 
-    // Базовое кольцо радиусом 1 — размер меняем через scale
     this.ringMesh = new THREE.Mesh(
       new THREE.RingGeometry(0.992, 1.008, 64).rotateX(-Math.PI / 2),
       this.ringMat,
@@ -58,9 +56,13 @@ export class ServiceRangeMesh {
     }
 
     this.group.visible = true;
-    const key = `${serviceRange.cellX},${serviceRange.cellY},${serviceRange.radiusCells}`;
+    const color = serviceRange.color || 0x38bdf8;
+    const key = `${serviceRange.cellX},${serviceRange.cellY},${serviceRange.radiusCells},${color}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
+
+    this.tileMat.color.setHex(color);
+    this.ringMat.color.setHex(color);
 
     const r = serviceRange.radiusWorld;
     this.ringMesh.scale.set(r, 1, r);

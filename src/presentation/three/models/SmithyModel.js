@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MATS, ModelPrimitives } from "./ModelPrimitives.js";
+import { SmokeEffect } from "../SmokeEffect.js";
 
 export class SmithyModel {
   static create() {
@@ -30,6 +31,16 @@ export class SmithyModel {
       ModelPrimitives.box(0.45, 0.2, 0.28, MATS.ironBright, -0.25, 0.22, 0.52),
     );
 
-    return { mesh: group, height: 1.45, animate: null };
+    const smoke = new SmokeEffect(
+      group,
+      new THREE.Vector3(0.52, 1.42, -0.2),
+      1.8,
+    );
+
+    return {
+      mesh: group,
+      height: 1.45,
+      animate: (dt, isWorking) => smoke.update(dt, isWorking),
+    };
   }
 }

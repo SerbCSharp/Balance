@@ -6,14 +6,18 @@ import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
 import { RESOURCE_NAMES } from "../domain/config/ResourceNames.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
+import { MAX_COMMUTE_DISTANCE } from "../domain/rules/LaborRules.js";
 
 const SERVICE_BUILDING_TYPES = new Set(["BAKERY", "MARKET"]);
 
 const STATUS_LABELS = {
   OK: { text: "Работает стабильно", isError: false },
-  NO_WORKERS: { text: "Нет рабочих (постройте дома)", isError: true },
+  NO_WORKERS: {
+    text: `Нет рабочих в радиусе ${MAX_COMMUTE_DISTANCE} кл.`,
+    isError: true,
+  },
   NO_EDUCATED_WORKERS: {
-    text: "Нужны горожане из каменных домов (Ур. 2)",
+    text: `Нужны горожане (Ур. 2) в радиусе ${MAX_COMMUTE_DISTANCE} кл.`,
     isError: true,
   },
   NO_BUDGET: { text: "Не хватает бюджета на науку", isError: true },
@@ -161,20 +165,34 @@ export class WorldPresenter {
   _presentServiceRange(grid, selectedBuildingType, hoveredCell, targetBuilding) {
     let source = null;
 
-    if (SERVICE_BUILDING_TYPES.has(selectedBuildingType) && hoveredCell) {
+    if (selectedBuildingType && hoveredCell) {
       source = {
         type: selectedBuildingType,
         x: hoveredCell.x,
         y: hoveredCell.y,
       };
-    } else if (targetBuilding && SERVICE_BUILDING_TYPES.has(targetBuilding.type)) {
+    } else if (targetBuilding) {
       source = targetBuilding;
     }
 
     if (!source) return null;
 
     const spec = getBuildingSpec(source.type);
-    const radiusCells = spec?.serviceRadius || 6;
+    if (!spec) return null;
+
+    let radiusCells = null;
+    let color = 0x38bdf8; // Голубой для зоны раздачи хлеба/услуг
+
+    if (SERVICE_BUILDING_TYPES.has(source.type)) {
+      radiusCells = spec.serviceRadius || 6;
+      color = 0x38bdf8;
+    } else if ((spec.workersNeeded || 0) > 0) {
+      radiusCells = MAX_COMMUTE_DISTANCE;
+      color = 0xf59e0b; // Янтарный для зоны найма рабочих
+    }
+
+    if (!radiusCells) return null;
+
     const pos = this.toWorld(source.x, source.y, grid.width, grid.height);
 
     return {
@@ -182,6 +200,7 @@ export class WorldPresenter {
       cellY: source.y,
       radiusCells,
       radiusWorld: radiusCells * this.cellSize,
+      color,
       worldPos: { x: pos.x, z: pos.z },
     };
   }
@@ -283,4 +302,3 @@ export class WorldPresenter {
     };
   }
 }
-

@@ -1,60 +1,73 @@
+export const MAX_COMMUTE_DISTANCE = 10;
+
 export class LaborRules {
   static allocateWorkers(buildings) {
-    const tier1Houses = buildings.filter(
-      (b) => b.type === "HOUSE" && b.tier === 1,
-    );
-    const tier2Houses = buildings.filter(
-      (b) => b.type === "HOUSE" && b.tier >= 2,
-    );
-    const allHouses = [...tier1Houses, ...tier2Houses];
-
-    let freeBasic = tier1Houses.reduce((sum, h) => sum + h.getResidents(), 0);
-    let freeEducated = tier2Houses.reduce(
-      (sum, h) => sum + h.getResidents(),
-      0,
-    );
-
+    const houses = buildings.filter((b) => b.type === "HOUSE");
     const workplaces = buildings.filter((b) => b.getSpec()?.workersNeeded > 0);
-    const sorted = [...workplaces].sort(
-      (a, b) =>
-        this._distToNearestHouse(a, allHouses) -
-        this._distToNearestHouse(b, allHouses),
-    );
 
-    for (const wp of sorted) {
+    const housePools = houses.map((h) => ({
+      x: h.x,
+      y: h.y,
+      isEducated: h.tier >= 2,
+      free: h.getResidents(),
+    }));
+
+    for (const wp of workplaces) {
       wp.assignedWorkers = 0;
     }
 
-    // 1. Приоритет: здания, требующие образованных горожан (Университет)
-    for (const wp of sorted) {
-      const spec = wp.getSpec();
-      if (!spec.requiresEducated) continue;
+    const sorted = [...workplaces].sort(
+      (a, b) =>
+        this._distToNearestHouse(a, houses) -
+        this._distToNearestHouse(b, houses),
+    );
 
-      const hire = Math.min(spec.workersNeeded, freeEducated);
-      wp.assignedWorkers = hire;
-      freeEducated -= hire;
+    const hireFromPools = (wp, onlyEducated) => {
+      const spec = wp.getSpec();
+      const needed = spec.workersNeeded - wp.assignedWorkers;
+      if (needed <= 0) return;
+
+      const reachable = housePools
+        .filter((p) => {
+          if (p.free <= 0) return false;
+          if (onlyEducated && !p.isEducated) return false;
+          if (!onlyEducated && p.isEducated) return false;
+          return Math.hypot(wp.x - p.x, wp.y - p.y) <= MAX_COMMUTE_DISTANCE;
+        })
+        .sort(
+          (a, b) =>
+            Math.hypot(wp.x - a.x, wp.y - a.y) -
+            Math.hypot(wp.x - b.x, wp.y - b.y),
+        );
+
+      let left = needed;
+      for (const pool of reachable) {
+        const take = Math.min(left, pool.free);
+        pool.free -= take;
+        wp.assignedWorkers += take;
+        left -= take;
+        if (left <= 0) break;
+      }
+    };
+
+    // 1. Приоритет: Университеты (только образованные горожане Ур. 2)
+    for (const wp of sorted) {
+      if (wp.getSpec().requiresEducated) {
+        hireFromPools(wp, true);
+      }
     }
 
     // 2. Обычные предприятия: сначала нанимаем базовых рабочих (Ур. 1)
     for (const wp of sorted) {
-      const spec = wp.getSpec();
-      if (spec.requiresEducated) continue;
-
-      const hireBasic = Math.min(spec.workersNeeded, freeBasic);
-      wp.assignedWorkers = hireBasic;
-      freeBasic -= hireBasic;
+      if (!wp.getSpec().requiresEducated) {
+        hireFromPools(wp, false);
+      }
     }
 
     // 3. Обычные предприятия: свободные горожане (Ур. 2) закрывают оставшиеся вакансии
     for (const wp of sorted) {
-      const spec = wp.getSpec();
-      if (spec.requiresEducated || freeEducated <= 0) continue;
-
-      const deficit = spec.workersNeeded - wp.assignedWorkers;
-      if (deficit > 0) {
-        const hireEdu = Math.min(deficit, freeEducated);
-        wp.assignedWorkers += hireEdu;
-        freeEducated -= hireEdu;
+      if (!wp.getSpec().requiresEducated) {
+        hireFromPools(wp, true);
       }
     }
 
@@ -82,4 +95,3 @@ export class LaborRules {
     return min;
   }
 }
-

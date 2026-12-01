@@ -56,6 +56,12 @@ const buildMenu = new BuildMenu({
     gameState.selectBuildingType(type);
     markDirty();
   },
+  onCategoryChange: () => {
+    if (gameState.selectedBuildingType) {
+      gameState.selectBuildingType(null);
+      markDirty();
+    }
+  },
 });
 const researchPanel = new ResearchPanel({
   onStartResearch: (techId) => {

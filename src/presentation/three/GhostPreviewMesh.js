@@ -37,6 +37,13 @@ export class GhostPreviewMesh {
       const size = new THREE.Vector3();
       box.getSize(size);
 
+      mesh.traverse((obj) => {
+        if (obj.isMesh && obj.geometry && !obj.geometry.userData?.sharedGeometry) {
+          obj.geometry.dispose();
+        }
+      });
+      mesh.clear();
+
       const w = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.x));
       const h = Math.max(0.08, size.y);
       const d = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.z));

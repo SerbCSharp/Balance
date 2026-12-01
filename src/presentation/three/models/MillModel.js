@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MATS, ModelPrimitives } from "./ModelPrimitives.js";
+import { SmokeEffect } from "../SmokeEffect.js";
 
 export class MillModel {
   static create(tier = 1) {
@@ -68,9 +69,7 @@ export class MillModel {
   static _createTier2() {
     const group = new THREE.Group();
     group.add(ModelPrimitives.box(1.55, 0.16, 1.45, MATS.stone, 0, 0.08, 0));
-    group.add(
-      ModelPrimitives.box(1.25, 1.05, 1.15, MATS.brick, -0.1, 0.68, 0),
-    );
+    group.add(ModelPrimitives.box(1.25, 1.05, 1.15, MATS.brick, -0.1, 0.68, 0));
     group.add(
       ModelPrimitives.createPitchedRoof(
         1.28,
@@ -111,6 +110,12 @@ export class MillModel {
     }
     group.add(wheel);
 
+    const smoke = new SmokeEffect(
+      group,
+      new THREE.Vector3(0.62, 1.65, -0.25),
+      1.6,
+    );
+
     return {
       mesh: group,
       height: 1.75,
@@ -118,6 +123,7 @@ export class MillModel {
         if (isWorking) {
           wheel.rotation.z -= dt * 3.2;
         }
+        smoke.update(dt, isWorking);
       },
     };
   }

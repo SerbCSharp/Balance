@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MATS, ModelPrimitives } from "./ModelPrimitives.js";
+import { SmokeEffect } from "../SmokeEffect.js";
 
 export class BakeryModel {
   static create(tier = 1) {
@@ -78,7 +79,13 @@ export class BakeryModel {
       ModelPrimitives.box(0.32, 0.26, 0.42, MATS.darkWood, 0.62, 0.25, 0.42),
     );
 
-    return { mesh: group, height: 1.55, animate: null };
+    const smoke = new SmokeEffect(group, new THREE.Vector3(0.62, 1.48, -0.25));
+
+    return {
+      mesh: group,
+      height: 1.55,
+      animate: (dt, isWorking) => smoke.update(dt, isWorking),
+    };
   }
 
   static _createTier2() {
@@ -143,6 +150,16 @@ export class BakeryModel {
       group.add(loaf);
     }
 
-    return { mesh: group, height: 1.75, animate: null };
+    const smoke = new SmokeEffect(
+      group,
+      new THREE.Vector3(0.62, 1.72, -0.28),
+      1.8,
+    );
+
+    return {
+      mesh: group,
+      height: 1.75,
+      animate: (dt, isWorking) => smoke.update(dt, isWorking),
+    };
   }
 }

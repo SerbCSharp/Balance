@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MATS, ModelPrimitives } from "./ModelPrimitives.js";
+import { SmokeEffect } from "../SmokeEffect.js";
 
 export class BrickworksModel {
   static create() {
@@ -35,6 +36,16 @@ export class BrickworksModel {
       ModelPrimitives.box(0.38, 0.24, 0.28, MATS.brick, 0.12, 0.24, 0.55),
     );
 
-    return { mesh: group, height: 1.6, animate: null };
+    const smoke = new SmokeEffect(
+      group,
+      new THREE.Vector3(0.55, 1.58, -0.25),
+      2.0,
+    );
+
+    return {
+      mesh: group,
+      height: 1.6,
+      animate: (dt, isWorking) => smoke.update(dt, isWorking),
+    };
   }
 }

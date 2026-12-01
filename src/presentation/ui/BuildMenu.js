@@ -1,8 +1,9 @@
 import { BUILDING_CATEGORIES } from "../../domain/config/BuildingCatalog.js";
 
 export class BuildMenu {
-  constructor({ onSelectBuilding }) {
+  constructor({ onSelectBuilding, onCategoryChange }) {
     this.onSelectBuilding = onSelectBuilding;
+    this.onCategoryChange = onCategoryChange;
     this.activeCategory = BUILDING_CATEGORIES[0].id;
     this.tabButtons = new Map();
     this.itemButtons = new Map();
@@ -90,6 +91,7 @@ export class BuildMenu {
   _setCategory(categoryId) {
     if (this.activeCategory === categoryId) return;
     this.activeCategory = categoryId;
+    this.onCategoryChange?.(categoryId);
     this.sync(this.lastCatalog);
   }
 
