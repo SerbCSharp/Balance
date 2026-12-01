@@ -1,4 +1,7 @@
 import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
+import { getResourceName } from "../domain/config/ResourceNames.js";
+
+const UPGRADED_MARKET_CART_SPEED = 2.7;
 
 export class UpgradeBuilding {
   constructor(gameState) {
@@ -37,7 +40,10 @@ export class UpgradeBuilding {
     for (const [res, amt] of Object.entries(cost)) {
       if (res === "money") continue;
       if ((marketStock[res] || 0) < amt) {
-        return { ok: false, reason: `На рынках не хватает: ${res}` };
+        return {
+          ok: false,
+          reason: `На рынках не хватает: ${getResourceName(res)}`,
+        };
       }
     }
 
@@ -56,7 +62,6 @@ export class UpgradeBuilding {
       this.gameState.cityBudget - (cost.money || 0)
     ).toFixed(2);
 
-    // Списываем материалы строго с Рынков/Складов
     const markets = this.gameState.grid
       .getAll()
       .filter((b) => b.type === "MARKET");
@@ -73,11 +78,10 @@ export class UpgradeBuilding {
 
     building.tier = 2;
 
-    // Если улучшили Рынок до Торгового узла (Ур. 2) — ускоряем его повозки
     if (building.type === "MARKET") {
       for (const c of this.gameState.carriers) {
         if (c.homeBuildingId === building.id) {
-          c.speed = 2.7;
+          c.speed = UPGRADED_MARKET_CART_SPEED;
         }
       }
     }
@@ -85,3 +89,4 @@ export class UpgradeBuilding {
     return true;
   }
 }
+

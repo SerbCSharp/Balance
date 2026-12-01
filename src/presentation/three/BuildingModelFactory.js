@@ -44,11 +44,6 @@ const MATS = {
     roughness: 0.5,
     side: THREE.DoubleSide,
   }),
-  smoke: new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0.55,
-  }),
   ironDark: new THREE.MeshStandardMaterial({
     color: 0x576574,
     roughness: 0.4,
@@ -68,16 +63,25 @@ const MATS = {
     color: 0x1abc9c,
     roughness: 0.4,
   }),
-  clay: new THREE.MeshStandardMaterial({
-    color: 0xb5651d,
-    roughness: 0.9,
-  }),
+  clay: new THREE.MeshStandardMaterial({ color: 0xb5651d, roughness: 0.9 }),
   ore: new THREE.MeshStandardMaterial({
     color: 0x4b5563,
     roughness: 0.75,
     metalness: 0.3,
   }),
 };
+
+const GEO_CACHE = new Map();
+
+function getCachedGeometry(key, factory) {
+  let geo = GEO_CACHE.get(key);
+  if (!geo) {
+    geo = factory();
+    geo.userData.sharedGeometry = true;
+    GEO_CACHE.set(key, geo);
+  }
+  return geo;
+}
 
 export class BuildingModelFactory {
   static create(type, tier = 1) {
@@ -117,8 +121,27 @@ export class BuildingModelFactory {
     }
   }
 
+  static _boxGeo(w, h, d) {
+    const key = `box_${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}`;
+    return getCachedGeometry(key, () => new THREE.BoxGeometry(w, h, d));
+  }
+
+  static _coneGeo(r, h, seg) {
+    const key = `cone_${r.toFixed(3)}_${h.toFixed(3)}_${seg}`;
+    return getCachedGeometry(key, () => new THREE.ConeGeometry(r, h, seg));
+  }
+
+  static _cylGeo(rt, rb, h, seg) {
+    const key = `cyl_${rt.toFixed(3)}_${rb.toFixed(3)}_${h.toFixed(3)}_${seg}`;
+    return getCachedGeometry(
+      key,
+      () => new THREE.CylinderGeometry(rt, rb, h, seg),
+    );
+  }
+
   static _box(w, h, d, mat, x = 0, y = h / 2, z = 0, castShadow = true) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const geo = this._boxGeo(w, h, d);
+    const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(x, y, z);
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
@@ -141,42 +164,40 @@ export class BuildingModelFactory {
     const slopeAngle = Math.atan2(height, halfW);
     const slopeLen = Math.hypot(halfW, height) + 0.12;
     const thickness = 0.08;
+    const depth = length + 0.16;
 
-    const leftSlope = new THREE.Mesh(
-      new THREE.BoxGeometry(slopeLen, thickness, length + 0.16),
-      mat,
-    );
+    const slopeGeo = this._boxGeo(slopeLen, thickness, depth);
+
+    const leftSlope = new THREE.Mesh(slopeGeo, mat);
     leftSlope.position.set(-halfW / 2 - 0.03, height / 2, 0);
     leftSlope.rotation.z = slopeAngle;
     leftSlope.castShadow = true;
     leftSlope.receiveShadow = true;
 
-    const rightSlope = new THREE.Mesh(
-      new THREE.BoxGeometry(slopeLen, thickness, length + 0.16),
-      mat,
-    );
+    const rightSlope = new THREE.Mesh(slopeGeo, mat);
     rightSlope.position.set(halfW / 2 + 0.03, height / 2, 0);
     rightSlope.rotation.z = -slopeAngle;
     rightSlope.castShadow = true;
     rightSlope.receiveShadow = true;
 
-    const ridge = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.1, length + 0.18),
-      MATS.darkWood,
-    );
+    const ridgeGeo = this._boxGeo(0.12, 0.1, length + 0.18);
+    const ridge = new THREE.Mesh(ridgeGeo, MATS.darkWood);
     ridge.position.set(0, height + 0.02, 0);
     ridge.castShadow = true;
 
-    const gableShape = new THREE.Shape();
-    gableShape.moveTo(-halfW, 0);
-    gableShape.lineTo(halfW, 0);
-    gableShape.lineTo(0, height);
-    gableShape.closePath();
-
-    const gableGeo = new THREE.ExtrudeGeometry(gableShape, {
-      depth: length - 0.04,
-      bevelEnabled: false,
+    const gableKey = `gable_${width.toFixed(3)}_${length.toFixed(3)}_${height.toFixed(3)}`;
+    const gableGeo = getCachedGeometry(gableKey, () => {
+      const shape = new THREE.Shape();
+      shape.moveTo(-halfW, 0);
+      shape.lineTo(halfW, 0);
+      shape.lineTo(0, height);
+      shape.closePath();
+      return new THREE.ExtrudeGeometry(shape, {
+        depth: length - 0.04,
+        bevelEnabled: false,
+      });
     });
+
     const gable = new THREE.Mesh(gableGeo, MATS.plaster);
     gable.position.set(0, 0, -(length - 0.04) / 2);
     gable.castShadow = true;
@@ -198,10 +219,7 @@ export class BuildingModelFactory {
     group.add(this._box(1.85, 0.14, 1.85, MATS.stone, 0, 0.07, 0));
     group.add(this._box(1.15, 0.75, 1.15, MATS.plaster, 0, 0.51, 0));
 
-    const roof = new THREE.Mesh(
-      new THREE.ConeGeometry(1.05, 0.65, 4),
-      MATS.roofPurple,
-    );
+    const roof = new THREE.Mesh(this._coneGeo(1.05, 0.65, 4), MATS.roofPurple);
     roof.position.set(0, 1.2, 0);
     roof.rotation.y = Math.PI / 4;
     roof.castShadow = true;
@@ -224,10 +242,7 @@ export class BuildingModelFactory {
     );
 
     group.add(this._box(0.45, 0.5, 0.45, MATS.brick, 0, 1.55, -0.1));
-    const spire = new THREE.Mesh(
-      new THREE.ConeGeometry(0.36, 0.48, 4),
-      MATS.goldTent,
-    );
+    const spire = new THREE.Mesh(this._coneGeo(0.36, 0.48, 4), MATS.goldTent);
     spire.position.set(0, 2.02, -0.1);
     spire.rotation.y = Math.PI / 4;
     spire.castShadow = true;
@@ -255,7 +270,6 @@ export class BuildingModelFactory {
       group.add(this._box(0.08, 0.64, 0.08, MATS.darkWood, cx, 0.43, cz));
     }
     group.add(this._box(1.24, 0.07, 1.04, MATS.darkWood, 0, 0.73, 0));
-
     group.add(this._createPitchedRoof(1.24, 1.04, 0.48, MATS.roofTile, 0.75));
 
     group.add(this._box(0.36, 0.08, 0.22, MATS.stone, -0.22, 0.04, 0.56));
@@ -268,10 +282,11 @@ export class BuildingModelFactory {
     group.add(this._box(0.18, 0.45, 0.18, MATS.brick, -0.35, 1.08, -0.22));
     group.add(this._box(0.24, 0.05, 0.24, MATS.stone, -0.35, 1.32, -0.22));
 
-    const bush = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.18, 0),
-      MATS.bush,
+    const bushGeo = getCachedGeometry(
+      "bush_0.18",
+      () => new THREE.DodecahedronGeometry(0.18, 0),
     );
+    const bush = new THREE.Mesh(bushGeo, MATS.bush);
     bush.position.set(0.68, 0.16, 0.42);
     bush.castShadow = true;
     group.add(bush);
@@ -285,29 +300,20 @@ export class BuildingModelFactory {
     group.add(this._box(1.38, 0.58, 1.18, MATS.stone, 0, 0.29, 0));
     group.add(this._box(1.34, 0.58, 1.14, MATS.brick, 0, 0.87, 0));
     group.add(this._box(1.4, 0.08, 1.2, MATS.darkWood, 0, 0.58, 0));
-
     group.add(this._createPitchedRoof(1.38, 1.18, 0.52, MATS.roofSlate, 1.16));
-
     group.add(this._box(0.4, 0.08, 0.24, MATS.warmStone, -0.26, 0.04, 0.65));
     group.add(this._box(0.26, 0.44, 0.05, MATS.darkWood, -0.26, 0.26, 0.6));
-
     group.add(this._box(0.24, 0.22, 0.06, MATS.windowWarm, 0.28, 0.34, 0.6));
     group.add(this._box(0.24, 0.22, 0.06, MATS.windowWarm, -0.26, 0.88, 0.58));
     group.add(this._box(0.24, 0.22, 0.06, MATS.windowWarm, 0.28, 0.88, 0.58));
-
     group.add(this._box(0.22, 0.52, 0.22, MATS.stone, -0.4, 1.48, -0.25));
-
     return { mesh: group, height: 1.85, animate: null };
   }
-
   static _createFarm() {
     const group = new THREE.Group();
     group.add(this._box(1.88, 0.06, 1.88, MATS.soil, 0, 0.03, 0, false));
     group.add(this._box(0.65, 0.55, 0.65, MATS.wood, -0.52, 0.33, -0.52));
-    const barnRoof = new THREE.Mesh(
-      new THREE.ConeGeometry(0.55, 0.38, 4),
-      MATS.roofRed,
-    );
+    const barnRoof = new THREE.Mesh(this._coneGeo(0.55, 0.38, 4), MATS.roofRed);
     barnRoof.position.set(-0.52, 0.79, -0.52);
     barnRoof.rotation.y = Math.PI / 4;
     barnRoof.castShadow = true;
@@ -338,15 +344,12 @@ export class BuildingModelFactory {
       ),
     );
     const silo = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.24, 1.05, 10),
+      this._cylGeo(0.24, 0.24, 1.05, 10),
       MATS.warmStone,
     );
     silo.position.set(0.22, 0.58, -0.52);
     silo.castShadow = true;
-    const siloCap = new THREE.Mesh(
-      new THREE.ConeGeometry(0.26, 0.25, 10),
-      MATS.roofRed,
-    );
+    const siloCap = new THREE.Mesh(this._coneGeo(0.26, 0.25, 10), MATS.roofRed);
     siloCap.position.set(0.22, 1.22, -0.52);
     group.add(silo, siloCap);
     const rows = [
@@ -363,32 +366,29 @@ export class BuildingModelFactory {
     const group = new THREE.Group();
     group.add(this._box(1.2, 0.25, 1.2, MATS.stone, 0, 0.125, 0));
     const tower = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.58, 1.15, 8),
+      this._cylGeo(0.42, 0.58, 1.15, 8),
       MATS.plaster,
     );
     tower.position.set(0, 0.82, 0);
     tower.castShadow = true;
     tower.receiveShadow = true;
     group.add(tower);
-    const cap = new THREE.Mesh(
-      new THREE.ConeGeometry(0.52, 0.5, 8),
-      MATS.roofRed,
-    );
+    const cap = new THREE.Mesh(this._coneGeo(0.52, 0.5, 8), MATS.roofRed);
     cap.position.set(0, 1.64, 0);
     cap.castShadow = true;
     group.add(cap);
     const rotor = new THREE.Group();
     rotor.position.set(0, 1.25, 0.52);
-    const hub = this._box(0.16, 0.16, 0.22, MATS.darkWood, 0, 0, 0);
-    rotor.add(hub);
+    rotor.add(this._box(0.16, 0.16, 0.22, MATS.darkWood, 0, 0, 0));
+    const sailGeo = getCachedGeometry(
+      "plane_0.24_0.56",
+      () => new THREE.PlaneGeometry(0.24, 0.56),
+    );
     for (let i = 0; i < 4; i++) {
       const blade = new THREE.Group();
       blade.rotation.z = (i * Math.PI) / 2;
       const beam = this._box(0.06, 0.82, 0.06, MATS.darkWood, 0, 0.42, 0.04);
-      const sail = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.24, 0.56),
-        MATS.sail,
-      );
+      const sail = new THREE.Mesh(sailGeo, MATS.sail);
       sail.position.set(0.12, 0.52, 0.05);
       blade.add(beam, sail);
       rotor.add(blade);
@@ -412,7 +412,7 @@ export class BuildingModelFactory {
       this._createPitchedRoof(1.28, 1.18, 0.48, MATS.roofSlate, 1.2, -0.1, 0),
     );
     const boiler = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.24, 0.7, 10),
+      this._cylGeo(0.24, 0.24, 0.7, 10),
       MATS.brass,
     );
     boiler.rotation.x = Math.PI / 2;
@@ -422,11 +422,11 @@ export class BuildingModelFactory {
     group.add(this._box(0.2, 1.45, 0.2, MATS.ironDark, 0.62, 0.88, -0.25));
     const wheel = new THREE.Group();
     wheel.position.set(-0.1, 0.75, 0.62);
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.42, 0.05, 8, 16),
-      MATS.ironDark,
+    const rimGeo = getCachedGeometry(
+      "torus_0.42_0.05",
+      () => new THREE.TorusGeometry(0.42, 0.05, 8, 16),
     );
-    wheel.add(rim);
+    wheel.add(new THREE.Mesh(rimGeo, MATS.ironDark));
     for (let i = 0; i < 4; i++) {
       const spoke = this._box(0.06, 0.82, 0.05, MATS.brass, 0, 0, 0);
       spoke.rotation.z = (i * Math.PI) / 4;
@@ -460,7 +460,7 @@ export class BuildingModelFactory {
     );
     const ovenBase = this._box(0.54, 0.52, 0.65, MATS.brick, 0.58, 0.38, -0.15);
     const ovenDome = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.32, 0.54, 10),
+      this._cylGeo(0.28, 0.32, 0.54, 10),
       MATS.brick,
     );
     ovenDome.rotation.z = Math.PI / 2;
@@ -473,42 +473,18 @@ export class BuildingModelFactory {
     const awning = this._box(0.95, 0.05, 0.44, MATS.roofRed, -0.2, 0.62, 0.62);
     awning.rotation.x = 0.22;
     group.add(awning);
-    const loafPositions = [-0.42, -0.2, 0.02];
-    for (const lx of loafPositions) {
-      const loaf = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.06, 0.08, 4, 6),
-        MATS.breadLoaf,
-      );
+    const loafGeo = getCachedGeometry(
+      "loaf_0.06_0.08",
+      () => new THREE.CapsuleGeometry(0.06, 0.08, 4, 6),
+    );
+    for (const lx of [-0.42, -0.2, 0.02]) {
+      const loaf = new THREE.Mesh(loafGeo, MATS.breadLoaf);
       loaf.rotation.z = Math.PI / 2;
       loaf.position.set(lx, 0.44, 0.6);
       group.add(loaf);
     }
     group.add(this._box(0.32, 0.26, 0.42, MATS.darkWood, 0.62, 0.25, 0.42));
-    const puffs = [];
-    for (let i = 0; i < 3; i++) {
-      const puff = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11 + i * 0.03, 7, 6),
-        MATS.smoke,
-      );
-      puff.position.set(0.62, 1.5 + i * 0.25, -0.25);
-      group.add(puff);
-      puffs.push({ mesh: puff, phase: i / 3 });
-    }
-    return {
-      mesh: group,
-      height: 1.55,
-      animate: (dt, isWorking) => {
-        for (const p of puffs) {
-          p.mesh.visible = isWorking;
-          if (!isWorking) continue;
-          p.phase = (p.phase + dt * 0.55) % 1;
-          p.mesh.position.y = 1.48 + p.phase * 0.75;
-          p.mesh.position.x = 0.62 + Math.sin(p.phase * Math.PI * 2) * 0.08;
-          const scale = 0.6 + p.phase * 0.9;
-          p.mesh.scale.setScalar(scale);
-        }
-      },
-    };
+    return { mesh: group, height: 1.55, animate: null };
   }
   static _createUpgradedBakery() {
     const group = new THREE.Group();
@@ -527,7 +503,7 @@ export class BuildingModelFactory {
     );
     for (const oz of [-0.32, 0.22]) {
       const dome = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.25, 0.28, 0.5, 10),
+        this._cylGeo(0.25, 0.28, 0.5, 10),
         MATS.warmStone,
       );
       dome.rotation.z = Math.PI / 2;
@@ -541,39 +517,17 @@ export class BuildingModelFactory {
     const awning = this._box(1.15, 0.06, 0.48, MATS.goldTent, -0.2, 0.68, 0.67);
     awning.rotation.x = 0.22;
     group.add(awning);
+    const loafGeo = getCachedGeometry(
+      "loaf_0.06_0.08",
+      () => new THREE.CapsuleGeometry(0.06, 0.08, 4, 6),
+    );
     for (const lx of [-0.52, -0.3, -0.08, 0.14]) {
-      const loaf = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.06, 0.08, 4, 6),
-        MATS.breadLoaf,
-      );
+      const loaf = new THREE.Mesh(loafGeo, MATS.breadLoaf);
       loaf.rotation.z = Math.PI / 2;
       loaf.position.set(lx, 0.48, 0.65);
       group.add(loaf);
     }
-    const puffs = [];
-    for (let i = 0; i < 3; i++) {
-      const puff = new THREE.Mesh(
-        new THREE.SphereGeometry(0.13 + i * 0.03, 7, 6),
-        MATS.smoke,
-      );
-      puff.position.set(0.62, 1.72 + i * 0.25, -0.28);
-      group.add(puff);
-      puffs.push({ mesh: puff, phase: i / 3 });
-    }
-    return {
-      mesh: group,
-      height: 1.75,
-      animate: (dt, isWorking) => {
-        for (const p of puffs) {
-          p.mesh.visible = isWorking;
-          if (!isWorking) continue;
-          p.phase = (p.phase + dt * 0.65) % 1;
-          p.mesh.position.y = 1.7 + p.phase * 0.8;
-          p.mesh.position.x = 0.62 + Math.sin(p.phase * Math.PI * 2) * 0.09;
-          p.mesh.scale.setScalar(0.65 + p.phase * 0.95);
-        }
-      },
-    };
+    return { mesh: group, height: 1.75, animate: null };
   }
   static _createUniversity() {
     const group = new THREE.Group();
@@ -582,11 +536,9 @@ export class BuildingModelFactory {
     group.add(
       this._createPitchedRoof(1.68, 1.18, 0.45, MATS.roofSlate, 0.94, 0, -0.1),
     );
+    const colGeo = this._cylGeo(0.055, 0.065, 0.72, 8);
     for (const cx of [-0.55, -0.2, 0.2, 0.55]) {
-      const col = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.065, 0.72, 8),
-        MATS.warmStone,
-      );
+      const col = new THREE.Mesh(colGeo, MATS.warmStone);
       col.position.set(cx, 0.52, 0.54);
       col.castShadow = true;
       group.add(col);
@@ -594,10 +546,7 @@ export class BuildingModelFactory {
     group.add(this._box(1.35, 0.12, 0.24, MATS.warmStone, 0, 0.92, 0.54));
     group.add(this._box(0.46, 0.45, 0.46, MATS.warmStone, 0, 1.45, 0.1));
     group.add(this._box(0.28, 0.28, 0.04, MATS.windowWarm, 0, 1.46, 0.34));
-    const spire = new THREE.Mesh(
-      new THREE.ConeGeometry(0.36, 0.48, 4),
-      MATS.spireTeal,
-    );
+    const spire = new THREE.Mesh(this._coneGeo(0.36, 0.48, 4), MATS.spireTeal);
     spire.position.set(0, 1.91, 0.1);
     spire.rotation.y = Math.PI / 4;
     spire.castShadow = true;
@@ -628,10 +577,7 @@ export class BuildingModelFactory {
         -0.1,
       ),
     );
-    const stack = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.2, 1.45, 10),
-      MATS.brick,
-    );
+    const stack = new THREE.Mesh(this._cylGeo(0.14, 0.2, 1.45, 10), MATS.brick);
     stack.position.set(0.55, 0.82, -0.25);
     stack.castShadow = true;
     group.add(stack);
@@ -641,10 +587,11 @@ export class BuildingModelFactory {
   }
   static _createIronMine() {
     const group = new THREE.Group();
-    const rock = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.75, 0),
-      MATS.ore,
+    const rockGeo = getCachedGeometry(
+      "rock_0.75",
+      () => new THREE.DodecahedronGeometry(0.75, 0),
     );
+    const rock = new THREE.Mesh(rockGeo, MATS.ore);
     rock.position.set(-0.15, 0.55, -0.2);
     rock.castShadow = true;
     group.add(rock);

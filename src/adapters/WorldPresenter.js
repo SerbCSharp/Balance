@@ -3,6 +3,7 @@ import {
   getBuildingSpec,
 } from "../domain/config/BuildingCatalog.js";
 import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
+import { RESOURCE_NAMES } from "../domain/config/ResourceNames.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
 
@@ -13,21 +14,15 @@ const STATUS_LABELS = {
     text: "Нужны горожане из каменных домов (Ур. 2)",
     isError: true,
   },
+  NO_BUDGET: {
+    text: "Не хватает бюджета на науку",
+    isError: true,
+  },
   IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
   NO_INPUT: { text: "Не хватает сырья", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
   NO_BREAD: { text: "Нет хлеба в радиусе 6 кл.", isError: true },
   NO_MONEY: { text: "У жителей нет денег на хлеб", isError: true },
-};
-
-const RESOURCE_NAMES = {
-  grain: "Зерно",
-  flour: "Мука",
-  bread: "Хлеб",
-  clay: "Глина",
-  brick: "Кирпич",
-  ore: "Руда",
-  iron: "Железо",
 };
 
 const DEPOSIT_INFO = {
@@ -279,3 +274,4 @@ export class WorldPresenter {
     };
   }
 }
+

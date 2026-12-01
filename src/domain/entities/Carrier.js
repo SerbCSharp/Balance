@@ -32,8 +32,11 @@ export class Carrier {
     }
     this.targetBuildingId = null;
 
-    // Если повозка разворачивается на полпути, корректно инвертируем текущий сегмент
-    if (this.path.length >= 2 && this.pathIndex < this.path.length - 1) {
+    if (this.pathIndex === 0 && this.segmentProgress === 0) {
+      this.path = this.path.length > 0 ? [this.path[0]] : [];
+      this.pathIndex = 0;
+      this.segmentProgress = 0;
+    } else if (this.path.length >= 2 && this.pathIndex < this.path.length - 1) {
       const traveled = this.path.slice(0, this.pathIndex + 2).reverse();
       this.path = traveled;
       this.segmentProgress = Math.max(0, 1 - this.segmentProgress);

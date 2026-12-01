@@ -32,6 +32,7 @@ export class ResearchRules {
 
   static tickResearch(gameState, buildings) {
     const universities = buildings.filter((b) => b.type === "UNIVERSITY");
+    const readyUniversities = [];
     let activeScientists = 0;
 
     for (const uni of universities) {
@@ -41,7 +42,7 @@ export class ResearchRules {
       } else if (!gameState.activeResearch) {
         uni.status = "IDLE_RESEARCH";
       } else {
-        uni.status = "OK";
+        readyUniversities.push(uni);
         activeScientists += uni.assignedWorkers;
       }
     }
@@ -53,8 +54,16 @@ export class ResearchRules {
     const expense = +(
       activeScientists * ECONOMY_CONFIG.SCIENTIST_WAGE_PER_TICK
     ).toFixed(2);
+
     if (gameState.cityBudget < expense) {
+      for (const uni of readyUniversities) {
+        uni.status = "NO_BUDGET";
+      }
       return { researchExpensePerTick: 0 };
+    }
+
+    for (const uni of readyUniversities) {
+      uni.status = "OK";
     }
 
     gameState.cityBudget = +(gameState.cityBudget - expense).toFixed(2);
@@ -65,7 +74,6 @@ export class ResearchRules {
       return { researchExpensePerTick: 0 };
     }
 
-    // Каждый работающий университет (2 учёных) даёт +1 тик прогресса
     const speed = activeScientists / 2;
     gameState.activeResearch.progressTicks = +(
       gameState.activeResearch.progressTicks + speed
@@ -110,3 +118,4 @@ export class ResearchRules {
     });
   }
 }
+

@@ -3,6 +3,7 @@ import { GameState } from "./domain/entities/GameState.js";
 import { BuildStructure } from "./application/BuildStructure.js";
 import { DemolishStructure } from "./application/DemolishStructure.js";
 import { UpgradeBuilding } from "./application/UpgradeBuilding.js";
+import { StartResearch } from "./application/StartResearch.js";
 import { SimulationTick } from "./application/SimulationTick.js";
 import { WorldPresenter } from "./adapters/WorldPresenter.js";
 import { Scene } from "./presentation/three/Scene.js";
@@ -30,6 +31,7 @@ gameState.placeBuilding(
 const buildStructure = new BuildStructure(gameState);
 const demolishStructure = new DemolishStructure(gameState);
 const upgradeBuilding = new UpgradeBuilding(gameState);
+const startResearch = new StartResearch(gameState);
 const simulationTick = new SimulationTick(gameState);
 const presenter = new WorldPresenter(2);
 
@@ -57,7 +59,7 @@ const buildMenu = new BuildMenu({
 });
 const researchPanel = new ResearchPanel({
   onStartResearch: (techId) => {
-    gameState.startResearch(techId);
+    startResearch.execute(techId);
     markDirty();
   },
 });

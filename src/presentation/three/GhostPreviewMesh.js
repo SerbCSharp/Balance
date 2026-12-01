@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { getBuildingDimensions } from "./BuildingDimensions.js";
+import { BuildingModelFactory } from "./BuildingModelFactory.js";
 
 export class GhostPreviewMesh {
   constructor() {
@@ -28,10 +28,20 @@ export class GhostPreviewMesh {
     this.group.add(this.mesh);
   }
 
-  _getGeometry(type) {
+  _getEntry(type) {
     if (!this.geometryCache.has(type)) {
-      const { w, h, d } = getBuildingDimensions(type);
-      this.geometryCache.set(type, new THREE.BoxGeometry(w, h, d));
+      const { mesh } = BuildingModelFactory.create(type, 1);
+      const box = new THREE.Box3().setFromObject(mesh);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+
+      const w = Math.max(0.2, size.x);
+      const h = Math.max(0.08, size.y);
+      const d = Math.max(0.2, size.z);
+      this.geometryCache.set(type, {
+        geometry: new THREE.BoxGeometry(w, h, d),
+        height: h,
+      });
     }
     return this.geometryCache.get(type);
   }
@@ -42,13 +52,17 @@ export class GhostPreviewMesh {
       return;
     }
 
-    const { h } = getBuildingDimensions(ghost.type);
-    this.mesh.geometry = this._getGeometry(ghost.type);
+    const { geometry, height } = this._getEntry(ghost.type);
+    this.mesh.geometry = geometry;
     this.mesh.material = ghost.canBuild
       ? this.validMaterial
       : this.invalidMaterial;
 
-    this.mesh.position.set(ghost.worldPos.x, h / 2 + 0.01, ghost.worldPos.z);
+    this.mesh.position.set(
+      ghost.worldPos.x,
+      height / 2 + 0.01,
+      ghost.worldPos.z,
+    );
     this.mesh.visible = true;
   }
 }

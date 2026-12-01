@@ -48,34 +48,31 @@ export class TerrainMesh {
       metalness: 0.3,
     });
 
+    const baseGeo = new THREE.BoxGeometry(1.75, 0.06, 1.75);
+    const clayChunkGeo = new THREE.CylinderGeometry(0.28, 0.36, 0.14, 7);
+    const ironChunkGeo = new THREE.DodecahedronGeometry(0.26, 0);
+
+    const offsets = [
+      [-0.38, -0.32],
+      [0.35, -0.25],
+      [0.05, 0.38],
+    ];
+
     for (const d of deposits) {
+      const isClay = d.type === "CLAY";
+      const mat = isClay ? clayMat : ironMat;
+      const chunkGeo = isClay ? clayChunkGeo : ironChunkGeo;
+
       const group = new THREE.Group();
       group.position.set(d.worldPos.x, 0, d.worldPos.z);
 
-      const base = new THREE.Mesh(
-        new THREE.BoxGeometry(1.75, 0.06, 1.75),
-        d.type === "CLAY" ? clayMat : ironMat,
-      );
+      const base = new THREE.Mesh(baseGeo, mat);
       base.position.y = 0.03;
       base.receiveShadow = true;
       group.add(base);
 
-      // Небольшие объёмные камни/комья на залежи
-      const chunkGeo =
-        d.type === "CLAY"
-          ? new THREE.CylinderGeometry(0.28, 0.36, 0.14, 7)
-          : new THREE.DodecahedronGeometry(0.26, 0);
-
-      const offsets = [
-        [-0.38, -0.32],
-        [0.35, -0.25],
-        [0.05, 0.38],
-      ];
       for (const [ox, oz] of offsets) {
-        const chunk = new THREE.Mesh(
-          chunkGeo,
-          d.type === "CLAY" ? clayMat : ironMat,
-        );
+        const chunk = new THREE.Mesh(chunkGeo, mat);
         chunk.position.set(ox, 0.11, oz);
         chunk.castShadow = true;
         group.add(chunk);
