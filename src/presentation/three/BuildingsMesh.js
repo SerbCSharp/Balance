@@ -6,6 +6,7 @@ export class BuildingsMesh {
     this.group = new THREE.Group();
     this.meshes = new Map();
     this.alertGeo = new THREE.SphereGeometry(0.18, 10, 8);
+    this.alertGeo.userData.sharedGeometry = true;
     this.alertMat = new THREE.MeshBasicMaterial({ color: 0xff1744 });
   }
 
@@ -13,8 +14,7 @@ export class BuildingsMesh {
     this.group.remove(entry.root);
     entry.root.traverse((obj) => {
       if (!obj.isMesh) return;
-      // Не удаляем общую геометрию восклицательного знака
-      if (obj.geometry && obj.geometry !== this.alertGeo) {
+      if (obj.geometry && !obj.geometry.userData?.sharedGeometry) {
         obj.geometry.dispose();
       }
     });

@@ -28,7 +28,7 @@ export class TopBarHud {
     Object.assign(box.style, {
       display: "flex",
       alignItems: "center",
-      gap: "14px",
+      gap: "12px",
       padding: "10px 16px",
       borderRadius: "10px",
       background: "rgba(20, 26, 36, 0.9)",
@@ -78,12 +78,15 @@ export class TopBarHud {
     `;
 
     this.stockBox.innerHTML = `
-      <span>🌾 <b>${stored.grain} т</b></span>
-      <span>🥡 <b>${stored.flour} т</b></span>
-      <span>🍞 <b>${stored.bread} т</b></span>
+      <span title="Зерно">🌾 <b>${stored.grain} т</b></span>
+      <span title="Мука">🥡 <b>${stored.flour} т</b></span>
+      <span title="Хлеб">🍞 <b>${stored.bread} т</b></span>
       <span style="color:#64748b;">|</span>
-      <span>🧱 <b>${stored.brick} т</b></span>
-      <span>⚙️ <b>${stored.iron} т</b></span>
+      <span title="Глина">🟤 <b>${stored.clay} т</b></span>
+      <span title="Кирпич">🧱 <b>${stored.brick} т</b></span>
+      <span style="color:#64748b;">|</span>
+      <span title="Железная руда">🪨 <b>${stored.ore} т</b></span>
+      <span title="Железо">⚙️ <b>${stored.iron} т</b></span>
     `;
   }
 }

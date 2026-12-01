@@ -53,6 +53,21 @@ export class WorldPresenter {
     };
   }
 
+  presentCarriers(gameState) {
+    const { grid, carriers } = gameState;
+    return carriers
+      .filter((c) => c.state !== "IDLE")
+      .map((c) => {
+        const pos = this.toWorld(c.x, c.y, grid.width, grid.height);
+        return {
+          id: c.id,
+          resource: c.cargo?.resource || null,
+          rotationY: Math.atan2(c.dirX, c.dirZ),
+          worldPos: { x: pos.x, y: 0, z: pos.z },
+        };
+      });
+  }
+
   present(gameState, upgradeBuilding) {
     const {
       grid,
@@ -199,17 +214,7 @@ export class WorldPresenter {
           worldPos: { x: pos.x, y: 0, z: pos.z },
         };
       }),
-      carriers: gameState.carriers
-        .filter((c) => c.state !== "IDLE")
-        .map((c) => {
-          const pos = this.toWorld(c.x, c.y, grid.width, grid.height);
-          return {
-            id: c.id,
-            resource: c.cargo?.resource || null,
-            rotationY: Math.atan2(c.dirX, c.dirZ),
-            worldPos: { x: pos.x, y: 0, z: pos.z },
-          };
-        }),
+      carriers: this.presentCarriers(gameState),
     };
   }
 

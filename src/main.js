@@ -73,18 +73,7 @@ const buildingInspector = new BuildingInspector({
 });
 
 function renderCarriersOnly() {
-  const activeCarriers = gameState.carriers
-    .filter((c) => c.state !== "IDLE")
-    .map((c) => {
-      const pos = presenter.toWorld(c.x, c.y, grid.width, grid.height);
-      return {
-        id: c.id,
-        resource: c.cargo?.resource || null,
-        rotationY: Math.atan2(c.dirX, c.dirZ),
-        worldPos: { x: pos.x, y: 0, z: pos.z },
-      };
-    });
-  carriersMesh.sync(activeCarriers);
+  carriersMesh.sync(presenter.presentCarriers(gameState));
 }
 
 function renderFull() {

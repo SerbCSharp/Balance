@@ -83,7 +83,8 @@ export class BuildingInspector {
 
     if (inspected.upgrade) {
       const upg = inspected.upgrade;
-      const btnStyle = upg.canUpgrade
+      const isInteractive = inspected.isPinned && upg.canUpgrade;
+      const btnStyle = isInteractive
         ? "background:#16a34a; color:#fff; cursor:pointer;"
         : "background:#334155; color:#94a3b8; cursor:not-allowed;";
 
@@ -109,7 +110,7 @@ export class BuildingInspector {
     this.el.innerHTML = html;
 
     const upgBtn = this.el.querySelector("button[data-upgrade]");
-    if (upgBtn && inspected.upgrade?.canUpgrade) {
+    if (upgBtn && inspected.isPinned && inspected.upgrade?.canUpgrade) {
       upgBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         this.onUpgradeBuilding?.(upgBtn.dataset.upgrade);
