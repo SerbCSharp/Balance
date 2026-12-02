@@ -78,7 +78,6 @@ export class ModelPrimitives {
     let geo = GEO_CACHE.get(key);
     if (!geo) {
       geo = factory();
-      geo.userData.sharedGeometry = true;
       GEO_CACHE.set(key, geo);
     }
     return geo;
@@ -170,3 +169,4 @@ export class ModelPrimitives {
     return roofGroup;
   }
 }
+

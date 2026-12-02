@@ -1,13 +1,11 @@
 import * as THREE from "three";
 import { BuildingModelFactory } from "./BuildingModelFactory.js";
-import { ModelPrimitives } from "./models/ModelPrimitives.js";
-
-const MAX_CELL_FOOTPRINT = 1.94;
 
 export class GhostPreviewMesh {
   constructor() {
     this.group = new THREE.Group();
-    this.geometryCache = new Map();
+    this.modelCache = new Map();
+    this.currentModel = null;
 
     this.validMaterial = new THREE.MeshBasicMaterial({
       color: 0x2ecc71,
@@ -22,48 +20,64 @@ export class GhostPreviewMesh {
       opacity: 0.55,
       depthWrite: false,
     });
-
-    this.mesh = new THREE.Mesh(undefined, this.validMaterial);
-    this.mesh.visible = false;
-    this.group.add(this.mesh);
   }
 
-  _getEntry(type) {
-    if (!this.geometryCache.has(type)) {
+  _getModel(type) {
+    if (!this.modelCache.has(type)) {
       const { mesh } = BuildingModelFactory.create(type, 1);
-      const size = new THREE.Box3()
-        .setFromObject(mesh)
-        .getSize(new THREE.Vector3());
 
-      const w = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.x));
-      const h = Math.max(0.08, size.y);
-      const d = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.z));
-
-      this.geometryCache.set(type, {
-        geometry: ModelPrimitives.boxGeo(w, h, d),
-        height: h,
+      mesh.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = false;
+          child.receiveShadow = false;
+          child.material = this.validMaterial;
+        }
       });
+
+      this.modelCache.set(type, mesh);
     }
-    return this.geometryCache.get(type);
+
+    return this.modelCache.get(type);
+  }
+
+  _setMaterial(model, material) {
+    if (model.userData.activeMaterial === material) return;
+    model.userData.activeMaterial = material;
+
+    model.traverse((child) => {
+      if (child.isMesh) {
+        child.material = material;
+      }
+    });
   }
 
   sync(ghost) {
     if (!ghost) {
-      this.mesh.visible = false;
+      if (this.currentModel) {
+        this.currentModel.visible = false;
+      }
       return;
     }
 
-    const { geometry, height } = this._getEntry(ghost.type);
-    this.mesh.geometry = geometry;
-    this.mesh.material = ghost.canBuild
+    const nextModel = this._getModel(ghost.type);
+
+    if (this.currentModel !== nextModel) {
+      if (this.currentModel) {
+        this.currentModel.visible = false;
+      }
+      if (!nextModel.parent) {
+        this.group.add(nextModel);
+      }
+      this.currentModel = nextModel;
+    }
+
+    const targetMaterial = ghost.canBuild
       ? this.validMaterial
       : this.invalidMaterial;
 
-    this.mesh.position.set(
-      ghost.worldPos.x,
-      height / 2 + 0.01,
-      ghost.worldPos.z,
-    );
-    this.mesh.visible = true;
+    this._setMaterial(this.currentModel, targetMaterial);
+    this.currentModel.position.set(ghost.worldPos.x, 0.01, ghost.worldPos.z);
+    this.currentModel.visible = true;
   }
 }
+

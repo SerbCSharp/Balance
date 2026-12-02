@@ -1,22 +1,22 @@
 import * as THREE from "three";
-import { ModelPrimitives } from "./models/ModelPrimitives.js";
+import {
+  MATS as SHARED_MATS,
+  ModelPrimitives,
+} from "./models/ModelPrimitives.js";
 
 const CARGO_MATS = {
-  grain: new THREE.MeshStandardMaterial({ color: 0xf1c40f, roughness: 0.6 }),
+  grain: SHARED_MATS.wheat,
   flour: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }),
   bread: new THREE.MeshStandardMaterial({ color: 0xd35400, roughness: 0.6 }),
-  clay: new THREE.MeshStandardMaterial({ color: 0xb5651d, roughness: 0.6 }),
+  clay: SHARED_MATS.clay,
   brick: new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6 }),
-  ore: new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.6 }),
+  ore: SHARED_MATS.ore,
   iron: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 }),
 };
 
 const MATS = {
   wood: new THREE.MeshStandardMaterial({ color: 0x9c6f44, roughness: 0.75 }),
-  darkWood: new THREE.MeshStandardMaterial({
-    color: 0x4e342e,
-    roughness: 0.85,
-  }),
+  darkWood: SHARED_MATS.darkWood,
   wheel: new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.9 }),
   horse: new THREE.MeshStandardMaterial({ color: 0x8d4925, roughness: 0.6 }),
   horseDark: new THREE.MeshStandardMaterial({
@@ -25,7 +25,7 @@ const MATS = {
   }),
   shirt: new THREE.MeshStandardMaterial({ color: 0x3498db, roughness: 0.7 }),
   skin: new THREE.MeshStandardMaterial({ color: 0xffccaa, roughness: 0.6 }),
-  hat: new THREE.MeshStandardMaterial({ color: 0xf39c12, roughness: 0.8 }),
+  hat: SHARED_MATS.goldTent,
 };
 
 export class CarriersMesh {
@@ -41,11 +41,6 @@ export class CarriersMesh {
 
   _disposeEntry(entry) {
     this.group.remove(entry.root);
-    entry.root.traverse((obj) => {
-      if (obj.isMesh && obj.geometry && !obj.geometry.userData?.sharedGeometry) {
-        obj.geometry.dispose();
-      }
-    });
   }
 
   sync(carriers, dt = 1 / 60) {
@@ -262,3 +257,4 @@ export class CarriersMesh {
     return { root, horse, legs, cargoGroup, cargoA, cargoB };
   }
 }
+
