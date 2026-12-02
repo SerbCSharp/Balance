@@ -41,27 +41,19 @@ const DEPOSIT_INFO = {
 };
 
 export class WorldPresenter {
-  constructor(cellSize = 2, upgradeBuilding = null) {
-    this.cellSize = cellSize;
+  constructor(coordMapper, upgradeBuilding = null) {
+    this.coordMapper = coordMapper;
     this.upgradeBuilding = upgradeBuilding;
   }
 
-  toWorld(x, y, width, height) {
-    return {
-      x: (x - (width - 1) / 2) * this.cellSize,
-      z: (y - (height - 1) / 2) * this.cellSize,
-    };
-  }
-
   presentCarriers(gameState) {
-    const { grid, carriers } = gameState;
-    return carriers
+    return gameState.carriers
       .filter((c) => c.state !== "IDLE")
       .map((c) => ({
         id: c.id,
         resource: c.cargo?.resource || null,
         rotationY: Math.atan2(c.dirX, c.dirZ),
-        worldPos: this.toWorld(c.x, c.y, grid.width, grid.height),
+        worldPos: this.coordMapper.toWorld(c.x, c.y),
       }));
   }
 
@@ -88,7 +80,6 @@ export class WorldPresenter {
       stats,
       ghost: this._presentGhost(gameState),
       serviceRange: this._presentServiceRange(
-        grid,
         selectedBuildingType,
         hoveredCell,
         targetBuilding,
@@ -105,27 +96,27 @@ export class WorldPresenter {
         isSelected: selectedBuildingType === item.type,
       })),
       grid: {
-        width: grid.width,
-        height: grid.height,
-        cellSize: this.cellSize,
+        width: this.coordMapper.width,
+        height: this.coordMapper.height,
+        cellSize: this.coordMapper.cellSize,
       },
       deposits: grid.getAllDeposits().map((d) => ({
         type: d.type,
-        worldPos: this.toWorld(d.x, d.y, grid.width, grid.height),
+        worldPos: this.coordMapper.toWorld(d.x, d.y),
       })),
       buildings: allBuildings.map((b) => ({
         id: b.id,
         type: b.type,
         tier: b.tier,
         hasProblem: b.status !== "OK" && b.status !== "IDLE_RESEARCH",
-        worldPos: this.toWorld(b.x, b.y, grid.width, grid.height),
+        worldPos: this.coordMapper.toWorld(b.x, b.y),
       })),
       carriers: this.presentCarriers(gameState),
     };
   }
 
   _presentGhost(gameState) {
-    const { grid, selectedBuildingType, hoveredCell } = gameState;
+    const { selectedBuildingType, hoveredCell } = gameState;
     if (!selectedBuildingType || !hoveredCell) return null;
 
     return {
@@ -136,21 +127,11 @@ export class WorldPresenter {
         hoveredCell.x,
         hoveredCell.y,
       ),
-      worldPos: this.toWorld(
-        hoveredCell.x,
-        hoveredCell.y,
-        grid.width,
-        grid.height,
-      ),
+      worldPos: this.coordMapper.toWorld(hoveredCell.x, hoveredCell.y),
     };
   }
 
-  _presentServiceRange(
-    grid,
-    selectedBuildingType,
-    hoveredCell,
-    targetBuilding,
-  ) {
+  _presentServiceRange(selectedBuildingType, hoveredCell, targetBuilding) {
     const source =
       selectedBuildingType && hoveredCell
         ? { type: selectedBuildingType, x: hoveredCell.x, y: hoveredCell.y }
@@ -173,14 +154,14 @@ export class WorldPresenter {
       cellX: source.x,
       cellY: source.y,
       radiusCells,
-      radiusWorld: radiusCells * this.cellSize,
+      radiusWorld: radiusCells * this.coordMapper.cellSize,
       color: isMarket ? 0x38bdf8 : 0xf59e0b,
-      worldPos: this.toWorld(source.x, source.y, grid.width, grid.height),
+      worldPos: this.coordMapper.toWorld(source.x, source.y),
     };
   }
 
   _presentInspectionTarget(grid, targetBuilding, isPinned, hoveredCell) {
-    if (targetBuilding) {
+    if (targetBuilding && targetBuilding.type !== "ROAD") {
       return this._presentBuildingDetails(targetBuilding, isPinned);
     }
 

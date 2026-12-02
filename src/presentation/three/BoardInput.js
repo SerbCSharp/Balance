@@ -5,9 +5,7 @@ export class BoardInput {
     camera,
     domElement,
     groundMesh,
-    gridWidth,
-    gridHeight,
-    cellSize,
+    coordMapper,
     onHoverCell,
     onClickCell,
     onRightClickCell,
@@ -16,9 +14,7 @@ export class BoardInput {
     this.camera = camera;
     this.domElement = domElement;
     this.groundMesh = groundMesh;
-    this.gridWidth = gridWidth;
-    this.gridHeight = gridHeight;
-    this.cellSize = cellSize;
+    this.coordMapper = coordMapper;
 
     this.onHoverCell = onHoverCell;
     this.onClickCell = onClickCell;
@@ -47,19 +43,8 @@ export class BoardInput {
     const hits = this.raycaster.intersectObject(this.groundMesh);
     if (hits.length === 0) return null;
 
-    const hit = hits[0];
-    const x = Math.round(
-      hit.point.x / this.cellSize + (this.gridWidth - 1) / 2,
-    );
-    const y = Math.round(
-      hit.point.z / this.cellSize + (this.gridHeight - 1) / 2,
-    );
-
-    if (x < 0 || x >= this.gridWidth || y < 0 || y >= this.gridHeight) {
-      return null;
-    }
-
-    return { x, y };
+    const { x, z } = hits[0].point;
+    return this.coordMapper.toGrid(x, z);
   }
 
   _onPointerMove = (e) => {
@@ -102,4 +87,3 @@ export class BoardInput {
     }
   };
 }
-

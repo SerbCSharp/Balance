@@ -30,13 +30,8 @@ export class BuildingInspector {
          <span class="inspector-title">${inspected.name}</span>
          ${closeBtn}
        </div>`,
+      `<div class="inspector-status ${statusClass}">● ${inspected.statusText}</div>`,
     ];
-
-    if (inspected.type !== "ROAD") {
-      lines.push(
-        `<div class="inspector-status ${statusClass}">● ${inspected.statusText}</div>`,
-      );
-    }
 
     if (inspected.workers) {
       lines.push(
@@ -107,4 +102,3 @@ export class BuildingInspector {
     }
   }
 }
-

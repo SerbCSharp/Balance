@@ -6,20 +6,6 @@ export class UpgradeBuilding {
     this.gameState = gameState;
   }
 
-  _getWarehouses() {
-    return this.gameState.grid.getAll().filter((b) => b.type === "WAREHOUSE");
-  }
-
-  _getWarehouseStock(warehouses) {
-    const stock = {};
-    for (const w of warehouses) {
-      for (const [res, amt] of Object.entries(w.outputBuffer)) {
-        stock[res] = +((stock[res] || 0) + amt).toFixed(2);
-      }
-    }
-    return stock;
-  }
-
   canUpgrade(building) {
     if (!building || building.tier >= 2)
       return { ok: false, reason: "Макс. уровень" };
@@ -30,7 +16,7 @@ export class UpgradeBuilding {
     }
 
     const cost = tech.upgradeCost;
-    const stock = this._getWarehouseStock(this._getWarehouses());
+    const stock = this.gameState.getWarehouseStock();
     for (const [res, amt] of Object.entries(cost)) {
       if ((stock[res] || 0) < amt) {
         return {
@@ -51,18 +37,7 @@ export class UpgradeBuilding {
     if (!check.ok) return false;
 
     const { tech, cost } = check;
-    const warehouses = this._getWarehouses();
-
-    for (const [res, needed] of Object.entries(cost)) {
-      let left = needed;
-      for (const w of warehouses) {
-        const take = Math.min(left, w.outputBuffer[res] || 0);
-        w.outputBuffer[res] = +(w.outputBuffer[res] - take).toFixed(2);
-        left = +(left - take).toFixed(2);
-        if (left <= 0) break;
-      }
-    }
-
+    this.gameState.consumeFromWarehouses(cost);
     building.tier = 2;
 
     const speedMult = tech.bonuses?.cartSpeedMultiplier;
@@ -77,5 +52,3 @@ export class UpgradeBuilding {
     return true;
   }
 }
-
-

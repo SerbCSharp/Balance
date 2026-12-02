@@ -35,7 +35,7 @@ export class ConsumptionRules {
 
       // 2. Получение кирпича с Рынка для улучшения дома (Ур. 1 -> Ур. 2)
       if (house.tier === 1) {
-        const brickNeeded = spec.upgradeBricks || 4.0;
+        const brickNeeded = spec.upgradeBricks;
 
         const brickMarket = markets.find((m) => {
           const radius = m.getSpec().serviceRadius || 6;

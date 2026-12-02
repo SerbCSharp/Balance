@@ -2,6 +2,8 @@ export class TopBarHud {
   constructor() {
     this.el = document.createElement("div");
     this.el.className = "hud-topbar";
+    this.lastPeopleHtml = "";
+    this.lastStockHtml = "";
 
     this.peopleBox = this._createBox();
     this.stockBox = this._createBox();
@@ -24,12 +26,16 @@ export class TopBarHud {
       stored,
     } = stats;
 
-    this.peopleBox.innerHTML = `
+    const peopleHtml = `
       <span>👥 <b class="text-green">${fedResidents}/${totalResidents}</b></span>
       <span>👷 <b class="text-blue">${employedWorkers}/${totalWorkersNeeded}</b></span>
     `;
+    if (peopleHtml !== this.lastPeopleHtml) {
+      this.lastPeopleHtml = peopleHtml;
+      this.peopleBox.innerHTML = peopleHtml;
+    }
 
-    this.stockBox.innerHTML = `
+    const stockHtml = `
       <span title="Зерно">🌾 <b>${stored.grain} т</b></span>
       <span title="Мука">🥡 <b>${stored.flour} т</b></span>
       <span title="Хлеб">🍞 <b>${stored.bread} т</b></span>
@@ -40,5 +46,9 @@ export class TopBarHud {
       <span title="Железная руда">🪨 <b>${stored.ore} т</b></span>
       <span title="Железо">⚙️ <b>${stored.iron} т</b></span>
     `;
+    if (stockHtml !== this.lastStockHtml) {
+      this.lastStockHtml = stockHtml;
+      this.stockBox.innerHTML = stockHtml;
+    }
   }
 }

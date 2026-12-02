@@ -30,7 +30,6 @@ export class GhostPreviewMesh {
         if (child.isMesh) {
           child.castShadow = false;
           child.receiveShadow = false;
-          child.material = this.validMaterial;
         }
       });
 
@@ -80,4 +79,3 @@ export class GhostPreviewMesh {
     this.currentModel.visible = true;
   }
 }
-

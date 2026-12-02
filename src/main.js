@@ -4,6 +4,7 @@ import { BuildStructure } from "./application/BuildStructure.js";
 import { DemolishStructure } from "./application/DemolishStructure.js";
 import { UpgradeBuilding } from "./application/UpgradeBuilding.js";
 import { SimulationTick } from "./application/SimulationTick.js";
+import { GridCoordMapper } from "./adapters/GridCoordMapper.js";
 import { WorldPresenter } from "./adapters/WorldPresenter.js";
 import { Scene } from "./presentation/three/Scene.js";
 import { TerrainMesh } from "./presentation/three/TerrainMesh.js";
@@ -21,12 +22,13 @@ const grid = new WorldGrid(30, 30);
 grid.generateDeposits();
 
 const gameState = new GameState({ grid });
+const coordMapper = new GridCoordMapper(grid.width, grid.height, 2);
 
 const buildStructure = new BuildStructure(gameState);
 const demolishStructure = new DemolishStructure(gameState);
 const upgradeBuilding = new UpgradeBuilding(gameState);
 const simulationTick = new SimulationTick(gameState);
-const presenter = new WorldPresenter(2, upgradeBuilding);
+const presenter = new WorldPresenter(coordMapper, upgradeBuilding);
 
 let needsFullRender = true;
 const markDirty = () => {
@@ -38,11 +40,7 @@ const terrainMesh = new TerrainMesh();
 const buildingsMesh = new BuildingsMesh();
 const carriersMesh = new CarriersMesh();
 const ghostPreviewMesh = new GhostPreviewMesh();
-const serviceRangeMesh = new ServiceRangeMesh(
-  grid.width,
-  grid.height,
-  presenter.cellSize,
-);
+const serviceRangeMesh = new ServiceRangeMesh(coordMapper);
 const topBarHud = new TopBarHud();
 const buildMenu = new BuildMenu({
   onSelectBuilding: (type) => {
@@ -93,9 +91,7 @@ new BoardInput({
   camera: app.camera,
   domElement: app.renderer.domElement,
   groundMesh: terrainMesh.ground,
-  gridWidth: initialView.grid.width,
-  gridHeight: initialView.grid.height,
-  cellSize: initialView.grid.cellSize,
+  coordMapper,
   onHoverCell: (cell) => {
     gameState.setHoveredCell(cell);
     markDirty();

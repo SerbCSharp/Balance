@@ -67,6 +67,13 @@ export class GameState {
   }
 
   selectBuilding(buildingId) {
+    if (buildingId) {
+      const building = this.grid.getAll().find((b) => b.id === buildingId);
+      if (building?.type === "ROAD") {
+        this.selectedBuildingId = null;
+        return;
+      }
+    }
     this.selectedBuildingId =
       this.selectedBuildingId === buildingId ? null : buildingId;
   }
@@ -80,4 +87,32 @@ export class GameState {
   setHoveredCell(cell) {
     this.hoveredCell = cell;
   }
+
+  getWarehouses() {
+    return this.grid.getAll().filter((b) => b.type === "WAREHOUSE");
+  }
+
+  getWarehouseStock() {
+    const stock = {};
+    for (const w of this.getWarehouses()) {
+      for (const [res, amt] of Object.entries(w.outputBuffer)) {
+        stock[res] = +((stock[res] || 0) + amt).toFixed(2);
+      }
+    }
+    return stock;
+  }
+
+  consumeFromWarehouses(cost) {
+    const warehouses = this.getWarehouses();
+    for (const [res, needed] of Object.entries(cost)) {
+      let left = needed;
+      for (const w of warehouses) {
+        const take = Math.min(left, w.outputBuffer[res] || 0);
+        w.outputBuffer[res] = +(w.outputBuffer[res] - take).toFixed(2);
+        left = +(left - take).toFixed(2);
+        if (left <= 0) break;
+      }
+    }
+  }
 }
+

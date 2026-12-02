@@ -1,10 +1,9 @@
 import * as THREE from "three";
 
 export class ServiceRangeMesh {
-  constructor(gridWidth = 30, gridHeight = 30, cellSize = 2) {
-    this.gridWidth = gridWidth;
-    this.gridHeight = gridHeight;
-    this.cellSize = cellSize;
+  constructor(coordMapper) {
+    this.coordMapper = coordMapper;
+    const { cellSize } = coordMapper;
 
     this.group = new THREE.Group();
     this.group.visible = false;
@@ -72,6 +71,7 @@ export class ServiceRangeMesh {
       serviceRange.worldPos.z,
     );
 
+    const { width, height } = this.coordMapper;
     const rad = serviceRange.radiusCells;
     const cx = serviceRange.cellX;
     const cy = serviceRange.cellY;
@@ -82,16 +82,14 @@ export class ServiceRangeMesh {
         if (Math.hypot(dx, dy) > rad) continue;
         const gx = cx + dx;
         const gy = cy + dy;
-        if (gx < 0 || gx >= this.gridWidth || gy < 0 || gy >= this.gridHeight) {
+        if (gx < 0 || gx >= width || gy < 0 || gy >= height) {
           continue;
         }
 
-        const wx = (gx - (this.gridWidth - 1) / 2) * this.cellSize;
-        const wz = (gy - (this.gridHeight - 1) / 2) * this.cellSize;
-
+        const worldPos = this.coordMapper.toWorld(gx, gy);
         const tile = this._getTile(usedCount++);
-        tile.position.x = wx;
-        tile.position.z = wz;
+        tile.position.x = worldPos.x;
+        tile.position.z = worldPos.z;
         tile.visible = true;
       }
     }

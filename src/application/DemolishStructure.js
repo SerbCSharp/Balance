@@ -9,8 +9,9 @@ export class DemolishStructure {
 
     const allBuildings = this.gameState.grid.getAll();
     const buildingsById = new Map(allBuildings.map((b) => [b.id, b]));
-    const otherWarehouses = allBuildings
-      .filter((b) => b.type === "WAREHOUSE" && b.id !== target.id)
+    const otherWarehouses = this.gameState
+      .getWarehouses()
+      .filter((b) => b.id !== target.id)
       .sort(
         (a, b) =>
           Math.hypot(a.x - target.x, a.y - target.y) -
@@ -73,4 +74,3 @@ export class DemolishStructure {
     return true;
   }
 }
-
