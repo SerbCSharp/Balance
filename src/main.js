@@ -95,7 +95,7 @@ app.add(carriersMesh.group);
 app.add(ghostPreviewMesh.group);
 app.add(serviceRangeMesh.group);
 
-const boardInput = new BoardInput({
+new BoardInput({
   camera: app.camera,
   domElement: app.renderer.domElement,
   groundMesh: terrainMesh.ground,
@@ -144,10 +144,7 @@ app.runAnimation((dt) => {
 });
 
 window.addEventListener("beforeunload", () => {
-  boardInput.destroy();
-  buildMenu.destroy();
   terrainMesh.dispose();
-  carriersMesh.dispose();
   ghostPreviewMesh.dispose();
   app.renderer.dispose();
 });

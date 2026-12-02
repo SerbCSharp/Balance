@@ -1,13 +1,14 @@
 import * as THREE from "three";
+import { ModelPrimitives } from "./models/ModelPrimitives.js";
 
-const CARGO_COLORS = {
-  grain: 0xf1c40f,
-  flour: 0xf8fafc,
-  bread: 0xd35400,
-  clay: 0xb5651d,
-  brick: 0xc0392b,
-  ore: 0x4b5563,
-  iron: 0x94a3b8,
+const CARGO_MATS = {
+  grain: new THREE.MeshStandardMaterial({ color: 0xf1c40f, roughness: 0.6 }),
+  flour: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }),
+  bread: new THREE.MeshStandardMaterial({ color: 0xd35400, roughness: 0.6 }),
+  clay: new THREE.MeshStandardMaterial({ color: 0xb5651d, roughness: 0.6 }),
+  brick: new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6 }),
+  ore: new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.6 }),
+  iron: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 }),
 };
 
 const MATS = {
@@ -27,24 +28,11 @@ const MATS = {
   hat: new THREE.MeshStandardMaterial({ color: 0xf39c12, roughness: 0.8 }),
 };
 
-const SHARED_MATS = new Set(Object.values(MATS));
-const GEO_CACHE = new Map();
-
-function getCachedGeometry(key, factory) {
-  let geo = GEO_CACHE.get(key);
-  if (!geo) {
-    geo = factory();
-    geo.userData.sharedGeometry = true;
-    GEO_CACHE.set(key, geo);
-  }
-  return geo;
-}
-
 export class CarriersMesh {
   constructor() {
     this.group = new THREE.Group();
     this.meshes = new Map();
-    this.wheelGeo = getCachedGeometry("carrier_wheel", () => {
+    this.wheelGeo = ModelPrimitives.getCachedGeometry("carrier_wheel", () => {
       const geo = new THREE.CylinderGeometry(0.15, 0.15, 0.05, 14);
       geo.rotateZ(Math.PI / 2);
       return geo;
@@ -54,21 +42,10 @@ export class CarriersMesh {
   _disposeEntry(entry) {
     this.group.remove(entry.root);
     entry.root.traverse((obj) => {
-      if (!obj.isMesh) return;
-      if (obj.geometry && !obj.geometry.userData?.sharedGeometry) {
+      if (obj.isMesh && obj.geometry && !obj.geometry.userData?.sharedGeometry) {
         obj.geometry.dispose();
       }
-      if (obj.material && !SHARED_MATS.has(obj.material)) {
-        obj.material.dispose();
-      }
     });
-  }
-
-  dispose() {
-    for (const entry of this.meshes.values()) {
-      this._disposeEntry(entry);
-    }
-    this.meshes.clear();
   }
 
   sync(carriers, dt = 1 / 60) {
@@ -94,8 +71,7 @@ export class CarriersMesh {
 
       entry.root.position.set(c.worldPos.x, 0, c.worldPos.z);
 
-      const targetAngle = c.rotationY;
-      let diff = targetAngle - entry.root.rotation.y;
+      let diff = c.rotationY - entry.root.rotation.y;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       entry.root.rotation.y += diff * turnAlpha;
@@ -107,30 +83,21 @@ export class CarriersMesh {
       entry.legs.bl.rotation.x = -swing;
       entry.horse.position.y = Math.abs(Math.cos(time)) * 0.025;
 
-      if (c.resource && CARGO_COLORS[c.resource]) {
+      const cargoMat = c.resource ? CARGO_MATS[c.resource] : null;
+      if (cargoMat) {
         entry.cargoGroup.visible = true;
-        entry.cargoMat.color.setHex(CARGO_COLORS[c.resource]);
+        if (entry.cargoA.material !== cargoMat) {
+          entry.cargoA.material = cargoMat;
+          entry.cargoB.material = cargoMat;
+        }
       } else {
         entry.cargoGroup.visible = false;
       }
     }
   }
 
-  _boxGeo(w, h, d) {
-    const key = `box_${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}`;
-    return getCachedGeometry(key, () => new THREE.BoxGeometry(w, h, d));
-  }
-
-  _cylGeo(rt, rb, h, seg) {
-    const key = `cyl_${rt.toFixed(3)}_${rb.toFixed(3)}_${h.toFixed(3)}_${seg}`;
-    return getCachedGeometry(
-      key,
-      () => new THREE.CylinderGeometry(rt, rb, h, seg),
-    );
-  }
-
   _box(w, h, d, mat, x, y, z) {
-    const mesh = new THREE.Mesh(this._boxGeo(w, h, d), mat);
+    const mesh = new THREE.Mesh(ModelPrimitives.boxGeo(w, h, d), mat);
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
     return mesh;
@@ -164,35 +131,54 @@ export class CarriersMesh {
 
     const driver = new THREE.Group();
     driver.position.set(0, 0.26, cartZ + 0.22);
-    const torso = new THREE.Mesh(this._cylGeo(0.06, 0.08, 0.16, 8), MATS.shirt);
+    const torso = new THREE.Mesh(
+      ModelPrimitives.cylGeo(0.06, 0.08, 0.16, 8),
+      MATS.shirt,
+    );
     torso.position.y = 0.08;
     const head = new THREE.Mesh(
-      getCachedGeometry(
+      ModelPrimitives.getCachedGeometry(
         "driver_head",
         () => new THREE.SphereGeometry(0.055, 8, 8),
       ),
       MATS.skin,
     );
     head.position.y = 0.2;
-    const hatBrim = new THREE.Mesh(this._cylGeo(0.1, 0.1, 0.015, 10), MATS.hat);
+    const hatBrim = new THREE.Mesh(
+      ModelPrimitives.cylGeo(0.1, 0.1, 0.015, 10),
+      MATS.hat,
+    );
     hatBrim.position.y = 0.24;
     driver.add(torso, head, hatBrim);
     root.add(driver);
 
-    const cargoMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.6,
-    });
     const cargoGroup = new THREE.Group();
-    cargoGroup.add(this._box(0.32, 0.18, 0.22, cargoMat, 0, 0.3, cartZ - 0.14));
-    cargoGroup.add(this._box(0.3, 0.16, 0.2, cargoMat, 0, 0.29, cartZ + 0.08));
+    const cargoA = this._box(
+      0.32,
+      0.18,
+      0.22,
+      CARGO_MATS.grain,
+      0,
+      0.3,
+      cartZ - 0.14,
+    );
+    const cargoB = this._box(
+      0.3,
+      0.16,
+      0.2,
+      CARGO_MATS.grain,
+      0,
+      0.29,
+      cartZ + 0.08,
+    );
+    cargoGroup.add(cargoA, cargoB);
     root.add(cargoGroup);
 
     const horse = new THREE.Group();
     const horseZ = 0.36;
 
     const body = new THREE.Mesh(
-      getCachedGeometry(
+      ModelPrimitives.getCachedGeometry(
         "horse_body",
         () => new THREE.CapsuleGeometry(0.095, 0.24, 6, 10),
       ),
@@ -204,7 +190,7 @@ export class CarriersMesh {
     horse.add(body);
 
     const neck = new THREE.Mesh(
-      this._cylGeo(0.045, 0.075, 0.22, 8),
+      ModelPrimitives.cylGeo(0.045, 0.075, 0.22, 8),
       MATS.horse,
     );
     neck.position.set(0, 0.43, horseZ + 0.16);
@@ -212,13 +198,16 @@ export class CarriersMesh {
     neck.castShadow = true;
     horse.add(neck);
 
-    const snout = new THREE.Mesh(this._cylGeo(0.03, 0.05, 0.17, 8), MATS.horse);
+    const snout = new THREE.Mesh(
+      ModelPrimitives.cylGeo(0.03, 0.05, 0.17, 8),
+      MATS.horse,
+    );
     snout.rotation.x = Math.PI / 2 + 0.25;
     snout.position.set(0, 0.49, horseZ + 0.25);
     snout.castShadow = true;
     horse.add(snout);
 
-    const earGeo = getCachedGeometry(
+    const earGeo = ModelPrimitives.getCachedGeometry(
       "horse_ear",
       () => new THREE.ConeGeometry(0.018, 0.05, 5),
     );
@@ -239,7 +228,7 @@ export class CarriersMesh {
     );
     mane.rotation.x = 0.42;
     const tail = new THREE.Mesh(
-      getCachedGeometry(
+      ModelPrimitives.getCachedGeometry(
         "horse_tail",
         () => new THREE.ConeGeometry(0.03, 0.22, 6),
       ),
@@ -249,7 +238,7 @@ export class CarriersMesh {
     tail.position.set(0, 0.24, horseZ - 0.22);
     horse.add(mane, tail);
 
-    const legGeo = this._cylGeo(0.022, 0.016, 0.24, 6);
+    const legGeo = ModelPrimitives.cylGeo(0.022, 0.016, 0.24, 6);
     const makeLeg = (lx, lz) => {
       const pivot = new THREE.Group();
       pivot.position.set(lx, 0.24, lz);
@@ -270,6 +259,6 @@ export class CarriersMesh {
 
     root.add(horse);
 
-    return { root, horse, legs, cargoGroup, cargoMat };
+    return { root, horse, legs, cargoGroup, cargoA, cargoB };
   }
 }

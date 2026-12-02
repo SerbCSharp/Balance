@@ -14,10 +14,6 @@ export class BuildMenu {
     document.body.appendChild(this.wrapper);
   }
 
-  destroy() {
-    this.wrapper.remove();
-  }
-
   sync(catalog) {
     for (const item of catalog) {
       let btn = this.itemButtons.get(item.type);

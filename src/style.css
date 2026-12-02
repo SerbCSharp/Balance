@@ -1,6 +1,5 @@
 :root {
   --bg-panel: rgba(20, 26, 36, 0.94);
-  --bg-panel-dark: rgba(15, 20, 29, 0.92);
   --bg-card: rgba(30, 41, 59, 0.75);
   --bg-btn: rgba(34, 42, 56, 0.9);
   --border-subtle: rgba(255, 255, 255, 0.14);
@@ -32,10 +31,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: #1a2634;
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
 canvas {
@@ -43,24 +39,12 @@ canvas {
 }
 
 /* Общие утилиты цвета */
-.text-green {
-  color: var(--accent-green);
-}
-.text-red {
-  color: var(--accent-red);
-}
-.text-blue {
-  color: var(--accent-blue);
-}
-.text-amber {
-  color: var(--accent-amber);
-}
-.text-muted {
-  color: var(--text-muted);
-}
-.text-disabled {
-  color: var(--text-disabled);
-}
+.text-green { color: var(--accent-green); }
+.text-red { color: var(--accent-red); }
+.text-blue { color: var(--accent-blue); }
+.text-amber { color: var(--accent-amber); }
+.text-muted { color: var(--text-muted); }
+.text-disabled { color: var(--text-disabled); }
 
 /* --- TopBarHud --- */
 .hud-topbar {

@@ -8,6 +8,8 @@ import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
 import { MAX_COMMUTE_DISTANCE } from "../domain/rules/LaborRules.js";
 
+const MARKET_RADIUS = getBuildingSpec("MARKET")?.serviceRadius || 6;
+
 const STATUS_LABELS = {
   OK: { text: "Работает стабильно", isError: false },
   NO_WORKERS: {
@@ -21,7 +23,10 @@ const STATUS_LABELS = {
   IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
   NO_INPUT: { text: "Не хватает сырья", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
-  NO_BREAD: { text: "Нет хлеба на рынке в радиусе 6 кл.", isError: true },
+  NO_BREAD: {
+    text: `Нет хлеба на рынке в радиусе ${MARKET_RADIUS} кл.`,
+    isError: true,
+  },
 };
 
 const DEPOSIT_INFO = {
@@ -178,7 +183,7 @@ export class WorldPresenter {
     let color = 0x38bdf8;
 
     if (source.type === "MARKET") {
-      radiusCells = spec.serviceRadius || 6;
+      radiusCells = MARKET_RADIUS;
       color = 0x38bdf8;
     } else if ((spec.workersNeeded || 0) > 0) {
       radiusCells = MAX_COMMUTE_DISTANCE;
@@ -245,7 +250,7 @@ export class WorldPresenter {
     const inputs = Object.entries(b.inputBuffer).map(([res, amt]) => ({
       name: RESOURCE_NAMES[res] || res,
       amount: amt.toFixed(2),
-      capacity: spec.inputCapacity || 8,
+      capacity: spec.inputCapacity,
     }));
 
     const outputs = Object.entries(b.outputBuffer)

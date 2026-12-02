@@ -6,12 +6,12 @@ export class UpgradeBuilding {
     this.gameState = gameState;
   }
 
-  _getWarehouseStock() {
-    const stock = {};
-    const warehouses = this.gameState.grid
-      .getAll()
-      .filter((b) => b.type === "WAREHOUSE");
+  _getWarehouses() {
+    return this.gameState.grid.getAll().filter((b) => b.type === "WAREHOUSE");
+  }
 
+  _getWarehouseStock(warehouses) {
+    const stock = {};
     for (const w of warehouses) {
       for (const [res, amt] of Object.entries(w.outputBuffer)) {
         stock[res] = +((stock[res] || 0) + amt).toFixed(2);
@@ -30,7 +30,7 @@ export class UpgradeBuilding {
     }
 
     const cost = tech.upgradeCost;
-    const stock = this._getWarehouseStock();
+    const stock = this._getWarehouseStock(this._getWarehouses());
     for (const [res, amt] of Object.entries(cost)) {
       if ((stock[res] || 0) < amt) {
         return {
@@ -51,9 +51,7 @@ export class UpgradeBuilding {
     if (!check.ok) return false;
 
     const { tech, cost } = check;
-    const warehouses = this.gameState.grid
-      .getAll()
-      .filter((b) => b.type === "WAREHOUSE");
+    const warehouses = this._getWarehouses();
 
     for (const [res, needed] of Object.entries(cost)) {
       let left = needed;

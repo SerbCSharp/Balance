@@ -1,5 +1,4 @@
 import { getBuildingSpec } from "../config/BuildingCatalog.js";
-import { RESOURCE_NAMES } from "../config/ResourceNames.js";
 import { getUpgradeTechForBuilding } from "../config/TechCatalog.js";
 
 const round2 = (val) => +val.toFixed(2);
@@ -18,22 +17,9 @@ export class Building {
 
     if (spec?.consumes) {
       this.inputBuffer[spec.consumes.resource] = 0;
-      this.reservedInput[spec.consumes.resource] = 0;
     }
     if (spec?.produces) {
       this.outputBuffer[spec.produces.resource] = 0;
-    }
-    if (type === "WAREHOUSE") {
-      for (const res of Object.keys(RESOURCE_NAMES)) {
-        this.outputBuffer[res] = 0;
-        this.reservedInput[res] = 0;
-      }
-    }
-    if (type === "MARKET") {
-      for (const res of spec?.consumerGoods || []) {
-        this.outputBuffer[res] = 0;
-        this.reservedInput[res] = 0;
-      }
     }
 
     this.tier = 1;
@@ -54,8 +40,7 @@ export class Building {
 
   getOutputMultiplier() {
     if (this.tier < 2) return 1;
-    const tech = getUpgradeTechForBuilding(this.type);
-    return tech?.bonuses?.outputMultiplier || 1;
+    return getUpgradeTechForBuilding(this.type)?.bonuses?.outputMultiplier || 1;
   }
 
   getInputMultiplier() {
@@ -64,10 +49,9 @@ export class Building {
     return tech?.bonuses?.inputMultiplier ?? this.getOutputMultiplier();
   }
 
-  getMaxBatch(baseBatch = 6.0) {
+  getMaxBatch(baseBatch) {
     if (this.tier < 2) return baseBatch;
-    const tech = getUpgradeTechForBuilding(this.type);
-    return tech?.bonuses?.maxBatch || baseBatch;
+    return getUpgradeTechForBuilding(this.type)?.bonuses?.maxBatch || baseBatch;
   }
 
   getStorageCapacity() {
@@ -101,7 +85,7 @@ export class Building {
 
     const used =
       (this.inputBuffer[resource] || 0) + (this.reservedInput[resource] || 0);
-    return Math.max(0, round2((spec.inputCapacity || 8) - used));
+    return Math.max(0, round2(spec.inputCapacity - used));
   }
 
   reserveInput(resource, amount) {
@@ -166,4 +150,3 @@ export class Building {
     }
   }
 }
-

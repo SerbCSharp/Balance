@@ -27,7 +27,8 @@ export class BoardInput {
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
-    this.downPos = { x: 0, y: 0 };
+    this.downX = 0;
+    this.downY = 0;
     this.lastHovered = null;
 
     this.domElement.addEventListener("pointermove", this._onPointerMove);
@@ -35,14 +36,6 @@ export class BoardInput {
     this.domElement.addEventListener("pointerup", this._onPointerUp);
     this.domElement.addEventListener("contextmenu", this._onContextMenu);
     window.addEventListener("keydown", this._onKeyDown);
-  }
-
-  destroy() {
-    this.domElement.removeEventListener("pointermove", this._onPointerMove);
-    this.domElement.removeEventListener("pointerdown", this._onPointerDown);
-    this.domElement.removeEventListener("pointerup", this._onPointerUp);
-    this.domElement.removeEventListener("contextmenu", this._onContextMenu);
-    window.removeEventListener("keydown", this._onKeyDown);
   }
 
   _getCellFromEvent(e) {
@@ -54,7 +47,7 @@ export class BoardInput {
     const hits = this.raycaster.intersectObject(this.groundMesh);
     if (hits.length === 0) return null;
 
-    const hit = hits.at(0);
+    const hit = hits[0];
     const x = Math.round(
       hit.point.x / this.cellSize + (this.gridWidth - 1) / 2,
     );
@@ -81,14 +74,12 @@ export class BoardInput {
   };
 
   _onPointerDown = (e) => {
-    this.downPos = { x: e.clientX, y: e.clientY };
+    this.downX = e.clientX;
+    this.downY = e.clientY;
   };
 
   _onPointerUp = (e) => {
-    const moved = Math.hypot(
-      e.clientX - this.downPos.x,
-      e.clientY - this.downPos.y,
-    );
+    const moved = Math.hypot(e.clientX - this.downX, e.clientY - this.downY);
     if (moved > 5) return;
 
     const cell = this._getCellFromEvent(e);
@@ -111,3 +102,4 @@ export class BoardInput {
     }
   };
 }
+

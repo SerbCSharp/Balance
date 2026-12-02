@@ -68,11 +68,4 @@ export class SmokeEffect {
       phase: Math.random() * Math.PI * 2,
     });
   }
-
-  dispose() {
-    for (const p of this.particles) {
-      this.group.remove(p.mesh);
-    }
-    this.particles.length = 0;
-  }
 }
