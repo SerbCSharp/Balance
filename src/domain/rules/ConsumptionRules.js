@@ -5,50 +5,81 @@ export class ConsumptionRules {
     const houses = buildings.filter((b) => b.type === "HOUSE");
     const markets = buildings.filter((b) => b.type === "MARKET");
 
+    const findMarketWithStock = (house, resource, needed) =>
+      markets.find((m) => {
+        if (m.assignedWorkers <= 0) return false;
+        const radius = m.getSpec().serviceRadius || 6;
+        const dist = Math.hypot(house.x - m.x, house.y - m.y);
+        return dist <= radius && (m.outputBuffer[resource] || 0) >= needed;
+      });
+
     let totalResidents = 0;
     let fedResidents = 0;
 
     for (const house of houses) {
       const spec = house.getSpec();
+
+      // 1. Содержание дома Ур. 2 кирпичом (0.04 т/тик) — при нехватке откат до Ур. 1
+      if (house.tier >= 2) {
+        const brickUpkeep = spec.brickUpkeepPerTick || 0.04;
+        const upkeepMarket = findMarketWithStock(house, "brick", brickUpkeep);
+        if (upkeepMarket) {
+          upkeepMarket.outputBuffer.brick = round2(
+            upkeepMarket.outputBuffer.brick - brickUpkeep,
+          );
+        } else {
+          house.tier = 1;
+          house.hasEducatedGoods = false;
+        }
+      }
+
       const residents = house.getResidents();
       const neededBread = round2(residents * spec.breadPerPersonPerTick);
       totalResidents += residents;
 
-      // 1. Получение хлеба с Рынка в радиусе обслуживания
-      const provider = markets.find((m) => {
-        const radius = m.getSpec().serviceRadius || 6;
-        const dist = Math.hypot(house.x - m.x, house.y - m.y);
-        return dist <= radius && (m.outputBuffer.bread || 0) >= neededBread;
-      });
-
-      if (!provider) {
+      // 2. Получение хлеба с Рынка в радиусе обслуживания
+      const breadMarket = findMarketWithStock(house, "bread", neededBread);
+      if (!breadMarket) {
+        house.hasEducatedGoods = false;
         house.status = "NO_BREAD";
         continue;
       }
 
-      provider.outputBuffer.bread = round2(
-        provider.outputBuffer.bread - neededBread,
+      breadMarket.outputBuffer.bread = round2(
+        breadMarket.outputBuffer.bread - neededBread,
       );
-
-      house.status = "OK";
       fedResidents += residents;
 
-      // 2. Получение кирпича с Рынка для улучшения дома (Ур. 1 -> Ур. 2)
-      if (house.tier === 1) {
-        const brickNeeded = spec.upgradeBricks;
-
-        const brickMarket = markets.find((m) => {
-          const radius = m.getSpec().serviceRadius || 6;
-          const dist = Math.hypot(house.x - m.x, house.y - m.y);
-          return dist <= radius && (m.outputBuffer.brick || 0) >= brickNeeded;
-        });
-
-        if (brickMarket) {
-          brickMarket.outputBuffer.brick = round2(
-            brickMarket.outputBuffer.brick - brickNeeded,
+      // 3. Потребление железа домами Ур. 2 (0.12 т/тик) для статуса горожан
+      if (house.tier >= 2) {
+        const neededIron = round2(
+          residents * (spec.ironPerPersonPerTick || 0.015),
+        );
+        const ironMarket = findMarketWithStock(house, "iron", neededIron);
+        if (ironMarket) {
+          ironMarket.outputBuffer.iron = round2(
+            ironMarket.outputBuffer.iron - neededIron,
           );
-          house.tier = 2;
+          house.hasEducatedGoods = true;
+          house.status = "OK";
+        } else {
+          house.hasEducatedGoods = false;
+          house.status = "NO_IRON";
         }
+        continue;
+      }
+
+      house.hasEducatedGoods = false;
+      house.status = "OK";
+
+      // 4. Получение кирпича с Рынка для улучшения дома (Ур. 1 -> Ур. 2)
+      const brickNeeded = spec.upgradeBricks;
+      const brickMarket = findMarketWithStock(house, "brick", brickNeeded);
+      if (brickMarket) {
+        brickMarket.outputBuffer.brick = round2(
+          brickMarket.outputBuffer.brick - brickNeeded,
+        );
+        house.tier = 2;
       }
     }
 

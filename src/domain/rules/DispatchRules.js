@@ -9,6 +9,12 @@ const WAREHOUSE_TRANSFER_MAX_TARGET = 8.0;
 export class DispatchRules {
   static planDispatch(grid, homeBuilding, allBuildings) {
     if (homeBuilding.type === "MARKET") return null;
+    if (
+      homeBuilding.type === "WAREHOUSE" &&
+      homeBuilding.assignedWorkers <= 0
+    ) {
+      return null;
+    }
 
     const entries = Object.entries(homeBuilding.outputBuffer).filter(
       ([, amount]) => amount >= MIN_BATCH,
@@ -37,7 +43,7 @@ export class DispatchRules {
 
     const maxBatch = homeBuilding.getMaxBatch(BASE_MAX_BATCH);
 
-    // 2. Склад снабжает Рынки потребительскими товарами (хлеб, кирпич)
+    // 2. Склад снабжает Рынки потребительскими товарами (хлеб, кирпич, железо)
     const markets = allBuildings.filter((b) => b.type === "MARKET");
     const marketPlan = this._planMarketSupply(
       network,
@@ -47,20 +53,17 @@ export class DispatchRules {
     );
     if (marketPlan) return marketPlan;
 
-    // 3. Склад снабжает сырьём перерабатывающие предприятия
+    // 3. Склад равномерно снабжает сырьём и инструментами перерабатывающие предприятия
     const factories = allBuildings.filter(
       (b) => b.type !== "WAREHOUSE" && b.type !== "MARKET",
     );
-    for (const [resource, available] of entries) {
-      const plan = this._pickNearestTarget(
-        network,
-        factories,
-        resource,
-        available,
-        maxBatch,
-      );
-      if (plan) return plan;
-    }
+    const factoryPlan = this._planFactorySupply(
+      network,
+      entries,
+      factories,
+      maxBatch,
+    );
+    if (factoryPlan) return factoryPlan;
 
     // 4. Балансировка товаров между Складами при дефиците на одном из них
     const otherWarehouses = warehouses.filter((b) => b.id !== homeBuilding.id);
@@ -95,6 +98,59 @@ export class DispatchRules {
     return { target: bestTarget, resource, amount, path };
   }
 
+  static _planFactorySupply(network, entries, factories, maxBatch) {
+    if (factories.length === 0) return null;
+
+    let bestCandidate = null;
+
+    for (const [resource, available] of entries) {
+      for (const factory of factories) {
+        const freeSpace = factory.getFreeInputSpace(resource);
+        if (freeSpace < MIN_BATCH) continue;
+
+        const dist = network.getDistanceTo(factory);
+        if (dist === Infinity) continue;
+
+        const capacity = factory.getInputCapacityFor(resource) || 12;
+        const effectiveStock = +(
+          (factory.inputBuffer[resource] || 0) +
+          (factory.reservedInput[resource] || 0)
+        ).toFixed(2);
+        const fillRatio = effectiveStock / capacity;
+
+        const amount = +Math.min(available, freeSpace, maxBatch).toFixed(2);
+        if (amount < MIN_BATCH) continue;
+
+        if (
+          !bestCandidate ||
+          fillRatio < bestCandidate.fillRatio - 0.001 ||
+          (Math.abs(fillRatio - bestCandidate.fillRatio) <= 0.001 &&
+            dist < bestCandidate.dist)
+        ) {
+          bestCandidate = {
+            target: factory,
+            resource,
+            amount,
+            fillRatio,
+            dist,
+          };
+        }
+      }
+    }
+
+    if (!bestCandidate) return null;
+
+    const path = network.getPathTo(bestCandidate.target);
+    if (!path) return null;
+
+    return {
+      target: bestCandidate.target,
+      resource: bestCandidate.resource,
+      amount: bestCandidate.amount,
+      path,
+    };
+  }
+
   static _planMarketSupply(network, entries, markets, maxBatch) {
     if (markets.length === 0) return null;
 
@@ -113,9 +169,12 @@ export class DispatchRules {
 
         const needed = +(MARKET_TARGET_STOCK - currentStock).toFixed(2);
         const freeSpace = market.getFreeInputSpace(resource);
-        const amount = +Math.min(available, needed, freeSpace, maxBatch).toFixed(
-          2,
-        );
+        const amount = +Math.min(
+          available,
+          needed,
+          freeSpace,
+          maxBatch,
+        ).toFixed(2);
         if (amount < MIN_BATCH) continue;
 
         const dist = network.getDistanceTo(market);

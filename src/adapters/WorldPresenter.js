@@ -22,9 +22,14 @@ const STATUS_LABELS = {
   },
   IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
   NO_INPUT: { text: "Не хватает сырья", isError: true },
+  NO_TOOLS: { text: "Нет инструментов (скорость 60%)", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
   NO_BREAD: {
     text: `Нет хлеба на рынке в радиусе ${MARKET_RADIUS} кл.`,
+    isError: true,
+  },
+  NO_IRON: {
+    text: `Нет железа на рынке (жители как Ур. 1)`,
     isError: true,
   },
 };
@@ -187,7 +192,7 @@ export class WorldPresenter {
     const inputs = Object.entries(b.inputBuffer).map(([res, amt]) => ({
       name: getResourceName(res),
       amount: amt.toFixed(2),
-      capacity: spec.inputCapacity,
+      capacity: b.getInputCapacityFor(res),
     }));
 
     const outputs = Object.entries(b.outputBuffer)

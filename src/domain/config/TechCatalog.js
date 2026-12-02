@@ -50,6 +50,7 @@ export const TECH_CATALOG = [
     upgradeCost: { iron: 6 },
     bonuses: {
       maxBatch: 12.0,
+      storageMultiplier: 2.0,
       cartSpeedMultiplier: 1.5,
     },
   },
@@ -62,4 +63,3 @@ export function getTechSpec(id) {
 export function getUpgradeTechForBuilding(buildingType) {
   return TECH_CATALOG.find((t) => t.targetBuilding === buildingType) || null;
 }
-

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BuildingModelFactory } from "./BuildingModelFactory.js";
 import { ModelPrimitives } from "./models/ModelPrimitives.js";
 
-const NO_ALERT_TYPES = new Set(["ROAD", "WAREHOUSE", "MARKET"]);
+const NO_ALERT_TYPES = new Set(["ROAD"]);
 
 export class BuildingsMesh {
   constructor() {
@@ -78,4 +78,3 @@ export class BuildingsMesh {
     };
   }
 }
-

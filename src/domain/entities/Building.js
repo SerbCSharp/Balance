@@ -2,6 +2,7 @@ import { getBuildingSpec } from "../config/BuildingCatalog.js";
 import { getUpgradeTechForBuilding } from "../config/TechCatalog.js";
 
 const round2 = (val) => +val.toFixed(2);
+const TOOL_EFFICIENCY_PENALTY = 0.6;
 
 export class Building {
   constructor({ id, type, x, y }) {
@@ -18,6 +19,9 @@ export class Building {
     if (spec?.consumes) {
       this.inputBuffer[spec.consumes.resource] = 0;
     }
+    if (spec?.toolConsumption) {
+      this.inputBuffer.iron = 0;
+    }
     if (spec?.produces) {
       this.outputBuffer[spec.produces.resource] = 0;
     }
@@ -25,6 +29,8 @@ export class Building {
     this.tier = 1;
     this.assignedWorkers = 0;
     this.workProgress = 0;
+    this.hasTools = false;
+    this.hasEducatedGoods = true;
     this.status = "OK";
   }
 
@@ -36,6 +42,10 @@ export class Building {
     if (this.type !== "HOUSE") return 0;
     const base = this.getSpec()?.residents || 4;
     return this.tier >= 2 ? base * 2 : base;
+  }
+
+  isEducatedHouse() {
+    return this.type === "HOUSE" && this.tier >= 2 && this.hasEducatedGoods;
   }
 
   getOutputMultiplier() {
@@ -58,12 +68,28 @@ export class Building {
     const spec = this.getSpec();
     if (this.type === "WAREHOUSE") {
       const base = spec?.storageCapacity || 100;
-      return this.tier >= 2 ? base * 2 : base;
+      const mult =
+        this.tier >= 2
+          ? getUpgradeTechForBuilding(this.type)?.bonuses?.storageMultiplier ||
+            1
+          : 1;
+      return base * mult;
     }
     if (this.type === "MARKET") {
       return spec?.storageCapacity || 20;
     }
     return spec?.outputCapacity || 10;
+  }
+
+  getInputCapacityFor(resource) {
+    const spec = this.getSpec();
+    if (spec?.consumes?.resource === resource) {
+      return spec.inputCapacity;
+    }
+    if (resource === "iron" && spec?.toolConsumption) {
+      return spec.toolCapacity || 2;
+    }
+    return 0;
   }
 
   getFreeInputSpace(resource) {
@@ -81,11 +107,13 @@ export class Building {
         (this.reservedInput[resource] || 0);
       return Math.max(0, round2(this.getStorageCapacity() - used));
     }
-    if (!spec?.consumes || spec.consumes.resource !== resource) return 0;
+
+    const cap = this.getInputCapacityFor(resource);
+    if (cap <= 0) return 0;
 
     const used =
       (this.inputBuffer[resource] || 0) + (this.reservedInput[resource] || 0);
-    return Math.max(0, round2(spec.inputCapacity - used));
+    return Math.max(0, round2(cap - used));
   }
 
   reserveInput(resource, amount) {
@@ -110,7 +138,12 @@ export class Building {
 
   tickCycle() {
     const spec = this.getSpec();
-    if (!spec?.produces) return;
+    if (!spec?.produces) {
+      if ((spec?.workersNeeded || 0) > 0 && !spec?.requiresEducated) {
+        this.status = this.assignedWorkers <= 0 ? "NO_WORKERS" : "OK";
+      }
+      return;
+    }
 
     if (this.assignedWorkers <= 0) {
       this.status = "NO_WORKERS";
@@ -127,18 +160,37 @@ export class Building {
       return;
     }
 
-    if (this.workProgress === 0 && spec.consumes) {
-      const inRes = spec.consumes.resource;
-      const neededIn = round2(spec.consumes.amount * this.getInputMultiplier());
-      if ((this.inputBuffer[inRes] || 0) < neededIn) {
-        this.status = "NO_INPUT";
-        return;
+    if (this.workProgress === 0) {
+      if (spec.consumes) {
+        const inRes = spec.consumes.resource;
+        const neededIn = round2(
+          spec.consumes.amount * this.getInputMultiplier(),
+        );
+        if ((this.inputBuffer[inRes] || 0) < neededIn) {
+          this.status = "NO_INPUT";
+          return;
+        }
+        this.inputBuffer[inRes] = round2(this.inputBuffer[inRes] - neededIn);
       }
-      this.inputBuffer[inRes] = round2(this.inputBuffer[inRes] - neededIn);
+
+      if (spec.toolConsumption) {
+        const toolCost = spec.toolConsumption;
+        if ((this.inputBuffer.iron || 0) >= toolCost) {
+          this.inputBuffer.iron = round2(this.inputBuffer.iron - toolCost);
+          this.hasTools = true;
+        } else {
+          this.hasTools = false;
+        }
+      } else {
+        this.hasTools = true;
+      }
     }
 
-    this.status = "OK";
-    const efficiency = this.assignedWorkers / spec.workersNeeded;
+    const toolMult =
+      spec.toolConsumption && !this.hasTools ? TOOL_EFFICIENCY_PENALTY : 1;
+    this.status = spec.toolConsumption && !this.hasTools ? "NO_TOOLS" : "OK";
+
+    const efficiency = (this.assignedWorkers / spec.workersNeeded) * toolMult;
     this.workProgress = +(this.workProgress + efficiency).toFixed(3);
 
     if (this.workProgress >= spec.cycleTicks) {

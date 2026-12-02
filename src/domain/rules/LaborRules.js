@@ -8,7 +8,7 @@ export class LaborRules {
     const housePools = houses.map((h) => ({
       x: h.x,
       y: h.y,
-      isEducated: h.tier >= 2,
+      isEducated: h.isEducatedHouse(),
       free: h.getResidents(),
     }));
 
@@ -47,21 +47,21 @@ export class LaborRules {
       }
     };
 
-    // 1. Приоритет: Университеты (только образованные горожане Ур. 2)
+    // 1. Приоритет: Университеты (только образованные горожане Ур. 2 с железом)
     for (const wp of sorted) {
       if (wp.getSpec().requiresEducated) {
         hireFromPools(wp, true);
       }
     }
 
-    // 2. Обычные предприятия: сначала нанимаем базовых рабочих (Ур. 1)
+    // 2. Обычные предприятия: сначала нанимаем базовых рабочих
     for (const wp of sorted) {
       if (!wp.getSpec().requiresEducated) {
         hireFromPools(wp, false);
       }
     }
 
-    // 3. Обычные предприятия: свободные горожане (Ур. 2) закрывают оставшиеся вакансии
+    // 3. Обычные предприятия: свободные горожане закрывают оставшиеся вакансии
     for (const wp of sorted) {
       if (!wp.getSpec().requiresEducated) {
         hireFromPools(wp, true);
