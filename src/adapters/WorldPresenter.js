@@ -41,8 +41,9 @@ const DEPOSIT_INFO = {
 };
 
 export class WorldPresenter {
-  constructor(cellSize = 2) {
+  constructor(cellSize = 2, upgradeBuilding = null) {
     this.cellSize = cellSize;
+    this.upgradeBuilding = upgradeBuilding;
   }
 
   toWorld(x, y, width, height) {
@@ -67,7 +68,7 @@ export class WorldPresenter {
       });
   }
 
-  present(gameState, upgradeBuilding) {
+  present(gameState) {
     const {
       grid,
       selectedBuildingType,
@@ -100,7 +101,6 @@ export class WorldPresenter {
         targetBuilding,
         Boolean(selectedBuilding),
         hoveredCell,
-        upgradeBuilding,
       ),
       research: hasUniversity ? ResearchRules.presentTechList(gameState) : null,
       catalog: BUILDING_CATALOG.map((item) => ({
@@ -183,27 +183,17 @@ export class WorldPresenter {
     };
   }
 
-  _presentInspectionTarget(
-    grid,
-    targetBuilding,
-    isPinned,
-    hoveredCell,
-    upgradeBuilding,
-  ) {
+  _presentInspectionTarget(grid, targetBuilding, isPinned, hoveredCell) {
     if (targetBuilding) {
-      return this._presentBuildingDetails(
-        targetBuilding,
-        isPinned,
-        upgradeBuilding,
-      );
+      return this._presentBuildingDetails(targetBuilding, isPinned);
     }
 
     const depositType = hoveredCell
       ? grid.getDepositAt(hoveredCell.x, hoveredCell.y)
       : null;
-    const depositInfo = depositType ? DEPOSIT_INFO[depositType] : null;
-    if (!depositInfo) return null;
+    if (!depositType) return null;
 
+    const depositInfo = DEPOSIT_INFO[depositType];
     return {
       name: depositInfo.name,
       type: "DEPOSIT",
@@ -218,12 +208,9 @@ export class WorldPresenter {
     };
   }
 
-  _presentBuildingDetails(b, isPinned, upgradeBuilding) {
+  _presentBuildingDetails(b, isPinned) {
     const spec = getBuildingSpec(b.type);
-    const statusInfo = STATUS_LABELS[b.status] || {
-      text: b.status,
-      isError: false,
-    };
+    const statusInfo = STATUS_LABELS[b.status];
 
     const inputs = Object.entries(b.inputBuffer).map(([res, amt]) => ({
       name: getResourceName(res),
@@ -241,8 +228,8 @@ export class WorldPresenter {
 
     const upgradeTech = getUpgradeTechForBuilding(b.type);
     let upgrade = null;
-    if (upgradeTech && b.tier < 2 && upgradeBuilding) {
-      const check = upgradeBuilding.canUpgrade(b);
+    if (upgradeTech && b.tier < 2 && this.upgradeBuilding) {
+      const check = this.upgradeBuilding.canUpgrade(b);
       const costText = Object.entries(upgradeTech.upgradeCost)
         .map(([res, amt]) => `${amt} т ${getResourceName(res)}`)
         .join(" + ");
@@ -275,4 +262,3 @@ export class WorldPresenter {
     };
   }
 }
-

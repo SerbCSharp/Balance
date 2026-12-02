@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { BuildingModelFactory } from "./BuildingModelFactory.js";
+import { ModelPrimitives } from "./models/ModelPrimitives.js";
 
 const NO_ALERT_TYPES = new Set(["ROAD", "WAREHOUSE", "MARKET"]);
 
@@ -7,19 +8,15 @@ export class BuildingsMesh {
   constructor() {
     this.group = new THREE.Group();
     this.meshes = new Map();
-    this.alertGeo = new THREE.SphereGeometry(0.18, 10, 8);
-    this.alertGeo.userData.sharedGeometry = true;
+    this.alertGeo = ModelPrimitives.getCachedGeometry(
+      "alert_sphere",
+      () => new THREE.SphereGeometry(0.18, 10, 8),
+    );
     this.alertMat = new THREE.MeshBasicMaterial({ color: 0xff1744 });
   }
 
   _disposeEntry(entry) {
     this.group.remove(entry.root);
-    entry.root.traverse((obj) => {
-      if (!obj.isMesh) return;
-      if (obj.geometry && !obj.geometry.userData?.sharedGeometry) {
-        obj.geometry.dispose();
-      }
-    });
   }
 
   sync(buildings) {

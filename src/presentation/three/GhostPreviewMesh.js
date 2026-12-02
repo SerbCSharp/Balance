@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { BuildingModelFactory } from "./BuildingModelFactory.js";
+import { ModelPrimitives } from "./models/ModelPrimitives.js";
 
 const MAX_CELL_FOOTPRINT = 1.94;
 
@@ -34,18 +35,12 @@ export class GhostPreviewMesh {
         .setFromObject(mesh)
         .getSize(new THREE.Vector3());
 
-      mesh.traverse((obj) => {
-        if (obj.isMesh && obj.geometry && !obj.geometry.userData?.sharedGeometry) {
-          obj.geometry.dispose();
-        }
-      });
-
       const w = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.x));
       const h = Math.max(0.08, size.y);
       const d = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.z));
 
       this.geometryCache.set(type, {
-        geometry: new THREE.BoxGeometry(w, h, d),
+        geometry: ModelPrimitives.boxGeo(w, h, d),
         height: h,
       });
     }
@@ -70,14 +65,5 @@ export class GhostPreviewMesh {
       ghost.worldPos.z,
     );
     this.mesh.visible = true;
-  }
-
-  dispose() {
-    for (const entry of this.geometryCache.values()) {
-      entry.geometry.dispose();
-    }
-    this.geometryCache.clear();
-    this.validMaterial.dispose();
-    this.invalidMaterial.dispose();
   }
 }

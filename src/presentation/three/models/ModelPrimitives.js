@@ -169,9 +169,4 @@ export class ModelPrimitives {
     roofGroup.add(gable, leftSlope, rightSlope, ridge);
     return roofGroup;
   }
-
-  static createFallback() {
-    const mesh = this.box(1.4, 0.9, 1.4, MATS.stone);
-    return { mesh, height: 0.9, animate: null };
-  }
 }

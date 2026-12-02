@@ -55,11 +55,6 @@ export class ResearchRules {
     }
 
     const tech = getTechSpec(gameState.activeResearch.techId);
-    if (!tech) {
-      gameState.activeResearch = null;
-      return;
-    }
-
     const speed = activeScientists / 2;
     gameState.activeResearch.progressTicks = +(
       gameState.activeResearch.progressTicks + speed

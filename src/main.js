@@ -26,7 +26,7 @@ const buildStructure = new BuildStructure(gameState);
 const demolishStructure = new DemolishStructure(gameState);
 const upgradeBuilding = new UpgradeBuilding(gameState);
 const simulationTick = new SimulationTick(gameState);
-const presenter = new WorldPresenter(2);
+const presenter = new WorldPresenter(2, upgradeBuilding);
 
 let needsFullRender = true;
 const markDirty = () => {
@@ -68,7 +68,7 @@ const buildingInspector = new BuildingInspector({
 });
 
 function renderFull(dt = 1 / 60) {
-  const view = presenter.present(gameState, upgradeBuilding);
+  const view = presenter.present(gameState);
   topBarHud.sync(view);
   buildMenu.sync(view.catalog);
   buildingsMesh.sync(view.buildings);
@@ -135,10 +135,4 @@ app.runAnimation((dt) => {
   } else {
     carriersMesh.sync(presenter.presentCarriers(gameState), dt);
   }
-});
-
-window.addEventListener("beforeunload", () => {
-  terrainMesh.dispose();
-  ghostPreviewMesh.dispose();
-  app.renderer.dispose();
 });

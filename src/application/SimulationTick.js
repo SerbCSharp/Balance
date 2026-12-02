@@ -1,9 +1,11 @@
+import { RESOURCE_NAMES } from "../domain/config/ResourceNames.js";
 import { LaborRules } from "../domain/rules/LaborRules.js";
 import { DispatchRules } from "../domain/rules/DispatchRules.js";
 import { ConsumptionRules } from "../domain/rules/ConsumptionRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
 
 const TICK_DURATION = 1.0;
+const RESOURCE_KEYS = Object.keys(RESOURCE_NAMES);
 
 export class SimulationTick {
   constructor(gameState) {
@@ -110,38 +112,28 @@ export class SimulationTick {
       }
     }
 
-    const stored = {
-      grain: 0,
-      flour: 0,
-      bread: 0,
-      clay: 0,
-      brick: 0,
-      ore: 0,
-      iron: 0,
-    };
+    const rawStored = Object.fromEntries(RESOURCE_KEYS.map((res) => [res, 0]));
+
     for (const b of buildings) {
-      for (const res of Object.keys(stored)) {
-        stored[res] += (b.inputBuffer[res] || 0) + (b.outputBuffer[res] || 0);
+      for (const res of RESOURCE_KEYS) {
+        rawStored[res] +=
+          (b.inputBuffer[res] || 0) + (b.outputBuffer[res] || 0);
       }
     }
     for (const c of this.gameState.carriers) {
-      if (c.cargo && stored[c.cargo.resource] !== undefined) {
-        stored[c.cargo.resource] += c.cargo.amount;
+      if (c.cargo && rawStored[c.cargo.resource] !== undefined) {
+        rawStored[c.cargo.resource] += c.cargo.amount;
       }
     }
+
+    const stored = Object.fromEntries(
+      RESOURCE_KEYS.map((res) => [res, +rawStored[res].toFixed(1)]),
+    );
 
     this.gameState.stats = {
       ...labor,
       ...residents,
-      stored: {
-        grain: +stored.grain.toFixed(1),
-        flour: +stored.flour.toFixed(1),
-        bread: +stored.bread.toFixed(1),
-        clay: +stored.clay.toFixed(1),
-        brick: +stored.brick.toFixed(1),
-        ore: +stored.ore.toFixed(1),
-        iron: +stored.iron.toFixed(1),
-      },
+      stored,
     };
   }
 }

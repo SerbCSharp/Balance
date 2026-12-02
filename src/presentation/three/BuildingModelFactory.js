@@ -1,4 +1,3 @@
-import { ModelPrimitives } from "./models/ModelPrimitives.js";
 import { RoadModel } from "./models/RoadModel.js";
 import { WarehouseModel } from "./models/WarehouseModel.js";
 import { MarketModel } from "./models/MarketModel.js";
@@ -29,10 +28,7 @@ const MODELS = {
 
 export class BuildingModelFactory {
   static create(type, tier = 1) {
-    const ModelBuilder = MODELS[type];
-    return ModelBuilder
-      ? ModelBuilder.create(tier)
-      : ModelPrimitives.createFallback();
+    return MODELS[type].create(tier);
   }
 }
 
