@@ -1,28 +1,20 @@
-import { ECONOMY_CONFIG } from "../config/EconomyConfig.js";
-
 const round2 = (val) => +val.toFixed(2);
 
 export class ConsumptionRules {
-  static processHouses(gameState, buildings) {
+  static processHouses(buildings) {
     const houses = buildings.filter((b) => b.type === "HOUSE");
     const markets = buildings.filter((b) => b.type === "MARKET");
 
     let totalResidents = 0;
     let fedResidents = 0;
-    let totalBreadSold = 0;
-    let totalRentCollected = 0;
-    let brickSalesGross = 0;
 
     for (const house of houses) {
       const spec = house.getSpec();
       const residents = house.getResidents();
       const neededBread = round2(residents * spec.breadPerPersonPerTick);
-      const breadCost = round2(
-        neededBread * ECONOMY_CONFIG.BREAD_PRICE_PER_TON,
-      );
       totalResidents += residents;
 
-      // 1. Покупка хлеба только с Рынка в радиусе обслуживания
+      // 1. Получение хлеба с Рынка в радиусе обслуживания
       const provider = markets.find((m) => {
         const radius = m.getSpec().serviceRadius || 6;
         const dist = Math.hypot(house.x - m.x, house.y - m.y);
@@ -34,36 +26,16 @@ export class ConsumptionRules {
         continue;
       }
 
-      if (gameState.householdMoney < breadCost) {
-        house.status = "NO_MONEY";
-        continue;
-      }
-
       provider.outputBuffer.bread = round2(
         provider.outputBuffer.bread - neededBread,
       );
-      gameState.householdMoney = round2(gameState.householdMoney - breadCost);
 
       house.status = "OK";
       fedResidents += residents;
-      totalBreadSold = round2(totalBreadSold + neededBread);
 
-      // 2. Арендная плата в бюджет города
-      const rent =
-        house.tier >= 2
-          ? ECONOMY_CONFIG.HOUSE_RENT_TIER_2
-          : ECONOMY_CONFIG.HOUSE_RENT_TIER_1;
-      if (gameState.householdMoney >= rent) {
-        gameState.householdMoney = round2(gameState.householdMoney - rent);
-        totalRentCollected = round2(totalRentCollected + rent);
-      }
-
-      // 3. Самостоятельный выкуп кирпича с Рынка для улучшения дома (Ур. 1 -> Ур. 2)
+      // 2. Получение кирпича с Рынка для улучшения дома (Ур. 1 -> Ур. 2)
       if (house.tier === 1) {
-        const brickNeeded = ECONOMY_CONFIG.HOUSE_UPGRADE_BRICKS;
-        const brickCost = round2(
-          brickNeeded * ECONOMY_CONFIG.BRICK_PRICE_PER_TON,
-        );
+        const brickNeeded = spec.upgradeBricks || 4.0;
 
         const brickMarket = markets.find((m) => {
           const radius = m.getSpec().serviceRadius || 6;
@@ -71,35 +43,18 @@ export class ConsumptionRules {
           return dist <= radius && (m.outputBuffer.brick || 0) >= brickNeeded;
         });
 
-        if (brickMarket && gameState.householdMoney >= brickCost) {
+        if (brickMarket) {
           brickMarket.outputBuffer.brick = round2(
             brickMarket.outputBuffer.brick - brickNeeded,
           );
-          gameState.householdMoney = round2(
-            gameState.householdMoney - brickCost,
-          );
-          brickSalesGross = round2(brickSalesGross + brickCost);
           house.tier = 2;
         }
       }
     }
 
-    const totalSalesGross = round2(
-      totalBreadSold * ECONOMY_CONFIG.BREAD_PRICE_PER_TON + brickSalesGross,
-    );
-    const salesTax = round2(totalSalesGross * ECONOMY_CONFIG.SALES_TAX_RATE);
-    const salesRevenue = round2(totalSalesGross - salesTax);
-
-    gameState.cityBudget = round2(
-      gameState.cityBudget + totalSalesGross + totalRentCollected,
-    );
-
     return {
       totalResidents,
       fedResidents,
-      salesTaxPerTick: salesTax,
-      salesRevenuePerTick: salesRevenue,
-      rentPerTick: totalRentCollected,
     };
   }
 }

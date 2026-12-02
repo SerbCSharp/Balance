@@ -108,11 +108,7 @@ export class TerrainMesh {
 
   dispose() {
     for (const item of this.disposables) {
-      if (Array.isArray(item)) {
-        item.forEach((m) => m.dispose());
-      } else {
-        item?.dispose();
-      }
+      item?.dispose();
     }
     this.disposables.length = 0;
     this.group.clear();

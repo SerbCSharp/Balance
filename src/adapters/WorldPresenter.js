@@ -18,12 +18,10 @@ const STATUS_LABELS = {
     text: `Нужны горожане (Ур. 2) в радиусе ${MAX_COMMUTE_DISTANCE} кл.`,
     isError: true,
   },
-  NO_BUDGET: { text: "Не хватает бюджета на науку", isError: true },
   IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
   NO_INPUT: { text: "Не хватает сырья", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
   NO_BREAD: { text: "Нет хлеба на рынке в радиусе 6 кл.", isError: true },
-  NO_MONEY: { text: "У жителей нет денег на хлеб", isError: true },
 };
 
 const DEPOSIT_INFO = {
@@ -71,8 +69,6 @@ export class WorldPresenter {
       selectedBuildingId,
       hoveredCell,
       stats,
-      cityBudget,
-      householdMoney,
     } = gameState;
 
     const allBuildings = grid.getAll();
@@ -87,8 +83,6 @@ export class WorldPresenter {
     const hasUniversity = allBuildings.some((b) => b.type === "UNIVERSITY");
 
     return {
-      cityBudget: Math.floor(cityBudget),
-      householdMoney: Math.floor(householdMoney),
       stats,
       ghost: this._presentGhost(gameState),
       serviceRange: this._presentServiceRange(
@@ -107,7 +101,6 @@ export class WorldPresenter {
       research: hasUniversity ? ResearchRules.presentTechList(gameState) : null,
       catalog: BUILDING_CATALOG.map((item) => ({
         ...item,
-        canAfford: cityBudget >= (item.cost || 0),
         isSelected: selectedBuildingType === item.type,
       })),
       grid: {
@@ -123,13 +116,11 @@ export class WorldPresenter {
         };
       }),
       buildings: allBuildings.map((b) => {
-        const spec = getBuildingSpec(b.type);
         const pos = this.toWorld(b.x, b.y, grid.width, grid.height);
         return {
           id: b.id,
           type: b.type,
           tier: b.tier,
-          color: spec ? spec.color : 0xffffff,
           hasProblem: b.status !== "OK" && b.status !== "IDLE_RESEARCH",
           worldPos: { x: pos.x, y: 0, z: pos.z },
         };
@@ -258,7 +249,7 @@ export class WorldPresenter {
     }));
 
     const outputs = Object.entries(b.outputBuffer)
-      .filter(([, amt]) => b.type !== "MARKET" || amt > 0)
+      .filter(([, amt]) => b.type !== "WAREHOUSE" || amt > 0)
       .map(([res, amt]) => ({
         name: RESOURCE_NAMES[res] || res,
         amount: amt.toFixed(2),
@@ -269,11 +260,9 @@ export class WorldPresenter {
     let upgrade = null;
     if (upgradeTech && b.tier < 2 && upgradeBuilding) {
       const check = upgradeBuilding.canUpgrade(b);
-      const costParts = [`${upgradeTech.upgradeCost.money} ₽`];
+      const costParts = [];
       for (const [res, amt] of Object.entries(upgradeTech.upgradeCost)) {
-        if (res !== "money") {
-          costParts.push(`${amt} т ${RESOURCE_NAMES[res] || res}`);
-        }
+        costParts.push(`${amt} т ${RESOURCE_NAMES[res] || res}`);
       }
       upgrade = {
         buildingId: b.id,
@@ -305,3 +294,4 @@ export class WorldPresenter {
     };
   }
 }
+

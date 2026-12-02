@@ -1,6 +1,17 @@
 import * as THREE from "three";
 
 const SMOKE_GEO = new THREE.DodecahedronGeometry(0.11, 0);
+const OPACITY_STEPS = 10;
+const SMOKE_MATS = Array.from(
+  { length: OPACITY_STEPS },
+  (_, i) =>
+    new THREE.MeshBasicMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: ((i + 1) / OPACITY_STEPS) * 0.45,
+      depthWrite: false,
+    }),
+);
 
 export class SmokeEffect {
   constructor(group, emitterPos, rate = 1.4) {
@@ -25,7 +36,6 @@ export class SmokeEffect {
       p.age += dt;
       if (p.age >= p.maxAge) {
         this.group.remove(p.mesh);
-        p.mesh.material.dispose();
         this.particles.splice(i, 1);
         continue;
       }
@@ -37,18 +47,17 @@ export class SmokeEffect {
 
       const scale = 0.6 + t * 1.6;
       p.mesh.scale.setScalar(scale);
-      p.mesh.material.opacity = (1 - t) * 0.45;
+
+      const matIdx = Math.max(
+        0,
+        Math.min(OPACITY_STEPS - 1, Math.floor((1 - t) * OPACITY_STEPS)),
+      );
+      p.mesh.material = SMOKE_MATS[matIdx];
     }
   }
 
   _spawn() {
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0xe2e8f0,
-      transparent: true,
-      opacity: 0.45,
-      depthWrite: false,
-    });
-    const mesh = new THREE.Mesh(SMOKE_GEO, mat);
+    const mesh = new THREE.Mesh(SMOKE_GEO, SMOKE_MATS[OPACITY_STEPS - 1]);
     mesh.position.copy(this.emitterPos);
     this.group.add(mesh);
 
@@ -58,5 +67,12 @@ export class SmokeEffect {
       maxAge: 2.2 + Math.random() * 0.6,
       phase: Math.random() * Math.PI * 2,
     });
+  }
+
+  dispose() {
+    for (const p of this.particles) {
+      this.group.remove(p.mesh);
+    }
+    this.particles.length = 0;
   }
 }

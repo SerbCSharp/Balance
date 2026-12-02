@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { BuildingModelFactory } from "./BuildingModelFactory.js";
 
+const NO_ALERT_TYPES = new Set(["ROAD", "WAREHOUSE", "MARKET"]);
+
 export class BuildingsMesh {
   constructor() {
     this.group = new THREE.Group();
@@ -67,7 +69,7 @@ export class BuildingsMesh {
     root.add(mesh);
 
     let alert = null;
-    if (b.type !== "ROAD" && b.type !== "MARKET") {
+    if (!NO_ALERT_TYPES.has(b.type)) {
       alert = new THREE.Mesh(this.alertGeo, this.alertMat);
       alert.position.set(0, height + 0.35, 0);
       alert.visible = b.hasProblem;

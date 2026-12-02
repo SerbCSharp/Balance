@@ -13,7 +13,7 @@ export class RoadPathfinder {
       const ny = building.y + dy;
       if (!grid.isInside(nx, ny)) continue;
       const cell = grid.getAt(nx, ny);
-      if (cell && (cell.type === "ROAD" || cell.type === "MARKET")) {
+      if (cell && cell.type === "ROAD") {
         roads.push({ x: nx, y: ny });
       }
     }
@@ -50,7 +50,7 @@ export class RoadPathfinder {
         if (parent.has(nextKey)) continue;
 
         const cell = grid.getAt(nx, ny);
-        if (cell && (cell.type === "ROAD" || cell.type === "MARKET")) {
+        if (cell && cell.type === "ROAD") {
           parent.set(nextKey, currKey);
           distance.set(nextKey, nextDist);
           queue.push({ x: nx, y: ny });

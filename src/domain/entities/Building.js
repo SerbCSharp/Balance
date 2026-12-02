@@ -23,8 +23,14 @@ export class Building {
     if (spec?.produces) {
       this.outputBuffer[spec.produces.resource] = 0;
     }
-    if (type === "MARKET") {
+    if (type === "WAREHOUSE") {
       for (const res of Object.keys(RESOURCE_NAMES)) {
+        this.outputBuffer[res] = 0;
+        this.reservedInput[res] = 0;
+      }
+    }
+    if (type === "MARKET") {
+      for (const res of spec?.consumerGoods || []) {
         this.outputBuffer[res] = 0;
         this.reservedInput[res] = 0;
       }
@@ -58,14 +64,6 @@ export class Building {
     return tech?.bonuses?.inputMultiplier ?? this.getOutputMultiplier();
   }
 
-  getUpkeep() {
-    const base = this.getSpec()?.upkeep || 0;
-    if (this.tier < 2) return base;
-    const tech = getUpgradeTechForBuilding(this.type);
-    const mult = tech?.bonuses?.upkeepMultiplier || 1;
-    return round2(base * mult);
-  }
-
   getMaxBatch(baseBatch = 6.0) {
     if (this.tier < 2) return baseBatch;
     const tech = getUpgradeTechForBuilding(this.type);
@@ -74,16 +72,26 @@ export class Building {
 
   getStorageCapacity() {
     const spec = this.getSpec();
-    if (this.type === "MARKET") {
+    if (this.type === "WAREHOUSE") {
       const base = spec?.storageCapacity || 100;
       return this.tier >= 2 ? base * 2 : base;
+    }
+    if (this.type === "MARKET") {
+      return spec?.storageCapacity || 20;
     }
     return spec?.outputCapacity || 10;
   }
 
   getFreeInputSpace(resource) {
     const spec = this.getSpec();
+    if (this.type === "WAREHOUSE") {
+      const used =
+        (this.outputBuffer[resource] || 0) +
+        (this.reservedInput[resource] || 0);
+      return Math.max(0, round2(this.getStorageCapacity() - used));
+    }
     if (this.type === "MARKET") {
+      if (!(spec?.consumerGoods || []).includes(resource)) return 0;
       const used =
         (this.outputBuffer[resource] || 0) +
         (this.reservedInput[resource] || 0);
@@ -111,8 +119,8 @@ export class Building {
 
   deliverResource(resource, amount) {
     this.releaseReservation(resource, amount);
-    const targetBuffer =
-      this.type === "MARKET" ? this.outputBuffer : this.inputBuffer;
+    const isHub = this.type === "WAREHOUSE" || this.type === "MARKET";
+    const targetBuffer = isHub ? this.outputBuffer : this.inputBuffer;
     targetBuffer[resource] = round2((targetBuffer[resource] || 0) + amount);
   }
 

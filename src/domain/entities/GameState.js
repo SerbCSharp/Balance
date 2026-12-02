@@ -1,5 +1,4 @@
 import { getBuildingSpec } from "../config/BuildingCatalog.js";
-import { ECONOMY_CONFIG } from "../config/EconomyConfig.js";
 import { Building } from "./Building.js";
 import { Carrier } from "./Carrier.js";
 
@@ -12,24 +11,14 @@ export class GameState {
     this.hoveredCell = null;
     this.nextId = 1;
 
-    this.cityBudget = ECONOMY_CONFIG.STARTING_CITY_BUDGET;
-    this.householdMoney = ECONOMY_CONFIG.STARTING_HOUSEHOLD_MONEY;
-
     this.unlockedTechs = new Set();
-    this.activeResearch = null; // { techId, progressTicks }
+    this.activeResearch = null;
 
     this.stats = {
       totalResidents: 0,
       fedResidents: 0,
       employedWorkers: 0,
       totalWorkersNeeded: 0,
-      incomeTaxPerTick: 0,
-      salesTaxPerTick: 0,
-      salesRevenuePerTick: 0,
-      rentPerTick: 0,
-      researchExpensePerTick: 0,
-      upkeepPerTick: 0,
-      netBudgetPerTick: 0,
       stored: {
         grain: 0,
         flour: 0,

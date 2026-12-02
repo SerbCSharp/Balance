@@ -3,7 +3,6 @@
   --bg-panel-dark: rgba(15, 20, 29, 0.92);
   --bg-card: rgba(30, 41, 59, 0.75);
   --bg-btn: rgba(34, 42, 56, 0.9);
-  --bg-tab: rgba(30, 38, 52, 0.7);
   --border-subtle: rgba(255, 255, 255, 0.14);
   --border-medium: rgba(255, 255, 255, 0.18);
 
@@ -33,7 +32,10 @@ body {
   height: 100%;
   overflow: hidden;
   background: #1a2634;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 canvas {
@@ -41,12 +43,24 @@ canvas {
 }
 
 /* Общие утилиты цвета */
-.text-green { color: var(--accent-green); }
-.text-red { color: var(--accent-red); }
-.text-blue { color: var(--accent-blue); }
-.text-amber { color: var(--accent-amber); }
-.text-muted { color: var(--text-muted); }
-.text-disabled { color: var(--text-disabled); }
+.text-green {
+  color: var(--accent-green);
+}
+.text-red {
+  color: var(--accent-red);
+}
+.text-blue {
+  color: var(--accent-blue);
+}
+.text-amber {
+  color: var(--accent-amber);
+}
+.text-muted {
+  color: var(--text-muted);
+}
+.text-disabled {
+  color: var(--text-disabled);
+}
 
 /* --- TopBarHud --- */
 .hud-topbar {
@@ -74,15 +88,7 @@ canvas {
   font-size: 13px;
   font-weight: 600;
   border: 1px solid var(--border-subtle);
-}
-
-.hud-budget-val {
-  font-size: 15px;
-}
-
-.hud-details {
-  color: var(--text-muted);
-  font-size: 12px;
+  pointer-events: auto;
 }
 
 /* --- BuildingInspector --- */
@@ -177,45 +183,17 @@ canvas {
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  max-width: calc(100vw - 32px);
   z-index: 10;
   user-select: none;
 }
 
-.build-tabs {
-  display: flex;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: var(--bg-panel-dark);
-  border: 1px solid var(--border-subtle);
-}
-
-.build-tab {
-  padding: 6px 14px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.12s ease;
-  background: var(--bg-tab);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--text-muted);
-}
-
-.build-tab.is-active {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: var(--accent-blue);
-  color: var(--text-main);
-}
-
 .build-items {
   display: flex;
-  gap: 8px;
-  padding: 10px 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
   border-radius: 12px;
   background: rgba(20, 26, 36, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -225,21 +203,13 @@ canvas {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 9px 12px;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 10px;
   border-radius: 8px;
-  min-width: 125px;
+  width: 116px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: var(--bg-btn);
-  color: var(--text-disabled);
-  cursor: not-allowed;
-}
-
-.build-item.is-hidden {
-  display: none;
-}
-
-.build-item.can-afford {
   color: var(--text-main);
   cursor: pointer;
 }
@@ -247,24 +217,19 @@ canvas {
 .build-item.is-selected {
   border: 2px solid var(--accent-green);
   background: rgba(74, 222, 128, 0.18);
-  cursor: pointer;
 }
 
 .build-item-name {
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.build-item-cost {
   font-size: 12px;
-  color: var(--accent-amber);
-  font-weight: 600;
+  font-weight: 700;
+  text-align: center;
 }
 
 .build-item-desc {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-muted);
   text-align: center;
+  line-height: 1.2;
 }
 
 /* --- ResearchPanel --- */

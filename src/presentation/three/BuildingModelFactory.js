@@ -1,5 +1,6 @@
 import { ModelPrimitives } from "./models/ModelPrimitives.js";
 import { RoadModel } from "./models/RoadModel.js";
+import { WarehouseModel } from "./models/WarehouseModel.js";
 import { MarketModel } from "./models/MarketModel.js";
 import { HouseModel } from "./models/HouseModel.js";
 import { FarmModel } from "./models/FarmModel.js";
@@ -13,6 +14,7 @@ import { SmithyModel } from "./models/SmithyModel.js";
 
 const MODELS = {
   ROAD: RoadModel,
+  WAREHOUSE: WarehouseModel,
   MARKET: MarketModel,
   HOUSE: HouseModel,
   FARM: FarmModel,

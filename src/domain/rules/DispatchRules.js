@@ -2,11 +2,14 @@ import { RoadPathfinder } from "./RoadPathfinder.js";
 
 const MIN_BATCH = 1.0;
 const BASE_MAX_BATCH = 6.0;
-const MARKET_TRANSFER_MIN_SOURCE = 10.0;
-const MARKET_TRANSFER_MAX_TARGET = 8.0;
+const MARKET_TARGET_STOCK = 12.0;
+const WAREHOUSE_TRANSFER_MIN_SOURCE = 10.0;
+const WAREHOUSE_TRANSFER_MAX_TARGET = 8.0;
 
 export class DispatchRules {
   static planDispatch(grid, homeBuilding, allBuildings) {
+    if (homeBuilding.type === "MARKET") return null;
+
     const entries = Object.entries(homeBuilding.outputBuffer).filter(
       ([, amount]) => amount >= MIN_BATCH,
     );
@@ -15,24 +18,39 @@ export class DispatchRules {
     const network = RoadPathfinder.buildRoadNetwork(grid, homeBuilding);
     if (!network) return null;
 
-    const markets = allBuildings.filter((b) => b.type === "MARKET");
+    const warehouses = allBuildings.filter((b) => b.type === "WAREHOUSE");
 
-    // 1. Любое предприятие везёт готовую продукцию ТОЛЬКО на ближайший Рынок
-    if (homeBuilding.type !== "MARKET") {
-      const [resource, available] = entries[0];
-      return this._pickNearestTarget(
-        network,
-        markets,
-        resource,
-        available,
-        BASE_MAX_BATCH,
-      );
+    // 1. Любое предприятие везёт готовую продукцию ТОЛЬКО на ближайший Склад
+    if (homeBuilding.type !== "WAREHOUSE") {
+      for (const [resource, available] of entries) {
+        const plan = this._pickNearestTarget(
+          network,
+          warehouses,
+          resource,
+          available,
+          BASE_MAX_BATCH,
+        );
+        if (plan) return plan;
+      }
+      return null;
     }
 
-    // 2. Рынок снабжает сырьём перерабатывающие предприятия
     const maxBatch = homeBuilding.getMaxBatch(BASE_MAX_BATCH);
-    const factories = allBuildings.filter((b) => b.type !== "MARKET");
 
+    // 2. Склад снабжает Рынки потребительскими товарами (хлеб, кирпич)
+    const markets = allBuildings.filter((b) => b.type === "MARKET");
+    const marketPlan = this._planMarketSupply(
+      network,
+      entries,
+      markets,
+      maxBatch,
+    );
+    if (marketPlan) return marketPlan;
+
+    // 3. Склад снабжает сырьём перерабатывающие предприятия
+    const factories = allBuildings.filter(
+      (b) => b.type !== "WAREHOUSE" && b.type !== "MARKET",
+    );
     for (const [resource, available] of entries) {
       const plan = this._pickNearestTarget(
         network,
@@ -44,9 +62,14 @@ export class DispatchRules {
       if (plan) return plan;
     }
 
-    // 3. Балансировка товаров между Рынками при дефиците на одном из них
-    const otherMarkets = markets.filter((b) => b.id !== homeBuilding.id);
-    return this._planMarketRebalance(network, entries, otherMarkets, maxBatch);
+    // 4. Балансировка товаров между Складами при дефиците на одном из них
+    const otherWarehouses = warehouses.filter((b) => b.id !== homeBuilding.id);
+    return this._planWarehouseRebalance(
+      network,
+      entries,
+      otherWarehouses,
+      maxBatch,
+    );
   }
 
   static _pickNearestTarget(network, targets, resource, available, maxBatch) {
@@ -72,26 +95,74 @@ export class DispatchRules {
     return { target: bestTarget, resource, amount, path };
   }
 
-  static _planMarketRebalance(network, entries, otherMarkets, maxBatch) {
-    if (otherMarkets.length === 0) return null;
+  static _planMarketSupply(network, entries, markets, maxBatch) {
+    if (markets.length === 0) return null;
+
+    for (const [resource, available] of entries) {
+      let best = null;
+
+      for (const market of markets) {
+        if (market.getFreeInputSpace(resource) < MIN_BATCH) continue;
+
+        const currentStock = +(
+          (market.outputBuffer[resource] || 0) +
+          (market.reservedInput[resource] || 0)
+        ).toFixed(2);
+
+        if (currentStock >= MARKET_TARGET_STOCK) continue;
+
+        const needed = +(MARKET_TARGET_STOCK - currentStock).toFixed(2);
+        const freeSpace = market.getFreeInputSpace(resource);
+        const amount = +Math.min(available, needed, freeSpace, maxBatch).toFixed(
+          2,
+        );
+        if (amount < MIN_BATCH) continue;
+
+        const dist = network.getDistanceTo(market);
+        if (dist === Infinity) continue;
+
+        if (
+          !best ||
+          currentStock < best.currentStock ||
+          (currentStock === best.currentStock && dist < best.dist)
+        ) {
+          best = { target: market, amount, dist, currentStock };
+        }
+      }
+
+      if (best) {
+        const path = network.getPathTo(best.target);
+        if (path) {
+          return { target: best.target, resource, amount: best.amount, path };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  static _planWarehouseRebalance(network, entries, otherWarehouses, maxBatch) {
+    if (otherWarehouses.length === 0) return null;
 
     for (const [resource, sourceAmount] of entries) {
-      const surplus = +(sourceAmount - MARKET_TRANSFER_MIN_SOURCE).toFixed(2);
+      const surplus = +(sourceAmount - WAREHOUSE_TRANSFER_MIN_SOURCE).toFixed(
+        2,
+      );
       if (surplus < MIN_BATCH) continue;
 
       let best = null;
 
-      for (const target of otherMarkets) {
+      for (const target of otherWarehouses) {
         const targetEffective = +(
           (target.outputBuffer[resource] || 0) +
           (target.reservedInput[resource] || 0)
         ).toFixed(2);
 
-        if (targetEffective >= MARKET_TRANSFER_MAX_TARGET) continue;
+        if (targetEffective >= WAREHOUSE_TRANSFER_MAX_TARGET) continue;
 
-        const needed = +(MARKET_TRANSFER_MAX_TARGET - targetEffective).toFixed(
-          2,
-        );
+        const needed = +(
+          WAREHOUSE_TRANSFER_MAX_TARGET - targetEffective
+        ).toFixed(2);
         const freeSpace = target.getFreeInputSpace(resource);
         const amount = +Math.min(surplus, needed, freeSpace, maxBatch).toFixed(
           2,

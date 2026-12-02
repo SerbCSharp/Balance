@@ -6,14 +6,14 @@ export class UpgradeBuilding {
     this.gameState = gameState;
   }
 
-  _getMarketStock() {
+  _getWarehouseStock() {
     const stock = {};
-    const markets = this.gameState.grid
+    const warehouses = this.gameState.grid
       .getAll()
-      .filter((b) => b.type === "MARKET");
+      .filter((b) => b.type === "WAREHOUSE");
 
-    for (const m of markets) {
-      for (const [res, amt] of Object.entries(m.outputBuffer)) {
+    for (const w of warehouses) {
+      for (const [res, amt] of Object.entries(w.outputBuffer)) {
         stock[res] = +((stock[res] || 0) + amt).toFixed(2);
       }
     }
@@ -30,17 +30,12 @@ export class UpgradeBuilding {
     }
 
     const cost = tech.upgradeCost;
-    if (this.gameState.cityBudget < (cost.money || 0)) {
-      return { ok: false, reason: "Не хватает бюджета" };
-    }
-
-    const marketStock = this._getMarketStock();
+    const stock = this._getWarehouseStock();
     for (const [res, amt] of Object.entries(cost)) {
-      if (res === "money") continue;
-      if ((marketStock[res] || 0) < amt) {
+      if ((stock[res] || 0) < amt) {
         return {
           ok: false,
-          reason: `На рынках не хватает: ${getResourceName(res)}`,
+          reason: `На складах не хватает: ${getResourceName(res)}`,
         };
       }
     }
@@ -56,19 +51,15 @@ export class UpgradeBuilding {
     if (!check.ok) return false;
 
     const { tech, cost } = check;
-    this.gameState.cityBudget = +(
-      this.gameState.cityBudget - (cost.money || 0)
-    ).toFixed(2);
-
-    const markets = this.gameState.grid
+    const warehouses = this.gameState.grid
       .getAll()
-      .filter((b) => b.type === "MARKET");
+      .filter((b) => b.type === "WAREHOUSE");
+
     for (const [res, needed] of Object.entries(cost)) {
-      if (res === "money") continue;
       let left = needed;
-      for (const m of markets) {
-        const take = Math.min(left, m.outputBuffer[res] || 0);
-        m.outputBuffer[res] = +(m.outputBuffer[res] - take).toFixed(2);
+      for (const w of warehouses) {
+        const take = Math.min(left, w.outputBuffer[res] || 0);
+        w.outputBuffer[res] = +(w.outputBuffer[res] - take).toFixed(2);
         left = +(left - take).toFixed(2);
         if (left <= 0) break;
       }
@@ -88,4 +79,5 @@ export class UpgradeBuilding {
     return true;
   }
 }
+
 

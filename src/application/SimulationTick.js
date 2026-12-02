@@ -1,5 +1,4 @@
 import { LaborRules } from "../domain/rules/LaborRules.js";
-import { EconomyRules } from "../domain/rules/EconomyRules.js";
 import { DispatchRules } from "../domain/rules/DispatchRules.js";
 import { ConsumptionRules } from "../domain/rules/ConsumptionRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
@@ -84,12 +83,8 @@ export class SimulationTick {
       b.tickCycle();
     }
 
-    const research = ResearchRules.tickResearch(this.gameState, buildings);
-    const payroll = EconomyRules.processPayrollAndUpkeep(
-      this.gameState,
-      buildings,
-    );
-    const residents = ConsumptionRules.processHouses(this.gameState, buildings);
+    ResearchRules.tickResearch(this.gameState, buildings);
+    const residents = ConsumptionRules.processHouses(buildings);
 
     for (const carrier of this.gameState.carriers) {
       if (carrier.state !== "IDLE") continue;
@@ -135,26 +130,9 @@ export class SimulationTick {
       }
     }
 
-    const totalIncomeTaxPerTick = +(
-      payroll.incomeTaxPerTick + (research.scientistIncomeTaxPerTick || 0)
-    ).toFixed(2);
-
-    const netBudgetPerTick = +(
-      totalIncomeTaxPerTick +
-      residents.salesTaxPerTick +
-      residents.salesRevenuePerTick +
-      residents.rentPerTick -
-      payroll.upkeepPerTick -
-      research.researchExpensePerTick
-    ).toFixed(2);
-
     this.gameState.stats = {
       ...labor,
       ...residents,
-      ...payroll,
-      ...research,
-      incomeTaxPerTick: totalIncomeTaxPerTick,
-      netBudgetPerTick,
       stored: {
         grain: +stored.grain.toFixed(1),
         flour: +stored.flour.toFixed(1),
@@ -167,3 +145,4 @@ export class SimulationTick {
     };
   }
 }
+

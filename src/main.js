@@ -22,11 +22,6 @@ const grid = new WorldGrid(30, 30);
 grid.generateDeposits();
 
 const gameState = new GameState({ grid });
-gameState.placeBuilding(
-  "MARKET",
-  Math.floor(grid.width / 2),
-  Math.floor(grid.height / 2),
-);
 
 const buildStructure = new BuildStructure(gameState);
 const demolishStructure = new DemolishStructure(gameState);
@@ -55,12 +50,6 @@ const buildMenu = new BuildMenu({
   onSelectBuilding: (type) => {
     gameState.selectBuildingType(type);
     markDirty();
-  },
-  onCategoryChange: () => {
-    if (gameState.selectedBuildingType) {
-      gameState.selectBuildingType(null);
-      markDirty();
-    }
   },
 });
 const researchPanel = new ResearchPanel({

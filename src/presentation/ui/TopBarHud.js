@@ -3,10 +3,9 @@ export class TopBarHud {
     this.el = document.createElement("div");
     this.el.className = "hud-topbar";
 
-    this.financeBox = this._createBox();
     this.peopleBox = this._createBox();
     this.stockBox = this._createBox();
-    this.el.append(this.financeBox, this.peopleBox, this.stockBox);
+    this.el.append(this.peopleBox, this.stockBox);
     document.body.appendChild(this.el);
   }
 
@@ -16,38 +15,14 @@ export class TopBarHud {
     return box;
   }
 
-  sync({ cityBudget, householdMoney, stats }) {
+  sync({ stats }) {
     const {
       totalResidents,
       fedResidents,
       employedWorkers,
       totalWorkersNeeded,
-      incomeTaxPerTick,
-      salesTaxPerTick,
-      salesRevenuePerTick,
-      rentPerTick,
-      researchExpensePerTick,
-      upkeepPerTick,
-      netBudgetPerTick,
       stored,
     } = stats;
-
-    const isPositive = netBudgetPerTick >= 0;
-    const netClass = isPositive ? "text-green" : "text-red";
-    const sign = isPositive ? "+" : "";
-    const budgetColor = cityBudget >= 0 ? "text-green" : "text-red";
-
-    const researchPart =
-      researchExpensePerTick > 0
-        ? ` | Наука -${researchExpensePerTick.toFixed(1)}`
-        : "";
-
-    this.financeBox.innerHTML = `
-      <span>🏛 Бюджет: <b class="${budgetColor} hud-budget-val">${cityBudget} ₽</b></span>
-      <span class="${netClass}">${sign}${netBudgetPerTick.toFixed(1)} ₽/т</span>
-      <span class="hud-details">(НДФЛ +${incomeTaxPerTick.toFixed(1)} | НДС +${salesTaxPerTick.toFixed(1)} | Продажи +${salesRevenuePerTick.toFixed(1)} | Аренда +${rentPerTick.toFixed(1)} | Сод. -${upkeepPerTick.toFixed(1)}${researchPart})</span>
-      <span>👛 Жители: <b class="text-amber">${householdMoney} ₽</b></span>
-    `;
 
     this.peopleBox.innerHTML = `
       <span>👥 <b class="text-green">${fedResidents}/${totalResidents}</b></span>
@@ -67,4 +42,3 @@ export class TopBarHud {
     `;
   }
 }
-
