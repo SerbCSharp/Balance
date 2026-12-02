@@ -3,7 +3,6 @@ import { GameState } from "./domain/entities/GameState.js";
 import { BuildStructure } from "./application/BuildStructure.js";
 import { DemolishStructure } from "./application/DemolishStructure.js";
 import { UpgradeBuilding } from "./application/UpgradeBuilding.js";
-import { StartResearch } from "./application/StartResearch.js";
 import { SimulationTick } from "./application/SimulationTick.js";
 import { WorldPresenter } from "./adapters/WorldPresenter.js";
 import { Scene } from "./presentation/three/Scene.js";
@@ -26,7 +25,6 @@ const gameState = new GameState({ grid });
 const buildStructure = new BuildStructure(gameState);
 const demolishStructure = new DemolishStructure(gameState);
 const upgradeBuilding = new UpgradeBuilding(gameState);
-const startResearch = new StartResearch(gameState);
 const simulationTick = new SimulationTick(gameState);
 const presenter = new WorldPresenter(2);
 
@@ -54,7 +52,7 @@ const buildMenu = new BuildMenu({
 });
 const researchPanel = new ResearchPanel({
   onStartResearch: (techId) => {
-    startResearch.execute(techId);
+    gameState.startResearch(techId);
     markDirty();
   },
 });
@@ -68,10 +66,6 @@ const buildingInspector = new BuildingInspector({
     markDirty();
   },
 });
-
-function renderCarriersOnly(dt) {
-  carriersMesh.sync(presenter.presentCarriers(gameState), dt);
-}
 
 function renderFull(dt = 1 / 60) {
   const view = presenter.present(gameState, upgradeBuilding);
@@ -139,7 +133,7 @@ app.runAnimation((dt) => {
   if (stateChanged || needsFullRender) {
     renderFull(dt);
   } else {
-    renderCarriersOnly(dt);
+    carriersMesh.sync(presenter.presentCarriers(gameState), dt);
   }
 });
 

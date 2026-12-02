@@ -3,7 +3,7 @@ import {
   getBuildingSpec,
 } from "../domain/config/BuildingCatalog.js";
 import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
-import { RESOURCE_NAMES } from "../domain/config/ResourceNames.js";
+import { getResourceName } from "../domain/config/ResourceNames.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
 import { MAX_COMMUTE_DISTANCE } from "../domain/rules/LaborRules.js";
@@ -84,7 +84,6 @@ export class WorldPresenter {
       ? grid.getAt(hoveredCell.x, hoveredCell.y)
       : null;
     const targetBuilding = selectedBuilding || hoveredBuilding;
-
     const hasUniversity = allBuildings.some((b) => b.type === "UNIVERSITY");
 
     return {
@@ -113,23 +112,17 @@ export class WorldPresenter {
         height: grid.height,
         cellSize: this.cellSize,
       },
-      deposits: grid.getAllDeposits().map((d) => {
-        const pos = this.toWorld(d.x, d.y, grid.width, grid.height);
-        return {
-          type: d.type,
-          worldPos: { x: pos.x, y: 0, z: pos.z },
-        };
-      }),
-      buildings: allBuildings.map((b) => {
-        const pos = this.toWorld(b.x, b.y, grid.width, grid.height);
-        return {
-          id: b.id,
-          type: b.type,
-          tier: b.tier,
-          hasProblem: b.status !== "OK" && b.status !== "IDLE_RESEARCH",
-          worldPos: { x: pos.x, y: 0, z: pos.z },
-        };
-      }),
+      deposits: grid.getAllDeposits().map((d) => ({
+        type: d.type,
+        worldPos: { ...this.toWorld(d.x, d.y, grid.width, grid.height), y: 0 },
+      })),
+      buildings: allBuildings.map((b) => ({
+        id: b.id,
+        type: b.type,
+        tier: b.tier,
+        hasProblem: b.status !== "OK" && b.status !== "IDLE_RESEARCH",
+        worldPos: { ...this.toWorld(b.x, b.y, grid.width, grid.height), y: 0 },
+      })),
       carriers: this.presentCarriers(gameState),
     };
   }
@@ -162,45 +155,31 @@ export class WorldPresenter {
     hoveredCell,
     targetBuilding,
   ) {
-    let source = null;
-
-    if (selectedBuildingType && hoveredCell) {
-      source = {
-        type: selectedBuildingType,
-        x: hoveredCell.x,
-        y: hoveredCell.y,
-      };
-    } else if (targetBuilding) {
-      source = targetBuilding;
-    }
+    const source =
+      selectedBuildingType && hoveredCell
+        ? { type: selectedBuildingType, x: hoveredCell.x, y: hoveredCell.y }
+        : targetBuilding;
 
     if (!source) return null;
-
     const spec = getBuildingSpec(source.type);
     if (!spec) return null;
 
-    let radiusCells = null;
-    let color = 0x38bdf8;
-
-    if (source.type === "MARKET") {
-      radiusCells = MARKET_RADIUS;
-      color = 0x38bdf8;
-    } else if ((spec.workersNeeded || 0) > 0) {
-      radiusCells = MAX_COMMUTE_DISTANCE;
-      color = 0xf59e0b;
-    }
+    const isMarket = source.type === "MARKET";
+    const radiusCells = isMarket
+      ? MARKET_RADIUS
+      : (spec.workersNeeded || 0) > 0
+        ? MAX_COMMUTE_DISTANCE
+        : null;
 
     if (!radiusCells) return null;
-
-    const pos = this.toWorld(source.x, source.y, grid.width, grid.height);
 
     return {
       cellX: source.x,
       cellY: source.y,
       radiusCells,
       radiusWorld: radiusCells * this.cellSize,
-      color,
-      worldPos: { x: pos.x, z: pos.z },
+      color: isMarket ? 0x38bdf8 : 0xf59e0b,
+      worldPos: this.toWorld(source.x, source.y, grid.width, grid.height),
     };
   }
 
@@ -223,7 +202,6 @@ export class WorldPresenter {
       ? grid.getDepositAt(hoveredCell.x, hoveredCell.y)
       : null;
     const depositInfo = depositType ? DEPOSIT_INFO[depositType] : null;
-
     if (!depositInfo) return null;
 
     return {
@@ -248,7 +226,7 @@ export class WorldPresenter {
     };
 
     const inputs = Object.entries(b.inputBuffer).map(([res, amt]) => ({
-      name: RESOURCE_NAMES[res] || res,
+      name: getResourceName(res),
       amount: amt.toFixed(2),
       capacity: spec.inputCapacity,
     }));
@@ -256,7 +234,7 @@ export class WorldPresenter {
     const outputs = Object.entries(b.outputBuffer)
       .filter(([, amt]) => b.type !== "WAREHOUSE" || amt > 0)
       .map(([res, amt]) => ({
-        name: RESOURCE_NAMES[res] || res,
+        name: getResourceName(res),
         amount: amt.toFixed(2),
         capacity: b.getStorageCapacity(),
       }));
@@ -265,25 +243,23 @@ export class WorldPresenter {
     let upgrade = null;
     if (upgradeTech && b.tier < 2 && upgradeBuilding) {
       const check = upgradeBuilding.canUpgrade(b);
-      const costParts = [];
-      for (const [res, amt] of Object.entries(upgradeTech.upgradeCost)) {
-        costParts.push(`${amt} т ${RESOURCE_NAMES[res] || res}`);
-      }
+      const costText = Object.entries(upgradeTech.upgradeCost)
+        .map(([res, amt]) => `${amt} т ${getResourceName(res)}`)
+        .join(" + ");
+
       upgrade = {
         buildingId: b.id,
         techName: upgradeTech.name,
-        costText: costParts.join(" + "),
+        costText,
         canUpgrade: check.ok,
         reason: check.ok ? null : check.reason,
       };
     }
 
     const showTier = b.tier >= 2 || Boolean(upgradeTech);
-    const displayName = showTier ? `${spec.name} (Ур. ${b.tier})` : spec.name;
-
     return {
       id: b.id,
-      name: displayName,
+      name: showTier ? `${spec.name} (Ур. ${b.tier})` : spec.name,
       type: b.type,
       statusText: statusInfo.text,
       isError: statusInfo.isError,

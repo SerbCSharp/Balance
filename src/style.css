@@ -1,9 +1,8 @@
 :root {
-  --bg-panel: rgba(20, 26, 36, 0.94);
+  --bg-panel: rgba(20, 26, 36, 0.92);
   --bg-card: rgba(30, 41, 59, 0.75);
   --bg-btn: rgba(34, 42, 56, 0.9);
-  --border-subtle: rgba(255, 255, 255, 0.14);
-  --border-medium: rgba(255, 255, 255, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.15);
 
   --text-main: #f8fafc;
   --text-secondary: #cbd5e1;
@@ -31,20 +30,34 @@ body {
   height: 100%;
   overflow: hidden;
   background: #1a2634;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 canvas {
   display: block;
 }
 
-/* Общие утилиты цвета */
-.text-green { color: var(--accent-green); }
-.text-red { color: var(--accent-red); }
-.text-blue { color: var(--accent-blue); }
-.text-amber { color: var(--accent-amber); }
-.text-muted { color: var(--text-muted); }
-.text-disabled { color: var(--text-disabled); }
+.text-green {
+  color: var(--accent-green);
+}
+.text-red {
+  color: var(--accent-red);
+}
+.text-blue {
+  color: var(--accent-blue);
+}
+.text-amber {
+  color: var(--accent-amber);
+}
+.text-muted {
+  color: var(--text-muted);
+}
+.text-disabled {
+  color: var(--text-disabled);
+}
 
 /* --- TopBarHud --- */
 .hud-topbar {
@@ -67,7 +80,7 @@ canvas {
   gap: 12px;
   padding: 10px 16px;
   border-radius: 10px;
-  background: rgba(20, 26, 36, 0.9);
+  background: var(--bg-panel);
   color: var(--text-main);
   font-size: 13px;
   font-weight: 600;
@@ -86,7 +99,7 @@ canvas {
   background: var(--bg-panel);
   color: var(--text-main);
   font-size: 13px;
-  border: 1px solid var(--border-medium);
+  border: 1px solid var(--border-subtle);
   user-select: none;
   pointer-events: none;
   z-index: 10;
@@ -135,7 +148,7 @@ canvas {
 .inspector-upgrade-section {
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .inspector-upgrade-btn {
@@ -168,19 +181,16 @@ canvas {
   left: 50%;
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
-  z-index: 10;
-  user-select: none;
-}
-
-.build-items {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: rgba(20, 26, 36, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  z-index: 10;
+  user-select: none;
 }
 
 .build-item {
@@ -192,7 +202,7 @@ canvas {
   padding: 7px 10px;
   border-radius: 8px;
   width: 116px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--border-subtle);
   background: var(--bg-btn);
   color: var(--text-main);
   cursor: pointer;
@@ -227,7 +237,7 @@ canvas {
   background: var(--bg-panel);
   color: var(--text-main);
   font-size: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--border-subtle);
   user-select: none;
   z-index: 10;
   display: none;
@@ -249,7 +259,7 @@ canvas {
   margin-bottom: 6px;
   border-radius: 8px;
   background: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-subtle);
 }
 
 .tech-card.is-unlocked {

@@ -22,8 +22,7 @@ export class GhostPreviewMesh {
       depthWrite: false,
     });
 
-    this.defaultGeometry = new THREE.BoxGeometry(1, 1, 1);
-    this.mesh = new THREE.Mesh(this.defaultGeometry, this.validMaterial);
+    this.mesh = new THREE.Mesh(undefined, this.validMaterial);
     this.mesh.visible = false;
     this.group.add(this.mesh);
   }
@@ -31,16 +30,15 @@ export class GhostPreviewMesh {
   _getEntry(type) {
     if (!this.geometryCache.has(type)) {
       const { mesh } = BuildingModelFactory.create(type, 1);
-      const box = new THREE.Box3().setFromObject(mesh);
-      const size = new THREE.Vector3();
-      box.getSize(size);
+      const size = new THREE.Box3()
+        .setFromObject(mesh)
+        .getSize(new THREE.Vector3());
 
       mesh.traverse((obj) => {
         if (obj.isMesh && obj.geometry && !obj.geometry.userData?.sharedGeometry) {
           obj.geometry.dispose();
         }
       });
-      mesh.clear();
 
       const w = Math.min(MAX_CELL_FOOTPRINT, Math.max(0.2, size.x));
       const h = Math.max(0.08, size.y);
@@ -75,7 +73,6 @@ export class GhostPreviewMesh {
   }
 
   dispose() {
-    this.defaultGeometry.dispose();
     for (const entry of this.geometryCache.values()) {
       entry.geometry.dispose();
     }

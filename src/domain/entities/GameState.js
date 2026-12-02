@@ -1,4 +1,5 @@
 import { getBuildingSpec } from "../config/BuildingCatalog.js";
+import { ResearchRules } from "../rules/ResearchRules.js";
 import { Building } from "./Building.js";
 import { Carrier } from "./Carrier.js";
 
@@ -71,7 +72,7 @@ export class GameState {
   }
 
   startResearch(techId) {
-    if (this.unlockedTechs.has(techId)) return false;
+    if (!ResearchRules.canStartTech(this, techId).ok) return false;
     this.activeResearch = { techId, progressTicks: 0 };
     return true;
   }
