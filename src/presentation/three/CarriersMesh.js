@@ -39,15 +39,11 @@ export class CarriersMesh {
     });
   }
 
-  _disposeEntry(entry) {
-    this.group.remove(entry.root);
-  }
-
   sync(carriers, dt = 1 / 60) {
     const activeIds = new Set(carriers.map((c) => c.id));
     for (const [id, entry] of this.meshes.entries()) {
       if (!activeIds.has(id)) {
-        this._disposeEntry(entry);
+        this.group.remove(entry.root);
         this.meshes.delete(id);
       }
     }
@@ -257,4 +253,3 @@ export class CarriersMesh {
     return { root, horse, legs, cargoGroup, cargoA, cargoB };
   }
 }
-

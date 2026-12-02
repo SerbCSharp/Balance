@@ -27,21 +27,18 @@ export class LaborRules {
       const needed = spec.workersNeeded - wp.assignedWorkers;
       if (needed <= 0) return;
 
-      const reachable = housePools
-        .filter((p) => {
-          if (p.free <= 0) return false;
-          if (onlyEducated && !p.isEducated) return false;
-          if (!onlyEducated && p.isEducated) return false;
-          return Math.hypot(wp.x - p.x, wp.y - p.y) <= MAX_COMMUTE_DISTANCE;
-        })
-        .sort(
-          (a, b) =>
-            Math.hypot(wp.x - a.x, wp.y - a.y) -
-            Math.hypot(wp.x - b.x, wp.y - b.y),
-        );
+      const reachable = [];
+      for (const pool of housePools) {
+        if (pool.free <= 0 || pool.isEducated !== onlyEducated) continue;
+        const dist = Math.hypot(wp.x - pool.x, wp.y - pool.y);
+        if (dist <= MAX_COMMUTE_DISTANCE) {
+          reachable.push({ pool, dist });
+        }
+      }
+      reachable.sort((a, b) => a.dist - b.dist);
 
       let left = needed;
-      for (const pool of reachable) {
+      for (const { pool } of reachable) {
         const take = Math.min(left, pool.free);
         pool.free -= take;
         wp.assignedWorkers += take;

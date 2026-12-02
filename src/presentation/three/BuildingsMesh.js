@@ -15,15 +15,11 @@ export class BuildingsMesh {
     this.alertMat = new THREE.MeshBasicMaterial({ color: 0xff1744 });
   }
 
-  _disposeEntry(entry) {
-    this.group.remove(entry.root);
-  }
-
   sync(buildings) {
     const activeIds = new Set(buildings.map((b) => b.id));
     for (const [id, entry] of this.meshes.entries()) {
       if (!activeIds.has(id)) {
-        this._disposeEntry(entry);
+        this.group.remove(entry.root);
         this.meshes.delete(id);
       }
     }
@@ -31,7 +27,7 @@ export class BuildingsMesh {
     for (const b of buildings) {
       let entry = this.meshes.get(b.id);
       if (entry && entry.tier !== b.tier) {
-        this._disposeEntry(entry);
+        this.group.remove(entry.root);
         entry = null;
       }
       if (!entry) {
@@ -82,3 +78,4 @@ export class BuildingsMesh {
     };
   }
 }
+

@@ -50,13 +50,13 @@ export class BuildingInspector {
       );
     }
 
-    for (const inp of inspected.inputs) {
+    for (const inp of inspected.inputs || []) {
       lines.push(
         `<div class="text-amber">📥 Сырьё (${inp.name}): <b>${inp.amount} / ${inp.capacity} т</b></div>`,
       );
     }
 
-    for (const out of inspected.outputs) {
+    for (const out of inspected.outputs || []) {
       lines.push(
         `<div class="text-blue">📤 Склад (${out.name}): <b>${out.amount} / ${out.capacity} т</b></div>`,
       );
@@ -70,7 +70,7 @@ export class BuildingInspector {
         : "inspector-upgrade-btn";
 
       const hint = !inspected.isPinned
-        ? `<div class="inspector-hint text-muted">Кликните по зданию, чтобы открыть меню улучшения</div>`
+        ? `<div class="inspector-hint">Кликните по зданию, чтобы открыть меню улучшения</div>`
         : upg.reason
           ? `<div class="inspector-hint text-red">${upg.reason}</div>`
           : "";

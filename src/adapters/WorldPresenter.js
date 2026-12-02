@@ -200,11 +200,6 @@ export class WorldPresenter {
       statusText: depositInfo.statusText,
       isError: false,
       isPinned: false,
-      workers: null,
-      residents: null,
-      inputs: [],
-      outputs: [],
-      upgrade: null,
     };
   }
 
