@@ -14,6 +14,7 @@ export class Carrier {
     this.path = [];
     this.pathIndex = 0;
     this.segmentProgress = 0;
+    this._currentSeg = null;
   }
 
   assignDelivery({ targetBuildingId, resource, amount, path }) {
@@ -38,6 +39,7 @@ export class Carrier {
       this.path = [];
       this.pathIndex = 0;
       this.segmentProgress = 0;
+      this._currentSeg = null;
       return;
     }
 
@@ -63,19 +65,26 @@ export class Carrier {
     this.path = [];
     this.pathIndex = 0;
     this.segmentProgress = 0;
+    this._currentSeg = null;
   }
 
   _updateDirection() {
-    if (this.path.length < 2) return null;
+    if (this.path.length < 2) {
+      this._currentSeg = null;
+      return null;
+    }
     const curr = this.path[this.pathIndex];
     const next = this.path[Math.min(this.pathIndex + 1, this.path.length - 1)];
     const dx = next.x - curr.x;
     const dz = next.y - curr.y;
+
     if (dx !== 0 || dz !== 0) {
       this.dirX = dx;
       this.dirZ = dz;
     }
-    return { curr, next, dx, dz };
+
+    this._currentSeg = { curr, next, dx, dz };
+    return this._currentSeg;
   }
 
   step(dt) {
@@ -86,12 +95,19 @@ export class Carrier {
     }
 
     this.segmentProgress += this.speed * dt;
+    let segmentChanged = false;
+
     while (this.segmentProgress >= 1 && this.pathIndex < this.path.length - 1) {
       this.segmentProgress -= 1;
       this.pathIndex++;
+      segmentChanged = true;
     }
 
-    const seg = this._updateDirection();
+    const seg =
+      segmentChanged || !this._currentSeg
+        ? this._updateDirection()
+        : this._currentSeg;
+
     this.x = seg.curr.x + seg.dx * this.segmentProgress;
     this.y = seg.curr.y + seg.dz * this.segmentProgress;
 
