@@ -57,15 +57,12 @@ export class WorldPresenter {
     const { grid, carriers } = gameState;
     return carriers
       .filter((c) => c.state !== "IDLE")
-      .map((c) => {
-        const pos = this.toWorld(c.x, c.y, grid.width, grid.height);
-        return {
-          id: c.id,
-          resource: c.cargo?.resource || null,
-          rotationY: Math.atan2(c.dirX, c.dirZ),
-          worldPos: { x: pos.x, y: 0, z: pos.z },
-        };
-      });
+      .map((c) => ({
+        id: c.id,
+        resource: c.cargo?.resource || null,
+        rotationY: Math.atan2(c.dirX, c.dirZ),
+        worldPos: this.toWorld(c.x, c.y, grid.width, grid.height),
+      }));
   }
 
   present(gameState) {
@@ -114,14 +111,14 @@ export class WorldPresenter {
       },
       deposits: grid.getAllDeposits().map((d) => ({
         type: d.type,
-        worldPos: { ...this.toWorld(d.x, d.y, grid.width, grid.height), y: 0 },
+        worldPos: this.toWorld(d.x, d.y, grid.width, grid.height),
       })),
       buildings: allBuildings.map((b) => ({
         id: b.id,
         type: b.type,
         tier: b.tier,
         hasProblem: b.status !== "OK" && b.status !== "IDLE_RESEARCH",
-        worldPos: { ...this.toWorld(b.x, b.y, grid.width, grid.height), y: 0 },
+        worldPos: this.toWorld(b.x, b.y, grid.width, grid.height),
       })),
       carriers: this.presentCarriers(gameState),
     };
@@ -131,12 +128,6 @@ export class WorldPresenter {
     const { grid, selectedBuildingType, hoveredCell } = gameState;
     if (!selectedBuildingType || !hoveredCell) return null;
 
-    const pos = this.toWorld(
-      hoveredCell.x,
-      hoveredCell.y,
-      grid.width,
-      grid.height,
-    );
     return {
       type: selectedBuildingType,
       canBuild: PlacementRules.canBuild(
@@ -145,7 +136,12 @@ export class WorldPresenter {
         hoveredCell.x,
         hoveredCell.y,
       ),
-      worldPos: { x: pos.x, y: 0, z: pos.z },
+      worldPos: this.toWorld(
+        hoveredCell.x,
+        hoveredCell.y,
+        grid.width,
+        grid.height,
+      ),
     };
   }
 

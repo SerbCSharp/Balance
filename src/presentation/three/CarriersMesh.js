@@ -87,22 +87,39 @@ export class CarriersMesh {
     }
   }
 
-  _box(w, h, d, mat, x, y, z) {
-    const mesh = new THREE.Mesh(ModelPrimitives.boxGeo(w, h, d), mat);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    return mesh;
-  }
-
   _createCartWithHorse() {
     const root = new THREE.Group();
 
     const cartZ = -0.24;
-    root.add(this._box(0.46, 0.05, 0.64, MATS.wood, 0, 0.19, cartZ));
-    root.add(this._box(0.04, 0.16, 0.64, MATS.darkWood, -0.21, 0.29, cartZ));
-    root.add(this._box(0.04, 0.16, 0.64, MATS.darkWood, 0.21, 0.29, cartZ));
-    root.add(this._box(0.46, 0.16, 0.04, MATS.darkWood, 0, 0.29, cartZ - 0.3));
-    root.add(this._box(0.46, 0.14, 0.04, MATS.darkWood, 0, 0.28, cartZ + 0.3));
+    root.add(ModelPrimitives.box(0.46, 0.05, 0.64, MATS.wood, 0, 0.19, cartZ));
+    root.add(
+      ModelPrimitives.box(0.04, 0.16, 0.64, MATS.darkWood, -0.21, 0.29, cartZ),
+    );
+    root.add(
+      ModelPrimitives.box(0.04, 0.16, 0.64, MATS.darkWood, 0.21, 0.29, cartZ),
+    );
+    root.add(
+      ModelPrimitives.box(
+        0.46,
+        0.16,
+        0.04,
+        MATS.darkWood,
+        0,
+        0.29,
+        cartZ - 0.3,
+      ),
+    );
+    root.add(
+      ModelPrimitives.box(
+        0.46,
+        0.14,
+        0.04,
+        MATS.darkWood,
+        0,
+        0.28,
+        cartZ + 0.3,
+      ),
+    );
 
     const wheelOffsets = [
       [-0.25, 0.15, cartZ - 0.18],
@@ -117,8 +134,12 @@ export class CarriersMesh {
       root.add(wheel);
     }
 
-    root.add(this._box(0.025, 0.025, 0.44, MATS.darkWood, -0.12, 0.26, 0.22));
-    root.add(this._box(0.025, 0.025, 0.44, MATS.darkWood, 0.12, 0.26, 0.22));
+    root.add(
+      ModelPrimitives.box(0.025, 0.025, 0.44, MATS.darkWood, -0.12, 0.26, 0.22),
+    );
+    root.add(
+      ModelPrimitives.box(0.025, 0.025, 0.44, MATS.darkWood, 0.12, 0.26, 0.22),
+    );
 
     const driver = new THREE.Group();
     driver.position.set(0, 0.26, cartZ + 0.22);
@@ -144,7 +165,7 @@ export class CarriersMesh {
     root.add(driver);
 
     const cargoGroup = new THREE.Group();
-    const cargoA = this._box(
+    const cargoA = ModelPrimitives.box(
       0.32,
       0.18,
       0.22,
@@ -153,7 +174,7 @@ export class CarriersMesh {
       0.3,
       cartZ - 0.14,
     );
-    const cargoB = this._box(
+    const cargoB = ModelPrimitives.box(
       0.3,
       0.16,
       0.2,
@@ -208,7 +229,7 @@ export class CarriersMesh {
     rightEar.position.set(0.025, 0.56, horseZ + 0.19);
     horse.add(leftEar, rightEar);
 
-    const mane = this._box(
+    const mane = ModelPrimitives.box(
       0.025,
       0.18,
       0.04,
