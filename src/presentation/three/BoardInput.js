@@ -34,6 +34,14 @@ export class BoardInput {
     window.addEventListener("keydown", this._onKeyDown);
   }
 
+  destroy() {
+    this.domElement.removeEventListener("pointermove", this._onPointerMove);
+    this.domElement.removeEventListener("pointerdown", this._onPointerDown);
+    this.domElement.removeEventListener("pointerup", this._onPointerUp);
+    this.domElement.removeEventListener("contextmenu", this._onContextMenu);
+    window.removeEventListener("keydown", this._onKeyDown);
+  }
+
   _getCellFromEvent(e) {
     const rect = this.domElement.getBoundingClientRect();
     this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;

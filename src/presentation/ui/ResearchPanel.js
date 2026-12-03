@@ -36,6 +36,11 @@ export class ResearchPanel {
             ? `<button data-tech="${tech.id}" class="tech-btn">Изучить</button>`
             : `<span class="tech-hint">${tech.statusHint}</span>`;
 
+      const costHtml =
+        !tech.unlocked && tech.costText
+          ? `<div class="tech-cost">Расход: ${tech.costText}</div>`
+          : "";
+
       const barHtml = tech.isResearching
         ? `<div class="tech-progress-track">
              <div class="tech-progress-fill" style="width:${tech.progress}%;"></div>
@@ -49,6 +54,7 @@ export class ResearchPanel {
             ${actionHtml}
           </div>
           <div class="tech-desc">${tech.desc}</div>
+          ${costHtml}
           ${barHtml}
         </div>
       `);

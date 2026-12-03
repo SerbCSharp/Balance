@@ -198,7 +198,7 @@ canvas {
   gap: 3px;
   padding: 7px 10px;
   border-radius: 8px;
-  width: 116px;
+  width: 118px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-btn);
   color: var(--text-main);
@@ -210,9 +210,24 @@ canvas {
   background: rgba(74, 222, 128, 0.18);
 }
 
+.build-item.is-unaffordable {
+  opacity: 0.55;
+}
+
+.build-item.is-unaffordable .build-item-cost {
+  color: var(--accent-red);
+}
+
 .build-item-name {
   font-size: 12px;
   font-weight: 700;
+  text-align: center;
+}
+
+.build-item-cost {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent-amber);
   text-align: center;
 }
 
@@ -282,6 +297,13 @@ canvas {
   color: var(--text-secondary);
   font-size: 11px;
   margin-top: 3px;
+}
+
+.tech-cost {
+  color: var(--accent-amber);
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 4px;
 }
 
 .tech-status {

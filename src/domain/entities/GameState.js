@@ -15,6 +15,11 @@ export class GameState {
     this.unlockedTechs = new Set();
     this.activeResearch = null;
 
+    this.startingResources = {
+      brick: 26,
+      iron: 12,
+    };
+
     this.stats = {
       totalResidents: 0,
       fedResidents: 0,
@@ -25,9 +30,9 @@ export class GameState {
         flour: 0,
         bread: 0,
         clay: 0,
-        brick: 0,
+        brick: this.startingResources.brick,
         ore: 0,
-        iron: 0,
+        iron: this.startingResources.iron,
       },
     };
   }
@@ -92,8 +97,8 @@ export class GameState {
     return this.grid.getAll().filter((b) => b.type === "WAREHOUSE");
   }
 
-  getWarehouseStock() {
-    const stock = {};
+  getAvailableStock() {
+    const stock = { ...this.startingResources };
     for (const w of this.getWarehouses()) {
       for (const [res, amt] of Object.entries(w.outputBuffer)) {
         stock[res] = +((stock[res] || 0) + amt).toFixed(2);
@@ -102,17 +107,25 @@ export class GameState {
     return stock;
   }
 
-  consumeFromWarehouses(cost) {
-    const warehouses = this.getWarehouses();
+  consumeResources(cost) {
     for (const [res, needed] of Object.entries(cost)) {
       let left = needed;
-      for (const w of warehouses) {
-        const take = Math.min(left, w.outputBuffer[res] || 0);
-        w.outputBuffer[res] = +(w.outputBuffer[res] - take).toFixed(2);
-        left = +(left - take).toFixed(2);
-        if (left <= 0) break;
+
+      const startAmt = this.startingResources[res] || 0;
+      if (startAmt > 0) {
+        const takeStart = Math.min(left, startAmt);
+        this.startingResources[res] = +(startAmt - takeStart).toFixed(2);
+        left = +(left - takeStart).toFixed(2);
+      }
+
+      if (left > 0) {
+        for (const w of this.getWarehouses()) {
+          const take = Math.min(left, w.outputBuffer[res] || 0);
+          w.outputBuffer[res] = +(w.outputBuffer[res] - take).toFixed(2);
+          left = +(left - take).toFixed(2);
+          if (left <= 0) break;
+        }
       }
     }
   }
 }
-

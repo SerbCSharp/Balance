@@ -96,10 +96,20 @@ export class WorldPresenter {
         hoveredCell,
       ),
       research: hasUniversity ? ResearchRules.presentTechList(gameState) : null,
-      catalog: BUILDING_CATALOG.map((item) => ({
-        ...item,
-        isSelected: selectedBuildingType === item.type,
-      })),
+      catalog: BUILDING_CATALOG.map((item) => {
+        const costText = item.buildCost
+          ? Object.entries(item.buildCost)
+              .map(([res, amt]) => `${amt} т ${getResourceName(res)}`)
+              .join(" + ")
+          : null;
+
+        return {
+          ...item,
+          costText,
+          canAfford: PlacementRules.canAfford(gameState, item.type),
+          isSelected: selectedBuildingType === item.type,
+        };
+      }),
       grid: {
         width: this.coordMapper.width,
         height: this.coordMapper.height,

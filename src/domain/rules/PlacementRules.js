@@ -1,6 +1,17 @@
 import { getBuildingSpec } from "../config/BuildingCatalog.js";
 
 export class PlacementRules {
+  static canAfford(gameState, type) {
+    const spec = getBuildingSpec(type);
+    if (!spec?.buildCost) return true;
+
+    const stock = gameState.getAvailableStock();
+    for (const [res, amt] of Object.entries(spec.buildCost)) {
+      if ((stock[res] || 0) < amt) return false;
+    }
+    return true;
+  }
+
   static canBuild(gameState, type, x, y) {
     if (!type) return false;
     const spec = getBuildingSpec(type);
@@ -16,7 +27,8 @@ export class PlacementRules {
       return false;
     }
 
+    if (!this.canAfford(gameState, type)) return false;
+
     return true;
   }
 }
-

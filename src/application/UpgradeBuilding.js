@@ -16,12 +16,12 @@ export class UpgradeBuilding {
     }
 
     const cost = tech.upgradeCost;
-    const stock = this.gameState.getWarehouseStock();
+    const stock = this.gameState.getAvailableStock();
     for (const [res, amt] of Object.entries(cost)) {
       if ((stock[res] || 0) < amt) {
         return {
           ok: false,
-          reason: `На складах не хватает: ${getResourceName(res)}`,
+          reason: `Не хватает: ${getResourceName(res)}`,
         };
       }
     }
@@ -37,7 +37,7 @@ export class UpgradeBuilding {
     if (!check.ok) return false;
 
     const { tech, cost } = check;
-    this.gameState.consumeFromWarehouses(cost);
+    this.gameState.consumeResources(cost);
     building.tier = 2;
 
     const speedMult = tech.bonuses?.cartSpeedMultiplier;

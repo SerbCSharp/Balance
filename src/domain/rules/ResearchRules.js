@@ -1,4 +1,5 @@
 import { TECH_CATALOG, getTechSpec } from "../config/TechCatalog.js";
+import { getResourceName } from "../config/ResourceNames.js";
 
 export class ResearchRules {
   static canStartTech(gameState, techId) {
@@ -12,18 +13,21 @@ export class ResearchRules {
       return { ok: false, reason: `Требуется: ${req?.name}` };
     }
 
-    const stored = gameState.stats.stored || {};
-    for (const res of tech.requiredResources) {
-      if ((stored[res] || 0) <= 0) {
-        return { ok: false, reason: "Нет производства нужных материалов" };
-      }
-    }
-
     const universities = gameState.grid
       .getAll()
       .filter((b) => b.type === "UNIVERSITY");
     if (universities.length === 0) {
       return { ok: false, reason: "Постройте Университет" };
+    }
+
+    const stock = gameState.getAvailableStock();
+    for (const [res, rate] of Object.entries(tech.researchCostPerTick || {})) {
+      if ((stock[res] || 0) < rate) {
+        return {
+          ok: false,
+          reason: `Не хватает: ${getResourceName(res)}`,
+        };
+      }
     }
 
     return { ok: true, reason: "Доступно для изучения" };
@@ -50,12 +54,28 @@ export class ResearchRules {
       return;
     }
 
+    const tech = getTechSpec(gameState.activeResearch.techId);
+    const speed = activeScientists / 2;
+
+    const stock = gameState.getAvailableStock();
+    const tickCost = {};
+    for (const [res, rate] of Object.entries(tech.researchCostPerTick || {})) {
+      const needed = +(rate * speed).toFixed(2);
+      if ((stock[res] || 0) < needed) {
+        for (const uni of readyUniversities) {
+          uni.status = "NO_INPUT";
+        }
+        return;
+      }
+      tickCost[res] = needed;
+    }
+
+    gameState.consumeResources(tickCost);
+
     for (const uni of readyUniversities) {
       uni.status = "OK";
     }
 
-    const tech = getTechSpec(gameState.activeResearch.techId);
-    const speed = activeScientists / 2;
     gameState.activeResearch.progressTicks = +(
       gameState.activeResearch.progressTicks + speed
     ).toFixed(2);
@@ -72,8 +92,13 @@ export class ResearchRules {
       const isResearching = gameState.activeResearch?.techId === tech.id;
       const check = this.canStartTech(gameState, tech.id);
 
+      const costText = Object.entries(tech.researchCostPerTick || {})
+        .map(([res, amt]) => `${amt} т ${getResourceName(res)}/тик`)
+        .join(" + ");
+
       return {
         ...tech,
+        costText,
         unlocked,
         isResearching,
         progress: isResearching

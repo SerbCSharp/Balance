@@ -40,7 +40,9 @@ export class SimulationTick {
 
       if (event === "ARRIVED_TARGET") {
         const dest = buildingsById.get(carrier.targetBuildingId);
-        if (dest && carrier.cargo) {
+        const delivered = Boolean(dest && carrier.cargo);
+
+        if (delivered) {
           dest.deliverResource(carrier.cargo.resource, carrier.cargo.amount);
           inventoryChanged = true;
         }
@@ -49,7 +51,7 @@ export class SimulationTick {
           continue;
         }
 
-        carrier.startReturn(false);
+        carrier.startReturn(!delivered);
         survivingCarriers.push(carrier);
       } else if (event === "ARRIVED_HOME") {
         const home = buildingsById.get(carrier.homeBuildingId);
@@ -112,7 +114,12 @@ export class SimulationTick {
       }
     }
 
-    const rawStored = Object.fromEntries(RESOURCE_KEYS.map((res) => [res, 0]));
+    const rawStored = Object.fromEntries(
+      RESOURCE_KEYS.map((res) => [
+        res,
+        this.gameState.startingResources[res] || 0,
+      ]),
+    );
 
     for (const b of buildings) {
       for (const res of RESOURCE_KEYS) {
@@ -137,4 +144,3 @@ export class SimulationTick {
     };
   }
 }
-

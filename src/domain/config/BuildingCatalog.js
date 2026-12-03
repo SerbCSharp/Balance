@@ -1,4 +1,6 @@
-export const BUILDING_CATALOG = [
+import { getResourceName } from "./ResourceNames.js";
+
+const RAW_CATALOG = [
   {
     type: "ROAD",
     name: "Дорога",
@@ -10,6 +12,7 @@ export const BUILDING_CATALOG = [
     workersNeeded: 2,
     storageCapacity: 100,
     carrierCount: 6,
+    buildCost: { brick: 6, iron: 2 },
     desc: "2 раб. → логистика и хранение (100 т/товар)",
   },
   {
@@ -19,6 +22,7 @@ export const BUILDING_CATALOG = [
     consumerGoods: ["bread", "brick", "iron"],
     storageCapacity: 20,
     serviceRadius: 6,
+    buildCost: { brick: 4, iron: 1 },
     desc: "2 раб. → хлеб, кирпич и железо (6 кл.)",
   },
   {
@@ -26,16 +30,16 @@ export const BUILDING_CATALOG = [
     name: "Жилой дом",
     residents: 4,
     breadPerPersonPerTick: 0.0375,
-    ironPerPersonPerTick: 0.003,
-    brickUpkeepPerTick: 0.04,
-    upgradeBricks: 4.0,
-    desc: "4 жителя (0.15 т хлеба/тик)",
+    ironPerPersonPerTick: 0.0006,
+    brickUpkeepPerTick: 0.005,
+    upgradeBricks: 16.0,
   },
   {
     type: "UNIVERSITY",
     name: "Университет",
     workersNeeded: 2,
     requiresEducated: true,
+    buildCost: { brick: 12, iron: 6 },
     desc: "2 горожанина (Ур. 2) → открывает технологии",
   },
   {
@@ -44,11 +48,10 @@ export const BUILDING_CATALOG = [
     workersNeeded: 3,
     cycleTicks: 2,
     produces: { resource: "grain", amount: 1.3 },
-    toolConsumption: 0.04,
+    toolConsumption: 0.01,
     toolCapacity: 2,
     outputCapacity: 24,
     carrierCount: 2,
-    desc: "3 раб. → 1.3 т зерна / 2 тика (на склад)",
   },
   {
     type: "MILL",
@@ -57,12 +60,12 @@ export const BUILDING_CATALOG = [
     cycleTicks: 1,
     consumes: { resource: "grain", amount: 2.6 },
     produces: { resource: "flour", amount: 2.0 },
-    toolConsumption: 0.04,
+    toolConsumption: 0.01,
     toolCapacity: 2,
     inputCapacity: 16,
     outputCapacity: 24,
     carrierCount: 2,
-    desc: "1 раб. + 2.6 т зерна → 2.0 т муки (на склад)",
+    buildCost: { brick: 4, iron: 2 },
   },
   {
     type: "BAKERY",
@@ -71,12 +74,12 @@ export const BUILDING_CATALOG = [
     cycleTicks: 1,
     consumes: { resource: "flour", amount: 1.0 },
     produces: { resource: "bread", amount: 1.35 },
-    toolConsumption: 0.04,
+    toolConsumption: 0.01,
     toolCapacity: 2,
     inputCapacity: 12,
     outputCapacity: 24,
     carrierCount: 2,
-    desc: "2 раб. + 1.0 т муки → 1.35 т хлеба (на склад)",
+    buildCost: { brick: 4, iron: 2 },
   },
   {
     type: "CLAY_PIT",
@@ -85,11 +88,10 @@ export const BUILDING_CATALOG = [
     workersNeeded: 2,
     cycleTicks: 2,
     produces: { resource: "clay", amount: 2.0 },
-    toolConsumption: 0.04,
+    toolConsumption: 0.01,
     toolCapacity: 2,
     outputCapacity: 24,
     carrierCount: 2,
-    desc: "На глине: 2 раб. → 2.0 т глины / 2 тика",
   },
   {
     type: "BRICKWORKS",
@@ -97,13 +99,13 @@ export const BUILDING_CATALOG = [
     workersNeeded: 2,
     cycleTicks: 3,
     consumes: { resource: "clay", amount: 2.0 },
-    produces: { resource: "brick", amount: 1.2 },
-    toolConsumption: 0.04,
+    produces: { resource: "brick", amount: 1.5 },
+    toolConsumption: 0.01,
     toolCapacity: 2,
     inputCapacity: 12,
     outputCapacity: 24,
     carrierCount: 2,
-    desc: "2 раб. + 2.0 т глины → 1.5 т кирпича",
+    buildCost: { brick: 4, iron: 1 },
   },
   {
     type: "IRON_MINE",
@@ -112,11 +114,10 @@ export const BUILDING_CATALOG = [
     workersNeeded: 3,
     cycleTicks: 2,
     produces: { resource: "ore", amount: 2.0 },
-    toolConsumption: 0.04,
+    toolConsumption: 0.01,
     toolCapacity: 2,
     outputCapacity: 24,
     carrierCount: 2,
-    desc: "На руде: 3 раб. → 2.0 т руды / 2 тика",
   },
   {
     type: "SMITHY",
@@ -128,9 +129,39 @@ export const BUILDING_CATALOG = [
     inputCapacity: 12,
     outputCapacity: 24,
     carrierCount: 2,
-    desc: "2 раб. + 2.0 т руды → 1.0 т железа",
+    buildCost: { brick: 4, iron: 2 },
   },
 ];
+
+function formatBuildingDesc(b) {
+  if (b.desc) return b.desc;
+
+  if (b.type === "HOUSE") {
+    const breadTotal = +(b.residents * b.breadPerPersonPerTick).toFixed(2);
+    return `${b.residents} жителя (${breadTotal} т хлеба/тик)`;
+  }
+
+  if (b.produces) {
+    const inName = b.consumes
+      ? getResourceName(b.consumes.resource).toLowerCase()
+      : null;
+    const outName = getResourceName(b.produces.resource).toLowerCase();
+
+    const inputPart = b.consumes
+      ? ` + ${b.consumes.amount.toFixed(1)} т ${inName}`
+      : "";
+    const cyclePart = b.cycleTicks > 1 ? ` / ${b.cycleTicks} тика` : "";
+
+    return `${b.workersNeeded} раб.${inputPart} → ${b.produces.amount.toFixed(1)} т ${outName}${cyclePart}`;
+  }
+
+  return "";
+}
+
+export const BUILDING_CATALOG = RAW_CATALOG.map((item) => ({
+  ...item,
+  desc: formatBuildingDesc(item),
+}));
 
 export function getBuildingSpec(type) {
   return BUILDING_CATALOG.find((b) => b.type === type) || null;

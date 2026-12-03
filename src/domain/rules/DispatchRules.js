@@ -2,7 +2,7 @@ import { RoadPathfinder } from "./RoadPathfinder.js";
 
 const MIN_BATCH = 1.0;
 const BASE_MAX_BATCH = 6.0;
-const MARKET_TARGET_STOCK = 12.0;
+const MARKET_TARGET_STOCK = 20.0;
 const WAREHOUSE_TRANSFER_MIN_SOURCE = 10.0;
 const WAREHOUSE_TRANSFER_MAX_TARGET = 8.0;
 

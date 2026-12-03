@@ -19,6 +19,7 @@ export class BuildMenu {
       }
 
       btn.classList.toggle("is-selected", item.isSelected);
+      btn.classList.toggle("is-unaffordable", !item.canAfford);
     }
   }
 
@@ -26,8 +27,14 @@ export class BuildMenu {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "build-item";
+
+    const costHtml = item.costText
+      ? `<span class="build-item-cost">${item.costText}</span>`
+      : "";
+
     btn.innerHTML = `
       <span class="build-item-name">${item.name}</span>
+      ${costHtml}
       <span class="build-item-desc">${item.desc}</span>
     `;
 
