@@ -9,7 +9,10 @@ import { UniversityModel } from "./models/UniversityModel.js";
 import { ClayPitModel } from "./models/ClayPitModel.js";
 import { BrickworksModel } from "./models/BrickworksModel.js";
 import { IronMineModel } from "./models/IronMineModel.js";
+import { CoalMineModel } from "./models/CoalMineModel.js";
 import { SmithyModel } from "./models/SmithyModel.js";
+import { TextileFarmModel } from "./models/TextileFarmModel.js";
+import { WeavingMillModel } from "./models/WeavingMillModel.js";
 
 const MODELS = {
   ROAD: RoadModel,
@@ -23,7 +26,10 @@ const MODELS = {
   CLAY_PIT: ClayPitModel,
   BRICKWORKS: BrickworksModel,
   IRON_MINE: IronMineModel,
+  COAL_MINE: CoalMineModel,
   SMITHY: SmithyModel,
+  TEXTILE_FARM: TextileFarmModel,
+  WEAVING_MILL: WeavingMillModel,
 };
 
 export class BuildingModelFactory {

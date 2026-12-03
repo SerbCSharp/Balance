@@ -16,8 +16,8 @@ export class Building {
     this.outputBuffer = {};
     this.reservedInput = {};
 
-    if (spec?.consumes) {
-      this.inputBuffer[spec.consumes.resource] = 0;
+    for (const c of spec?.consumes || []) {
+      this.inputBuffer[c.resource] = 0;
     }
     if (spec?.toolConsumption) {
       this.inputBuffer.iron = 0;
@@ -51,7 +51,8 @@ export class Building {
   getResidents() {
     if (this.type !== "HOUSE") return 0;
     const base = this.getSpec()?.residents || 4;
-    if (this.tier >= 3) return base * 4;
+    const mult = this.getActiveUpgradeTech()?.bonuses?.residentsMultiplier;
+    if (mult) return base * mult;
     return this.tier >= 2 ? base * 2 : base;
   }
 
@@ -77,6 +78,27 @@ export class Building {
     return this.getActiveUpgradeTech()?.bonuses?.maxBatch || baseBatch;
   }
 
+  getConsumes() {
+    const spec = this.getSpec();
+    const baseConsumes = spec?.consumes || [];
+    if (baseConsumes.length === 0) return [];
+
+    const tech = this.getActiveUpgradeTech();
+    if (tech?.bonuses?.consumesOverride) {
+      return tech.bonuses.consumesOverride;
+    }
+
+    const mult = this.getInputMultiplier();
+    const noCoal = Boolean(tech?.bonuses?.noCoalOnTier3 && this.tier >= 3);
+
+    return baseConsumes
+      .filter((c) => !(noCoal && c.resource === "coal"))
+      .map((c) => ({
+        resource: c.resource,
+        amount: round2(c.amount * mult),
+      }));
+  }
+
   getStorageCapacity() {
     const spec = this.getSpec();
     if (this.type === "WAREHOUSE") {
@@ -94,9 +116,12 @@ export class Building {
 
   getInputCapacityFor(resource) {
     const spec = this.getSpec();
-    if (spec?.consumes?.resource === resource) {
-      const mult = Math.max(1, Math.ceil(this.getInputMultiplier()));
-      return spec.inputCapacity * mult;
+    const activeConsume = this.getConsumes().find(
+      (c) => c.resource === resource,
+    );
+    if (activeConsume) {
+      const baseCap = spec?.inputCapacity || 12;
+      return Math.max(baseCap, Math.ceil(activeConsume.amount * 4));
     }
     if (resource === "iron" && spec?.toolConsumption) {
       return spec.toolCapacity || 2;
@@ -173,16 +198,17 @@ export class Building {
     }
 
     if (this.workProgress === 0) {
-      if (spec.consumes) {
-        const inRes = spec.consumes.resource;
-        const neededIn = round2(
-          spec.consumes.amount * this.getInputMultiplier(),
-        );
-        if ((this.inputBuffer[inRes] || 0) < neededIn) {
+      const consumes = this.getConsumes();
+      for (const c of consumes) {
+        if ((this.inputBuffer[c.resource] || 0) < c.amount) {
           this.status = "NO_INPUT";
           return;
         }
-        this.inputBuffer[inRes] = round2(this.inputBuffer[inRes] - neededIn);
+      }
+      for (const c of consumes) {
+        this.inputBuffer[c.resource] = round2(
+          this.inputBuffer[c.resource] - c.amount,
+        );
       }
 
       if (spec.toolConsumption) {

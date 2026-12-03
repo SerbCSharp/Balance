@@ -69,6 +69,19 @@ export const MATS = {
     roughness: 0.75,
     metalness: 0.3,
   }),
+  coal: new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    roughness: 0.85,
+    metalness: 0.2,
+  }),
+  wool: new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.95,
+  }),
+  clothes: new THREE.MeshStandardMaterial({
+    color: 0x3b82f6,
+    roughness: 0.7,
+  }),
 };
 
 const GEO_CACHE = new Map();
@@ -169,4 +182,3 @@ export class ModelPrimitives {
     return roofGroup;
   }
 }
-

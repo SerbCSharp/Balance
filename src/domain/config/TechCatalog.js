@@ -71,6 +71,7 @@ const RAW_TECH_CATALOG = [
     ticksNeeded: 40,
     researchCostPerTick: { brick: 0.6, iron: 0.5 },
     requiresTech: "IRON_PLOW",
+    unlocksBuildings: ["COAL_MINE"],
     targetBuildings: ["IRON_MINE", "CLAY_PIT"],
     targetTier: 2,
     upgradeCost: { brick: 22, iron: 16 },
@@ -80,18 +81,34 @@ const RAW_TECH_CATALOG = [
     },
   },
   {
+    id: "POWER_LOOM",
+    era: 2,
+    name: "Механический ткацкий станок",
+    ticksNeeded: 42,
+    researchCostPerTick: { brick: 0.6, iron: 0.6 },
+    requiresTech: "STEAM_ENGINE",
+    unlocksBuildings: ["TEXTILE_FARM", "WEAVING_MILL"],
+    targetBuildings: [],
+    targetTier: 2,
+    upgradeCost: {},
+    bonuses: {},
+  },
+  {
     id: "BESSEMER_PROCESS",
     era: 2,
     name: "Бессемеровский процесс",
     ticksNeeded: 44,
     researchCostPerTick: { brick: 0.8, iron: 0.6 },
-    requiresTech: "VAULTED_OVENS",
+    requiresTech: "STEAM_ENGINE",
     targetBuildings: ["SMITHY"],
     targetTier: 2,
     upgradeCost: { brick: 30, iron: 18 },
     bonuses: {
       outputMultiplier: 2.5,
-      inputMultiplier: 1.875,
+      consumesOverride: [
+        { resource: "ore", amount: 3.75 },
+        { resource: "coal", amount: 2.0 },
+      ],
     },
   },
   {
@@ -148,12 +165,13 @@ const RAW_TECH_CATALOG = [
     ticksNeeded: 60,
     researchCostPerTick: { brick: 1.2, iron: 1.2 },
     requiresTech: "BESSEMER_PROCESS",
-    targetBuildings: ["MILL", "BAKERY", "SMITHY", "BRICKWORKS"],
+    targetBuildings: ["MILL", "BAKERY", "SMITHY", "BRICKWORKS", "WEAVING_MILL"],
     targetTier: 3,
     upgradeCost: { brick: 45, iron: 35 },
     bonuses: {
       outputMultiplier: 4.0,
       inputMultiplier: 3.2,
+      noCoalOnTier3: true,
       cartSpeedMultiplier: 2.5,
     },
   },
@@ -191,10 +209,13 @@ const RAW_TECH_CATALOG = [
 function formatTechDesc(tech) {
   if (tech.desc) return tech.desc;
 
+  const unlockedNames = (tech.unlocksBuildings || [])
+    .map((type) => getBuildingSpec(type)?.name)
+    .filter(Boolean);
+
   const names = (tech.targetBuildings || [])
     .map((type) => getBuildingSpec(type)?.name)
     .filter(Boolean);
-  if (names.length === 0) return "";
 
   const b = tech.bonuses || {};
   const parts = [];
@@ -219,20 +240,41 @@ function formatTechDesc(tech) {
   }
 
   let recipeHint = "";
-  if (b.inputMultiplier && tech.targetBuildings.length === 1) {
+  if (b.consumesOverride && tech.targetBuildings.length === 1) {
     const building = getBuildingSpec(tech.targetBuildings[0]);
-    if (building?.consumes && building?.produces) {
-      const newIn = +(building.consumes.amount * b.inputMultiplier).toFixed(2);
+    const inStr = b.consumesOverride
+      .map((c) => `${c.amount} т ${getResourceName(c.resource).toLowerCase()}`)
+      .join(" + ");
+    const newOut = +(
+      building.produces.amount * (b.outputMultiplier || 1)
+    ).toFixed(2);
+    const outName = getResourceName(building.produces.resource).toLowerCase();
+    recipeHint = ` (${inStr} → ${newOut} т ${outName})`;
+  } else if (b.inputMultiplier && tech.targetBuildings.length === 1) {
+    const building = getBuildingSpec(tech.targetBuildings[0]);
+    if (building?.consumes?.[0] && building?.produces) {
+      const newIn = +(building.consumes[0].amount * b.inputMultiplier).toFixed(
+        2,
+      );
       const newOut = +(
         building.produces.amount * (b.outputMultiplier || 1)
       ).toFixed(2);
-      const inName = getResourceName(building.consumes.resource).toLowerCase();
+      const inName = getResourceName(
+        building.consumes[0].resource,
+      ).toLowerCase();
       const outName = getResourceName(building.produces.resource).toLowerCase();
       recipeHint = ` (${newIn} т ${inName} → ${newOut} т ${outName})`;
     }
   }
 
-  return `${names.join(", ")} Ур. ${tech.targetTier}: ${parts.join(", ")}${recipeHint}`;
+  const unlockPrefix =
+    unlockedNames.length > 0 ? `Открывает: ${unlockedNames.join(", ")}. ` : "";
+  const upgradeSuffix =
+    names.length > 0
+      ? `${names.join(", ")} Ур. ${tech.targetTier}: ${parts.join(", ")}${recipeHint}`
+      : "";
+
+  return `${unlockPrefix}${upgradeSuffix}`.trim();
 }
 
 export const TECH_CATALOG = RAW_TECH_CATALOG.map((tech) => ({

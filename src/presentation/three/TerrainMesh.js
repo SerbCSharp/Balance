@@ -59,7 +59,7 @@ export class TerrainMesh {
   buildDeposits(deposits) {
     const baseGeo = ModelPrimitives.boxGeo(1.75, 0.06, 1.75);
     const clayChunkGeo = ModelPrimitives.cylGeo(0.28, 0.36, 0.14, 7);
-    const ironChunkGeo = ModelPrimitives.getCachedGeometry(
+    const oreChunkGeo = ModelPrimitives.getCachedGeometry(
       "deposit_iron_chunk",
       () => new THREE.DodecahedronGeometry(0.26, 0),
     );
@@ -72,8 +72,13 @@ export class TerrainMesh {
 
     for (const d of deposits) {
       const isClay = d.type === "CLAY";
-      const mat = isClay ? MATS.clay : MATS.ore;
-      const chunkGeo = isClay ? clayChunkGeo : ironChunkGeo;
+      const mat =
+        d.type === "CLAY"
+          ? MATS.clay
+          : d.type === "COAL"
+            ? MATS.coal
+            : MATS.ore;
+      const chunkGeo = isClay ? clayChunkGeo : oreChunkGeo;
 
       const group = new THREE.Group();
       group.position.set(d.worldPos.x, 0, d.worldPos.z);

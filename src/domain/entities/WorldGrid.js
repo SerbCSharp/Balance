@@ -3,7 +3,7 @@ export class WorldGrid {
     this.width = width;
     this.height = height;
     this.cells = new Map();
-    this.deposits = new Map(); // "x,y" -> "CLAY" | "IRON"
+    this.deposits = new Map(); // "x,y" -> "CLAY" | "IRON" | "COAL"
   }
 
   isInside(x, y) {
@@ -95,6 +95,31 @@ export class WorldGrid {
           { x: 15, y: 4 },
           { x: 16, y: 4 },
           { x: 16, y: 5 },
+        ],
+      },
+      // 3 пласта каменного угля
+      {
+        type: "COAL",
+        cells: [
+          { x: 24, y: 14 },
+          { x: 25, y: 14 },
+          { x: 25, y: 15 },
+        ],
+      },
+      {
+        type: "COAL",
+        cells: [
+          { x: 14, y: 24 },
+          { x: 15, y: 24 },
+          { x: 15, y: 25 },
+        ],
+      },
+      {
+        type: "COAL",
+        cells: [
+          { x: 9, y: 6 },
+          { x: 10, y: 6 },
+          { x: 9, y: 7 },
         ],
       },
     ];

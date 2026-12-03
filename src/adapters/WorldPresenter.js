@@ -35,6 +35,10 @@ const STATUS_LABELS = {
     text: "Нет железа на рынке (жители как Ур. 1)",
     isError: true,
   },
+  NO_CLOTHES: {
+    text: "Нет одежды на рынке (жители как Ур. 1)",
+    isError: true,
+  },
 };
 
 const DEPOSIT_INFO = {
@@ -45,6 +49,10 @@ const DEPOSIT_INFO = {
   IRON: {
     name: "Залежи железной руды",
     statusText: "Постройте здесь Железный рудник",
+  },
+  COAL: {
+    name: "Пласт каменного угля",
+    statusText: "Постройте здесь Угольную шахту (Эпоха II)",
   },
 };
 
@@ -96,6 +104,10 @@ export class WorldPresenter {
     const targetBuilding = selectedBuilding || hoveredBuilding;
     const hasUniversity = allBuildings.some((b) => b.type === "UNIVERSITY");
 
+    const unlockedCatalog = BUILDING_CATALOG.filter((item) =>
+      PlacementRules.isUnlocked(gameState, item.type),
+    );
+
     return {
       stats,
       ghost: this._presentGhost(gameState),
@@ -111,7 +123,7 @@ export class WorldPresenter {
         hoveredCell,
       ),
       research: hasUniversity ? ResearchRules.presentTechList(gameState) : null,
-      catalog: BUILDING_CATALOG.map((item) => {
+      catalog: unlockedCatalog.map((item) => {
         const costText = item.buildCost
           ? Object.entries(item.buildCost)
               .map(([res, amt]) => `${amt} т ${getResourceName(res)}`)
@@ -216,11 +228,18 @@ export class WorldPresenter {
     const spec = getBuildingSpec(b.type);
     const statusInfo = STATUS_LABELS[b.status];
 
-    const inputs = Object.entries(b.inputBuffer).map(([res, amt]) => ({
-      name: getResourceName(res),
-      amount: amt.toFixed(2),
-      capacity: b.getInputCapacityFor(res),
-    }));
+    const activeInputKeys = new Set(Object.keys(b.inputBuffer));
+    for (const c of b.getConsumes()) {
+      activeInputKeys.add(c.resource);
+    }
+
+    const inputs = [...activeInputKeys]
+      .filter((res) => b.getInputCapacityFor(res) > 0)
+      .map((res) => ({
+        name: getResourceName(res),
+        amount: (b.inputBuffer[res] || 0).toFixed(2),
+        capacity: b.getInputCapacityFor(res),
+      }));
 
     const outputs = Object.entries(b.outputBuffer)
       .filter(([, amt]) => b.type !== "WAREHOUSE" || amt > 0)

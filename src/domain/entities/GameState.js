@@ -33,7 +33,10 @@ export class GameState {
         clay: 0,
         brick: this.startingResources.brick,
         ore: 0,
+        coal: 0,
         iron: this.startingResources.iron,
+        wool: 0,
+        clothes: 0,
       },
     };
   }

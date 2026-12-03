@@ -19,7 +19,7 @@ export class ConsumptionRules {
     for (const house of houses) {
       const spec = house.getSpec();
 
-      // 1. Содержание дома Ур. 2+ кирпичом — при нехватке откат на уровень ниже
+      // 1. Содержание дома Ур. 2+ кирпичом
       if (house.tier >= 2) {
         const brickUpkeep = round2(
           (spec.brickUpkeepPerTick ?? 0) * (house.tier >= 3 ? 2 : 1),
@@ -41,7 +41,7 @@ export class ConsumptionRules {
       const neededBread = round2(residents * spec.breadPerPersonPerTick);
       totalResidents += residents;
 
-      // 2. Получение хлеба с Рынка в радиусе обслуживания
+      // 2. Получение хлеба с Рынка
       const breadMarket = findMarketWithStock(house, "bread", neededBread);
       if (!breadMarket) {
         house.hasEducatedGoods = false;
@@ -54,28 +54,46 @@ export class ConsumptionRules {
       );
       fedResidents += residents;
 
-      // 3. Потребление железа домами Ур. 2+ для статуса горожан
+      // 3. Потребление железа (Ур. 2+) и одежды (обязательно с Ур. 3, на Ур. 2 — по наличию)
       if (house.tier >= 2) {
         const neededIron = round2(
           residents * (spec.ironPerPersonPerTick ?? 0),
         );
-        if (neededIron <= 0) {
-          house.hasEducatedGoods = true;
-          house.status = "OK";
+        const ironMarket =
+          neededIron > 0 ? findMarketWithStock(house, "iron", neededIron) : true;
+        if (!ironMarket) {
+          house.hasEducatedGoods = false;
+          house.status = "NO_IRON";
           continue;
         }
 
-        const ironMarket = findMarketWithStock(house, "iron", neededIron);
-        if (ironMarket) {
+        const neededClothes = round2(
+          residents * (spec.clothesPerPersonPerTick ?? 0),
+        );
+        const clothesMarket =
+          neededClothes > 0
+            ? findMarketWithStock(house, "clothes", neededClothes)
+            : null;
+
+        if (house.tier >= 3 && neededClothes > 0 && !clothesMarket) {
+          house.hasEducatedGoods = false;
+          house.status = "NO_CLOTHES";
+          continue;
+        }
+
+        if (neededIron > 0) {
           ironMarket.outputBuffer.iron = round2(
             ironMarket.outputBuffer.iron - neededIron,
           );
-          house.hasEducatedGoods = true;
-          house.status = "OK";
-        } else {
-          house.hasEducatedGoods = false;
-          house.status = "NO_IRON";
         }
+        if (neededClothes > 0 && clothesMarket) {
+          clothesMarket.outputBuffer.clothes = round2(
+            clothesMarket.outputBuffer.clothes - neededClothes,
+          );
+        }
+
+        house.hasEducatedGoods = true;
+        house.status = "OK";
         continue;
       }
 

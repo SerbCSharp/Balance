@@ -5,7 +5,10 @@ export const RESOURCE_NAMES = {
   clay: "Глина",
   brick: "Кирпич",
   ore: "Руда",
+  coal: "Уголь",
   iron: "Железо",
+  wool: "Шерсть",
+  clothes: "Одежда",
 };
 
 export function getResourceName(res) {

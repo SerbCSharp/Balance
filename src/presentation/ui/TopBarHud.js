@@ -44,7 +44,11 @@ export class TopBarHud {
       <span title="Кирпич">🧱 <b>${stored.brick} т</b></span>
       <span class="text-disabled">|</span>
       <span title="Железная руда">🪨 <b>${stored.ore} т</b></span>
+      <span title="Уголь">⚫ <b>${stored.coal} т</b></span>
       <span title="Железо">⚙️ <b>${stored.iron} т</b></span>
+      <span class="text-disabled">|</span>
+      <span title="Шерсть">🧶 <b>${stored.wool} т</b></span>
+      <span title="Одежда">🧥 <b>${stored.clothes} т</b></span>
     `;
     if (stockHtml !== this.lastStockHtml) {
       this.lastStockHtml = stockHtml;

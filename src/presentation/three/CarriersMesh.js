@@ -11,7 +11,10 @@ const CARGO_MATS = {
   clay: SHARED_MATS.clay,
   brick: new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6 }),
   ore: SHARED_MATS.ore,
+  coal: SHARED_MATS.coal,
   iron: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 }),
+  wool: SHARED_MATS.wool,
+  clothes: SHARED_MATS.clothes,
 };
 
 const VEHICLE_SCALES = {
