@@ -1,4 +1,5 @@
 import { getBuildingSpec } from "../config/BuildingCatalog.js";
+import { getGlobalCartSpeedMultiplier } from "../config/TechCatalog.js";
 import { ResearchRules } from "../rules/ResearchRules.js";
 import { Building } from "./Building.js";
 import { Carrier } from "./Carrier.js";
@@ -48,16 +49,17 @@ export class GameState {
 
     this.grid.setAt(x, y, building);
 
+    const speedMult = getGlobalCartSpeedMultiplier(this.unlockedTechs);
     const carrierCount = spec?.carrierCount || 0;
     for (let i = 0; i < carrierCount; i++) {
-      this.carriers.push(
-        new Carrier({
-          id: `carrier_${this.nextId++}`,
-          homeBuildingId: building.id,
-          x,
-          y,
-        }),
-      );
+      const carrier = new Carrier({
+        id: `carrier_${this.nextId++}`,
+        homeBuildingId: building.id,
+        x,
+        y,
+      });
+      carrier.speed = +(carrier.baseSpeed * speedMult).toFixed(2);
+      this.carriers.push(carrier);
     }
 
     return building;

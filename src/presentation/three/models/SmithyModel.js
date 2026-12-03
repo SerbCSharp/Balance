@@ -68,7 +68,7 @@ export class SmithyModel {
       ),
     );
 
-    // Бессемеровский конвертер (грушевидный стальной сосуд)
+    // Бессемеровский конвертер
     const converter = new THREE.Mesh(
       ModelPrimitives.cylGeo(0.24, 0.34, 0.75, 10),
       MATS.ironBright,

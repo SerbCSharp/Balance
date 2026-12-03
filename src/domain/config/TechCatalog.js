@@ -57,7 +57,7 @@ const RAW_TECH_CATALOG = [
     targetTier: 2,
     upgradeCost: { brick: 20, iron: 12 },
     bonuses: {
-      maxBatch: 12.0,
+      maxBatch: 24.0,
       storageMultiplier: 2.0,
       cartSpeedMultiplier: 1.5,
     },
@@ -119,7 +119,7 @@ const RAW_TECH_CATALOG = [
     targetTier: 3,
     upgradeCost: { brick: 30, iron: 24 },
     bonuses: {
-      maxBatch: 20.0,
+      maxBatch: 40.0,
       storageMultiplier: 3.0,
       cartSpeedMultiplier: 2.0,
     },
@@ -147,14 +147,11 @@ function formatTechDesc(tech) {
     parts.push(`вместимость ×${b.storageMultiplier}`);
   }
   if (b.cartSpeedMultiplier) {
-    parts.push(`скорость повозок ×${b.cartSpeedMultiplier}`);
+    parts.push(`скорость всего транспорта ×${b.cartSpeedMultiplier}`);
   }
 
   let recipeHint = "";
-  if (
-    b.inputMultiplier &&
-    tech.targetBuildings.length === 1
-  ) {
+  if (b.inputMultiplier && tech.targetBuildings.length === 1) {
     const building = getBuildingSpec(tech.targetBuildings[0]);
     if (building?.consumes && building?.produces) {
       const newIn = +(building.consumes.amount * b.inputMultiplier).toFixed(2);
@@ -191,4 +188,14 @@ export function getUpgradeTechForBuilding(buildingType, targetTier = 2) {
 
 export function hasAnyUpgradeForBuilding(buildingType) {
   return TECH_CATALOG.some((t) => t.targetBuildings?.includes(buildingType));
+}
+
+export function getGlobalCartSpeedMultiplier(unlockedTechs) {
+  let maxMult = 1;
+  for (const tech of TECH_CATALOG) {
+    if (unlockedTechs.has(tech.id) && tech.bonuses?.cartSpeedMultiplier) {
+      maxMult = Math.max(maxMult, tech.bonuses.cartSpeedMultiplier);
+    }
+  }
+  return maxMult;
 }

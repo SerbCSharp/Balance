@@ -1,4 +1,8 @@
-import { TECH_CATALOG, getTechSpec } from "../config/TechCatalog.js";
+import {
+  TECH_CATALOG,
+  getTechSpec,
+  getGlobalCartSpeedMultiplier,
+} from "../config/TechCatalog.js";
 import { getResourceName } from "../config/ResourceNames.js";
 
 export class ResearchRules {
@@ -83,6 +87,11 @@ export class ResearchRules {
     if (gameState.activeResearch.progressTicks >= tech.ticksNeeded) {
       gameState.unlockedTechs.add(tech.id);
       gameState.activeResearch = null;
+
+      const speedMult = getGlobalCartSpeedMultiplier(gameState.unlockedTechs);
+      for (const c of gameState.carriers) {
+        c.speed = +(c.baseSpeed * speedMult).toFixed(2);
+      }
     }
   }
 

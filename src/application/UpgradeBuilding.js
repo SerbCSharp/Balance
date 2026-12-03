@@ -38,18 +38,9 @@ export class UpgradeBuilding {
     const check = this.canUpgrade(building);
     if (!check.ok) return false;
 
-    const { tech, cost, nextTier } = check;
+    const { cost, nextTier } = check;
     this.gameState.consumeResources(cost);
     building.tier = nextTier;
-
-    const speedMult = tech.bonuses?.cartSpeedMultiplier;
-    if (speedMult) {
-      for (const c of this.gameState.carriers) {
-        if (c.homeBuildingId === building.id) {
-          c.speed = +(c.baseSpeed * speedMult).toFixed(2);
-        }
-      }
-    }
 
     return true;
   }

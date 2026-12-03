@@ -35,7 +35,7 @@ export class IronMineModel {
     const group = new THREE.Group();
     group.add(ModelPrimitives.box(1.85, 0.12, 1.85, MATS.stone, 0, 0.06, 0));
 
-    // Паровая насосная и подъёмная станция (копёр)
+    // Паровая насосная и подъёмная станция
     group.add(
       ModelPrimitives.box(0.85, 0.72, 0.78, MATS.brick, -0.38, 0.48, -0.35),
     );

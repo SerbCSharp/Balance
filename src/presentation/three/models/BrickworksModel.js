@@ -57,7 +57,7 @@ export class BrickworksModel {
     const group = new THREE.Group();
     group.add(ModelPrimitives.box(1.88, 0.14, 1.72, MATS.stone, 0, 0.07, 0));
 
-    // Кольцевая печь Гофмана (овальный сводчатый корпус + сушильный цех)
+    // Кольцевая печь Гофмана
     const kiln = new THREE.Mesh(
       ModelPrimitives.cylGeo(0.68, 0.76, 0.65, 12),
       MATS.brick,
@@ -81,7 +81,7 @@ export class BrickworksModel {
       ),
     );
 
-    // Высокая тяговая труба в центре комплекса
+    // Высокая тяговая труба
     const stack = new THREE.Mesh(
       ModelPrimitives.cylGeo(0.16, 0.24, 1.95, 12),
       MATS.brick,

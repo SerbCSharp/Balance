@@ -1,5 +1,5 @@
 export class Carrier {
-  constructor({ id, homeBuildingId, x, y, speed = 1.8 }) {
+  constructor({ id, homeBuildingId, x, y, speed = 0.9 }) {
     this.id = id;
     this.homeBuildingId = homeBuildingId;
     this.x = x;
