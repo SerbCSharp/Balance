@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MATS as SHARED_MATS } from "./models/ModelPrimitives.js";
 import { HorseCartModel } from "./carriers/HorseCartModel.js";
 import { SteamTractorModel } from "./carriers/SteamTractorModel.js";
+import { MotorTruckModel } from "./carriers/MotorTruckModel.js";
 
 const CARGO_MATS = {
   grain: SHARED_MATS.wheat,
@@ -13,10 +14,22 @@ const CARGO_MATS = {
   iron: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 }),
 };
 
+const VEHICLE_SCALES = {
+  CART: 0.68,
+  TRACTOR: 0.62,
+  TRUCK: 0.64,
+};
+
 export class CarriersMesh {
   constructor() {
     this.group = new THREE.Group();
     this.meshes = new Map();
+  }
+
+  _getVehicleKind(tier) {
+    if (tier >= 4) return "TRUCK";
+    if (tier >= 3) return "TRACTOR";
+    return "CART";
   }
 
   sync(carriers, dt = 1 / 60) {
@@ -32,19 +45,23 @@ export class CarriersMesh {
     const turnAlpha = 1 - Math.exp(-14 * dt);
 
     for (const c of carriers) {
-      const isTractor = (c.tier || 1) >= 3;
+      const kind = this._getVehicleKind(c.tier || 1);
       let entry = this.meshes.get(c.id);
 
-      if (entry && entry.isTractor !== isTractor) {
+      if (entry && entry.kind !== kind) {
         this.group.remove(entry.root);
         entry = null;
       }
 
       if (!entry) {
-        entry = isTractor
-          ? SteamTractorModel.create(CARGO_MATS.grain)
-          : HorseCartModel.create(CARGO_MATS.grain);
-        entry.isTractor = isTractor;
+        entry =
+          kind === "TRUCK"
+            ? MotorTruckModel.create(CARGO_MATS.grain)
+            : kind === "TRACTOR"
+              ? SteamTractorModel.create(CARGO_MATS.grain)
+              : HorseCartModel.create(CARGO_MATS.grain);
+        entry.kind = kind;
+        entry.root.scale.setScalar(VEHICLE_SCALES[kind]);
         entry.root.rotation.y = c.rotationY;
         this.group.add(entry.root);
         this.meshes.set(c.id, entry);

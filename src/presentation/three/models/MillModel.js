@@ -4,6 +4,7 @@ import { SmokeEffect } from "../SmokeEffect.js";
 
 export class MillModel {
   static create(tier = 1) {
+    if (tier >= 3) return this._createTier3();
     return tier >= 2 ? this._createTier2() : this._createTier1();
   }
 
@@ -126,5 +127,41 @@ export class MillModel {
         smoke.update(dt, isWorking);
       },
     };
+  }
+
+  static _createTier3() {
+    const group = new THREE.Group();
+    group.add(ModelPrimitives.box(1.88, 0.16, 1.75, MATS.stone, 0, 0.08, 0));
+
+    // Многоэтажный элеваторный корпус XX века
+    group.add(
+      ModelPrimitives.box(1.15, 1.55, 1.25, MATS.warmStone, -0.25, 0.92, 0),
+    );
+    group.add(
+      ModelPrimitives.box(1.22, 0.08, 1.32, MATS.ironDark, -0.25, 1.72, 0),
+    );
+
+    // Три бетонных силосных башни
+    for (const sz of [-0.42, 0, 0.42]) {
+      const tower = new THREE.Mesh(
+        ModelPrimitives.cylGeo(0.2, 0.2, 1.85, 12),
+        MATS.warmStone,
+      );
+      tower.position.set(0.56, 1.06, sz);
+      tower.castShadow = true;
+      group.add(tower);
+    }
+    group.add(
+      ModelPrimitives.box(0.42, 0.24, 1.15, MATS.spireTeal, 0.56, 2.08, 0),
+    );
+
+    // Заводские окна
+    for (const wy of [0.55, 1.05, 1.48]) {
+      group.add(
+        ModelPrimitives.box(0.85, 0.16, 0.04, MATS.windowWarm, -0.25, wy, 0.64),
+      );
+    }
+
+    return { mesh: group, height: 2.3, animate: null };
   }
 }

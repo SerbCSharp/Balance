@@ -3,6 +3,7 @@ import { MATS, ModelPrimitives } from "./ModelPrimitives.js";
 
 export class FarmModel {
   static create(tier = 1) {
+    if (tier >= 3) return this._createTier3();
     return tier >= 2 ? this._createTier2() : this._createTier1();
   }
 
@@ -83,5 +84,46 @@ export class FarmModel {
     }
 
     return { mesh: group, height: 1.4, animate: null };
+  }
+
+  static _createTier3() {
+    const group = new THREE.Group();
+    group.add(
+      ModelPrimitives.box(1.96, 0.08, 1.96, MATS.soil, 0, 0.04, 0, false),
+    );
+
+    // Стальные элеваторные башни
+    for (const sx of [-0.62, -0.16]) {
+      const silo = new THREE.Mesh(
+        ModelPrimitives.cylGeo(0.22, 0.22, 1.35, 12),
+        MATS.ironBright,
+      );
+      silo.position.set(sx, 0.74, -0.56);
+      silo.castShadow = true;
+
+      const cap = new THREE.Mesh(
+        ModelPrimitives.coneGeo(0.24, 0.22, 12),
+        MATS.spireTeal,
+      );
+      cap.position.set(sx, 1.52, -0.56);
+      group.add(silo, cap);
+    }
+
+    // Две стеклянно-стальные теплицы
+    for (const gz of [0.05, 0.58]) {
+      group.add(
+        ModelPrimitives.box(1.65, 0.38, 0.38, MATS.spireTeal, 0.05, 0.26, gz),
+      );
+      group.add(
+        ModelPrimitives.box(1.68, 0.05, 0.42, MATS.ironBright, 0.05, 0.46, gz),
+      );
+    }
+
+    // Склад удобрений
+    group.add(
+      ModelPrimitives.box(0.55, 0.56, 0.56, MATS.brick, 0.56, 0.35, -0.54),
+    );
+
+    return { mesh: group, height: 1.65, animate: null };
   }
 }

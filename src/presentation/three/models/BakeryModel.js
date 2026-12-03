@@ -4,6 +4,7 @@ import { SmokeEffect } from "../SmokeEffect.js";
 
 export class BakeryModel {
   static create(tier = 1) {
+    if (tier >= 3) return this._createTier3();
     return tier >= 2 ? this._createTier2() : this._createTier1();
   }
 
@@ -161,5 +162,39 @@ export class BakeryModel {
       height: 1.75,
       animate: (dt, isWorking) => smoke.update(dt, isWorking),
     };
+  }
+
+  static _createTier3() {
+    const group = new THREE.Group();
+    group.add(ModelPrimitives.box(1.88, 0.16, 1.68, MATS.stone, 0, 0.08, 0));
+
+    // Индустриальный хлебозавод со стеклянным фасадом
+    group.add(
+      ModelPrimitives.box(1.62, 1.25, 1.35, MATS.plaster, 0, 0.78, -0.05),
+    );
+    group.add(
+      ModelPrimitives.box(1.68, 0.08, 1.42, MATS.ironDark, 0, 1.44, -0.05),
+    );
+
+    // Бункеры для муки на крыше
+    for (const bx of [-0.45, 0.15]) {
+      const tank = new THREE.Mesh(
+        ModelPrimitives.cylGeo(0.22, 0.22, 0.48, 10),
+        MATS.ironBright,
+      );
+      tank.position.set(bx, 1.7, -0.25);
+      tank.castShadow = true;
+      group.add(tank);
+    }
+
+    // Широкое ленточное остекление цеха
+    group.add(
+      ModelPrimitives.box(1.36, 0.34, 0.04, MATS.windowWarm, 0, 0.92, 0.64),
+    );
+    group.add(
+      ModelPrimitives.box(0.68, 0.42, 0.06, MATS.spireTeal, -0.32, 0.36, 0.64),
+    );
+
+    return { mesh: group, height: 2.0, animate: null };
   }
 }

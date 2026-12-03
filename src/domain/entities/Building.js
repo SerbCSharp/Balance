@@ -43,9 +43,15 @@ export class Building {
     return getUpgradeTechForBuilding(this.type, this.tier);
   }
 
+  getServiceRadius() {
+    const base = this.getSpec()?.serviceRadius || 6;
+    return this.getActiveUpgradeTech()?.bonuses?.serviceRadius || base;
+  }
+
   getResidents() {
     if (this.type !== "HOUSE") return 0;
     const base = this.getSpec()?.residents || 4;
+    if (this.tier >= 3) return base * 4;
     return this.tier >= 2 ? base * 2 : base;
   }
 
@@ -79,7 +85,9 @@ export class Building {
       return base * mult;
     }
     if (this.type === "MARKET") {
-      return spec?.storageCapacity || 20;
+      const base = spec?.storageCapacity || 20;
+      const mult = this.getActiveUpgradeTech()?.bonuses?.storageMultiplier || 1;
+      return base * mult;
     }
     return spec?.outputCapacity || 10;
   }
@@ -87,7 +95,8 @@ export class Building {
   getInputCapacityFor(resource) {
     const spec = this.getSpec();
     if (spec?.consumes?.resource === resource) {
-      return spec.inputCapacity;
+      const mult = Math.max(1, Math.ceil(this.getInputMultiplier()));
+      return spec.inputCapacity * mult;
     }
     if (resource === "iron" && spec?.toolConsumption) {
       return spec.toolCapacity || 2;

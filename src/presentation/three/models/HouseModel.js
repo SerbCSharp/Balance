@@ -3,6 +3,7 @@ import { MATS, ModelPrimitives } from "./ModelPrimitives.js";
 
 export class HouseModel {
   static create(tier = 1) {
+    if (tier >= 3) return this._createTier3();
     return tier >= 2 ? this._createTier2() : this._createTier1();
   }
 
@@ -79,6 +80,8 @@ export class HouseModel {
     group.add(
       ModelPrimitives.box(0.26, 0.44, 0.05, MATS.darkWood, -0.26, 0.26, 0.6),
     );
+
+    // Окна переднего фасада
     group.add(
       ModelPrimitives.box(0.24, 0.22, 0.06, MATS.windowWarm, 0.28, 0.34, 0.6),
     );
@@ -88,10 +91,51 @@ export class HouseModel {
     group.add(
       ModelPrimitives.box(0.24, 0.22, 0.06, MATS.windowWarm, 0.28, 0.88, 0.58),
     );
+
+    // Два окна на втором этаже сзади
+    group.add(
+      ModelPrimitives.box(0.24, 0.22, 0.06, MATS.windowWarm, -0.26, 0.88, -0.58),
+    );
+    group.add(
+      ModelPrimitives.box(0.24, 0.22, 0.06, MATS.windowWarm, 0.28, 0.88, -0.58),
+    );
+
     group.add(
       ModelPrimitives.box(0.22, 0.52, 0.22, MATS.stone, -0.4, 1.48, -0.25),
     );
 
     return { mesh: group, height: 1.85, animate: null };
+  }
+
+  static _createTier3() {
+    const group = new THREE.Group();
+
+    // Цоколь и 4-этажный кирпично-бетонный корпус
+    group.add(ModelPrimitives.box(1.62, 0.22, 1.38, MATS.stone, 0, 0.11, 0));
+    group.add(ModelPrimitives.box(1.56, 1.85, 1.32, MATS.brick, 0, 1.14, 0));
+
+    // Межэтажные карнизы и плоская крыша с парапетом
+    for (const cy of [0.68, 1.15, 1.62]) {
+      group.add(
+        ModelPrimitives.box(1.6, 0.06, 1.36, MATS.warmStone, 0, cy, 0),
+      );
+    }
+    group.add(
+      ModelPrimitives.box(1.64, 0.12, 1.4, MATS.ironDark, 0, 2.12, 0),
+    );
+
+    // Сетка освещённых окон спереди и сзади
+    for (const wy of [0.46, 0.92, 1.38, 1.84]) {
+      for (const wx of [-0.46, 0, 0.46]) {
+        group.add(
+          ModelPrimitives.box(0.22, 0.22, 0.04, MATS.windowWarm, wx, wy, 0.67),
+        );
+        group.add(
+          ModelPrimitives.box(0.22, 0.22, 0.04, MATS.windowWarm, wx, wy, -0.67),
+        );
+      }
+    }
+
+    return { mesh: group, height: 2.35, animate: null };
   }
 }

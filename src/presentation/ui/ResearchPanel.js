@@ -1,6 +1,7 @@
 const ERA_TABS = [
-  { era: 1, label: "Эпоха I (XVI–XVIII вв.)" },
-  { era: 2, label: "Эпоха II (XIX в.)" },
+  { era: 1, label: "Эпоха I" },
+  { era: 2, label: "Эпоха II" },
+  { era: 3, label: "Эпоха III" },
 ];
 
 export class ResearchPanel {

@@ -11,7 +11,7 @@ import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
 import { MAX_COMMUTE_DISTANCE } from "../domain/rules/LaborRules.js";
 
-const MARKET_RADIUS = getBuildingSpec("MARKET")?.serviceRadius || 6;
+const BASE_MARKET_RADIUS = getBuildingSpec("MARKET")?.serviceRadius || 6;
 
 const STATUS_LABELS = {
   OK: { text: "Работает стабильно", isError: false },
@@ -20,7 +20,7 @@ const STATUS_LABELS = {
     isError: true,
   },
   NO_EDUCATED_WORKERS: {
-    text: `Нужны горожане (Ур. 2) в радиусе ${MAX_COMMUTE_DISTANCE} кл.`,
+    text: `Нужны горожане (Ур. 2+) в радиусе ${MAX_COMMUTE_DISTANCE} кл.`,
     isError: true,
   },
   IDLE_RESEARCH: { text: "Ожидает выбора технологии", isError: false },
@@ -28,11 +28,11 @@ const STATUS_LABELS = {
   NO_TOOLS: { text: "Нет инструментов (скорость 60%)", isError: true },
   STORAGE_FULL: { text: "Склад продукции переполнен", isError: true },
   NO_BREAD: {
-    text: `Нет хлеба на рынке в радиусе ${MARKET_RADIUS} кл.`,
+    text: "Нет хлеба на ближайшем рынке",
     isError: true,
   },
   NO_IRON: {
-    text: `Нет железа на рынке (жители как Ур. 1)`,
+    text: "Нет железа на рынке (жители как Ур. 1)",
     isError: true,
   },
 };
@@ -58,13 +58,18 @@ export class WorldPresenter {
     const map =
       buildingsById ||
       new Map(gameState.grid.getAll().map((b) => [b.id, b]));
+    const hasMotorTrucks = gameState.unlockedTechs.has("ELECTRIFICATION");
     const hasSteamTractors = gameState.unlockedTechs.has("STEAM_TRACTORS");
 
     return gameState.carriers
       .filter((c) => c.state !== "IDLE")
       .map((c) => ({
         id: c.id,
-        tier: hasSteamTractors ? 3 : map.get(c.homeBuildingId)?.tier || 1,
+        tier: hasMotorTrucks
+          ? 4
+          : hasSteamTractors
+            ? 3
+            : map.get(c.homeBuildingId)?.tier || 1,
         resource: c.cargo?.resource || null,
         rotationY: Math.atan2(c.dirX, c.dirZ),
         worldPos: this.coordMapper.toWorld(c.x, c.y),
@@ -168,7 +173,9 @@ export class WorldPresenter {
 
     const isMarket = source.type === "MARKET";
     const radiusCells = isMarket
-      ? MARKET_RADIUS
+      ? source.getServiceRadius
+        ? source.getServiceRadius()
+        : BASE_MARKET_RADIUS
       : (spec.workersNeeded || 0) > 0
         ? MAX_COMMUTE_DISTANCE
         : null;

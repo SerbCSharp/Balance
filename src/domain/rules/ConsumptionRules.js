@@ -8,7 +8,7 @@ export class ConsumptionRules {
     const findMarketWithStock = (house, resource, needed) =>
       markets.find((m) => {
         if (m.assignedWorkers <= 0) return false;
-        const radius = m.getSpec().serviceRadius ?? 6;
+        const radius = m.getServiceRadius();
         const dist = Math.hypot(house.x - m.x, house.y - m.y);
         return dist <= radius && (m.outputBuffer[resource] || 0) >= needed;
       });
@@ -19,9 +19,11 @@ export class ConsumptionRules {
     for (const house of houses) {
       const spec = house.getSpec();
 
-      // 1. Содержание дома Ур. 2 кирпичом — при нехватке откат до Ур. 1
+      // 1. Содержание дома Ур. 2+ кирпичом — при нехватке откат на уровень ниже
       if (house.tier >= 2) {
-        const brickUpkeep = spec.brickUpkeepPerTick ?? 0;
+        const brickUpkeep = round2(
+          (spec.brickUpkeepPerTick ?? 0) * (house.tier >= 3 ? 2 : 1),
+        );
         if (brickUpkeep > 0) {
           const upkeepMarket = findMarketWithStock(house, "brick", brickUpkeep);
           if (upkeepMarket) {
@@ -29,8 +31,8 @@ export class ConsumptionRules {
               upkeepMarket.outputBuffer.brick - brickUpkeep,
             );
           } else {
-            house.tier = 1;
-            house.hasEducatedGoods = false;
+            house.tier = Math.max(1, house.tier - 1);
+            if (house.tier < 2) house.hasEducatedGoods = false;
           }
         }
       }
@@ -52,7 +54,7 @@ export class ConsumptionRules {
       );
       fedResidents += residents;
 
-      // 3. Потребление железа домами Ур. 2 для статуса горожан
+      // 3. Потребление железа домами Ур. 2+ для статуса горожан
       if (house.tier >= 2) {
         const neededIron = round2(
           residents * (spec.ironPerPersonPerTick ?? 0),
