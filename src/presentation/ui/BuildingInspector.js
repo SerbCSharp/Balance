@@ -73,7 +73,7 @@ export class BuildingInspector {
       lines.push(`
         <div class="inspector-upgrade-section">
           <button data-upgrade="${upg.buildingId}" class="${btnClass}">
-            ⬆ Улучшить до Ур. 2 (${upg.costText})
+            ⬆ Улучшить до Ур. ${upg.targetTier} (${upg.costText})
           </button>
           ${hint}
         </div>

@@ -6,6 +6,7 @@ export class Carrier {
     this.y = y;
     this.dirX = 0;
     this.dirZ = 1;
+    this.baseSpeed = speed;
     this.speed = speed;
 
     this.state = "IDLE";

@@ -243,7 +243,7 @@ canvas {
   position: fixed;
   top: 70px;
   left: 16px;
-  width: 310px;
+  width: 325px;
   padding: 12px 14px;
   border-radius: 10px;
   background: var(--bg-panel);
@@ -264,6 +264,30 @@ canvas {
   font-weight: 700;
   margin-bottom: 8px;
   color: var(--accent-sky);
+}
+
+.era-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.era-tab {
+  flex: 1;
+  padding: 5px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-btn);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.era-tab.is-active {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: var(--accent-sky);
+  color: var(--text-main);
 }
 
 .tech-card {

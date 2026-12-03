@@ -2,13 +2,16 @@ import { getBuildingSpec } from "./BuildingCatalog.js";
 import { getResourceName } from "./ResourceNames.js";
 
 const RAW_TECH_CATALOG = [
+  // --- Эпоха I: Раннее Новое время ---
   {
     id: "IRON_PLOW",
+    era: 1,
     name: "Железный плуг",
     ticksNeeded: 12,
     researchCostPerTick: { iron: 0.25 },
     requiresTech: null,
-    targetBuilding: "FARM",
+    targetBuildings: ["FARM"],
+    targetTier: 2,
     upgradeCost: { brick: 10, iron: 8 },
     bonuses: {
       outputMultiplier: 2.0,
@@ -16,11 +19,13 @@ const RAW_TECH_CATALOG = [
   },
   {
     id: "GEAR_DRIVE",
+    era: 1,
     name: "Шестерёнчатый привод",
     ticksNeeded: 15,
     researchCostPerTick: { brick: 0.3, iron: 0.3 },
     requiresTech: null,
-    targetBuilding: "MILL",
+    targetBuildings: ["MILL"],
+    targetTier: 2,
     upgradeCost: { brick: 18, iron: 10 },
     bonuses: {
       outputMultiplier: 2.5,
@@ -29,11 +34,13 @@ const RAW_TECH_CATALOG = [
   },
   {
     id: "VAULTED_OVENS",
+    era: 1,
     name: "Сводчатые печи",
     ticksNeeded: 15,
     researchCostPerTick: { brick: 0.5, iron: 0.2 },
     requiresTech: null,
-    targetBuilding: "BAKERY",
+    targetBuildings: ["BAKERY"],
+    targetTier: 2,
     upgradeCost: { brick: 25, iron: 8 },
     bonuses: {
       outputMultiplier: 2.0,
@@ -41,11 +48,13 @@ const RAW_TECH_CATALOG = [
   },
   {
     id: "SPRUNG_CARTS",
+    era: 1,
     name: "Рессорные повозки",
     ticksNeeded: 18,
     researchCostPerTick: { brick: 0.4, iron: 0.35 },
     requiresTech: "GEAR_DRIVE",
-    targetBuilding: "WAREHOUSE",
+    targetBuildings: ["WAREHOUSE"],
+    targetTier: 2,
     upgradeCost: { brick: 20, iron: 12 },
     bonuses: {
       maxBatch: 12.0,
@@ -53,13 +62,77 @@ const RAW_TECH_CATALOG = [
       cartSpeedMultiplier: 1.5,
     },
   },
+
+  // --- Эпоха II: Промышленная революция ---
+  {
+    id: "STEAM_ENGINE",
+    era: 2,
+    name: "Паровая машина",
+    ticksNeeded: 20,
+    researchCostPerTick: { brick: 0.6, iron: 0.5 },
+    requiresTech: "IRON_PLOW",
+    targetBuildings: ["IRON_MINE", "CLAY_PIT"],
+    targetTier: 2,
+    upgradeCost: { brick: 22, iron: 16 },
+    bonuses: {
+      outputMultiplier: 2.0,
+      toolMultiplier: 1.5,
+    },
+  },
+  {
+    id: "BESSEMER_PROCESS",
+    era: 2,
+    name: "Бессемеровский процесс",
+    ticksNeeded: 22,
+    researchCostPerTick: { brick: 0.8, iron: 0.6 },
+    requiresTech: "VAULTED_OVENS",
+    targetBuildings: ["SMITHY"],
+    targetTier: 2,
+    upgradeCost: { brick: 30, iron: 18 },
+    bonuses: {
+      outputMultiplier: 2.5,
+      inputMultiplier: 1.875,
+    },
+  },
+  {
+    id: "HOFFMANN_KILN",
+    era: 2,
+    name: "Кольцевая печь",
+    ticksNeeded: 20,
+    researchCostPerTick: { brick: 0.9, iron: 0.4 },
+    requiresTech: "VAULTED_OVENS",
+    targetBuildings: ["BRICKWORKS"],
+    targetTier: 2,
+    upgradeCost: { brick: 35, iron: 14 },
+    bonuses: {
+      outputMultiplier: 2.5,
+    },
+  },
+  {
+    id: "STEAM_TRACTORS",
+    era: 2,
+    name: "Паровые тягачи",
+    ticksNeeded: 25,
+    researchCostPerTick: { brick: 0.8, iron: 0.8 },
+    requiresTech: "SPRUNG_CARTS",
+    targetBuildings: ["WAREHOUSE"],
+    targetTier: 3,
+    upgradeCost: { brick: 30, iron: 24 },
+    bonuses: {
+      maxBatch: 20.0,
+      storageMultiplier: 3.0,
+      cartSpeedMultiplier: 2.0,
+    },
+  },
 ];
 
 function formatTechDesc(tech) {
   if (tech.desc) return tech.desc;
 
-  const building = getBuildingSpec(tech.targetBuilding);
-  if (!building) return "";
+  const names = (tech.targetBuildings || [])
+    .map((type) => getBuildingSpec(type)?.name)
+    .filter(Boolean);
+  if (names.length === 0) return "";
 
   const b = tech.bonuses || {};
   const parts = [];
@@ -78,17 +151,23 @@ function formatTechDesc(tech) {
   }
 
   let recipeHint = "";
-  if (b.inputMultiplier && building.consumes && building.produces) {
-    const newIn = +(building.consumes.amount * b.inputMultiplier).toFixed(1);
-    const newOut = +(
-      building.produces.amount * (b.outputMultiplier || 1)
-    ).toFixed(1);
-    const inName = getResourceName(building.consumes.resource).toLowerCase();
-    const outName = getResourceName(building.produces.resource).toLowerCase();
-    recipeHint = ` (${newIn} т ${inName} → ${newOut} т ${outName})`;
+  if (
+    b.inputMultiplier &&
+    tech.targetBuildings.length === 1
+  ) {
+    const building = getBuildingSpec(tech.targetBuildings[0]);
+    if (building?.consumes && building?.produces) {
+      const newIn = +(building.consumes.amount * b.inputMultiplier).toFixed(2);
+      const newOut = +(
+        building.produces.amount * (b.outputMultiplier || 1)
+      ).toFixed(2);
+      const inName = getResourceName(building.consumes.resource).toLowerCase();
+      const outName = getResourceName(building.produces.resource).toLowerCase();
+      recipeHint = ` (${newIn} т ${inName} → ${newOut} т ${outName})`;
+    }
   }
 
-  return `${building.name} Ур. 2: ${parts.join(", ")}${recipeHint}`;
+  return `${names.join(" и ")} Ур. ${tech.targetTier}: ${parts.join(", ")}${recipeHint}`;
 }
 
 export const TECH_CATALOG = RAW_TECH_CATALOG.map((tech) => ({
@@ -100,6 +179,16 @@ export function getTechSpec(id) {
   return TECH_CATALOG.find((t) => t.id === id) || null;
 }
 
-export function getUpgradeTechForBuilding(buildingType) {
-  return TECH_CATALOG.find((t) => t.targetBuilding === buildingType) || null;
+export function getUpgradeTechForBuilding(buildingType, targetTier = 2) {
+  return (
+    TECH_CATALOG.find(
+      (t) =>
+        t.targetBuildings?.includes(buildingType) &&
+        t.targetTier === targetTier,
+    ) || null
+  );
+}
+
+export function hasAnyUpgradeForBuilding(buildingType) {
+  return TECH_CATALOG.some((t) => t.targetBuildings?.includes(buildingType));
 }

@@ -1,6 +1,13 @@
+const ERA_TABS = [
+  { era: 1, label: "Эпоха I (XVI–XVIII вв.)" },
+  { era: 2, label: "Эпоха II (XIX в.)" },
+];
+
 export class ResearchPanel {
   constructor({ onStartResearch }) {
     this.onStartResearch = onStartResearch;
+    this.selectedEra = 1;
+    this.lastTechList = null;
     this.lastHtml = "";
 
     this.el = document.createElement("div");
@@ -10,6 +17,7 @@ export class ResearchPanel {
   }
 
   sync(techList) {
+    this.lastTechList = techList;
     if (!techList) {
       this.el.classList.remove("is-visible");
       this.lastHtml = "";
@@ -17,11 +25,26 @@ export class ResearchPanel {
     }
 
     this.el.classList.add("is-visible");
+
+    const tabsHtml = ERA_TABS.map((tab) => {
+      const eraTechs = techList.filter((t) => t.era === tab.era);
+      const doneCount = eraTechs.filter((t) => t.unlocked).length;
+      const isActive = this.selectedEra === tab.era;
+      return `
+        <button data-era="${tab.era}" class="era-tab ${isActive ? "is-active" : ""}">
+          ${tab.label} (${doneCount}/${eraTechs.length})
+        </button>
+      `;
+    }).join("");
+
     const rows = [
       `<div class="research-title">🎓 Университет: Технологии</div>`,
+      `<div class="era-tabs">${tabsHtml}</div>`,
     ];
 
-    for (const tech of techList) {
+    const visibleTechs = techList.filter((t) => t.era === this.selectedEra);
+
+    for (const tech of visibleTechs) {
       const cardStateClass = tech.unlocked
         ? "is-unlocked"
         : tech.isResearching
@@ -64,6 +87,14 @@ export class ResearchPanel {
     if (html === this.lastHtml) return;
     this.lastHtml = html;
     this.el.innerHTML = html;
+
+    this.el.querySelectorAll("button[data-era]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.selectedEra = Number(btn.dataset.era);
+        this.sync(this.lastTechList);
+      });
+    });
 
     this.el.querySelectorAll("button[data-tech]").forEach((btn) => {
       btn.addEventListener("click", (e) => {

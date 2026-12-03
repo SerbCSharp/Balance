@@ -2,7 +2,10 @@ import {
   BUILDING_CATALOG,
   getBuildingSpec,
 } from "../domain/config/BuildingCatalog.js";
-import { getUpgradeTechForBuilding } from "../domain/config/TechCatalog.js";
+import {
+  getUpgradeTechForBuilding,
+  hasAnyUpgradeForBuilding,
+} from "../domain/config/TechCatalog.js";
 import { getResourceName } from "../domain/config/ResourceNames.js";
 import { PlacementRules } from "../domain/rules/PlacementRules.js";
 import { ResearchRules } from "../domain/rules/ResearchRules.js";
@@ -51,11 +54,17 @@ export class WorldPresenter {
     this.upgradeBuilding = upgradeBuilding;
   }
 
-  presentCarriers(gameState) {
+  presentCarriers(gameState, buildingsById = null) {
+    const map =
+      buildingsById ||
+      new Map(gameState.grid.getAll().map((b) => [b.id, b]));
+    const hasSteamTractors = gameState.unlockedTechs.has("STEAM_TRACTORS");
+
     return gameState.carriers
       .filter((c) => c.state !== "IDLE")
       .map((c) => ({
         id: c.id,
+        tier: hasSteamTractors ? 3 : map.get(c.homeBuildingId)?.tier || 1,
         resource: c.cargo?.resource || null,
         rotationY: Math.atan2(c.dirX, c.dirZ),
         worldPos: this.coordMapper.toWorld(c.x, c.y),
@@ -72,8 +81,9 @@ export class WorldPresenter {
     } = gameState;
 
     const allBuildings = grid.getAll();
+    const buildingsById = new Map(allBuildings.map((b) => [b.id, b]));
     const selectedBuilding = selectedBuildingId
-      ? allBuildings.find((b) => b.id === selectedBuildingId)
+      ? buildingsById.get(selectedBuildingId)
       : null;
     const hoveredBuilding = hoveredCell
       ? grid.getAt(hoveredCell.x, hoveredCell.y)
@@ -126,7 +136,7 @@ export class WorldPresenter {
         hasProblem: b.status !== "OK" && b.status !== "IDLE_RESEARCH",
         worldPos: this.coordMapper.toWorld(b.x, b.y),
       })),
-      carriers: this.presentCarriers(gameState),
+      carriers: this.presentCarriers(gameState, buildingsById),
     };
   }
 
@@ -213,24 +223,26 @@ export class WorldPresenter {
         capacity: b.getStorageCapacity(),
       }));
 
-    const upgradeTech = getUpgradeTechForBuilding(b.type);
+    const nextTier = b.tier + 1;
+    const nextUpgradeTech = getUpgradeTechForBuilding(b.type, nextTier);
     let upgrade = null;
-    if (upgradeTech && b.tier < 2 && this.upgradeBuilding) {
+    if (nextUpgradeTech && this.upgradeBuilding) {
       const check = this.upgradeBuilding.canUpgrade(b);
-      const costText = Object.entries(upgradeTech.upgradeCost)
+      const costText = Object.entries(nextUpgradeTech.upgradeCost)
         .map(([res, amt]) => `${amt} т ${getResourceName(res)}`)
         .join(" + ");
 
       upgrade = {
         buildingId: b.id,
-        techName: upgradeTech.name,
+        targetTier: nextTier,
+        techName: nextUpgradeTech.name,
         costText,
         canUpgrade: check.ok,
         reason: check.ok ? null : check.reason,
       };
     }
 
-    const showTier = b.tier >= 2 || Boolean(upgradeTech);
+    const showTier = b.tier >= 2 || hasAnyUpgradeForBuilding(b.type);
     return {
       id: b.id,
       name: showTier ? `${spec.name} (Ур. ${b.tier})` : spec.name,

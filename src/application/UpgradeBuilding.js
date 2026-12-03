@@ -7,10 +7,12 @@ export class UpgradeBuilding {
   }
 
   canUpgrade(building) {
-    if (!building || building.tier >= 2)
-      return { ok: false, reason: "Макс. уровень" };
-    const tech = getUpgradeTechForBuilding(building.type);
-    if (!tech) return { ok: false, reason: "Не улучшается" };
+    if (!building) return { ok: false, reason: "Здание не найдено" };
+
+    const nextTier = building.tier + 1;
+    const tech = getUpgradeTechForBuilding(building.type, nextTier);
+    if (!tech) return { ok: false, reason: "Макс. уровень" };
+
     if (!this.gameState.unlockedTechs.has(tech.id)) {
       return { ok: false, reason: `Нужна технология: ${tech.name}` };
     }
@@ -26,7 +28,7 @@ export class UpgradeBuilding {
       }
     }
 
-    return { ok: true, tech, cost };
+    return { ok: true, tech, cost, nextTier };
   }
 
   execute(buildingId) {
@@ -36,15 +38,15 @@ export class UpgradeBuilding {
     const check = this.canUpgrade(building);
     if (!check.ok) return false;
 
-    const { tech, cost } = check;
+    const { tech, cost, nextTier } = check;
     this.gameState.consumeResources(cost);
-    building.tier = 2;
+    building.tier = nextTier;
 
     const speedMult = tech.bonuses?.cartSpeedMultiplier;
     if (speedMult) {
       for (const c of this.gameState.carriers) {
         if (c.homeBuildingId === building.id) {
-          c.speed = +(c.speed * speedMult).toFixed(2);
+          c.speed = +(c.baseSpeed * speedMult).toFixed(2);
         }
       }
     }

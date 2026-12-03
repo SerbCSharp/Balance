@@ -38,6 +38,11 @@ export class Building {
     return getBuildingSpec(this.type);
   }
 
+  getActiveUpgradeTech() {
+    if (this.tier < 2) return null;
+    return getUpgradeTechForBuilding(this.type, this.tier);
+  }
+
   getResidents() {
     if (this.type !== "HOUSE") return 0;
     const base = this.getSpec()?.residents || 4;
@@ -49,30 +54,28 @@ export class Building {
   }
 
   getOutputMultiplier() {
-    if (this.tier < 2) return 1;
-    return getUpgradeTechForBuilding(this.type)?.bonuses?.outputMultiplier || 1;
+    return this.getActiveUpgradeTech()?.bonuses?.outputMultiplier || 1;
   }
 
   getInputMultiplier() {
-    if (this.tier < 2) return 1;
-    const tech = getUpgradeTechForBuilding(this.type);
-    return tech?.bonuses?.inputMultiplier ?? this.getOutputMultiplier();
+    const tech = this.getActiveUpgradeTech();
+    if (!tech) return 1;
+    return tech.bonuses?.inputMultiplier ?? this.getOutputMultiplier();
+  }
+
+  getToolMultiplier() {
+    return this.getActiveUpgradeTech()?.bonuses?.toolMultiplier || 1;
   }
 
   getMaxBatch(baseBatch) {
-    if (this.tier < 2) return baseBatch;
-    return getUpgradeTechForBuilding(this.type)?.bonuses?.maxBatch || baseBatch;
+    return this.getActiveUpgradeTech()?.bonuses?.maxBatch || baseBatch;
   }
 
   getStorageCapacity() {
     const spec = this.getSpec();
     if (this.type === "WAREHOUSE") {
       const base = spec?.storageCapacity || 100;
-      const mult =
-        this.tier >= 2
-          ? getUpgradeTechForBuilding(this.type)?.bonuses?.storageMultiplier ||
-            1
-          : 1;
+      const mult = this.getActiveUpgradeTech()?.bonuses?.storageMultiplier || 1;
       return base * mult;
     }
     if (this.type === "MARKET") {
@@ -174,7 +177,9 @@ export class Building {
       }
 
       if (spec.toolConsumption) {
-        const toolCost = spec.toolConsumption;
+        const toolCost = round2(
+          spec.toolConsumption * this.getToolMultiplier(),
+        );
         if ((this.inputBuffer.iron || 0) >= toolCost) {
           this.inputBuffer.iron = round2(this.inputBuffer.iron - toolCost);
           this.hasTools = true;

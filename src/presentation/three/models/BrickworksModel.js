@@ -3,7 +3,11 @@ import { MATS, ModelPrimitives } from "./ModelPrimitives.js";
 import { SmokeEffect } from "../SmokeEffect.js";
 
 export class BrickworksModel {
-  static create() {
+  static create(tier = 1) {
+    return tier >= 2 ? this._createTier2() : this._createTier1();
+  }
+
+  static _createTier1() {
     const group = new THREE.Group();
     group.add(ModelPrimitives.box(1.6, 0.12, 1.4, MATS.stone, 0, 0.06, 0));
     group.add(
@@ -45,6 +49,63 @@ export class BrickworksModel {
     return {
       mesh: group,
       height: 1.6,
+      animate: (dt, isWorking) => smoke.update(dt, isWorking),
+    };
+  }
+
+  static _createTier2() {
+    const group = new THREE.Group();
+    group.add(ModelPrimitives.box(1.88, 0.14, 1.72, MATS.stone, 0, 0.07, 0));
+
+    // Кольцевая печь Гофмана (овальный сводчатый корпус + сушильный цех)
+    const kiln = new THREE.Mesh(
+      ModelPrimitives.cylGeo(0.68, 0.76, 0.65, 12),
+      MATS.brick,
+    );
+    kiln.position.set(-0.18, 0.46, -0.15);
+    kiln.castShadow = true;
+    group.add(kiln);
+
+    group.add(
+      ModelPrimitives.box(1.45, 0.35, 1.15, MATS.warmStone, -0.18, 0.92, -0.15),
+    );
+    group.add(
+      ModelPrimitives.createPitchedRoof(
+        1.48,
+        1.18,
+        0.42,
+        MATS.roofTile,
+        1.09,
+        -0.18,
+        -0.15,
+      ),
+    );
+
+    // Высокая тяговая труба в центре комплекса
+    const stack = new THREE.Mesh(
+      ModelPrimitives.cylGeo(0.16, 0.24, 1.95, 12),
+      MATS.brick,
+    );
+    stack.position.set(0.66, 1.05, -0.35);
+    stack.castShadow = true;
+    group.add(stack);
+
+    // Паллеты готового кирпича
+    for (const px of [-0.55, -0.05, 0.45]) {
+      group.add(
+        ModelPrimitives.box(0.36, 0.28, 0.28, MATS.brick, px, 0.28, 0.65),
+      );
+    }
+
+    const smoke = new SmokeEffect(
+      group,
+      new THREE.Vector3(0.66, 2.08, -0.35),
+      2.4,
+    );
+
+    return {
+      mesh: group,
+      height: 2.1,
       animate: (dt, isWorking) => smoke.update(dt, isWorking),
     };
   }
