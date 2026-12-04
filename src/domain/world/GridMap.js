@@ -3,12 +3,39 @@ export class GridMap {
         this.width = width;
         this.height = height;
         this.eventBus = eventBus;
-        this.tiles = Array.from({ length: height }, (_, y) =>
-            Array.from({ length: width }, (_, x) => ({
-                x, y,
-                hasRoad: false,
-                building: null
-            }))
+        this.tiles = this._generateIsland(width, height);
+    }
+
+    _generateIsland(width, height) {
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const maxRadius = Math.min(width, height) * 0.42;
+
+        return Array.from({ length: height }, (_, y) =>
+            Array.from({ length: width }, (_, x) => {
+                const dx = x - centerX;
+                const dy = y - centerY;
+                const dist = Math.hypot(dx, dy);
+
+                const angle = Math.atan2(dy, dx);
+                const noise = Math.sin(angle * 3) * 1.5 + Math.cos(angle * 5) * 1.0;
+                const effectiveRadius = maxRadius + noise;
+
+                let terrain = 'water';
+                if (dist < effectiveRadius - 1.5) {
+                    terrain = 'grass';
+                } else if (dist < effectiveRadius) {
+                    terrain = 'sand';
+                }
+
+                return {
+                    x,
+                    y,
+                    terrain,
+                    hasRoad: false,
+                    building: null
+                };
+            })
         );
     }
 
@@ -17,9 +44,13 @@ export class GridMap {
         return this.tiles[y][x];
     }
 
+    canBuildOn(tile) {
+        return tile && tile.terrain !== 'water' && !tile.hasRoad && !tile.building;
+    }
+
     buildRoad(x, y) {
         const tile = this.getTile(x, y);
-        if (!tile || tile.hasRoad || tile.building) return false;
+        if (!this.canBuildOn(tile)) return false;
         tile.hasRoad = true;
         this.eventBus.emit('ROAD_BUILT', { x, y });
         return true;
@@ -27,18 +58,16 @@ export class GridMap {
 
     placeBuilding(building) {
         const tile = this.getTile(building.x, building.y);
-        if (!tile || tile.building || tile.hasRoad) return false;
+        if (!this.canBuildOn(tile)) return false;
         tile.building = building;
         this.eventBus.emit('BUILDING_BUILT', building);
         return true;
     }
 
-    // Поиск длины кратчайшего пути по дорогам между двумя зданиями (BFS)
     getRoadDistance(buildingA, buildingB) {
         const queue = [];
         const visited = new Set();
 
-        // Стартуем со всех дорог, прилегающих к зданию А
         this.getAdjacentRoads(buildingA.x, buildingA.y).forEach(road => {
             queue.push({ tile: road, dist: 1 });
             visited.add(`${road.x},${road.y}`);
@@ -60,7 +89,7 @@ export class GridMap {
                 }
             }
         }
-        return null; // Пути по дорогам нет
+        return null;
     }
 
     getAdjacentRoads(x, y) {

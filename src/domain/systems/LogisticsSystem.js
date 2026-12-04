@@ -1,10 +1,10 @@
 export class LogisticsSystem {
-    constructor(gridMap, eventBus, logisticsConfig) {
+    constructor(gridMap, eventBus, cartSpeed) {
         this.gridMap = gridMap;
         this.eventBus = eventBus;
         this.buildings = [];
-        this.activeDeliveries = []; // Грузы, которые сейчас "едут" по дорогам
-        this.cartSpeed = logisticsConfig.baseCartSpeed; // Скорость из конфига домена
+        this.activeDeliveries = [];
+        this.cartSpeed = cartSpeed;
     }
 
     registerBuilding(building) {
@@ -12,41 +12,39 @@ export class LogisticsSystem {
     }
 
     update(dt) {
-        // 1. Обновляем грузы в пути
+        // 1. Доставка грузов в пути
         for (let i = this.activeDeliveries.length - 1; i >= 0; i--) {
             const delivery = this.activeDeliveries[i];
             delivery.remainingTime -= dt;
 
             if (delivery.remainingTime <= 0) {
-                delivery.target.inputBuffer += delivery.amount;
+                delivery.target.receiveResource(delivery.resource, delivery.amount);
                 this.activeDeliveries.splice(i, 1);
                 this.eventBus.emit('RESOURCE_DELIVERED', delivery);
             }
         }
 
-        // 2. Создаем новые задачи на перевозку
-        for (const producer of this.buildings) {
-            if (producer.outputBuffer < 1) continue;
+        // 2. Поиск задач на перевозку
+        for (const consumer of this.buildings) {
+            const neededResource = consumer.getNeededResource();
+            if (!neededResource) continue;
 
-            // Ищем потребителя, которому нужен этот ресурс и у которого есть место
-            const consumer = this.buildings.find(b => 
-                b.inputResource === producer.outputResource && 
-                b.inputBuffer < (b.maxBuffer - 1)
+            const producer = this.buildings.find(b =>
+                b.id !== consumer.id &&
+                (b.outputBuffers[neededResource] || 0) >= 1
             );
 
-            if (!consumer) continue;
+            if (!producer) continue;
 
             const distance = this.gridMap.getRoadDistance(producer, consumer);
             if (distance !== null) {
-                producer.outputBuffer -= 1;
-                const travelTime = distance / this.cartSpeed;
-
+                producer.outputBuffers[neededResource] -= 1;
                 this.activeDeliveries.push({
-                    resource: producer.outputResource,
+                    resource: neededResource,
                     amount: 1,
                     source: producer,
                     target: consumer,
-                    remainingTime: travelTime
+                    remainingTime: distance / this.cartSpeed
                 });
             }
         }

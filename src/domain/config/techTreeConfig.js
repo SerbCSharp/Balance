@@ -1,25 +1,16 @@
-export const ERAS = {
-  1: "Неолит и Бронзовый век",
-  2: "Железный век и Античность",
-  3: "Эпоха Возрождения и Мануфактур",
-  4: "Промышленная революция",
-  5: "Эпоха Электричества и Электроники",
-  6: "Современность и Ближайшее будущее",
-};
-
 export const TECH_TREE_CONFIG = {
   // --- ЭПОХА I: Неолит и Бронзовый век ---
   wood_and_stone: {
     id: "wood_and_stone",
     name: "Обработка дерева и камня",
     era: 1,
-    cost: 0, // Стартовая технология
+    cost: 0,
     prerequisites: [],
     effects: [
       { type: "UNLOCK_BUILDING", target: "lumberjack" },
       { type: "UNLOCK_BUILDING", target: "sawmill" },
       { type: "UNLOCK_BUILDING", target: "quarry" },
-      { type: "UNLOCK_ROAD", target: "dirt_road" },
+      { type: "UNLOCK_BUILDING", target: "house" },
     ],
   },
   agriculture: {
@@ -51,15 +42,7 @@ export const TECH_TREE_CONFIG = {
     era: 1,
     cost: 60,
     prerequisites: ["pottery", "wood_and_stone"],
-    effects: [
-      { type: "UNLOCK_BUILDING", target: "warehouse" },
-      {
-        type: "MODIFY_STAT",
-        target: "logistics",
-        stat: "cartSpeed",
-        multiplier: 1.25,
-      },
-    ],
+    effects: [{ type: "UNLOCK_BUILDING", target: "warehouse" }],
   },
   bronze_metallurgy: {
     id: "bronze_metallurgy",
@@ -104,16 +87,7 @@ export const TECH_TREE_CONFIG = {
     era: 2,
     cost: 150,
     prerequisites: ["pottery", "bloomery_iron"],
-    effects: [
-      { type: "UNLOCK_BUILDING", target: "lime_kiln" },
-      { type: "UNLOCK_ROAD", target: "paved_road" },
-      {
-        type: "MODIFY_STAT",
-        target: "logistics",
-        stat: "cartSpeed",
-        multiplier: 2.0,
-      },
-    ],
+    effects: [{ type: "UNLOCK_BUILDING", target: "lime_kiln" }],
   },
   textiles: {
     id: "textiles",
@@ -136,12 +110,6 @@ export const TECH_TREE_CONFIG = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "water_sawmill" },
       { type: "UNLOCK_BUILDING", target: "mechanic_workshop" },
-      {
-        type: "MODIFY_STAT",
-        target: "workshops",
-        stat: "cycleTime",
-        multiplier: 0.8,
-      },
     ],
   },
   paper_and_libraries: {
@@ -197,12 +165,6 @@ export const TECH_TREE_CONFIG = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "sulfur_mine" },
       { type: "UNLOCK_BUILDING", target: "chemical_works" },
-      {
-        type: "MODIFY_STAT",
-        target: "mines",
-        stat: "cycleTime",
-        multiplier: 0.7,
-      },
     ],
   },
 
@@ -224,15 +186,7 @@ export const TECH_TREE_CONFIG = {
     era: 4,
     cost: 550,
     prerequisites: ["coal_and_coking", "waterwheel_mechanics"],
-    effects: [
-      { type: "UNLOCK_BUILDING", target: "steam_engine_factory" },
-      {
-        type: "MODIFY_STAT",
-        target: "all_buildings",
-        stat: "cycleTime",
-        multiplier: 0.75,
-      },
-    ],
+    effects: [{ type: "UNLOCK_BUILDING", target: "steam_engine_factory" }],
   },
   bessemer_steel: {
     id: "bessemer_steel",
@@ -248,22 +202,7 @@ export const TECH_TREE_CONFIG = {
     era: 4,
     cost: 750,
     prerequisites: ["bessemer_steel", "steam_engine"],
-    effects: [
-      { type: "UNLOCK_ROAD", target: "railway" },
-      { type: "UNLOCK_BUILDING", target: "train_depot" },
-      {
-        type: "MODIFY_STAT",
-        target: "logistics",
-        stat: "cartSpeed",
-        multiplier: 4.0,
-      },
-      {
-        type: "MODIFY_STAT",
-        target: "logistics",
-        stat: "cargoCapacity",
-        value: 10,
-      },
-    ],
+    effects: [{ type: "UNLOCK_BUILDING", target: "train_depot" }],
   },
   organic_chemistry: {
     id: "organic_chemistry",
@@ -271,15 +210,7 @@ export const TECH_TREE_CONFIG = {
     era: 4,
     cost: 700,
     prerequisites: ["gunpowder_chemistry", "steam_engine"],
-    effects: [
-      { type: "UNLOCK_BUILDING", target: "fertilizer_plant" },
-      {
-        type: "MODIFY_STAT",
-        target: "farms",
-        stat: "cycleTime",
-        multiplier: 0.4,
-      },
-    ],
+    effects: [{ type: "UNLOCK_BUILDING", target: "fertilizer_plant" }],
   },
 
   // --- ЭПОХА V: Эпоха Электричества и Электроники ---
@@ -292,12 +223,6 @@ export const TECH_TREE_CONFIG = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "coal_power_plant" },
       { type: "UNLOCK_BUILDING", target: "electric_motor_plant" },
-      {
-        type: "MODIFY_STAT",
-        target: "all_buildings",
-        stat: "cycleTime",
-        multiplier: 0.65,
-      },
     ],
   },
   petrochemistry: {
@@ -318,20 +243,7 @@ export const TECH_TREE_CONFIG = {
     era: 5,
     cost: 1300,
     prerequisites: ["electrification", "petrochemistry"],
-    effects: [
-      {
-        type: "MODIFY_STAT",
-        target: "all_buildings",
-        stat: "maxBuffer",
-        multiplier: 2.0,
-      },
-      {
-        type: "MODIFY_STAT",
-        target: "factories",
-        stat: "cycleTime",
-        multiplier: 0.7,
-      },
-    ],
+    effects: [],
   },
   semiconductors: {
     id: "semiconductors",
@@ -352,6 +264,7 @@ export const TECH_TREE_CONFIG = {
     prerequisites: ["semiconductors"],
     effects: [{ type: "UNLOCK_BUILDING", target: "data_center" }],
   },
+
   // --- ЭПОХА VI: Современность и Ближайшее будущее ---
   nuclear_power: {
     id: "nuclear_power",
@@ -371,15 +284,7 @@ export const TECH_TREE_CONFIG = {
     era: 6,
     cost: 2600,
     prerequisites: ["computing_centers", "assembly_line"],
-    effects: [
-      { type: "UNLOCK_BUILDING", target: "robotics_factory" },
-      {
-        type: "MODIFY_STAT",
-        target: "all_buildings",
-        stat: "cycleTime",
-        multiplier: 0.6,
-      },
-    ],
+    effects: [{ type: "UNLOCK_BUILDING", target: "robotics_factory" }],
   },
   composite_materials: {
     id: "composite_materials",
@@ -407,20 +312,6 @@ export const TECH_TREE_CONFIG = {
     era: 6,
     cost: 3500,
     prerequisites: ["industrial_robotics", "composite_materials"],
-    effects: [
-      { type: "UNLOCK_BUILDING", target: "drone_hub" },
-      {
-        type: "MODIFY_STAT",
-        target: "logistics",
-        stat: "useAirDelivery",
-        value: true,
-      },
-      {
-        type: "MODIFY_STAT",
-        target: "logistics",
-        stat: "cartSpeed",
-        multiplier: 15.0,
-      },
-    ],
+    effects: [{ type: "UNLOCK_BUILDING", target: "drone_hub" }],
   },
 };
