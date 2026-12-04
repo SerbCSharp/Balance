@@ -1,134 +1,73 @@
-import { WorldGrid } from "./domain/entities/WorldGrid.js";
-import { GameState } from "./domain/entities/GameState.js";
-import { BuildStructure } from "./application/BuildStructure.js";
-import { DemolishStructure } from "./application/DemolishStructure.js";
-import { UpgradeBuilding } from "./application/UpgradeBuilding.js";
-import { SimulationTick } from "./application/SimulationTick.js";
-import { GridCoordMapper } from "./adapters/GridCoordMapper.js";
-import { WorldPresenter } from "./adapters/WorldPresenter.js";
-import { Scene } from "./presentation/three/Scene.js";
-import { TerrainMesh } from "./presentation/three/TerrainMesh.js";
-import { BuildingsMesh } from "./presentation/three/BuildingsMesh.js";
-import { CarriersMesh } from "./presentation/three/CarriersMesh.js";
-import { GhostPreviewMesh } from "./presentation/three/GhostPreviewMesh.js";
-import { ServiceRangeMesh } from "./presentation/three/ServiceRangeMesh.js";
-import { BoardInput } from "./presentation/three/BoardInput.js";
-import { TopBarHud } from "./presentation/ui/TopBarHud.js";
-import { BuildMenu } from "./presentation/ui/BuildMenu.js";
-import { BuildingInspector } from "./presentation/ui/BuildingInspector.js";
-import { ResearchPanel } from "./presentation/ui/ResearchPanel.js";
+// src/main.js
+import { EventBus } from "./application/EventBus.js";
+import { GameLoop } from "./application/GameLoop.js";
+import { BALANCE_CONFIG } from "./domain/config/balanceConfig.js";
+import { GridMap } from "./domain/world/GridMap.js";
+import { Building } from "./domain/entities/Building.js";
+import { LogisticsSystem } from "./domain/systems/LogisticsSystem.js";
+import { ResearchSystem } from "./domain/systems/ResearchSystem.js";
+import { SceneView } from "./presentation/SceneView.js";
 
-const grid = new WorldGrid(30, 30);
-grid.generateDeposits();
+// 1. Инициализация слоев
+const eventBus = new EventBus();
+const map = new GridMap(10, 10, eventBus);
+const logistics = new LogisticsSystem(map, eventBus, BALANCE_CONFIG.logistics);
+const research = new ResearchSystem(eventBus);
+const view = new SceneView(document.body, 10, 10, eventBus);
 
-const gameState = new GameState({ grid });
-const coordMapper = new GridCoordMapper(grid.width, grid.height, 2);
-
-const buildStructure = new BuildStructure(gameState);
-const demolishStructure = new DemolishStructure(gameState);
-const upgradeBuilding = new UpgradeBuilding(gameState);
-const simulationTick = new SimulationTick(gameState);
-const presenter = new WorldPresenter(coordMapper, upgradeBuilding);
-
-let needsFullRender = true;
-const markDirty = () => {
-  needsFullRender = true;
-};
-
-const app = new Scene();
-const terrainMesh = new TerrainMesh();
-const buildingsMesh = new BuildingsMesh();
-const carriersMesh = new CarriersMesh();
-const ghostPreviewMesh = new GhostPreviewMesh();
-const serviceRangeMesh = new ServiceRangeMesh(coordMapper);
-const topBarHud = new TopBarHud();
-const buildMenu = new BuildMenu({
-  onSelectBuilding: (type) => {
-    gameState.selectBuildingType(type);
-    markDirty();
-  },
-});
-const researchPanel = new ResearchPanel({
-  onStartResearch: (techId) => {
-    gameState.startResearch(techId);
-    markDirty();
-  },
-});
-const buildingInspector = new BuildingInspector({
-  onUpgradeBuilding: (buildingId) => {
-    upgradeBuilding.execute(buildingId);
-    markDirty();
-  },
-  onClose: () => {
-    gameState.selectBuilding(null);
-    markDirty();
-  },
+// 2. Подписки на события домена
+eventBus.on("RESOURCE_DELIVERED", (d) => {
+  console.log(
+    `Доставлено: ${d.resource}. Досок на лесопилке: ${sawmill.outputBuffer}`,
+  );
 });
 
-function renderFull(dt = 1 / 60) {
-  const view = presenter.present(gameState);
-  topBarHud.sync(view);
-  buildMenu.sync(view.catalog);
-  buildingsMesh.sync(view.buildings);
-  carriersMesh.sync(view.carriers, dt);
-  ghostPreviewMesh.sync(view.ghost);
-  serviceRangeMesh.sync(view.serviceRange);
-  buildingInspector.sync(view.inspected);
-  researchPanel.sync(view.research);
-  needsFullRender = false;
-  return view;
+eventBus.on("TECH_RESEARCHED", (tech) => {
+  console.log(`Изучена технология: ${tech.name}!`);
+});
+
+// Проверка работы дерева технологий на старте
+console.log("Доступные на старте здания:", [...research.unlockedBuildings]);
+console.log(
+  "Доступные для изучения технологии:",
+  research.getAvailableTechs().map((t) => t.name),
+);
+
+// 3. Тестовая сцена: Лесоруб -> Дорога -> Лесопилка
+const lumberjack = new Building({
+  id: 1,
+  type: "lumberjack",
+  x: 2,
+  y: 2,
+  ...BALANCE_CONFIG.buildings.lumberjack,
+});
+
+const sawmill = new Building({
+  id: 2,
+  type: "sawmill",
+  x: 6,
+  y: 2,
+  ...BALANCE_CONFIG.buildings.sawmill,
+});
+
+map.placeBuilding(lumberjack);
+map.placeBuilding(sawmill);
+logistics.registerBuilding(lumberjack);
+logistics.registerBuilding(sawmill);
+
+// Соединяем их дорогой (тайлы y=3 под зданиями)
+for (let x = 2; x <= 6; x++) {
+  map.buildRoad(x, 3);
 }
 
-const initialView = renderFull();
-app.add(terrainMesh.build(initialView.grid));
-terrainMesh.buildDeposits(initialView.deposits);
-app.add(buildingsMesh.group);
-app.add(carriersMesh.group);
-app.add(ghostPreviewMesh.group);
-app.add(serviceRangeMesh.group);
+// 4. Запуск игрового цикла
+const gameLoop = new GameLoop(
+  (dt) => {
+    lumberjack.update(dt);
+    sawmill.update(dt);
+    logistics.update(dt);
+  },
+  () => view.render(),
+);
 
-new BoardInput({
-  camera: app.camera,
-  domElement: app.renderer.domElement,
-  groundMesh: terrainMesh.ground,
-  coordMapper,
-  onHoverCell: (cell) => {
-    gameState.setHoveredCell(cell);
-    markDirty();
-  },
-  onClickCell: (x, y) => {
-    if (gameState.selectedBuildingType) {
-      buildStructure.execute(x, y);
-    } else {
-      const clicked = gameState.grid.getAt(x, y);
-      gameState.selectBuilding(clicked ? clicked.id : null);
-    }
-    markDirty();
-  },
-  onRightClickCell: (x, y) => {
-    if (gameState.selectedBuildingType) {
-      gameState.selectBuildingType(null);
-    } else if (gameState.selectedBuildingId) {
-      gameState.selectBuilding(null);
-    } else {
-      demolishStructure.execute(x, y);
-    }
-    markDirty();
-  },
-  onCancelBuild: () => {
-    gameState.selectBuildingType(null);
-    gameState.selectBuilding(null);
-    markDirty();
-  },
-});
-
-app.runAnimation((dt) => {
-  const stateChanged = simulationTick.update(dt);
-  buildingsMesh.update(dt);
-
-  if (stateChanged || needsFullRender) {
-    renderFull(dt);
-  } else {
-    carriersMesh.sync(presenter.presentCarriers(gameState), dt);
-  }
-});
+gameLoop.start();
