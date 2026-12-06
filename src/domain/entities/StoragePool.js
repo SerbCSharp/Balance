@@ -3,26 +3,16 @@ export class StoragePool {
     this.resources = { ...initialResources };
     this.baseCapacityPerWarehouse = baseCapacityPerWarehouse;
     this.warehouseCount = 0;
-    this.capacityMultiplier = 1;
   }
 
   setWarehouseCount(count) {
     this.warehouseCount = Math.max(0, count);
   }
 
-  setCapacityMultiplier(multiplier) {
-    this.capacityMultiplier = multiplier;
-  }
-
   /** Максимальная вместимость каждого отдельного вида товара */
   getMaxCapacityPerResource() {
-    // Даже без построенного склада даем стартовый буфер, чтобы не потерять стартовые ресурсы
     const effectiveWarehouses = Math.max(1, this.warehouseCount);
-    return Math.floor(
-      effectiveWarehouses *
-        this.baseCapacityPerWarehouse *
-        this.capacityMultiplier,
-    );
+    return Math.floor(effectiveWarehouses * this.baseCapacityPerWarehouse);
   }
 
   getAmount(resourceId) {
@@ -60,9 +50,5 @@ export class StoragePool {
       this.resources[resourceId] = this.getAmount(resourceId) + added;
     }
     return added;
-  }
-
-  getSnapshot() {
-    return { ...this.resources };
   }
 }

@@ -2,14 +2,21 @@ export class WorldGrid {
   constructor(width = 32, height = 32) {
     this.width = width;
     this.height = height;
-    // Двумерный массив тайлов: { x, y, roadType: string | null, buildingId: string | null }
+
     this.tiles = Array.from({ length: height }, (_, y) =>
-      Array.from({ length: width }, (_, x) => ({
-        x,
-        y,
-        roadType: null,
-        buildingId: null,
-      })),
+      Array.from({ length: width }, (_, x) => {
+        const isBeach =
+          x === 0 || x === width - 1 || y === 0 || y === height - 1;
+
+        return {
+          x,
+          y,
+          isLand: true,
+          isBeach,
+          roadType: null,
+          buildingId: null,
+        };
+      }),
     );
   }
 
@@ -23,7 +30,12 @@ export class WorldGrid {
 
   isTileEmpty(x, y) {
     const tile = this.getTile(x, y);
-    return tile !== null && tile.roadType === null && tile.buildingId === null;
+    return (
+      tile !== null &&
+      tile.isLand &&
+      tile.roadType === null &&
+      tile.buildingId === null
+    );
   }
 
   placeRoad(x, y, roadType) {
@@ -69,7 +81,6 @@ export class WorldGrid {
     return result;
   }
 
-  /** Возвращает соседние тайлы с дорогами (обязательное условие для логистики) */
   getAdjacentRoads(x, y) {
     return this.getNeighbors(x, y).filter((tile) => tile.roadType !== null);
   }

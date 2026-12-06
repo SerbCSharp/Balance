@@ -64,7 +64,8 @@ function handleRightClick(x, y) {
   }
 }
 
-hud.renderBuildMenu();
+// Первичная отрисовка всего интерфейса
+hud.update();
 
 // 3. Главный игровой цикл
 let lastTime = performance.now();
@@ -78,7 +79,7 @@ function gameLoop(now) {
 
   const hover = renderer.input.hoveredTile;
   renderer.setHoverTile(hover ? hover.x : null, hover ? hover.y : null);
-  renderer.render();
+  renderer.render(dt);
 
   uiUpdateTimer += dt;
   if (uiUpdateTimer >= 0.25) {

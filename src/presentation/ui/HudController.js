@@ -69,10 +69,6 @@ export class HudController {
     this.buildMenu.render(this.selectedTool);
   }
 
-  renderBuildMenu() {
-    this.buildMenu.render(this.selectedTool);
-  }
-
   update() {
     this.topBar.render();
     this.inspector.render();

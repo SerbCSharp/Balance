@@ -10,7 +10,8 @@ export class ThreeRenderer {
     this.state = gameState;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x1e293b);
+    this.scene.background = new THREE.Color(0xbae6fd); // Светло-голубое небо
+    this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.008); // Мягкий туман на горизонте
 
     // Перспективная камера
     const aspect = window.innerWidth / window.innerHeight;
@@ -37,7 +38,7 @@ export class ThreeRenderer {
     this.#setupLights();
 
     this.gridView = new GridView(this.scene, gameState.grid);
-    this.buildingsView = new BuildingsView(this.scene);
+    this.buildingsView = new BuildingsView(this.scene, gameState.grid);
     this.input = new InputController(
       canvas,
       this.camera,
@@ -72,10 +73,10 @@ export class ThreeRenderer {
     this.gridView.updateHover(x, y);
   }
 
-  render() {
+  render(dt = 0.016) {
     this.controls.update();
     this.gridView.syncRoads();
-    this.buildingsView.sync(this.state.getBuildingsList());
+    this.buildingsView.sync(this.state.getBuildingsList(), dt);
     this.renderer.render(this.scene, this.camera);
   }
 }
