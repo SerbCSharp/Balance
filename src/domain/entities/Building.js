@@ -1,111 +1,188 @@
-import { BALANCE_CONFIG } from '../config/balanceConfig.js';
-
 export class Building {
-    constructor({
-        id,
-        type,
-        x,
-        y,
-        inputs = {},
-        outputs = {},
-        cycleTime = 1,
-        wearRate = 0,
-        repairResource = null,
-        isStorage = false,
-        onProduceScience = null
-    }) {
-        this.id = id;
-        this.type = type;
-        this.x = x;
-        this.y = y;
+  constructor({ id, type, x, y, config, maintenanceConfig }) {
+    this.id = id;
+    this.type = type;
+    this.x = x;
+    this.y = y;
+    this.config = config;
+    this.maintenanceConfig = maintenanceConfig;
 
-        this.inputs = inputs;
-        this.outputs = outputs;
-        this.cycleTime = cycleTime;
-        this.wearRate = wearRate;
-        this.repairResource = repairResource;
-        this.isStorage = isStorage;
-        this.onProduceScience = onProduceScience;
+    // Техническое состояние (0..100%)
+    this.condition = 100;
 
-        this.inputBuffers = {};
-        this.outputBuffers = {};
-        this.durability = 100;
-        this.progress = 0;
+    // Прогресс текущего производственного цикла (0..cycleTime)
+    this.cycleProgress = 0;
+
+    // Внутренние буферы сырья и готовой продукции (вместимость = 3 цикла)
+    this.inputBuffer = {};
+    this.outputBuffer = {};
+
+    // Для рынков: прилавки потребительских товаров
+    this.marketStalls = {};
+
+    // Текущие показатели эффективности (обновляются каждый тик)
+    this.assignedWorkers = 0;
+    this.efficiency = 1.0;
+    this.hasRoadAccess = false;
+    this.status = "IDLE"; // WORKING | NO_ROAD | NO_INPUTS | OUTPUT_FULL | SHUTDOWN | IDLE
+  }
+
+  get workersRequired() {
+    return this.config.workersRequired || 0;
+  }
+
+  get isProduction() {
+    return (
+      !this.config.isStorage &&
+      !this.config.isMarket &&
+      !this.config.isResidential
+    );
+  }
+
+  /** Вместимость входного буфера по конкретному ресурсу (на 3 цикла) */
+  getMaxInputBuffer(resourceId) {
+    const perCycle = this.config.inputs?.[resourceId] || 0;
+    return perCycle * 3;
+  }
+
+  /** Вместимость выходного буфера по конкретному ресурсу (на 3 цикла) */
+  getMaxOutputBuffer(resourceId) {
+    const perCycle = this.config.outputs?.[resourceId] || 0;
+    return perCycle * 3;
+  }
+
+  /** Сколько сырья нужно заказать со склада (учитывая уже едущие тележки) */
+  getNeededInputs(inTransitInputs = {}) {
+    if (!this.isProduction || !this.config.inputs) return {};
+    const needed = {};
+
+    for (const [res, perCycle] of Object.entries(this.config.inputs)) {
+      const current =
+        (this.inputBuffer[res] || 0) + (inTransitInputs[res] || 0);
+      const target = perCycle * 2; // Держим запас минимум на 2 цикла
+      if (current < target) {
+        needed[res] = this.getMaxInputBuffer(res) - current;
+      }
+    }
+    return needed;
+  }
+
+  /** Сколько готовой продукции готово к отправке на склад */
+  getReadyOutputs() {
+    if (!this.isProduction || !this.config.outputs) return {};
+    const ready = {};
+    for (const [res, amount] of Object.entries(this.outputBuffer)) {
+      if (amount > 0) ready[res] = amount;
+    }
+    return ready;
+  }
+
+  /** Расчет КПД по вашей формуле: min(1, available / required) * (condition / 100) */
+  recalculateEfficiency(assignedWorkers) {
+    this.assignedWorkers = assignedWorkers;
+
+    if (this.condition < this.maintenanceConfig.shutdownThreshold) {
+      this.efficiency = 0;
+      return;
     }
 
-    receiveResource(resource, amount) {
-        const { routineThreshold, repairAmount } = BALANCE_CONFIG.maintenance;
+    const workerFactor =
+      this.workersRequired > 0
+        ? Math.min(1, assignedWorkers / this.workersRequired)
+        : 1;
 
-        if (this.durability < routineThreshold && resource === this.repairResource) {
-            this.durability = Math.min(100, this.durability + repairAmount * amount);
-            return;
-        }
+    const conditionFactor = this.condition / 100;
+    this.efficiency = workerFactor * conditionFactor;
+  }
 
-        this.inputBuffers[resource] = (this.inputBuffers[resource] || 0) + amount;
+  /** Обновление износа и автоматический ремонт при падении ниже routineThreshold */
+  updateMaintenance(dt, storagePool) {
+    const wear = (this.config.wearRate || 0) * dt;
+    this.condition = Math.max(0, this.condition - wear);
+
+    // Авторемонт при достижении порога планового ТО (90%)
+    if (
+      this.condition <= this.maintenanceConfig.routineThreshold &&
+      this.config.repairResource
+    ) {
+      const repairCost = { [this.config.repairResource]: 1 };
+      if (storagePool.consume(repairCost)) {
+        this.condition = Math.min(
+          100,
+          this.condition + this.maintenanceConfig.repairAmount,
+        );
+      }
+    }
+  }
+
+  /** Тик производства. Возвращает объект произведенных ресурсов за этот тик (или null) */
+  updateProduction(dt) {
+    if (!this.isProduction) return null;
+
+    if (this.condition < this.maintenanceConfig.shutdownThreshold) {
+      this.status = "SHUTDOWN";
+      return null;
     }
 
-    getNeededResource() {
-        const { routineThreshold, criticalThreshold } = BALANCE_CONFIG.maintenance;
-
-        if (this.durability < criticalThreshold && this.repairResource) {
-            return this.repairResource;
-        }
-
-        for (const [res, amount] of Object.entries(this.inputs)) {
-            if ((this.inputBuffers[res] || 0) < amount * 3) {
-                return res;
-            }
-        }
-
-        if (this.durability < routineThreshold && this.repairResource) {
-            return this.repairResource;
-        }
-
-        return null;
+    if (!this.hasRoadAccess) {
+      this.status = "NO_ROAD";
+      return null;
     }
 
-    update(dt) {
-        const { criticalThreshold, shutdownThreshold } = BALANCE_CONFIG.maintenance;
-
-        if (this.durability <= shutdownThreshold) return;
-
-        if (this.isStorage) {
-            this._applyWear(dt);
-            return;
-        }
-
-        for (const res of Object.keys(this.outputs)) {
-            if (res !== 'science' && (this.outputBuffers[res] || 0) >= 5) return;
-        }
-
-        if (this.progress === 0) {
-            for (const [res, amount] of Object.entries(this.inputs)) {
-                if ((this.inputBuffers[res] || 0) < amount) return;
-            }
-            for (const [res, amount] of Object.entries(this.inputs)) {
-                this.inputBuffers[res] -= amount;
-            }
-        }
-
-        const efficiency = this.durability < criticalThreshold ? 0.7 : 1.0;
-        this.progress += dt * efficiency;
-        this._applyWear(dt);
-
-        if (this.progress >= this.cycleTime) {
-            this.progress = 0;
-            for (const [res, amount] of Object.entries(this.outputs)) {
-                if (res === 'science' && this.onProduceScience) {
-                    this.onProduceScience(amount);
-                } else {
-                    this.outputBuffers[res] = (this.outputBuffers[res] || 0) + amount;
-                }
-            }
-        }
+    if (this.#isOutputBufferFull()) {
+      this.status = "OUTPUT_FULL";
+      return null;
     }
 
-    _applyWear(dt) {
-        if (this.wearRate > 0) {
-            this.durability = Math.max(0, this.durability - this.wearRate * dt);
-        }
+    if (!this.#hasEnoughInputs()) {
+      this.status = "NO_INPUTS";
+      return null;
     }
+
+    if (this.efficiency <= 0) {
+      this.status = "NO_WORKERS";
+      return null;
+    }
+
+    this.status = "WORKING";
+    this.cycleProgress += dt * this.efficiency;
+
+    const cycleTime = this.config.cycleTime || 10;
+    if (this.cycleProgress < cycleTime) {
+      return null;
+    }
+
+    // Цикл завершен: списываем сырье, начисляем готовую продукцию
+    this.cycleProgress -= cycleTime;
+    this.#consumeInputs();
+
+    const produced = {};
+    for (const [res, qty] of Object.entries(this.config.outputs || {})) {
+      this.outputBuffer[res] = (this.outputBuffer[res] || 0) + qty;
+      produced[res] = qty;
+    }
+    return produced;
+  }
+
+  #hasEnoughInputs() {
+    for (const [res, qty] of Object.entries(this.config.inputs || {})) {
+      if ((this.inputBuffer[res] || 0) < qty) return false;
+    }
+    return true;
+  }
+
+  #consumeInputs() {
+    for (const [res, qty] of Object.entries(this.config.inputs || {})) {
+      this.inputBuffer[res] = Math.max(0, (this.inputBuffer[res] || 0) - qty);
+    }
+  }
+
+  #isOutputBufferFull() {
+    for (const [res] of Object.entries(this.config.outputs || {})) {
+      if ((this.outputBuffer[res] || 0) >= this.getMaxOutputBuffer(res)) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

@@ -1,0 +1,351 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+body {
+  overflow: hidden;
+  background: #0f172a;
+  color: #f8fafc;
+  user-select: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+/* Верхняя панель ресурсов и населения */
+#top-bar {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 170px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.stat-pill {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid #334155;
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.pop-pill {
+  border-color: #3b82f6;
+}
+
+.research-pill {
+  border-color: #a855f7;
+}
+
+/* Кнопка открытия технологий в правом верхнем углу */
+.top-right-controls {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+.action-btn {
+  background: #4f46e5;
+  color: #ffffff;
+  border: 1px solid #6366f1;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  transition: background 0.15s ease;
+}
+
+.action-btn:hover {
+  background: #4338ca;
+}
+
+/* Нижняя панель строительства */
+#build-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.92);
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  z-index: 10;
+}
+
+.build-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.build-btn:hover {
+  background: #334155;
+  border-color: #64748b;
+}
+
+.build-btn.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Всплывающие уведомления */
+#toast {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 50;
+}
+
+/* Карточка инспектора здания */
+#building-inspector {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  width: 280px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  z-index: 20;
+}
+
+.insp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #334155;
+}
+
+.insp-header button {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.insp-header button:hover {
+  color: #ffffff;
+}
+
+.insp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.insp-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.insp-section {
+  background: #1e293b;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+/* Модальное окно древа технологий */
+#tech-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(820px, 92vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid #475569;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  z-index: 40;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #334155;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-header button {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.modal-header button:hover {
+  color: #ffffff;
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.tech-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.tech-card.unlocked {
+  border-color: #22c55e;
+  background: rgba(20, 83, 45, 0.25);
+}
+
+.tech-card.available {
+  border-color: #3b82f6;
+}
+
+.tech-card.locked {
+  opacity: 0.75;
+}
+
+.tech-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.tech-req {
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.tech-status {
+  color: #4ade80;
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.tech-reason {
+  color: #fbbf24;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.research-start-btn {
+  margin-top: auto;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 7px;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.research-start-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Полоса прогресса изучения технологии */
+.tech-card.researching {
+  border-color: #a855f7;
+  background: rgba(88, 28, 135, 0.25);
+  opacity: 1;
+}
+
+.research-progress-wrap {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.research-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #e9d5ff;
+  margin-bottom: 4px;
+}
+
+.research-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #0f172a;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #6b21a8;
+}
+
+.research-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9333ea, #c084fc);
+  transition: width 0.25s linear;
+}
+
+.hidden {
+  display: none !important;
+}

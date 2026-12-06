@@ -1,0 +1,82 @@
+import { TopBarView } from "./TopBarView.js";
+import { BuildMenuView } from "./BuildMenuView.js";
+import { BuildingInspectorView } from "./BuildingInspectorView.js";
+import { TechTreeModalView } from "./TechTreeModalView.js";
+
+export class HudController {
+  constructor(gameState, onSelectTool, rootContainer = document.body) {
+    this.state = gameState;
+    this.onSelectTool = onSelectTool;
+    this.selectedTool = { mode: "NONE", id: null };
+
+    this.topBar = new TopBarView(gameState, rootContainer);
+    this.inspector = new BuildingInspectorView(gameState, rootContainer);
+    this.techModal = new TechTreeModalView(
+      gameState,
+      rootContainer,
+      (msg, err) => this.showToast(msg, err),
+    );
+    this.buildMenu = new BuildMenuView(gameState, rootContainer, (mode, id) =>
+      this.selectTool(mode, id),
+    );
+
+    this.#createControlsAndToast(rootContainer);
+  }
+
+  get inspectedBuildingId() {
+    return this.inspector.inspectedBuildingId;
+  }
+
+  #createControlsAndToast(rootContainer) {
+    const topRightEl = document.createElement("div");
+    topRightEl.className = "top-right-controls";
+
+    const techBtn = document.createElement("button");
+    techBtn.id = "btn-toggle-tech";
+    techBtn.className = "action-btn";
+    techBtn.textContent = "📜 Технологии";
+    techBtn.addEventListener("click", () => this.techModal.toggle());
+    topRightEl.appendChild(techBtn);
+
+    this.toastEl = document.createElement("div");
+    this.toastEl.id = "toast";
+    this.toastEl.className = "hidden";
+
+    rootContainer.append(topRightEl, this.toastEl);
+  }
+
+  inspectBuilding(buildingId) {
+    this.inspector.open(buildingId);
+  }
+
+  showToast(message, isError = true) {
+    this.toastEl.textContent = message;
+    this.toastEl.style.background = isError ? "#991b1b" : "#166534";
+    this.toastEl.classList.remove("hidden");
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(
+      () => this.toastEl.classList.add("hidden"),
+      2500,
+    );
+  }
+
+  selectTool(mode, id = null) {
+    this.selectedTool = { mode, id };
+    if (mode !== "NONE") {
+      this.inspectBuilding(null);
+    }
+    this.onSelectTool(this.selectedTool);
+    this.buildMenu.render(this.selectedTool);
+  }
+
+  renderBuildMenu() {
+    this.buildMenu.render(this.selectedTool);
+  }
+
+  update() {
+    this.topBar.render();
+    this.inspector.render();
+    this.techModal.render();
+    this.buildMenu.render(this.selectedTool);
+  }
+}
