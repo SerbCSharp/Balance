@@ -349,3 +349,8 @@ body {
 .hidden {
   display: none !important;
 }
+
+.market-note {
+  color: #f472b6;
+  font-size: 12px;
+}

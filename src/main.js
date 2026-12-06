@@ -30,7 +30,6 @@ const renderer = new ThreeRenderer(
 );
 
 function handleLeftClick(x, y) {
-  // Если инструмент строительства не выбран — открываем инспектор здания
   if (currentTool.mode === "NONE") {
     const tile = gameState.grid.getTile(x, y);
     hud.inspectBuilding(tile && tile.buildingId ? tile.buildingId : null);
@@ -70,8 +69,6 @@ hud.renderBuildMenu();
 // 3. Главный игровой цикл
 let lastTime = performance.now();
 let uiUpdateTimer = 0;
-let lastUnlockedCount =
-  gameState.unlockedBuildings.size + gameState.unlockedRoads.size;
 
 function gameLoop(now) {
   const dt = Math.min(0.1, (now - lastTime) / 1000);
@@ -87,13 +84,6 @@ function gameLoop(now) {
   if (uiUpdateTimer >= 0.25) {
     uiUpdateTimer = 0;
     hud.update();
-
-    const currentUnlockedCount =
-      gameState.unlockedBuildings.size + gameState.unlockedRoads.size;
-    if (currentUnlockedCount !== lastUnlockedCount) {
-      lastUnlockedCount = currentUnlockedCount;
-      hud.renderBuildMenu();
-    }
   }
 
   requestAnimationFrame(gameLoop);

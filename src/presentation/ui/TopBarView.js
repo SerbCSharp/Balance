@@ -12,20 +12,36 @@ export class TopBarView extends BaseView {
 
   render() {
     const buildings = this.state.getBuildingsList();
+    const markets = this.state.getMarkets();
     const pop = this.economy.getTotalPopulation(buildings);
     const reqWorkers = buildings.reduce((s, b) => s + b.workersRequired, 0);
     const maxCap = this.state.storage.getMaxCapacityPerResource();
+
+    // Подсчитываем суммарные запасы товаров на прилавках всех рынков
+    const marketStock = {};
+    for (const m of markets) {
+      for (const [good, qty] of Object.entries(m.marketStalls || {})) {
+        marketStock[good] = (marketStock[good] || 0) + qty;
+      }
+    }
 
     const resHtml = Object.entries(RESOURCE_NAMES)
       .filter(
         ([id]) =>
           this.state.storage.getAmount(id) > 0 ||
+          (marketStock[id] || 0) > 0 ||
           ["wood", "planks", "stone", "iron_tools", "bread"].includes(id),
       )
-      .map(
-        ([id, label]) =>
-          `<div class="stat-pill"><span>${label}:</span> <b>${this.state.storage.getAmount(id)}</b>/${maxCap}</div>`,
-      )
+      .map(([id, label]) => {
+        const storageAmt = this.state.storage.getAmount(id);
+        const onMarket = marketStock[id] || 0;
+        const marketNote =
+          onMarket > 0
+            ? ` <span class="market-note">(+${onMarket} рынок)</span>`
+            : "";
+
+        return `<div class="stat-pill"><span>${label}:</span> <b>${storageAmt}</b>/${maxCap}${marketNote}</div>`;
+      })
       .join("");
 
     let researchHtml = "";

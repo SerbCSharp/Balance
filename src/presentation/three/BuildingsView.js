@@ -51,7 +51,6 @@ export class BuildingsView {
       }
     }
 
-    // Удаляем со сцены все здания, которых больше нет в GameState
     for (const [id, group] of Array.from(this.meshes.entries())) {
       if (!activeIds.has(id)) {
         this.scene.remove(group);
@@ -67,6 +66,7 @@ export class BuildingsView {
   #createBuildingMesh(building) {
     const group = new THREE.Group();
     group.position.set(building.x + 0.5, 0, building.y + 0.5);
+    group.userData.tileCoords = { x: building.x, y: building.y };
 
     const color = BUILDING_COLORS[building.type] || 0xcbd5e1;
     const height = building.config.isStorage
