@@ -116,6 +116,7 @@ export class PlacementPreviewView {
     if (selectedTool.mode === "BUILDING") {
       const seed = x * 7 + y * 13;
       previewObj = BuildingMeshFactory.create(selectedTool.id, seed).group;
+      previewObj.userData = {};
     } else if (selectedTool.mode === "ROAD") {
       const roadMesh = this.roadBuilder.createSegment(selectedTool.id, neighbors);
       roadMesh.position.set(0, 0.015, 0);

@@ -22,7 +22,7 @@ export const ERA1_TECHS = {
   },
   three_field_system: {
     id: "three_field_system",
-    name: "Трехполье и Водяные мельницы",
+    name: "Трехполье и Мельницы",
     era: 1,
     prerequisites: ["forestry_and_masonry"],
     requirements: {

@@ -43,7 +43,7 @@ export const ERA1_BUILDINGS = {
     repairResource: "wood",
   },
   water_mill: {
-    name: "Водяная мельница",
+    name: "Мельница",
     buildCost: { planks: 16, stone: 12 },
     inputs: { grain: 4 },
     outputs: { flour: 4 },

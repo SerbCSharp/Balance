@@ -51,17 +51,14 @@ export class BuildingInspectorView extends BaseView {
 
     this.titleEl.textContent = b.config.name;
 
-    let statusInfo = b.hasRoadAccess
-      ? STATUS_LABELS[b.status] || STATUS_LABELS.IDLE
-      : STATUS_LABELS.NO_ROAD;
+    const needsRoad = b.isProduction || b.config.isMarket;
+    let statusInfo =
+      needsRoad && !b.hasRoadAccess
+        ? STATUS_LABELS.NO_ROAD
+        : STATUS_LABELS[b.status] || STATUS_LABELS.IDLE;
 
     // Если дорога есть, но здание вне зоны досягаемости складов
-    if (
-      b.hasRoadAccess &&
-      !b.config.isStorage &&
-      !b.config.isResidential &&
-      b.cachedDeliveryTime === null
-    ) {
+    if (needsRoad && b.hasRoadAccess && b.cachedDeliveryTime === null) {
       statusInfo = {
         text: "Вне радиуса склада (постройте амбар ближе)",
         color: "#f87171",
