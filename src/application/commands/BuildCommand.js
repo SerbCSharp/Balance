@@ -21,6 +21,7 @@ export class BuildCommand {
 
     gameState.storage.consume(roadCfg.buildCost);
     gameState.grid.placeRoad(x, y, roadType);
+    gameState.markNetworkDirty();
     return { ok: true };
   }
 
@@ -53,6 +54,7 @@ export class BuildCommand {
 
     gameState.buildings.set(id, building);
     gameState.grid.placeBuilding(x, y, id);
+    gameState.markNetworkDirty();
 
     if (buildingCfg.isStorage) {
       gameState.syncWarehouseCount();

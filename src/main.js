@@ -60,7 +60,7 @@ function handleRightClick(x, y) {
   const result = DemolishCommand.execute(gameState, x, y);
   if (result.ok) {
     if (wasInspected) hud.inspectBuilding(null);
-    hud.showToast("Постройка снесена (возврат 50%)", false);
+    hud.showToast("Постройка снесена (возврат 50% и остатков)", false);
   }
 }
 
@@ -79,6 +79,38 @@ function gameLoop(now) {
 
   const hover = renderer.input.hoveredTile;
   renderer.setHoverTile(hover ? hover.x : null, hover ? hover.y : null);
+
+  // Круговая подсветка зон влияния Рынка (голубая) и Склада (янтарная)
+  if (
+    currentTool.mode === "BUILDING" &&
+    (currentTool.id === "market" || currentTool.id === "warehouse")
+  ) {
+    const cfg = gameState.balanceConfig.buildings[currentTool.id];
+    renderer.setServiceRadiusHighlight(
+      hover ? hover.x : null,
+      hover ? hover.y : null,
+      cfg?.serviceRadius ?? 0,
+      cfg?.isMarket ? 0x38bdf8 : 0xf59e0b,
+    );
+  } else if (hud.inspectedBuildingId) {
+    const inspected = gameState.buildings.get(hud.inspectedBuildingId);
+    if (
+      inspected &&
+      (inspected.config.isMarket || inspected.config.isStorage)
+    ) {
+      renderer.setServiceRadiusHighlight(
+        inspected.x,
+        inspected.y,
+        inspected.config.serviceRadius ?? 0,
+        inspected.config.isMarket ? 0x38bdf8 : 0xf59e0b,
+      );
+    } else {
+      renderer.setServiceRadiusHighlight(null, null);
+    }
+  } else {
+    renderer.setServiceRadiusHighlight(null, null);
+  }
+
   renderer.render(dt);
 
   uiUpdateTimer += dt;

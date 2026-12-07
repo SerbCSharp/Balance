@@ -6,10 +6,27 @@ export class BuildMenuView extends BaseView {
     super("div", "build-bar");
     this.state = gameState;
     this.onSelectTool = onSelectTool;
+    this.currentTool = { mode: "NONE", id: null };
+
+    // Делегирование клика по кнопкам строительства
+    this.el.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-mode]");
+      if (!btn) return;
+
+      const mode = btn.dataset.mode;
+      const id = btn.dataset.id || null;
+      if (this.currentTool.mode === mode && this.currentTool.id === id) {
+        this.onSelectTool("NONE", null);
+      } else {
+        this.onSelectTool(mode, id);
+      }
+    });
+
     this.mount(rootContainer);
   }
 
   render(selectedTool) {
+    this.currentTool = selectedTool;
     const buttons = [];
 
     for (const roadId of this.state.unlockedRoads) {
@@ -34,19 +51,6 @@ export class BuildMenuView extends BaseView {
       );
     }
 
-    const changed = this.patchContent(this.el, buttons.join(""));
-    if (!changed) return;
-
-    this.el.querySelectorAll("button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.mode;
-        const id = btn.dataset.id || null;
-        if (selectedTool.mode === mode && selectedTool.id === id) {
-          this.onSelectTool("NONE", null);
-        } else {
-          this.onSelectTool(mode, id);
-        }
-      });
-    });
+    this.patchContent(this.el, buttons.join(""));
   }
 }

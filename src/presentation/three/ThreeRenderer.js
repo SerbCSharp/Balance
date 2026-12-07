@@ -10,25 +10,23 @@ export class ThreeRenderer {
     this.state = gameState;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xbae6fd); // Светло-голубое небо
-    this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.008); // Мягкий туман на горизонте
+    this.scene.background = new THREE.Color(0xbae6fd);
+    this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.008);
 
-    // Перспективная камера
     const aspect = window.innerWidth / window.innerHeight;
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 300);
-    this.camera.position.set(16, 26, 38);
+    this.camera.position.set(38, 14.5, 45);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
 
-    // Настройка OrbitControls с приближением/удалением колесиком мыши
     this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.target.set(16, 0, 16);
+    this.controls.target.set(15.5, -7.5, 15.5);
     this.controls.enableZoom = true;
     this.controls.minDistance = 8;
-    this.controls.maxDistance = 55;
+    this.controls.maxDistance = 65;
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.maxPolarAngle = Math.PI / 2.2;
@@ -71,6 +69,10 @@ export class ThreeRenderer {
 
   setHoverTile(x, y) {
     this.gridView.updateHover(x, y);
+  }
+
+  setServiceRadiusHighlight(x, y, radius = 0, colorHex = 0x38bdf8) {
+    this.gridView.updateServiceRadius(x, y, radius, colorHex);
   }
 
   render(dt = 0.016) {

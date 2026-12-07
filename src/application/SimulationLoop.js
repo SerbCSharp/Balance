@@ -16,22 +16,26 @@ export class SimulationLoop {
     const buildings = this.state.getBuildingsList();
     const warehouses = this.state.getWarehouses();
 
-    // 1. Обновляем доступ к дорогам для всех зданий
-    for (const b of buildings) {
-      b.hasRoadAccess = this.state.grid.hasRoadAccess(b.x, b.y);
+    // 1. Износ и плановый ремонт дорожного полотна
+    this.#updateRoadMaintenance(dt);
+
+    // 2. Пересчитываем доступ к дорогам и кэш времени доставки только при изменениях сети
+    if (this.state.networkDirty) {
+      this.#rebuildRoadNetworkCache(buildings, warehouses);
+      this.state.networkDirty = false;
     }
 
-    // 2. Двигаем виртуальные доставки ("невидимые тележки")
+    // 3. Двигаем виртуальные доставки ("невидимые тележки")
     this.#updateDeliveries(dt);
 
-    // 3. Обновляем жилые дома (потребление с рынка, рост/уход крестьян)
+    // 4. Обновляем жилые дома (потребление с рынка, рост/уход крестьян)
     this.economy.updateResidential(buildings, dt);
 
-    // 4. Распределяем рабочих по предприятиям и считаем КПД
+    // 5. Распределяем рабочих по предприятиям и считаем КПД
     const totalPopulation = this.economy.getTotalPopulation(buildings);
     this.economy.distributeWorkers(buildings, totalPopulation);
 
-    // 5. Износ, авторемонт и производство
+    // 6. Износ, авторемонт и производство
     const effectiveDt = dt * this.state.globalProductionMultiplier;
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
@@ -44,13 +48,83 @@ export class SimulationLoop {
       }
     }
 
-    // 6. Диспетчеризация логистики (кто первый заказал — тот и забирает со склада)
+    // 7. Диспетчеризация логистики по кэшированным маршрутам
     if (warehouses.length > 0) {
-      this.#dispatchLogistics(buildings, warehouses);
+      this.#dispatchLogistics(buildings);
     }
 
-    // 7. Прогресс активного исследования
+    // 8. Прогресс активного исследования
     this.#updateResearch(dt);
+  }
+
+  #rebuildRoadNetworkCache(buildings, warehouses) {
+    for (const b of buildings) {
+      b.hasRoadAccess = this.state.grid.hasRoadAccess(b.x, b.y);
+
+      if (
+        !b.hasRoadAccess ||
+        b.config.isStorage ||
+        b.config.isResidential ||
+        warehouses.length === 0
+      ) {
+        b.cachedDeliveryTime = null;
+        continue;
+      }
+
+      // Фильтруем склады, в круговой радиус действия которых попадает это здание
+      const warehousesInRange = warehouses.filter((w) => {
+        const radius = w.config.serviceRadius ?? 0;
+        return Math.hypot(b.x - w.x, b.y - w.y) <= radius;
+      });
+
+      if (warehousesInRange.length === 0) {
+        b.cachedDeliveryTime = null;
+        continue;
+      }
+
+      b.cachedDeliveryTime = this.pathfinder.findFastestDeliveryTime(
+        b.x,
+        b.y,
+        warehousesInRange,
+      );
+    }
+  }
+
+  #updateRoadMaintenance(dt) {
+    const { roads, maintenance } = this.state.balanceConfig;
+    const grid = this.state.grid;
+
+    for (let y = 0; y < grid.height; y++) {
+      for (let x = 0; x < grid.width; x++) {
+        const tile = grid.tiles[y][x];
+        if (!tile.roadType) continue;
+
+        const roadCfg = roads[tile.roadType];
+        if (!roadCfg) continue;
+
+        const prevCond = tile.roadCondition;
+        tile.roadCondition = Math.max(
+          0,
+          tile.roadCondition - (roadCfg.wearRate || 0) * dt,
+        );
+
+        if (
+          tile.roadCondition <= maintenance.routineThreshold &&
+          roadCfg.repairResource
+        ) {
+          if (this.state.storage.consume({ [roadCfg.repairResource]: 1 })) {
+            tile.roadCondition = Math.min(
+              100,
+              tile.roadCondition + maintenance.repairAmount,
+            );
+          }
+        }
+
+        if (Math.floor(prevCond / 10) !== Math.floor(tile.roadCondition / 10)) {
+          this.state.markNetworkDirty();
+        }
+      }
+    }
   }
 
   #updateDeliveries(dt) {
@@ -64,9 +138,7 @@ export class SimulationLoop {
         continue;
       }
 
-      // Тележка доехала до места назначения
       if (delivery.direction === "TO_STORAGE") {
-        // Если на складе вдруг не хватило места, остаток возвращаем в буфер завода
         const added = this.state.storage.add(
           delivery.resourceId,
           delivery.amount,
@@ -96,8 +168,7 @@ export class SimulationLoop {
     this.state.deliveries = remaining;
   }
 
-  #dispatchLogistics(buildings, warehouses) {
-    // Считаем товары, которые уже едут в конкретные здания, чтобы не заказывать лишнего
+  #dispatchLogistics(buildings) {
     const inTransitTo = new Map();
     for (const d of this.state.deliveries) {
       if (d.direction === "FROM_STORAGE") {
@@ -114,14 +185,9 @@ export class SimulationLoop {
         continue;
       }
 
-      const travelTime = this.pathfinder.findFastestDeliveryTime(
-        b.x,
-        b.y,
-        warehouses,
-      );
-      if (travelTime === null) continue; // Дорога есть, но не соединена со складом
+      const travelTime = b.cachedDeliveryTime;
+      if (travelTime === null) continue;
 
-      // А) Отправка готовой продукции с завода на склад
       if (b.isProduction) {
         const readyOutputs = b.getReadyOutputs();
         for (const [res, amount] of Object.entries(readyOutputs)) {
@@ -133,7 +199,6 @@ export class SimulationLoop {
           }
         }
 
-        // Б) Заказ сырья со склада на завод
         const neededInputs = b.getNeededInputs(inTransitTo.get(b.id));
         for (const [res, neededQty] of Object.entries(neededInputs)) {
           const available = this.state.storage.getAmount(res);
@@ -145,7 +210,6 @@ export class SimulationLoop {
         }
       }
 
-      // В) Пополнение прилавков рынка со склада (конкурирует за хлеб на общих правах)
       if (b.config.isMarket) {
         const restockNeeds = this.economy.getMarketRestockNeeds(
           b,

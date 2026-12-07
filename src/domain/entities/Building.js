@@ -20,10 +20,11 @@ export class Building {
     // Для рынков: прилавки потребительских товаров
     this.marketStalls = {};
 
-    // Текущие показатели эффективности (обновляются каждый тик)
+    // Текущие показатели эффективности и логистики
     this.assignedWorkers = 0;
     this.efficiency = 1.0;
     this.hasRoadAccess = false;
+    this.cachedDeliveryTime = null; // Кэшированное время доставки до склада (в секундах)
     this.status = "IDLE"; // WORKING | NO_ROAD | NO_INPUTS | OUTPUT_FULL | SHUTDOWN | IDLE
   }
 
@@ -77,7 +78,7 @@ export class Building {
     return ready;
   }
 
-  /** Расчет КПД по вашей формуле: min(1, available / required) * (condition / 100) */
+  /** Расчет КПД: min(1, available / required) * (condition / 100) */
   recalculateEfficiency(assignedWorkers) {
     this.assignedWorkers = assignedWorkers;
 

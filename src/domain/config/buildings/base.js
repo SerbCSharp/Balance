@@ -3,6 +3,7 @@ export const BASE_BUILDINGS = {
     name: "Амбар и Склад",
     isStorage: true,
     buildCost: { planks: 15, stone: 10 },
+    serviceRadius: 8, // Евклидов радиус логистики (диаметр 17 тайлов)
     wearRate: 0.001,
     repairResource: "planks",
   },
@@ -10,7 +11,7 @@ export const BASE_BUILDINGS = {
     name: "Рыночная площадь",
     isMarket: true,
     buildCost: { wood: 10, planks: 6 },
-    serviceRadius: 12, // Радиус в тайлах, в котором дома видят рынок
+    serviceRadius: 6, // Евклидов радиус обслуживания домов (диаметр 13 тайлов)
     storageCapacity: 100, // Вместимость прилавков для потребительских товаров
     wearRate: 0.0015,
     repairResource: "wood",

@@ -14,6 +14,7 @@ export class WorldGrid {
           isLand: true,
           isBeach,
           roadType: null,
+          roadCondition: 100, // Прочность дорожного полотна (0..100%)
           buildingId: null,
         };
       }),
@@ -41,6 +42,7 @@ export class WorldGrid {
   placeRoad(x, y, roadType) {
     if (!this.isTileEmpty(x, y)) return false;
     this.tiles[y][x].roadType = roadType;
+    this.tiles[y][x].roadCondition = 100;
     return true;
   }
 
@@ -49,6 +51,7 @@ export class WorldGrid {
     if (!tile || !tile.roadType) return null;
     const removed = tile.roadType;
     tile.roadType = null;
+    tile.roadCondition = 100;
     return removed;
   }
 

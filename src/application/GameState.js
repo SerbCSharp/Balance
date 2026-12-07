@@ -21,6 +21,9 @@ export class GameState {
     this.deliveries = [];
     this.nextDeliveryId = 1;
 
+    // Флаг необходимости пересчета дорожной сети и кэша маршрутов
+    this.networkDirty = true;
+
     // Счетчик произведенных товаров за всю игру (для requirements в techTree)
     this.totalProduced = {};
 
@@ -35,6 +38,10 @@ export class GameState {
 
     // Сразу применяем стартовую технологию (cost/researchTime === 0)
     this.#unlockInitialTechs();
+  }
+
+  markNetworkDirty() {
+    this.networkDirty = true;
   }
 
   #unlockInitialTechs() {

@@ -10,6 +10,20 @@ export class TechTreeModalView extends BaseView {
     this.isOpen = false;
 
     this.#buildScaffold();
+
+    // Делегирование клика по кнопкам изучения технологий
+    this.gridEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".research-start-btn");
+      if (!btn) return;
+
+      const res = ResearchCommand.start(this.state, btn.dataset.tech);
+      if (!res.ok) this.onNotify(res.error, true);
+      else this.onNotify("Исследование начато!", false);
+
+      this.gridEl._lastHtml = "";
+      this.render();
+    });
+
     this.mount(rootContainer);
   }
 
@@ -111,17 +125,6 @@ export class TechTreeModalView extends BaseView {
       })
       .join("");
 
-    const changed = this.patchContent(this.gridEl, cardsHtml);
-    if (!changed) return;
-
-    this.gridEl.querySelectorAll(".research-start-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const res = ResearchCommand.start(this.state, btn.dataset.tech);
-        if (!res.ok) this.onNotify(res.error, true);
-        else this.onNotify("Исследование начато!", false);
-        this.gridEl._lastHtml = "";
-        this.render();
-      });
-    });
+    this.patchContent(this.gridEl, cardsHtml);
   }
 }

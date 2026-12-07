@@ -20,18 +20,18 @@ export class GridView {
     this.#buildIslandTerrain();
     this.#buildOcean();
     this.#buildHoverCursor();
+    this.#buildRadiusOverlay();
 
-    // Каменно-гравийные оттенки для дорог
     this.dirtMat = new THREE.MeshStandardMaterial({
-      color: 0x9c9283, // Утрамбованный гравий / светлый камень
+      color: 0x9c9283,
       roughness: 0.92,
     });
     this.stoneMat = new THREE.MeshStandardMaterial({
-      color: 0xb8c0cc, // Светлый тесаный камень (мощеный тракт)
+      color: 0xb8c0cc,
       roughness: 0.72,
     });
     this.stoneCurbMat = new THREE.MeshStandardMaterial({
-      color: 0x788292, // Темно-серый каменный бордюр
+      color: 0x788292,
       roughness: 0.85,
     });
   }
@@ -40,7 +40,6 @@ export class GridView {
     const innerWidth = this.grid.width - 2;
     const innerHeight = this.grid.height - 2;
 
-    // 1. Светло-зеленая луговая трава
     const grassGeo = new THREE.BoxGeometry(innerWidth, 0.4, innerHeight);
     const grassMat = new THREE.MeshStandardMaterial({
       color: 0x7cb342,
@@ -51,7 +50,6 @@ export class GridView {
     grassMesh.receiveShadow = true;
     grassMesh.castShadow = true;
 
-    // 2. Песчаный берег по периметру
     const beachGeo = new THREE.BoxGeometry(
       this.grid.width,
       0.36,
@@ -66,7 +64,6 @@ export class GridView {
     beachMesh.receiveShadow = true;
     beachMesh.castShadow = true;
 
-    // 3. Скалистое основание острова
     const rockGeo = new THREE.BoxGeometry(
       this.grid.width + 0.4,
       1.6,
@@ -79,7 +76,6 @@ export class GridView {
     const rockMesh = new THREE.Mesh(rockGeo, rockMat);
     rockMesh.position.set(this.grid.width / 2, -0.75, this.grid.height / 2);
 
-    // 4. Мягкая сетка тайлов
     const gridHelper = new THREE.GridHelper(
       innerWidth,
       innerWidth,
@@ -121,6 +117,28 @@ export class GridView {
     this.scene.add(this.hoverMesh);
   }
 
+  #buildRadiusOverlay() {
+    const maxTiles = this.grid.width * this.grid.height;
+    const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
+    tileGeo.rotateX(-Math.PI / 2);
+    this.radiusOverlayMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    });
+
+    this.radiusOverlay = new THREE.InstancedMesh(
+      tileGeo,
+      this.radiusOverlayMat,
+      maxTiles,
+    );
+    this.radiusOverlay.count = 0;
+    this.radiusOverlay.visible = false;
+    this.scene.add(this.radiusOverlay);
+    this._lastOverlayKey = "";
+  }
+
   updateHover(x, y) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
@@ -137,6 +155,51 @@ export class GridView {
     } else {
       this.hoverMat.color.setHex(0xef4444);
     }
+  }
+
+  /** Подсвечивает круговой радиус влияния вокруг (centerX, centerY) */
+  updateServiceRadius(centerX, centerY, radius, colorHex = 0x38bdf8) {
+    if (
+      centerX === null ||
+      centerY === null ||
+      !radius ||
+      !this.grid.isInside(centerX, centerY)
+    ) {
+      this.radiusOverlay.visible = false;
+      this._lastOverlayKey = "";
+      return;
+    }
+
+    this.radiusOverlayMat.color.setHex(colorHex);
+
+    const key = `${centerX},${centerY},${radius}`;
+    if (this._lastOverlayKey === key) {
+      this.radiusOverlay.visible = true;
+      return;
+    }
+    this._lastOverlayKey = key;
+
+    const dummy = new THREE.Object3D();
+    const radiusSq = radius * radius;
+    let idx = 0;
+
+    for (let y = 0; y < this.grid.height; y++) {
+      for (let x = 0; x < this.grid.width; x++) {
+        const dx = x - centerX;
+        const dy = y - centerY;
+        if (dx * dx + dy * dy <= radiusSq) {
+          const tile = this.grid.getTile(x, y);
+          const topY = tile.isBeach ? 0.228 : 0.258;
+          dummy.position.set(x + 0.5, topY, y + 0.5);
+          dummy.updateMatrix();
+          this.radiusOverlay.setMatrixAt(idx++, dummy.matrix);
+        }
+      }
+    }
+
+    this.radiusOverlay.count = idx;
+    this.radiusOverlay.instanceMatrix.needsUpdate = true;
+    this.radiusOverlay.visible = true;
   }
 
   syncRoads() {

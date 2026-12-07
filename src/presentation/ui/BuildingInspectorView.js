@@ -51,9 +51,22 @@ export class BuildingInspectorView extends BaseView {
 
     this.titleEl.textContent = b.config.name;
 
-    const statusInfo = b.hasRoadAccess
+    let statusInfo = b.hasRoadAccess
       ? STATUS_LABELS[b.status] || STATUS_LABELS.IDLE
       : STATUS_LABELS.NO_ROAD;
+
+    // Если дорога есть, но здание вне зоны досягаемости складов
+    if (
+      b.hasRoadAccess &&
+      !b.config.isStorage &&
+      !b.config.isResidential &&
+      b.cachedDeliveryTime === null
+    ) {
+      statusInfo = {
+        text: "Вне радиуса склада (постройте амбар ближе)",
+        color: "#f87171",
+      };
+    }
 
     const rows = [
       `<div class="insp-row"><span>Статус:</span> <b style="color:${statusInfo.color}">${statusInfo.text}</b></div>`,
@@ -102,10 +115,12 @@ export class BuildingInspectorView extends BaseView {
         )
         .join("<br>");
       rows.push(
+        `<div class="insp-row"><span>Радиус торговли:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
         `<div class="insp-section"><b>Прилавки рынка:</b><br>${stallsText}</div>`,
       );
     } else if (b.config.isStorage) {
       rows.push(
+        `<div class="insp-row"><span>Радиус логистики:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
         `<div class="insp-row"><span>Вместимость:</span> <b>+${this.state.storage.baseCapacityPerWarehouse}</b> к лимиту каждого товара</div>`,
       );
     }
