@@ -42,9 +42,8 @@ export function buildPeasantHouse(g, seed = 0) {
   houseGroup.add(box(0.76, 0.09, 0.025, 0x92400e, 0, 0.045, 0.41));
   houseGroup.add(box(0.025, 0.09, 0.34, 0x92400e, 0.38, 0.045, 0.24));
 
-  const rotations = [0, Math.PI / 2, -Math.PI / 2];
-  houseGroup.rotation.y = rotations[variant];
   g.add(houseGroup);
+  g.userData.chimneys = [{ x: 0.12, y: 0.85, z: -0.18, color: "light" }];
 
   return 0.92;
 }

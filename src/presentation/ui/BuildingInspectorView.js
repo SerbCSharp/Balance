@@ -68,9 +68,19 @@ export class BuildingInspectorView extends BaseView {
       };
     }
 
+    const { criticalThreshold, shutdownThreshold } =
+      this.state.balanceConfig.maintenance;
+    const condPct = Math.round(b.condition);
+    let condWarn = "";
+    if (b.condition < shutdownThreshold) {
+      condWarn = ` <span style="color:#ef4444">(Остановка)</span>`;
+    } else if (b.condition < criticalThreshold) {
+      condWarn = ` <span style="color:#fbbf24">(⚠️ Критический износ)</span>`;
+    }
+
     const rows = [
       `<div class="insp-row"><span>Статус:</span> <b style="color:${statusInfo.color}">${statusInfo.text}</b></div>`,
-      `<div class="insp-row"><span>Прочность:</span> <b>${Math.round(b.condition)}%</b> (ремонт: ${RESOURCE_NAMES[b.config.repairResource] || "—"})</div>`,
+      `<div class="insp-row"><span>Прочность:</span> <b>${condPct}%</b>${condWarn} (ремонт: ${RESOURCE_NAMES[b.config.repairResource] || "—"})</div>`,
     ];
 
     if (b.isProduction) {

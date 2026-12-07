@@ -1,7 +1,11 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoadMeshBuilder } from "./RoadMeshBuilder.js";
 import { GridView } from "./GridView.js";
+import { PlacementPreviewView } from "./PlacementPreviewView.js";
 import { BuildingsView } from "./BuildingsView.js";
+import { NatureView } from "./NatureView.js";
+import { SmokeSystemView } from "./SmokeSystemView.js";
 import { InputController } from "./InputController.js";
 
 export class ThreeRenderer {
@@ -10,8 +14,8 @@ export class ThreeRenderer {
     this.state = gameState;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xbae6fd);
-    this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.008);
+    this.scene.background = new THREE.Color(0x93c5fd);
+    this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.0055);
 
     const aspect = window.innerWidth / window.innerHeight;
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 300);
@@ -21,6 +25,9 @@ export class ThreeRenderer {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.12;
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.target.set(15.5, -7.5, 15.5);
@@ -35,8 +42,16 @@ export class ThreeRenderer {
 
     this.#setupLights();
 
-    this.gridView = new GridView(this.scene, gameState.grid);
+    const roadBuilder = new RoadMeshBuilder();
+    this.gridView = new GridView(this.scene, gameState.grid, roadBuilder);
+    this.previewView = new PlacementPreviewView(
+      this.scene,
+      gameState.grid,
+      roadBuilder,
+    );
+    this.natureView = new NatureView(this.scene, gameState.grid);
     this.buildingsView = new BuildingsView(this.scene, gameState.grid);
+    this.smokeView = new SmokeSystemView(this.scene, this.buildingsView);
     this.input = new InputController(
       canvas,
       this.camera,
@@ -51,14 +66,29 @@ export class ThreeRenderer {
   }
 
   #setupLights() {
-    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x84cc16, 0.9);
+    hemiLight.position.set(16, 40, 16);
+    this.scene.add(hemiLight);
+
+    const ambient = new THREE.AmbientLight(0xfff7ed, 0.35);
     this.scene.add(ambient);
 
-    const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.95);
-    dirLight.position.set(25, 45, 20);
+    const dirLight = new THREE.DirectionalLight(0xfff3d6, 1.35);
+    dirLight.position.set(42, 48, 36);
+    dirLight.target.position.set(15.5, 0, 15.5);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
-    this.scene.add(dirLight);
+    dirLight.shadow.bias = -0.0005;
+
+    const d = 24;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.camera.near = 10;
+    dirLight.shadow.camera.far = 110;
+
+    this.scene.add(dirLight, dirLight.target);
   }
 
   #onResize() {
@@ -67,18 +97,21 @@ export class ThreeRenderer {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  setHoverTile(x, y) {
-    this.gridView.updateHover(x, y);
+  setHoverTile(x, y, selectedTool, canAfford) {
+    this.previewView.updateHover(x, y, selectedTool, canAfford);
   }
 
   setServiceRadiusHighlight(x, y, radius = 0, colorHex = 0x38bdf8) {
-    this.gridView.updateServiceRadius(x, y, radius, colorHex);
+    this.previewView.updateServiceRadius(x, y, radius, colorHex);
   }
 
   render(dt = 0.016) {
+    const buildings = this.state.getBuildingsList();
     this.controls.update();
     this.gridView.syncRoads();
-    this.buildingsView.sync(this.state.getBuildingsList(), dt);
+    this.natureView.sync();
+    this.buildingsView.sync(buildings, dt);
+    this.smokeView.update(buildings, dt);
     this.renderer.render(this.scene, this.camera);
   }
 }

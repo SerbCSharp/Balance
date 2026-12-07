@@ -1,0 +1,170 @@
+import { Building } from "../domain/entities/Building.js";
+
+const STORAGE_KEY = "balance_medieval_save_v1";
+
+export class SaveLoadService {
+  static hasSave() {
+    try {
+      return Boolean(localStorage.getItem(STORAGE_KEY));
+    } catch {
+      return false;
+    }
+  }
+
+  static save(gameState) {
+    try {
+      const roads = [];
+      for (let y = 0; y < gameState.grid.height; y++) {
+        for (let x = 0; x < gameState.grid.width; x++) {
+          const tile = gameState.grid.tiles[y][x];
+          if (tile.roadType) {
+            roads.push({
+              x: tile.x,
+              y: tile.y,
+              roadType: tile.roadType,
+              roadCondition: tile.roadCondition,
+            });
+          }
+        }
+      }
+
+      const buildings = gameState.getBuildingsList().map((b) => ({
+        id: b.id,
+        type: b.type,
+        x: b.x,
+        y: b.y,
+        condition: b.condition,
+        cycleProgress: b.cycleProgress,
+        inputBuffer: { ...b.inputBuffer },
+        outputBuffer: { ...b.outputBuffer },
+        marketStalls: { ...b.marketStalls },
+        residents: b.residents,
+        consumptionTimer: b.consumptionTimer,
+      }));
+
+      const payload = {
+        version: 1,
+        savedAt: Date.now(),
+        nextBuildingId: gameState.nextBuildingId,
+        nextDeliveryId: gameState.nextDeliveryId,
+        resources: { ...gameState.storage.resources },
+        roads,
+        buildings,
+        deliveries: gameState.deliveries.map((d) => ({ ...d })),
+        totalProduced: { ...gameState.totalProduced },
+        unlockedTechs: Array.from(gameState.unlockedTechs),
+        unlockedBuildings: Array.from(gameState.unlockedBuildings),
+        unlockedRoads: Array.from(gameState.unlockedRoads),
+        globalProductionMultiplier: gameState.globalProductionMultiplier,
+        activeResearch: gameState.activeResearch
+          ? { ...gameState.activeResearch }
+          : null,
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: `Ошибка сохранения: ${err.message}` };
+    }
+  }
+
+  static load(gameState) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { ok: false, error: "Сохранение не найдено" };
+      }
+
+      const data = JSON.parse(raw);
+      if (!data || data.version !== 1) {
+        return { ok: false, error: "Несовместимый формат сохранения" };
+      }
+
+      // 1. Очищаем сетку и текущие сущности
+      for (let y = 0; y < gameState.grid.height; y++) {
+        for (let x = 0; x < gameState.grid.width; x++) {
+          const tile = gameState.grid.tiles[y][x];
+          tile.roadType = null;
+          tile.roadCondition = 100;
+          tile.buildingId = null;
+        }
+      }
+      gameState.buildings.clear();
+
+      // 2. Восстанавливаем счетчики и склад
+      gameState.nextBuildingId = data.nextBuildingId || 1;
+      gameState.nextDeliveryId = data.nextDeliveryId || 1;
+      gameState.storage.resources = { ...(data.resources || {}) };
+
+      // 3. Восстанавливаем дороги
+      for (const r of data.roads || []) {
+        const tile = gameState.grid.getTile(r.x, r.y);
+        if (tile) {
+          tile.roadType = r.roadType;
+          tile.roadCondition = r.roadCondition ?? 100;
+        }
+      }
+
+      // 4. Восстанавливаем здания
+      for (const bData of data.buildings || []) {
+        const cfg = gameState.balanceConfig.buildings[bData.type];
+        if (!cfg) continue;
+
+        const building = new Building({
+          id: bData.id,
+          type: bData.type,
+          x: bData.x,
+          y: bData.y,
+          config: cfg,
+          maintenanceConfig: gameState.balanceConfig.maintenance,
+          logisticsConfig: gameState.balanceConfig.logistics,
+        });
+
+        building.condition = bData.condition ?? 100;
+        building.cycleProgress = bData.cycleProgress ?? 0;
+        building.inputBuffer = { ...(bData.inputBuffer || {}) };
+        building.outputBuffer = { ...(bData.outputBuffer || {}) };
+        building.marketStalls = { ...(bData.marketStalls || {}) };
+
+        if (bData.residents !== undefined) {
+          building.residents = bData.residents;
+        }
+        if (bData.consumptionTimer !== undefined) {
+          building.consumptionTimer = bData.consumptionTimer;
+        }
+
+        gameState.buildings.set(building.id, building);
+        gameState.grid.placeBuilding(building.x, building.y, building.id);
+      }
+
+      gameState.syncWarehouseCount();
+
+      // 5. Восстанавливаем доставки, технологии и исследования
+      gameState.deliveries = (data.deliveries || []).map((d) => ({ ...d }));
+      gameState.totalProduced = { ...(data.totalProduced || {}) };
+      gameState.unlockedTechs = new Set(data.unlockedTechs || []);
+      gameState.unlockedBuildings = new Set(data.unlockedBuildings || []);
+      gameState.unlockedRoads = new Set(data.unlockedRoads || []);
+      gameState.globalProductionMultiplier =
+        data.globalProductionMultiplier ?? 1.0;
+      gameState.activeResearch = data.activeResearch
+        ? { ...data.activeResearch }
+        : null;
+
+      gameState.markNetworkDirty();
+
+      return { ok: true, savedAt: data.savedAt };
+    } catch (err) {
+      return { ok: false, error: `Ошибка загрузки: ${err.message}` };
+    }
+  }
+
+  static clearSave() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      return { ok: true };
+    } catch {
+      return { ok: false };
+    }
+  }
+}

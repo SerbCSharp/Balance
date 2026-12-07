@@ -79,7 +79,7 @@ export class Building {
     return ready;
   }
 
-  /** Расчет КПД: min(1, available / required) * (condition / 100) */
+  /** Расчет КПД с учетом штата, прочности и критического износа */
   recalculateEfficiency(assignedWorkers) {
     this.assignedWorkers = assignedWorkers;
 
@@ -93,7 +93,13 @@ export class Building {
         ? Math.min(1, assignedWorkers / this.workersRequired)
         : 1;
 
-    const conditionFactor = this.condition / 100;
+    let conditionFactor = this.condition / 100;
+
+    // При критическом износе (< criticalThreshold) производительность дополнительно падает
+    if (this.condition < this.maintenanceConfig.criticalThreshold) {
+      conditionFactor *= this.maintenanceConfig.criticalPenaltyMultiplier;
+    }
+
     this.efficiency = workerFactor * conditionFactor;
   }
 

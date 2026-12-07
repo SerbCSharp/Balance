@@ -12,5 +12,7 @@ export function buildCharcoalBurners(g) {
   g.add(box(0.24, 0.18, 0.2, 0x78350f, 0.28, 0.1, 0.2));
   g.add(box(0.14, 0.14, 0.14, 0x09090b, -0.26, 0.08, 0.28));
 
+  g.userData.chimneys = [{ x: -0.06, y: 0.65, z: -0.06, color: "dark" }];
+
   return 0.72;
 }

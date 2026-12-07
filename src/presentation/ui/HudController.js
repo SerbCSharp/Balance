@@ -4,9 +4,15 @@ import { BuildingInspectorView } from "./BuildingInspectorView.js";
 import { TechTreeModalView } from "./TechTreeModalView.js";
 
 export class HudController {
-  constructor(gameState, onSelectTool, rootContainer = document.body) {
+  constructor(
+    gameState,
+    onSelectTool,
+    { onReset } = {},
+    rootContainer = document.body,
+  ) {
     this.state = gameState;
     this.onSelectTool = onSelectTool;
+    this.onReset = onReset;
     this.selectedTool = { mode: "NONE", id: null };
 
     this.topBar = new TopBarView(gameState, rootContainer);
@@ -31,12 +37,19 @@ export class HudController {
     const topRightEl = document.createElement("div");
     topRightEl.className = "top-right-controls";
 
+    const resetBtn = document.createElement("button");
+    resetBtn.id = "btn-reset-game";
+    resetBtn.className = "action-btn danger-btn";
+    resetBtn.textContent = "🔄 Новая игра";
+    resetBtn.addEventListener("click", () => this.onReset && this.onReset());
+
     const techBtn = document.createElement("button");
     techBtn.id = "btn-toggle-tech";
     techBtn.className = "action-btn";
     techBtn.textContent = "📜 Технологии";
     techBtn.addEventListener("click", () => this.techModal.toggle());
-    topRightEl.appendChild(techBtn);
+
+    topRightEl.append(resetBtn, techBtn);
 
     this.toastEl = document.createElement("div");
     this.toastEl.id = "toast";

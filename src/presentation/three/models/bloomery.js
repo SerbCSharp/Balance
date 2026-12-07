@@ -18,5 +18,7 @@ export function buildBloomery(g) {
   g.add(box(0.2, 0.12, 0.18, 0x9a3412, -0.26, 0.08, 0.28));
   g.add(box(0.2, 0.1, 0.16, 0x94a3b8, 0.24, 0.07, 0.28));
 
+  g.userData.chimneys = [{ x: -0.12, y: 0.79, z: -0.1, color: "dark" }];
+
   return 0.94;
 }

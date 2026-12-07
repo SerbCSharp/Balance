@@ -44,6 +44,7 @@ export const BALANCE_CONFIG = {
   maintenance: {
     routineThreshold: 90,
     criticalThreshold: 60,
+    criticalPenaltyMultiplier: 0.5, // Снижение темпа работы вдвое при критическом износе (< 60%)
     shutdownThreshold: 25,
     repairAmount: 10,
   },
