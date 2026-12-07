@@ -60,7 +60,13 @@ function handleRightClick(x, y) {
   const result = DemolishCommand.execute(gameState, x, y);
   if (result.ok) {
     if (wasInspected) hud.inspectBuilding(null);
-    hud.showToast("Постройка снесена (возврат 50% и остатков)", false);
+    const refundPct = Math.round(
+      gameState.balanceConfig.demolishRefundRatio * 100,
+    );
+    hud.showToast(
+      `Постройка снесена (возврат ${refundPct}% и остатков)`,
+      false,
+    );
   }
 }
 

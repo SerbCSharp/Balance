@@ -50,6 +50,7 @@ export class BuildCommand {
       y,
       config: buildingCfg,
       maintenanceConfig: gameState.balanceConfig.maintenance,
+      logisticsConfig: gameState.balanceConfig.logistics,
     });
 
     gameState.buildings.set(id, building);

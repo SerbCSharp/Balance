@@ -3,8 +3,16 @@ import { ERA1_BUILDINGS } from "./buildings/era1.js";
 import { ERA2_BUILDINGS } from "./buildings/era2.js";
 
 export const BALANCE_CONFIG = {
+  gridSize: { width: 32, height: 32 },
   baseCartSpeed: 1.5,
   storageCapacityPerResource: 100,
+  demolishRefundRatio: 0.5,
+
+  logistics: {
+    bufferCycles: 3, // Вместимость входного/выходного буфера завода в циклах
+    restockThresholdCycles: 2, // Порог заказа сырья со склада в циклах
+    minConditionSpeedFactor: 0.5, // Минимальная скорость на полностью разбитой дороге (50%)
+  },
 
   roads: {
     dirt_road: {

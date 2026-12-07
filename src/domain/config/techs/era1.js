@@ -11,6 +11,7 @@ export const ERA1_TECHS = {
       researchTime: 0,
     },
     effects: [
+      { type: "UNLOCK_ROAD", target: "dirt_road" },
       { type: "UNLOCK_BUILDING", target: "lumberjack" },
       { type: "UNLOCK_BUILDING", target: "saw_pit" },
       { type: "UNLOCK_BUILDING", target: "quarry" },

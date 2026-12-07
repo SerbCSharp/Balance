@@ -1,11 +1,12 @@
 export class Building {
-  constructor({ id, type, x, y, config, maintenanceConfig }) {
+  constructor({ id, type, x, y, config, maintenanceConfig, logisticsConfig }) {
     this.id = id;
     this.type = type;
     this.x = x;
     this.y = y;
     this.config = config;
     this.maintenanceConfig = maintenanceConfig;
+    this.logisticsConfig = logisticsConfig;
 
     // Техническое состояние (0..100%)
     this.condition = 100;
@@ -13,7 +14,7 @@ export class Building {
     // Прогресс текущего производственного цикла (0..cycleTime)
     this.cycleProgress = 0;
 
-    // Внутренние буферы сырья и готовой продукции (вместимость = 3 цикла)
+    // Внутренние буферы сырья и готовой продукции
     this.inputBuffer = {};
     this.outputBuffer = {};
 
@@ -24,7 +25,7 @@ export class Building {
     this.assignedWorkers = 0;
     this.efficiency = 1.0;
     this.hasRoadAccess = false;
-    this.cachedDeliveryTime = null; // Кэшированное время доставки до склада (в секундах)
+    this.cachedDeliveryTime = null;
     this.status = "IDLE"; // WORKING | NO_ROAD | NO_INPUTS | OUTPUT_FULL | SHUTDOWN | IDLE
   }
 
@@ -40,16 +41,16 @@ export class Building {
     );
   }
 
-  /** Вместимость входного буфера по конкретному ресурсу (на 3 цикла) */
+  /** Вместимость входного буфера по конкретному ресурсу */
   getMaxInputBuffer(resourceId) {
     const perCycle = this.config.inputs?.[resourceId] || 0;
-    return perCycle * 3;
+    return perCycle * this.logisticsConfig.bufferCycles;
   }
 
-  /** Вместимость выходного буфера по конкретному ресурсу (на 3 цикла) */
+  /** Вместимость выходного буфера по конкретному ресурсу */
   getMaxOutputBuffer(resourceId) {
     const perCycle = this.config.outputs?.[resourceId] || 0;
-    return perCycle * 3;
+    return perCycle * this.logisticsConfig.bufferCycles;
   }
 
   /** Сколько сырья нужно заказать со склада (учитывая уже едущие тележки) */
@@ -60,7 +61,7 @@ export class Building {
     for (const [res, perCycle] of Object.entries(this.config.inputs)) {
       const current =
         (this.inputBuffer[res] || 0) + (inTransitInputs[res] || 0);
-      const target = perCycle * 2; // Держим запас минимум на 2 цикла
+      const target = perCycle * this.logisticsConfig.restockThresholdCycles;
       if (current < target) {
         needed[res] = this.getMaxInputBuffer(res) - current;
       }
@@ -101,7 +102,6 @@ export class Building {
     const wear = (this.config.wearRate || 0) * dt;
     this.condition = Math.max(0, this.condition - wear);
 
-    // Авторемонт при достижении порога планового ТО (90%)
     if (
       this.condition <= this.maintenanceConfig.routineThreshold &&
       this.config.repairResource
@@ -153,7 +153,6 @@ export class Building {
       return null;
     }
 
-    // Цикл завершен: списываем сырье, начисляем готовую продукцию
     this.cycleProgress -= cycleTime;
     this.#consumeInputs();
 

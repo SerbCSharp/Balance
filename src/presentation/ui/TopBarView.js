@@ -16,8 +16,10 @@ export class TopBarView extends BaseView {
     const pop = this.economy.getTotalPopulation(buildings);
     const reqWorkers = buildings.reduce((s, b) => s + b.workersRequired, 0);
     const maxCap = this.state.storage.getMaxCapacityPerResource();
+    const startingResourceIds = Object.keys(
+      this.state.balanceConfig.startingResources,
+    );
 
-    // Подсчитываем суммарные запасы товаров на прилавках всех рынков
     const marketStock = {};
     for (const m of markets) {
       for (const [good, qty] of Object.entries(m.marketStalls || {})) {
@@ -30,7 +32,7 @@ export class TopBarView extends BaseView {
         ([id]) =>
           this.state.storage.getAmount(id) > 0 ||
           (marketStock[id] || 0) > 0 ||
-          ["wood", "planks", "stone", "iron_tools", "bread"].includes(id),
+          startingResourceIds.includes(id),
       )
       .map(([id, label]) => {
         const storageAmt = this.state.storage.getAmount(id);

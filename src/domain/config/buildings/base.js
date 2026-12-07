@@ -13,6 +13,8 @@ export const BASE_BUILDINGS = {
     buildCost: { wood: 10, planks: 6 },
     serviceRadius: 6, // Евклидов радиус обслуживания домов (диаметр 13 тайлов)
     storageCapacity: 100, // Вместимость прилавков для потребительских товаров
+    restockThresholdRatio: 0.5, // Пополнять прилавок, когда запасов меньше 50%
+    restockBatchSize: 20, // Размер одной партии доставки со склада на рынок
     wearRate: 0.0015,
     repairResource: "wood",
   },

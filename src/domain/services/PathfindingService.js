@@ -1,8 +1,9 @@
 export class PathfindingService {
-  constructor(worldGrid, roadsConfig, baseCartSpeed) {
+  constructor(worldGrid, roadsConfig, baseCartSpeed, minConditionSpeedFactor) {
     this.grid = worldGrid;
     this.roadsConfig = roadsConfig;
     this.baseCartSpeed = baseCartSpeed;
+    this.minConditionSpeedFactor = minConditionSpeedFactor;
   }
 
   /**
@@ -16,7 +17,6 @@ export class PathfindingService {
       return null;
     }
 
-    // Собираем все дорожные тайлы, примыкающие к целевым зданиям (складам)
     const targetRoadKeys = new Set();
     for (const target of targetBuildings) {
       if (target.x === startX && target.y === startY) continue;
@@ -27,7 +27,6 @@ export class PathfindingService {
 
     if (targetRoadKeys.size === 0) return null;
 
-    // Алгоритм Дейкстры по графу дорог
     const bestTime = new Map();
     const queue = [];
 
@@ -44,7 +43,6 @@ export class PathfindingService {
       const currentKey = `${current.x},${current.y}`;
 
       if (targetRoadKeys.has(currentKey)) {
-        // Добавляем 1 шаг на заезд/разгрузку у склада
         return current.time + 1 / this.baseCartSpeed;
       }
 
@@ -69,9 +67,9 @@ export class PathfindingService {
   #getTileTravelTime(roadTile) {
     const roadCfg = this.roadsConfig[roadTile.roadType];
     const baseMultiplier = roadCfg ? roadCfg.speedMultiplier : 1.0;
-    // Износ дороги снижает скорость передвижения от 100% до 50%
+    const minFactor = this.minConditionSpeedFactor;
     const conditionFactor =
-      0.5 + 0.5 * ((roadTile.roadCondition ?? 100) / 100);
+      minFactor + (1 - minFactor) * ((roadTile.roadCondition ?? 100) / 100);
     const speed = this.baseCartSpeed * baseMultiplier * conditionFactor;
     return 1 / speed;
   }

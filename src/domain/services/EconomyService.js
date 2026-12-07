@@ -79,14 +79,16 @@ export class EconomyService {
   /** Сколько товаров нужно заказать рынку со склада */
   getMarketRestockNeeds(market, inTransitGoods = {}) {
     if (!market.config.isMarket) return {};
-    const maxCapacity = market.config.storageCapacity || 100;
+    const maxCapacity = market.config.storageCapacity;
+    const thresholdRatio = market.config.restockThresholdRatio;
+    const batchSize = market.config.restockBatchSize;
     const needed = {};
 
     for (const good of this.consumerGoods) {
       const current =
         (market.marketStalls[good] || 0) + (inTransitGoods[good] || 0);
-      if (current < maxCapacity * 0.5) {
-        needed[good] = Math.min(20, maxCapacity - current);
+      if (current < maxCapacity * thresholdRatio) {
+        needed[good] = Math.min(batchSize, maxCapacity - current);
       }
     }
     return needed;

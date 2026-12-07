@@ -15,7 +15,7 @@ export class DemolishCommand {
       return { ok: true, removedType: "road" };
     }
 
-    // 2. Снос здания (возврат 50% стоимости постройки + содержимое внутренних буферов)
+    // 2. Снос здания (возврат доли стоимости постройки + содержимое внутренних буферов)
     if (tile.buildingId) {
       const buildingId = tile.buildingId;
       const building = gameState.buildings.get(buildingId);
@@ -25,15 +25,14 @@ export class DemolishCommand {
       gameState.markNetworkDirty();
 
       if (building) {
-        // Возврат 50% стоимости строительства
+        const refundRatio = gameState.balanceConfig.demolishRefundRatio;
         for (const [res, qty] of Object.entries(
           building.config.buildCost || {},
         )) {
-          const refundQty = Math.floor(qty * 0.5);
+          const refundQty = Math.floor(qty * refundRatio);
           if (refundQty > 0) gameState.storage.add(res, refundQty);
         }
 
-        // Возврат ресурсов из входного/выходного буферов и прилавков рынка
         const buffers = [
           building.inputBuffer,
           building.outputBuffer,

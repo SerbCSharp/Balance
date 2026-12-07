@@ -6,10 +6,11 @@ export class GameState {
     this.balanceConfig = balanceConfig;
     this.techTreeConfig = techTreeConfig;
 
-    this.grid = new WorldGrid(32, 32);
+    const { width, height } = balanceConfig.gridSize;
+    this.grid = new WorldGrid(width, height);
     this.storage = new StoragePool(
       balanceConfig.startingResources,
-      balanceConfig.storageCapacityPerResource || 100,
+      balanceConfig.storageCapacityPerResource,
     );
 
     // Карта построенных зданий: Map<id, Building>
@@ -27,10 +28,10 @@ export class GameState {
     // Счетчик произведенных товаров за всю игру (для requirements в techTree)
     this.totalProduced = {};
 
-    // Технологии и исследования
+    // Технологии и исследования (заполняются через #unlockInitialTechs)
     this.unlockedTechs = new Set();
     this.unlockedBuildings = new Set();
-    this.unlockedRoads = new Set(["dirt_road"]); // Грунтовая дорога доступна со старта
+    this.unlockedRoads = new Set();
     this.globalProductionMultiplier = 1.0;
 
     // Текущее исследование: { techId, remainingTime, totalTime } | null

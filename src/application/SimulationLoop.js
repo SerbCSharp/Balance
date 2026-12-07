@@ -4,12 +4,16 @@ import { EconomyService } from "../domain/services/EconomyService.js";
 export class SimulationLoop {
   constructor(gameState) {
     this.state = gameState;
+    const { roads, baseCartSpeed, logistics, consumerGoods } =
+      gameState.balanceConfig;
+
     this.pathfinder = new PathfindingService(
       gameState.grid,
-      gameState.balanceConfig.roads,
-      gameState.balanceConfig.baseCartSpeed,
+      roads,
+      baseCartSpeed,
+      logistics.minConditionSpeedFactor,
     );
-    this.economy = new EconomyService(gameState.balanceConfig.consumerGoods);
+    this.economy = new EconomyService(consumerGoods);
   }
 
   update(dt) {
@@ -71,7 +75,6 @@ export class SimulationLoop {
         continue;
       }
 
-      // Фильтруем склады, в круговой радиус действия которых попадает это здание
       const warehousesInRange = warehouses.filter((w) => {
         const radius = w.config.serviceRadius ?? 0;
         return Math.hypot(b.x - w.x, b.y - w.y) <= radius;
