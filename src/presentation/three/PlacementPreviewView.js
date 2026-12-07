@@ -54,7 +54,12 @@ export class PlacementPreviewView {
     this._lastOverlayKey = "";
   }
 
-  updateHover(x, y, selectedTool = { mode: "NONE", id: null }, canAfford = true) {
+  updateHover(
+    x,
+    y,
+    selectedTool = { mode: "NONE", id: null },
+    canAfford = true,
+  ) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
       this.ghostGroup.visible = false;
@@ -118,7 +123,10 @@ export class PlacementPreviewView {
       previewObj = BuildingMeshFactory.create(selectedTool.id, seed).group;
       previewObj.userData = {};
     } else if (selectedTool.mode === "ROAD") {
-      const roadMesh = this.roadBuilder.createSegment(selectedTool.id, neighbors);
+      const roadMesh = this.roadBuilder.createSegment(
+        selectedTool.id,
+        neighbors,
+      );
       roadMesh.position.set(0, 0.015, 0);
       previewObj = roadMesh;
     }

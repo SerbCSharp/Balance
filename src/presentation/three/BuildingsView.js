@@ -42,10 +42,18 @@ export class BuildingsView {
     for (const [id, group] of Array.from(this.meshes.entries())) {
       if (!activeIds.has(id)) {
         this.scene.remove(group);
+
+        const statusDot = group.userData.statusDot;
+        if (statusDot?.material) {
+          statusDot.material.dispose();
+        }
+
         group.traverse((child) => {
-          if (child.geometry) child.geometry.dispose();
-          if (child.material) child.material.dispose();
+          if (child.geometry && child.geometry !== this.statusDotGeo) {
+            child.geometry.dispose();
+          }
         });
+
         this.meshes.delete(id);
       }
     }

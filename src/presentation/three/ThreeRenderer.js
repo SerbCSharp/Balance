@@ -30,9 +30,9 @@ export class ThreeRenderer {
     this.renderer.toneMappingExposure = 1.12;
 
     this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.target.set(15.5, -7.5, 15.5);
+    this.controls.target.set(15.5, 0.3, 15.5);
     this.controls.enableZoom = true;
-    this.controls.minDistance = 8;
+    this.controls.minDistance = 4;
     this.controls.maxDistance = 65;
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
