@@ -69,6 +69,7 @@ export class BuildingsView {
       seed,
     );
     group.position.set(building.x + 0.5, groundY, building.y + 0.5);
+    group.rotation.y = -(building.rotation ?? 0) * (Math.PI / 2);
     group.userData.tileCoords = { x: building.x, y: building.y };
 
     const dot = new THREE.Mesh(

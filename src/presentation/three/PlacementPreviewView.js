@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
+import { ServiceRadiusOverlay } from "./ServiceRadiusOverlay.js";
+import { RoadLinePreview, applyGhostMaterial } from "./RoadLinePreview.js";
 
 export class PlacementPreviewView {
   constructor(scene, worldGrid, roadBuilder) {
@@ -7,8 +9,10 @@ export class PlacementPreviewView {
     this.grid = worldGrid;
     this.roadBuilder = roadBuilder;
 
+    this.radiusOverlay = new ServiceRadiusOverlay(scene, worldGrid);
+    this.roadLinePreview = new RoadLinePreview(scene, worldGrid, roadBuilder);
+
     this.#buildHoverCursor();
-    this.#buildRadiusOverlay();
   }
 
   #buildHoverCursor() {
@@ -31,27 +35,16 @@ export class PlacementPreviewView {
     this._ghostCacheKey = "";
   }
 
-  #buildRadiusOverlay() {
-    const maxTiles = this.grid.width * this.grid.height;
-    const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
-    tileGeo.rotateX(-Math.PI / 2);
-    this.radiusOverlayMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.32,
-      depthWrite: false,
-    });
+  updateRoadLinePreview(items) {
+    const active = this.roadLinePreview.update(items);
+    if (active) {
+      this.hoverMesh.visible = false;
+      this.ghostGroup.visible = false;
+    }
+  }
 
-    this.radiusOverlay = new THREE.InstancedMesh(
-      tileGeo,
-      this.radiusOverlayMat,
-      maxTiles,
-    );
-    this.radiusOverlay.count = 0;
-    this.radiusOverlay.visible = false;
-    this.radiusOverlay.frustumCulled = false;
-    this.scene.add(this.radiusOverlay);
-    this._lastOverlayKey = "";
+  updateServiceRadius(centerX, centerY, radius, colorHex = 0x38bdf8) {
+    this.radiusOverlay.update(centerX, centerY, radius, colorHex);
   }
 
   updateHover(
@@ -59,6 +52,7 @@ export class PlacementPreviewView {
     y,
     selectedTool = { mode: "NONE", id: null },
     canAfford = true,
+    rotation = 0,
   ) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
@@ -68,7 +62,6 @@ export class PlacementPreviewView {
 
     const tile = this.grid.getTile(x, y);
     const groundY = tile.isBeach ? 0.22 : 0.25;
-    const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
 
     if (!selectedTool || selectedTool.mode === "NONE" || !selectedTool.id) {
       this.ghostGroup.visible = false;
@@ -79,7 +72,15 @@ export class PlacementPreviewView {
       return;
     }
 
-    const isValid = isTileFree && canAfford;
+    const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
+    const isRoadUpgrade =
+      selectedTool.mode === "ROAD" &&
+      selectedTool.id === "cobblestone_road" &&
+      tile.isLand &&
+      !tile.buildingId &&
+      tile.roadType === "dirt_road";
+
+    const isValid = (isTileFree || isRoadUpgrade) && canAfford;
 
     this.hoverMesh.visible = true;
     this.hoverMesh.position.set(x + 0.5, groundY + 0.006, y + 0.5);
@@ -88,6 +89,8 @@ export class PlacementPreviewView {
 
     this.#syncGhostMesh(x, y, selectedTool, isValid);
     this.ghostGroup.position.set(x + 0.5, groundY, y + 0.5);
+    this.ghostGroup.rotation.y =
+      selectedTool.mode === "BUILDING" ? -(rotation % 4) * (Math.PI / 2) : 0;
     this.ghostGroup.visible = true;
   }
 
@@ -127,33 +130,13 @@ export class PlacementPreviewView {
         selectedTool.id,
         neighbors,
       );
-      roadMesh.position.set(0, 0.015, 0);
+      roadMesh.position.set(0, 0.02, 0);
       previewObj = roadMesh;
     }
 
     if (!previewObj) return;
 
-    previewObj.traverse((child) => {
-      if (!child.isMesh) return;
-      child.castShadow = false;
-      child.receiveShadow = false;
-
-      const clonedMat = child.material.clone();
-      clonedMat.transparent = true;
-      clonedMat.opacity = isValid ? 0.65 : 0.55;
-      clonedMat.depthWrite = false;
-
-      if (!isValid) {
-        clonedMat.color.setHex(0xef4444);
-        if (clonedMat.emissive) {
-          clonedMat.emissive.setHex(0x991b1b);
-          clonedMat.emissiveIntensity = 0.45;
-        }
-      }
-
-      child.material = clonedMat;
-    });
-
+    applyGhostMaterial(previewObj, isValid);
     this.ghostGroup.add(previewObj);
   }
 
@@ -164,49 +147,5 @@ export class PlacementPreviewView {
       hasW: Boolean(this.grid.getTile(x - 1, y)?.roadType),
       hasE: Boolean(this.grid.getTile(x + 1, y)?.roadType),
     };
-  }
-
-  updateServiceRadius(centerX, centerY, radius, colorHex = 0x38bdf8) {
-    if (
-      centerX === null ||
-      centerY === null ||
-      !radius ||
-      !this.grid.isInside(centerX, centerY)
-    ) {
-      this.radiusOverlay.visible = false;
-      this._lastOverlayKey = "";
-      return;
-    }
-
-    this.radiusOverlayMat.color.setHex(colorHex);
-
-    const key = `${centerX},${centerY},${radius},${colorHex}`;
-    if (this._lastOverlayKey === key) {
-      this.radiusOverlay.visible = true;
-      return;
-    }
-    this._lastOverlayKey = key;
-
-    const dummy = new THREE.Object3D();
-    const radiusSq = radius * radius;
-    let idx = 0;
-
-    for (let y = 0; y < this.grid.height; y++) {
-      for (let x = 0; x < this.grid.width; x++) {
-        const dx = x - centerX;
-        const dy = y - centerY;
-        if (dx * dx + dy * dy <= radiusSq) {
-          const tile = this.grid.getTile(x, y);
-          const topY = tile.isBeach ? 0.228 : 0.258;
-          dummy.position.set(x + 0.5, topY, y + 0.5);
-          dummy.updateMatrix();
-          this.radiusOverlay.setMatrixAt(idx++, dummy.matrix);
-        }
-      }
-    }
-
-    this.radiusOverlay.count = idx;
-    this.radiusOverlay.instanceMatrix.needsUpdate = true;
-    this.radiusOverlay.visible = true;
   }
 }

@@ -7,23 +7,28 @@ export class InputController {
     groundPlane,
     buildingsView,
     grid,
-    onLeftClickTile,
-    onRightClickTile,
+    { onLeftClickTile, onRightClickTile, onDragStart, onDragMove, onDragEnd } = {},
   ) {
     this.canvas = canvas;
     this.camera = camera;
     this.groundPlane = groundPlane;
     this.buildingsView = buildingsView;
     this.grid = grid;
+
     this.onLeftClickTile = onLeftClickTile;
     this.onRightClickTile = onRightClickTile;
+    this.onDragStart = onDragStart;
+    this.onDragMove = onDragMove;
+    this.onDragEnd = onDragEnd;
 
     this.raycaster = new THREE.Raycaster();
     this.mouse = new THREE.Vector2();
     this.hoveredTile = null;
+    this.pointerScreenPos = { x: 0, y: 0 };
 
     this.pointerDownPos = { x: 0, y: 0 };
     this.pointerDownButton = null;
+    this.isDragging = false;
 
     this.#bindEvents();
   }
@@ -32,22 +37,53 @@ export class InputController {
     this.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     this.canvas.addEventListener("pointerdown", (e) => {
-      // Игнорируем клики поверх HTML-интерфейса
       if (e.target !== this.canvas) return;
 
       if (e.button === 0 || e.button === 2) {
         this.#updateMouseAndRaycast(e);
         this.pointerDownPos = { x: e.clientX, y: e.clientY };
         this.pointerDownButton = e.button;
+
+        if (e.button === 0 && this.hoveredTile && this.onDragStart) {
+          this.isDragging = Boolean(
+            this.onDragStart(this.hoveredTile.x, this.hoveredTile.y),
+          );
+        }
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      this.pointerScreenPos = { x: e.clientX, y: e.clientY };
+
+      if (e.target !== this.canvas && !this.isDragging) {
+        this.hoveredTile = null;
+        return;
+      }
+
+      this.#updateMouseAndRaycast(e);
+
+      if (this.isDragging && this.hoveredTile && this.onDragMove) {
+        this.onDragMove(this.hoveredTile.x, this.hoveredTile.y);
       }
     });
 
     window.addEventListener("pointerup", (e) => {
       if (e.button !== this.pointerDownButton) return;
       const button = this.pointerDownButton;
+      const wasDragging = this.isDragging;
       this.pointerDownButton = null;
+      this.isDragging = false;
 
-      // Если отпустили кнопку над DOM-элементом UI — не кликаем по 3D-карте
+      if (button === 0 && wasDragging) {
+        if (this.onDragEnd) {
+          this.onDragEnd(
+            this.hoveredTile ? this.hoveredTile.x : null,
+            this.hoveredTile ? this.hoveredTile.y : null,
+          );
+        }
+        return;
+      }
+
       if (e.target !== this.canvas) return;
 
       this.#updateMouseAndRaycast(e);
@@ -66,14 +102,6 @@ export class InputController {
         }
       }
     });
-
-    this.canvas.addEventListener("pointermove", (e) => {
-      if (e.target !== this.canvas) {
-        this.hoveredTile = null;
-        return;
-      }
-      this.#updateMouseAndRaycast(e);
-    });
   }
 
   #updateMouseAndRaycast(e) {
@@ -86,8 +114,8 @@ export class InputController {
   #updateRaycast() {
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
-    // 1. Сначала проверяем попадание курсора в 3D-модели зданий
-    if (this.buildingsView) {
+    // Во время протяжки дороги привязываемся строго к сетке земли, чтобы крыши высоких домов не сбивали траекторию
+    if (!this.isDragging && this.buildingsView) {
       const buildingMeshes = Array.from(this.buildingsView.meshes.values());
       const bHits = this.raycaster.intersectObjects(buildingMeshes, true);
       if (bHits.length > 0) {
@@ -102,7 +130,6 @@ export class InputController {
       }
     }
 
-    // 2. Иначе проверяем клетку земли под курсором
     const hits = this.raycaster.intersectObject(this.groundPlane);
     if (hits.length > 0) {
       const point = hits[0].point;

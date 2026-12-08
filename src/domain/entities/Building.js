@@ -1,12 +1,25 @@
 export class Building {
-  constructor({ id, type, x, y, config, maintenanceConfig, logisticsConfig }) {
+  constructor({
+    id,
+    type,
+    x,
+    y,
+    rotation = 0,
+    config,
+    maintenanceConfig,
+    logisticsConfig,
+  }) {
     this.id = id;
     this.type = type;
     this.x = x;
     this.y = y;
+    this.rotation = ((rotation % 4) + 4) % 4;
     this.config = config;
     this.maintenanceConfig = maintenanceConfig;
     this.logisticsConfig = logisticsConfig;
+
+    // Ручная пауза работы здания игроком
+    this.isPaused = false;
 
     // Техническое состояние (0..100%)
     this.condition = 100;
@@ -26,7 +39,7 @@ export class Building {
     this.efficiency = 1.0;
     this.hasRoadAccess = false;
     this.cachedDeliveryTime = null;
-    this.status = "IDLE"; // WORKING | NO_ROAD | NO_INPUTS | OUTPUT_FULL | SHUTDOWN | IDLE
+    this.status = "IDLE"; // WORKING | PAUSED | NO_ROAD | NO_INPUTS | OUTPUT_FULL | NO_WORKERS | SHUTDOWN | IDLE
   }
 
   get workersRequired() {
@@ -39,6 +52,18 @@ export class Building {
       !this.config.isMarket &&
       !this.config.isResidential
     );
+  }
+
+  togglePause() {
+    if (!this.isProduction) return;
+    this.isPaused = !this.isPaused;
+    if (this.isPaused) {
+      this.assignedWorkers = 0;
+      this.efficiency = 0;
+      this.status = "PAUSED";
+    } else {
+      this.status = "IDLE";
+    }
   }
 
   /** Вместимость входного буфера по конкретному ресурсу */
@@ -55,7 +80,7 @@ export class Building {
 
   /** Сколько сырья нужно заказать со склада (учитывая уже едущие тележки) */
   getNeededInputs(inTransitInputs = {}) {
-    if (!this.isProduction || !this.config.inputs) return {};
+    if (!this.isProduction || this.isPaused || !this.config.inputs) return {};
     const needed = {};
 
     for (const [res, perCycle] of Object.entries(this.config.inputs)) {
@@ -79,8 +104,14 @@ export class Building {
     return ready;
   }
 
-  /** Расчет КПД с учетом штата, прочности и критического износа */
+  /** Расчет КПД с учетом паузы, штата, прочности и критического износа */
   recalculateEfficiency(assignedWorkers) {
+    if (this.isPaused) {
+      this.assignedWorkers = 0;
+      this.efficiency = 0;
+      return;
+    }
+
     this.assignedWorkers = assignedWorkers;
 
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
@@ -95,7 +126,6 @@ export class Building {
 
     let conditionFactor = this.condition / 100;
 
-    // При критическом износе (< criticalThreshold) производительность дополнительно падает
     if (this.condition < this.maintenanceConfig.criticalThreshold) {
       conditionFactor *= this.maintenanceConfig.criticalPenaltyMultiplier;
     }
@@ -125,6 +155,11 @@ export class Building {
   /** Тик производства. Возвращает объект произведенных ресурсов за этот тик (или null) */
   updateProduction(dt) {
     if (!this.isProduction) return null;
+
+    if (this.isPaused) {
+      this.status = "PAUSED";
+      return null;
+    }
 
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
       this.status = "SHUTDOWN";

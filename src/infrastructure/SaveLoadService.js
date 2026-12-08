@@ -33,6 +33,8 @@ export class SaveLoadService {
         type: b.type,
         x: b.x,
         y: b.y,
+        rotation: b.rotation ?? 0,
+        isPaused: Boolean(b.isPaused),
         condition: b.condition,
         cycleProgress: b.cycleProgress,
         inputBuffer: { ...b.inputBuffer },
@@ -80,7 +82,6 @@ export class SaveLoadService {
         return { ok: false, error: "Несовместимый формат сохранения" };
       }
 
-      // 1. Очищаем сетку и текущие сущности
       for (let y = 0; y < gameState.grid.height; y++) {
         for (let x = 0; x < gameState.grid.width; x++) {
           const tile = gameState.grid.tiles[y][x];
@@ -91,12 +92,10 @@ export class SaveLoadService {
       }
       gameState.buildings.clear();
 
-      // 2. Восстанавливаем счетчики и склад
       gameState.nextBuildingId = data.nextBuildingId || 1;
       gameState.nextDeliveryId = data.nextDeliveryId || 1;
       gameState.storage.resources = { ...(data.resources || {}) };
 
-      // 3. Восстанавливаем дороги
       for (const r of data.roads || []) {
         const tile = gameState.grid.getTile(r.x, r.y);
         if (tile) {
@@ -105,7 +104,6 @@ export class SaveLoadService {
         }
       }
 
-      // 4. Восстанавливаем здания
       for (const bData of data.buildings || []) {
         const cfg = gameState.balanceConfig.buildings[bData.type];
         if (!cfg) continue;
@@ -115,11 +113,17 @@ export class SaveLoadService {
           type: bData.type,
           x: bData.x,
           y: bData.y,
+          rotation: bData.rotation ?? 0,
           config: cfg,
           maintenanceConfig: gameState.balanceConfig.maintenance,
           logisticsConfig: gameState.balanceConfig.logistics,
         });
 
+        building.isPaused = Boolean(bData.isPaused);
+        if (building.isPaused) {
+          building.status = "PAUSED";
+          building.efficiency = 0;
+        }
         building.condition = bData.condition ?? 100;
         building.cycleProgress = bData.cycleProgress ?? 0;
         building.inputBuffer = { ...(bData.inputBuffer || {}) };
@@ -139,7 +143,6 @@ export class SaveLoadService {
 
       gameState.syncWarehouseCount();
 
-      // 5. Восстанавливаем доставки, технологии и исследования
       gameState.deliveries = (data.deliveries || []).map((d) => ({ ...d }));
       gameState.totalProduced = { ...(data.totalProduced || {}) };
       gameState.unlockedTechs = new Set(data.unlockedTechs || []);

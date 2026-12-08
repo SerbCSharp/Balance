@@ -49,12 +49,100 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
+.res-pill {
+  pointer-events: auto;
+  cursor: help;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.res-pill:hover {
+  border-color: #60a5fa;
+  background: rgba(30, 41, 59, 0.96);
+}
+
 .pop-pill {
   border-color: #3b82f6;
 }
 
 .research-pill {
   border-color: #a855f7;
+}
+
+/* Всплывающая подсказка баланса ресурса в минуту и подсказка строительства */
+#resource-tooltip,
+#build-tooltip {
+  position: fixed;
+  min-width: 225px;
+  max-width: 310px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.res-tip-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #f8fafc;
+  margin-bottom: 2px;
+}
+
+.res-tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #cbd5e1;
+}
+
+.res-tip-divider {
+  height: 1px;
+  background: #334155;
+  margin: 2px 0;
+}
+
+.build-tip-throughput {
+  background: #1e293b;
+  color: #93c5fd;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.build-tip-note {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* Плавающая плашка стоимости протяжки дороги рядом с курсором */
+#road-cost-badge {
+  position: fixed;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid #4ade80;
+  color: #f8fafc;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 65;
+  white-space: nowrap;
+}
+
+#road-cost-badge.insufficient {
+  border-color: #ef4444;
+  color: #fca5a5;
 }
 
 /* Кнопки управления в правом верхнем углу */
@@ -206,6 +294,33 @@ body {
   border-radius: 6px;
   margin-top: 4px;
   line-height: 1.45;
+}
+
+.insp-pause-btn {
+  margin-top: 6px;
+  width: 100%;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.insp-pause-btn:hover {
+  background: #475569;
+}
+
+.insp-pause-btn.resumed {
+  background: #166534;
+  border-color: #22c55e;
+}
+
+.insp-pause-btn.resumed:hover {
+  background: #15803d;
 }
 
 /* Модальное окно древа технологий */

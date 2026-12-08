@@ -30,10 +30,11 @@ export class RoadMeshBuilder {
       group.add(mesh);
     };
 
+    // 1. Полотно дороги (от -0.28 до +0.28 по ширине)
     addPart(width, width, 0, 0);
 
-    const armLen = (1 - width) / 2 + 0.01;
-    const armOffset = width / 2 + armLen / 2 - 0.005;
+    const armLen = (1 - width) / 2; // 0.22
+    const armOffset = width / 2 + armLen / 2; // 0.39
 
     if (hasN) addPart(width, armLen, 0, -armOffset);
     if (hasS) addPart(width, armLen, 0, armOffset);
@@ -41,13 +42,44 @@ export class RoadMeshBuilder {
     if (hasE) addPart(armLen, width, armOffset, 0);
 
     if (isStone) {
-      const curbW = 0.06;
-      const curbH = height + 0.015;
-      const edge = width / 2;
-      if (!hasN) addPart(width, curbW, 0, -edge, this.stoneCurbMat, curbH);
-      if (!hasS) addPart(width, curbW, 0, edge, this.stoneCurbMat, curbH);
-      if (!hasW) addPart(curbW, width, -edge, 0, this.stoneCurbMat, curbH);
-      if (!hasE) addPart(curbW, width, edge, 0, this.stoneCurbMat, curbH);
+      const curbW = 0.055;
+      const curbH = height + 0.014;
+      // Бордюр примыкает к краю полотна (0.28) снаружи: от 0.28 до 0.335 — боковые грани не совпадают
+      const edge = width / 2 + curbW / 2;
+      const innerSpan = width; // 0.56 (ровно между угловыми тумбами)
+      const sideLen = armLen - curbW; // 0.165 (от внешней грани угловой тумбы 0.335 до края тайла 0.50)
+      const sideOffset = width / 2 + curbW + sideLen / 2;
+
+      // 2. Четыре внешние угловые бордюрные тумбы
+      for (const sx of [-edge, edge]) {
+        for (const sz of [-edge, edge]) {
+          addPart(curbW, curbW, sx, sz, this.stoneCurbMat, curbH);
+        }
+      }
+
+      // 3. Прямые пролёты между угловыми тумбами (где нет примыкающей дороги)
+      if (!hasN) addPart(innerSpan, curbW, 0, -edge, this.stoneCurbMat, curbH);
+      if (!hasS) addPart(innerSpan, curbW, 0, edge, this.stoneCurbMat, curbH);
+      if (!hasW) addPart(curbW, innerSpan, -edge, 0, this.stoneCurbMat, curbH);
+      if (!hasE) addPart(curbW, innerSpan, edge, 0, this.stoneCurbMat, curbH);
+
+      // 4. Продольные бордюры вдоль каждого выходящего рукава
+      if (hasN) {
+        addPart(curbW, sideLen, -edge, -sideOffset, this.stoneCurbMat, curbH);
+        addPart(curbW, sideLen, edge, -sideOffset, this.stoneCurbMat, curbH);
+      }
+      if (hasS) {
+        addPart(curbW, sideLen, -edge, sideOffset, this.stoneCurbMat, curbH);
+        addPart(curbW, sideLen, edge, sideOffset, this.stoneCurbMat, curbH);
+      }
+      if (hasW) {
+        addPart(sideLen, curbW, -sideOffset, -edge, this.stoneCurbMat, curbH);
+        addPart(sideLen, curbW, -sideOffset, edge, this.stoneCurbMat, curbH);
+      }
+      if (hasE) {
+        addPart(sideLen, curbW, sideOffset, -edge, this.stoneCurbMat, curbH);
+        addPart(sideLen, curbW, sideOffset, edge, this.stoneCurbMat, curbH);
+      }
     }
 
     return group;

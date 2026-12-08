@@ -1,13 +1,20 @@
 import { BaseView } from "./BaseView.js";
-import { RESOURCE_NAMES, STATUS_LABELS, formatCost } from "./uiConstants.js";
+import {
+  RESOURCE_NAMES,
+  STATUS_LABELS,
+  formatCost,
+  formatBuildingThroughput,
+} from "./uiConstants.js";
 
 export class BuildingInspectorView extends BaseView {
-  constructor(gameState, rootContainer) {
+  constructor(gameState, rootContainer, { onBuildingChanged } = {}) {
     super("div", "building-inspector", "hidden");
     this.state = gameState;
+    this.onBuildingChanged = onBuildingChanged;
     this.inspectedBuildingId = null;
 
     this.#buildScaffold();
+    this.#bindEvents();
     this.mount(rootContainer);
   }
 
@@ -28,6 +35,22 @@ export class BuildingInspectorView extends BaseView {
     this.bodyEl.className = "insp-body";
 
     this.el.append(header, this.bodyEl);
+  }
+
+  #bindEvents() {
+    this.bodyEl.addEventListener("click", (e) => {
+      const pauseBtn = e.target.closest("#btn-toggle-building-pause");
+      if (!pauseBtn || !this.inspectedBuildingId) return;
+
+      const b = this.state.buildings.get(this.inspectedBuildingId);
+      if (!b || !b.isProduction) return;
+
+      b.togglePause();
+      this.render();
+      if (this.onBuildingChanged) {
+        this.onBuildingChanged(b);
+      }
+    });
   }
 
   open(buildingId) {
@@ -52,13 +75,18 @@ export class BuildingInspectorView extends BaseView {
     this.titleEl.textContent = b.config.name;
 
     const needsRoad = b.isProduction || b.config.isMarket;
-    let statusInfo =
-      needsRoad && !b.hasRoadAccess
+    let statusInfo = b.isPaused
+      ? STATUS_LABELS.PAUSED
+      : needsRoad && !b.hasRoadAccess
         ? STATUS_LABELS.NO_ROAD
         : STATUS_LABELS[b.status] || STATUS_LABELS.IDLE;
 
-    // Если дорога есть, но здание вне зоны досягаемости складов
-    if (needsRoad && b.hasRoadAccess && b.cachedDeliveryTime === null) {
+    if (
+      !b.isPaused &&
+      needsRoad &&
+      b.hasRoadAccess &&
+      b.cachedDeliveryTime === null
+    ) {
       statusInfo = {
         text: "Вне радиуса склада (постройте амбар ближе)",
         color: "#f87171",
@@ -81,10 +109,31 @@ export class BuildingInspectorView extends BaseView {
     ];
 
     if (b.isProduction) {
+      const effectiveMultiplier =
+        !b.isPaused && b.efficiency > 0
+          ? b.efficiency * this.state.globalProductionMultiplier
+          : this.state.globalProductionMultiplier;
+
+      const rateLabel =
+        !b.isPaused && b.efficiency > 0
+          ? "Текущий темп"
+          : "Темп (при 100% КПД)";
+
+      const throughputText = formatBuildingThroughput(
+        b.config,
+        effectiveMultiplier,
+      );
+
       rows.push(
         `<div class="insp-row"><span>Рабочие:</span> <b>${b.assignedWorkers.toFixed(1)} / ${b.workersRequired}</b></div>`,
         `<div class="insp-row"><span>Эффективность (КПД):</span> <b>${Math.round(b.efficiency * 100)}%</b></div>`,
       );
+
+      if (throughputText) {
+        rows.push(
+          `<div class="insp-section"><b>${rateLabel}:</b><br><span style="color:#93c5fd">${throughputText}</span></div>`,
+        );
+      }
 
       if (b.config.inputs && Object.keys(b.config.inputs).length > 0) {
         const inText = Object.entries(b.config.inputs)
@@ -109,11 +158,26 @@ export class BuildingInspectorView extends BaseView {
           `<div class="insp-section"><b>Выходной буфер:</b><br>${outText}</div>`,
         );
       }
+
+      const pauseBtnClass = b.isPaused ? "insp-pause-btn resumed" : "insp-pause-btn";
+      const pauseBtnText = b.isPaused
+        ? "▶ Возобновить работу"
+        : "⏸ Приостановить работу";
+
+      rows.push(
+        `<button id="btn-toggle-building-pause" class="${pauseBtnClass}">${pauseBtnText}</button>`,
+      );
     } else if (b.config.isResidential) {
+      const consumptionRate = formatBuildingThroughput(b.config, 1.0);
       rows.push(
         `<div class="insp-row"><span>Жильцы:</span> <b>${b.residents ?? 0} / ${b.config.populationCapacity}</b></div>`,
         `<div class="insp-row"><span>Потребление:</span> ${formatCost(b.config.inputs)}</div>`,
       );
+      if (consumptionRate) {
+        rows.push(
+          `<div class="insp-row"><span>Норма:</span> <span style="color:#cbd5e1">${consumptionRate}</span></div>`,
+        );
+      }
     } else if (b.config.isMarket) {
       const stallsText = this.state.balanceConfig.consumerGoods
         .map(

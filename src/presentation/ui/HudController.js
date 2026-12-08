@@ -7,7 +7,7 @@ export class HudController {
   constructor(
     gameState,
     onSelectTool,
-    { onReset } = {},
+    { onReset, onBuildingChanged } = {},
     rootContainer = document.body,
   ) {
     this.state = gameState;
@@ -16,7 +16,9 @@ export class HudController {
     this.selectedTool = { mode: "NONE", id: null };
 
     this.topBar = new TopBarView(gameState, rootContainer);
-    this.inspector = new BuildingInspectorView(gameState, rootContainer);
+    this.inspector = new BuildingInspectorView(gameState, rootContainer, {
+      onBuildingChanged,
+    });
     this.techModal = new TechTreeModalView(
       gameState,
       rootContainer,

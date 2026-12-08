@@ -5,8 +5,10 @@ import { SimulationLoop } from "./application/SimulationLoop.js";
 import { SaveLoadService } from "./infrastructure/SaveLoadService.js";
 import { BuildCommand } from "./application/commands/BuildCommand.js";
 import { DemolishCommand } from "./application/commands/DemolishCommand.js";
+import { RoadPlannerService } from "./domain/services/RoadPlannerService.js";
 import { ThreeRenderer } from "./presentation/three/ThreeRenderer.js";
 import { HudController } from "./presentation/ui/HudController.js";
+import { RoadCostBadgeView } from "./presentation/ui/RoadCostBadgeView.js";
 
 // 1. Инициализация состояния и симуляции
 const gameState = new GameState(BALANCE_CONFIG, TECH_TREE_CONFIG);
@@ -17,29 +19,95 @@ const canvas = document.createElement("canvas");
 canvas.id = "game-canvas";
 document.body.appendChild(canvas);
 
+const roadCostBadge = new RoadCostBadgeView(document.body);
+
 let currentTool = { mode: "NONE", id: null };
+let buildRotation = 0;
+let roadDrag = null;
 
 const hud = new HudController(
   gameState,
   (tool) => {
     currentTool = tool;
+    roadDrag = null;
+    if (tool.mode !== "BUILDING") {
+      buildRotation = 0;
+    }
+    renderer.setCameraRotateEnabled(tool.mode !== "ROAD");
   },
   {
     onReset: () => {
       SaveLoadService.clearSave();
       window.location.reload();
     },
+    onBuildingChanged: () => {
+      SaveLoadService.save(gameState);
+      hud.update();
+    },
   },
 );
 
-const renderer = new ThreeRenderer(
-  canvas,
-  gameState,
-  (x, y) => handleLeftClick(x, y),
-  (x, y) => handleRightClick(x, y),
-);
+const renderer = new ThreeRenderer(canvas, gameState, {
+  onLeftClickTile: (x, y) => handleLeftClick(x, y),
+  onRightClickTile: (x, y) => handleRightClick(x, y),
+  onDragStart: (x, y) => {
+    if (currentTool.mode !== "ROAD") return false;
+    roadDrag = { startX: x, startY: y, endX: x, endY: y, primaryAxis: null };
+    return true;
+  },
+  onDragMove: (x, y) => {
+    if (!roadDrag) return;
+    if (
+      !roadDrag.primaryAxis &&
+      (x !== roadDrag.startX || y !== roadDrag.startY)
+    ) {
+      const dx = Math.abs(x - roadDrag.startX);
+      const dy = Math.abs(y - roadDrag.startY);
+      roadDrag.primaryAxis = dx >= dy ? "x" : "y";
+    }
+    roadDrag.endX = x;
+    roadDrag.endY = y;
+  },
+  onDragEnd: () => {
+    if (!roadDrag) return;
+    const plan = RoadPlannerService.buildDragPlan(
+      gameState,
+      currentTool.id,
+      roadDrag,
+    );
+    roadDrag = null;
+    roadCostBadge.hide();
 
-// Автоматически загружаем последнее сохранение при открытии страницы
+    const tilesToBuild = plan.items
+      .filter((it) => it.valid)
+      .map((it) => ({ x: it.x, y: it.y }));
+
+    if (tilesToBuild.length === 0) {
+      if (plan.items.length > 0) {
+        hud.showToast("Невозможно проложить дорогу на выбранном участке", true);
+      }
+      return;
+    }
+
+    const result = BuildCommand.buildRoadLine(
+      gameState,
+      currentTool.id,
+      tilesToBuild,
+    );
+    if (result.ok) {
+      SaveLoadService.save(gameState);
+    } else if (result.error) {
+      hud.showToast(result.error, true);
+    }
+  },
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.code === "KeyR" && currentTool.mode === "BUILDING") {
+    buildRotation = (buildRotation + 1) % 4;
+  }
+});
+
 if (SaveLoadService.hasSave()) {
   const autoLoad = SaveLoadService.load(gameState);
   if (autoLoad.ok) {
@@ -54,21 +122,31 @@ function handleLeftClick(x, y) {
     return;
   }
 
-  let result = { ok: false };
-  if (currentTool.mode === "ROAD") {
-    result = BuildCommand.buildRoad(gameState, currentTool.id, x, y);
-  } else if (currentTool.mode === "BUILDING") {
-    result = BuildCommand.buildBuilding(gameState, currentTool.id, x, y);
-  }
-
-  if (result.ok) {
-    SaveLoadService.save(gameState);
-  } else if (result.error) {
-    hud.showToast(result.error, true);
+  if (currentTool.mode === "BUILDING") {
+    const result = BuildCommand.buildBuilding(
+      gameState,
+      currentTool.id,
+      x,
+      y,
+      buildRotation,
+    );
+    if (result.ok) {
+      SaveLoadService.save(gameState);
+    } else if (result.error) {
+      hud.showToast(result.error, true);
+    }
   }
 }
 
 function handleRightClick(x, y) {
+  if (roadDrag) {
+    roadDrag = null;
+    renderer.input.isDragging = false;
+    renderer.setRoadLinePreview(null);
+    roadCostBadge.hide();
+    return;
+  }
+
   if (currentTool.mode !== "NONE") {
     hud.selectTool("NONE", null);
     return;
@@ -103,7 +181,6 @@ function canAffordCurrentTool() {
   return true;
 }
 
-// Первичная отрисовка всего интерфейса
 hud.update();
 
 // 3. Главный игровой цикл
@@ -118,14 +195,27 @@ function gameLoop(now) {
   simulation.update(dt);
 
   const hover = renderer.input.hoveredTile;
-  renderer.setHoverTile(
-    hover ? hover.x : null,
-    hover ? hover.y : null,
-    currentTool,
-    canAffordCurrentTool(),
-  );
 
-  // Круговая подсветка зон влияния Рынка (голубая) и Склада (янтарная)
+  if (roadDrag && currentTool.mode === "ROAD") {
+    const plan = RoadPlannerService.buildDragPlan(
+      gameState,
+      currentTool.id,
+      roadDrag,
+    );
+    renderer.setRoadLinePreview(plan.items);
+    roadCostBadge.show(renderer.input.pointerScreenPos, plan);
+  } else {
+    renderer.setRoadLinePreview(null);
+    roadCostBadge.hide();
+    renderer.setHoverTile(
+      hover ? hover.x : null,
+      hover ? hover.y : null,
+      currentTool,
+      canAffordCurrentTool(),
+      buildRotation,
+    );
+  }
+
   if (
     currentTool.mode === "BUILDING" &&
     (currentTool.id === "market" || currentTool.id === "warehouse")
@@ -164,7 +254,6 @@ function gameLoop(now) {
     hud.update();
   }
 
-  // Тихое автосохранение каждые 15 секунд
   autoSaveTimer += dt;
   if (autoSaveTimer >= 15) {
     autoSaveTimer = 0;

@@ -4,14 +4,14 @@ export class EconomyService {
   }
 
   /**
-   * Равномерно распределяет доступное население по всем работающим предприятиям
+   * Равномерно распределяет доступное население по всем активным (не на паузе) предприятиям
    * и обновляет их эффективность (efficiency).
    */
   distributeWorkers(buildings, totalPopulation) {
-    const factories = buildings.filter(
-      (b) => b.isProduction && b.workersRequired > 0,
+    const activeFactories = buildings.filter(
+      (b) => b.isProduction && !b.isPaused && b.workersRequired > 0,
     );
-    const totalRequired = factories.reduce(
+    const totalRequired = activeFactories.reduce(
       (sum, b) => sum + b.workersRequired,
       0,
     );
@@ -20,7 +20,7 @@ export class EconomyService {
 
     const staffingRatio = Math.min(1, totalPopulation / totalRequired);
 
-    for (const factory of factories) {
+    for (const factory of activeFactories) {
       const assigned = factory.workersRequired * staffingRatio;
       factory.recalculateEfficiency(assigned);
     }
@@ -92,6 +92,54 @@ export class EconomyService {
       }
     }
     return needed;
+  }
+
+  /**
+   * Считает текущий приход, расход и чистый прирост в минуту для каждого ресурса
+   * на основе активных производств и жилых домов.
+   */
+  calculateResourceRatesPerMinute(buildings, globalMultiplier = 1.0) {
+    const rates = {};
+
+    const ensure = (res) => {
+      if (!rates[res]) {
+        rates[res] = { produced: 0, consumed: 0, net: 0 };
+      }
+      return rates[res];
+    };
+
+    for (const b of buildings) {
+      if (b.isProduction) {
+        if (b.isPaused || b.status !== "WORKING" || b.efficiency <= 0) continue;
+
+        const cycleTime = b.config.cycleTime || 10;
+        const cyclesPerMin = (60 / cycleTime) * b.efficiency * globalMultiplier;
+
+        for (const [res, qty] of Object.entries(b.config.outputs || {})) {
+          ensure(res).produced += qty * cyclesPerMin;
+        }
+
+        for (const [res, qty] of Object.entries(b.config.inputs || {})) {
+          ensure(res).consumed += qty * cyclesPerMin;
+        }
+      } else if (b.config.isResidential) {
+        const residents = b.residents ?? 0;
+        if (residents <= 0) continue;
+
+        const cycleTime = b.config.cycleTime || 24;
+        const cyclesPerMin = 60 / cycleTime;
+
+        for (const [res, qty] of Object.entries(b.config.inputs || {})) {
+          ensure(res).consumed += qty * cyclesPerMin;
+        }
+      }
+    }
+
+    for (const entry of Object.values(rates)) {
+      entry.net = entry.produced - entry.consumed;
+    }
+
+    return rates;
   }
 
   #findNearestMarket(house, markets) {

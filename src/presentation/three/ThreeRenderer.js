@@ -9,7 +9,7 @@ import { SmokeSystemView } from "./SmokeSystemView.js";
 import { InputController } from "./InputController.js";
 
 export class ThreeRenderer {
-  constructor(canvas, gameState, onLeftClickTile, onRightClickTile) {
+  constructor(canvas, gameState, inputHandlers) {
     this.canvas = canvas;
     this.state = gameState;
 
@@ -27,7 +27,7 @@ export class ThreeRenderer {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 0.92;
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.target.set(15.5, 0.3, 15.5);
@@ -58,22 +58,21 @@ export class ThreeRenderer {
       this.gridView.groundPlane,
       this.buildingsView,
       gameState.grid,
-      onLeftClickTile,
-      onRightClickTile,
+      inputHandlers,
     );
 
     window.addEventListener("resize", () => this.#onResize());
   }
 
   #setupLights() {
-    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x84cc16, 0.9);
+    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x84cc16, 0.7);
     hemiLight.position.set(16, 40, 16);
     this.scene.add(hemiLight);
 
-    const ambient = new THREE.AmbientLight(0xfff7ed, 0.35);
+    const ambient = new THREE.AmbientLight(0xfff7ed, 0.25);
     this.scene.add(ambient);
 
-    const dirLight = new THREE.DirectionalLight(0xfff3d6, 1.35);
+    const dirLight = new THREE.DirectionalLight(0xfff3d6, 1.05);
     dirLight.position.set(42, 48, 36);
     dirLight.target.position.set(15.5, 0, 15.5);
     dirLight.castShadow = true;
@@ -97,8 +96,16 @@ export class ThreeRenderer {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  setHoverTile(x, y, selectedTool, canAfford) {
-    this.previewView.updateHover(x, y, selectedTool, canAfford);
+  setCameraRotateEnabled(enabled) {
+    this.controls.enableRotate = enabled;
+  }
+
+  setHoverTile(x, y, selectedTool, canAfford, rotation = 0) {
+    this.previewView.updateHover(x, y, selectedTool, canAfford, rotation);
+  }
+
+  setRoadLinePreview(items) {
+    this.previewView.updateRoadLinePreview(items);
   }
 
   setServiceRadiusHighlight(x, y, radius = 0, colorHex = 0x38bdf8) {
