@@ -1,4 +1,5 @@
 import { BaseView } from "./BaseView.js";
+import { TradeCommand } from "../../application/commands/TradeCommand.js";
 import {
   RESOURCE_NAMES,
   STATUS_LABELS,
@@ -7,10 +8,11 @@ import {
 } from "./uiConstants.js";
 
 export class BuildingInspectorView extends BaseView {
-  constructor(gameState, rootContainer, { onBuildingChanged } = {}) {
+  constructor(gameState, rootContainer, { onBuildingChanged, onNotify } = {}) {
     super("div", "building-inspector", "hidden");
     this.state = gameState;
     this.onBuildingChanged = onBuildingChanged;
+    this.onNotify = onNotify;
     this.inspectedBuildingId = null;
 
     this.#buildScaffold();
@@ -39,16 +41,45 @@ export class BuildingInspectorView extends BaseView {
 
   #bindEvents() {
     this.bodyEl.addEventListener("click", (e) => {
-      const pauseBtn = e.target.closest("#btn-toggle-building-pause");
-      if (!pauseBtn || !this.inspectedBuildingId) return;
-
+      if (!this.inspectedBuildingId) return;
       const b = this.state.buildings.get(this.inspectedBuildingId);
-      if (!b || !b.isProduction) return;
+      if (!b) return;
 
-      b.togglePause();
-      this.render();
-      if (this.onBuildingChanged) {
-        this.onBuildingChanged(b);
+      const pauseBtn = e.target.closest("#btn-toggle-building-pause");
+      if (pauseBtn && b.isProduction) {
+        b.togglePause();
+        this.render();
+        if (this.onBuildingChanged) this.onBuildingChanged(b);
+        return;
+      }
+
+      const autoBtn = e.target.closest(".trade-auto-btn");
+      if (autoBtn && b.config.isTradingPier) {
+        b.toggleAutoTrade(autoBtn.dataset.offer);
+        if (this.onBuildingChanged) this.onBuildingChanged(b);
+        this.render();
+        return;
+      }
+
+      const tradeBtn = e.target.closest(".trade-offer-btn");
+      if (tradeBtn && b.config.isTradingPier) {
+        const res = TradeCommand.executeBarter(
+          this.state,
+          b.id,
+          tradeBtn.dataset.offer,
+        );
+        if (res.ok) {
+          if (this.onNotify) {
+            this.onNotify(
+              `Обмен выполнен: +${formatCost(res.offer.receive)}`,
+              false,
+            );
+          }
+          if (this.onBuildingChanged) this.onBuildingChanged(b);
+          this.render();
+        } else if (res.error && this.onNotify) {
+          this.onNotify(res.error, true);
+        }
       }
     });
   }
@@ -74,7 +105,8 @@ export class BuildingInspectorView extends BaseView {
 
     this.titleEl.textContent = b.config.name;
 
-    const needsRoad = b.isProduction || b.config.isMarket;
+    const needsRoad =
+      b.isProduction || b.config.isMarket || b.config.isTradingPier;
     let statusInfo = b.isPaused
       ? STATUS_LABELS.PAUSED
       : needsRoad && !b.hasRoadAccess
@@ -159,13 +191,52 @@ export class BuildingInspectorView extends BaseView {
         );
       }
 
-      const pauseBtnClass = b.isPaused ? "insp-pause-btn resumed" : "insp-pause-btn";
+      const pauseBtnClass = b.isPaused
+        ? "insp-pause-btn resumed"
+        : "insp-pause-btn";
       const pauseBtnText = b.isPaused
         ? "▶ Возобновить работу"
         : "⏸ Приостановить работу";
 
       rows.push(
         `<button id="btn-toggle-building-pause" class="${pauseBtnClass}">${pauseBtnText}</button>`,
+      );
+    } else if (b.config.isTradingPier) {
+      const secLeft = Math.max(0, Math.ceil(b.shipTimer ?? 0));
+      const shipText = b.shipPresent
+        ? `<b style="color:#4ade80">⛵ В порту (отплытие через ${secLeft}с)</b>`
+        : `<b style="color:#fbbf24">🌊 В плавании (прибудет через ${secLeft}с)</b>`;
+
+      rows.push(`<div class="insp-row"><span>Корабль:</span> ${shipText}</div>`);
+
+      const canTradeNow =
+        b.shipPresent &&
+        b.hasRoadAccess &&
+        b.cachedDeliveryTime !== null &&
+        b.condition >= shutdownThreshold;
+
+      const offersHtml = (b.config.tradeOffers || [])
+        .map((offer) => {
+          const canAfford = this.state.storage.has(offer.give);
+          const disabledAttr = !canTradeNow || !canAfford ? "disabled" : "";
+          const isAuto = b.autoTradeOffers?.has(offer.id);
+
+          return `
+            <div class="trade-offer-row">
+              <button class="trade-offer-btn" data-offer="${offer.id}" ${disabledAttr}>
+                <span><b>${formatCost(offer.give)}</b></span>
+                <span style="color:#4ade80">→ <b>${formatCost(offer.receive)}</b></span>
+              </button>
+              <button class="trade-auto-btn ${isAuto ? "active" : ""}" data-offer="${offer.id}" title="Автоматически совершать сделку при заходе корабля в порт">
+                🔄 Авто
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      rows.push(
+        `<div class="insp-section"><b>Морской бартер со складом:</b><div class="trade-offers-list">${offersHtml}</div></div>`,
       );
     } else if (b.config.isResidential) {
       const consumptionRate = formatBuildingThroughput(b.config, 1.0);

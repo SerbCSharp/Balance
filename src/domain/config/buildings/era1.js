@@ -6,7 +6,7 @@ export const ERA1_BUILDINGS = {
     inputs: {},
     outputs: { wood: 2 },
     workersRequired: 2,
-    cycleTime: 8, // 15.0 дерева/мин
+    cycleTime: 8,
     wearRate: 0.002,
     repairResource: "wood",
   },
@@ -16,7 +16,7 @@ export const ERA1_BUILDINGS = {
     inputs: { wood: 1 },
     outputs: { planks: 1 },
     workersRequired: 2,
-    cycleTime: 8, // 7.5 дерева/мин -> 7.5 досок/мин (1 дровосек кормит 2 пильные ямы)
+    cycleTime: 8,
     wearRate: 0.0025,
     repairResource: "planks",
   },
@@ -26,7 +26,7 @@ export const ERA1_BUILDINGS = {
     inputs: {},
     outputs: { stone: 1 },
     workersRequired: 4,
-    cycleTime: 10, // 6.0 камня/мин
+    cycleTime: 10,
     wearRate: 0.003,
     repairResource: "iron_tools",
   },
@@ -38,7 +38,7 @@ export const ERA1_BUILDINGS = {
     inputs: {},
     outputs: { grain: 2 },
     workersRequired: 3,
-    cycleTime: 20, // 6.0 зерна/мин
+    cycleTime: 20,
     wearRate: 0.0012,
     repairResource: "wood",
   },
@@ -48,7 +48,7 @@ export const ERA1_BUILDINGS = {
     inputs: { grain: 4 },
     outputs: { flour: 4 },
     workersRequired: 2,
-    cycleTime: 10, // 24.0 зерна/мин -> 24.0 муки/мин (4 поля на 1 мельницу)
+    cycleTime: 10,
     wearRate: 0.002,
     repairResource: "planks",
   },
@@ -58,7 +58,7 @@ export const ERA1_BUILDINGS = {
     inputs: { flour: 4, wood: 1 },
     outputs: { bread: 5 },
     workersRequired: 2,
-    cycleTime: 12, // 20.0 муки + 5.0 дров/мин -> 25.0 хлеба/мин (кормит 10 крестьянских дворов или 5 бюргерских домов)
+    cycleTime: 12,
     wearRate: 0.002,
     repairResource: "stone",
   },
@@ -70,7 +70,7 @@ export const ERA1_BUILDINGS = {
     inputs: {},
     outputs: { clay: 2 },
     workersRequired: 2,
-    cycleTime: 10, // 12.0 глины/мин
+    cycleTime: 10,
     wearRate: 0.002,
     repairResource: "planks",
   },
@@ -80,7 +80,7 @@ export const ERA1_BUILDINGS = {
     inputs: { clay: 2, wood: 1 },
     outputs: { bricks: 2 },
     workersRequired: 3,
-    cycleTime: 10, // 12.0 глины + 6.0 дров/мин -> 12.0 кирпича/мин
+    cycleTime: 10,
     wearRate: 0.0025,
     repairResource: "bricks",
   },
@@ -92,7 +92,7 @@ export const ERA1_BUILDINGS = {
     inputs: { wood: 3 },
     outputs: { charcoal: 1 },
     workersRequired: 2,
-    cycleTime: 8, // 22.5 дерева/мин -> 7.5 угля/мин (1.5 дровосека на 1 углежога)
+    cycleTime: 8,
     wearRate: 0.002,
     repairResource: "wood",
   },
@@ -102,7 +102,7 @@ export const ERA1_BUILDINGS = {
     inputs: {},
     outputs: { iron_ore: 1 },
     workersRequired: 4,
-    cycleTime: 8, // 7.5 руды/мин
+    cycleTime: 8,
     wearRate: 0.0035,
     repairResource: "planks",
   },
@@ -112,7 +112,7 @@ export const ERA1_BUILDINGS = {
     inputs: { iron_ore: 2, charcoal: 2 },
     outputs: { iron: 1 },
     workersRequired: 3,
-    cycleTime: 16, // 7.5 руды + 7.5 угля/мин -> 3.75 кричного железа/мин
+    cycleTime: 16,
     wearRate: 0.003,
     repairResource: "bricks",
   },
@@ -122,7 +122,7 @@ export const ERA1_BUILDINGS = {
     inputs: { iron: 1, charcoal: 1 },
     outputs: { iron_tools: 2 },
     workersRequired: 2,
-    cycleTime: 16, // 3.75 железа + 3.75 угля/мин -> 7.5 инструментов/мин
+    cycleTime: 16,
     wearRate: 0.0025,
     repairResource: "iron",
   },
@@ -134,7 +134,7 @@ export const ERA1_BUILDINGS = {
     inputs: { grain: 1 },
     outputs: { hides: 1, wool: 1 },
     workersRequired: 2,
-    cycleTime: 15, // 4.0 зерна/мин -> 4.0 шкур + 4.0 шерсти/мин
+    cycleTime: 15,
     wearRate: 0.0015,
     repairResource: "planks",
   },
@@ -144,7 +144,7 @@ export const ERA1_BUILDINGS = {
     inputs: { hides: 1 },
     outputs: { parchment: 2 },
     workersRequired: 1,
-    cycleTime: 15, // 4.0 шкур/мин -> 8.0 пергамента/мин
+    cycleTime: 15,
     wearRate: 0.0015,
     repairResource: "planks",
   },
@@ -154,8 +154,26 @@ export const ERA1_BUILDINGS = {
     inputs: { parchment: 1, bread: 1 },
     outputs: { manuscripts: 1 },
     workersRequired: 2,
-    cycleTime: 20, // 3.0 пергамента + 3.0 хлеба/мин -> 3.0 манускриптов/мин
+    cycleTime: 20,
     wearRate: 0.001,
     repairResource: "bricks",
+  },
+
+  // --- 6. МОРСКАЯ ТОРГОВЛЯ ---
+  trading_pier: {
+    name: "Торговый причал",
+    isTradingPier: true,
+    requiresBeach: true,
+    buildCost: { planks: 24, stone: 12, iron_tools: 3 },
+    shipDockDuration: 60, // Корабль стоит у причала 60 секунд
+    shipAwayDuration: 75, // Корабль в плавании 75 секунд
+    tradeOffers: [
+      { id: "planks_to_bread", give: { planks: 15 }, receive: { bread: 4 } },
+      { id: "stone_to_tools", give: { stone: 12 }, receive: { iron_tools: 2 } },
+      { id: "bricks_to_iron", give: { bricks: 10 }, receive: { iron: 2 } },
+      { id: "wool_to_parchment", give: { wool: 8 }, receive: { parchment: 3 } },
+    ],
+    wearRate: 0.002,
+    repairResource: "planks",
   },
 };

@@ -1,6 +1,48 @@
 import { Building } from "../../domain/entities/Building.js";
 
 export class BuildCommand {
+  static canAffordTool(gameState, tool) {
+    if (!tool || tool.mode === "NONE" || !tool.id) return true;
+    if (tool.mode === "ROAD") {
+      const cost = gameState.balanceConfig.roads[tool.id]?.buildCost;
+      return cost ? gameState.storage.has(cost) : false;
+    }
+    if (tool.mode === "BUILDING") {
+      const cost = gameState.balanceConfig.buildings[tool.id]?.buildCost;
+      return cost ? gameState.storage.has(cost) : false;
+    }
+    return true;
+  }
+
+  static getBeachSeaRotation(grid, x, y) {
+    if (y === grid.height - 1) return 0; // Южный пляж -> пирс на юг (+Z)
+    if (x === 0) return 1; // Западный пляж -> пирс на запад (-X)
+    if (y === 0) return 2; // Северный пляж -> пирс на север (-Z)
+    if (x === grid.width - 1) return 3; // Восточный пляж -> пирс на восток (+X)
+    return 0;
+  }
+
+  static canPlaceBuilding(gameState, buildingType, x, y) {
+    if (!gameState.unlockedBuildings.has(buildingType)) {
+      return { ok: false, error: "Это здание еще не изучено" };
+    }
+    const buildingCfg = gameState.balanceConfig.buildings[buildingType];
+    if (!buildingCfg) {
+      return { ok: false, error: "Неизвестный тип здания" };
+    }
+    const tile = gameState.grid.getTile(x, y);
+    if (!tile || !gameState.grid.isTileEmpty(x, y)) {
+      return { ok: false, error: "Клетка уже занята" };
+    }
+    if (buildingCfg.requiresBeach && !tile.isBeach) {
+      return {
+        ok: false,
+        error: "Это здание можно построить только на песчаном берегу (пляже)",
+      };
+    }
+    return { ok: true, buildingCfg, tile };
+  }
+
   static canPlaceOrUpgradeRoad(gameState, roadType, x, y) {
     if (!gameState.unlockedRoads.has(roadType)) {
       return { ok: false, error: "Этот тип дороги еще не изучен" };
@@ -108,21 +150,19 @@ export class BuildCommand {
   }
 
   static buildBuilding(gameState, buildingType, x, y, rotation = 0) {
-    if (!gameState.unlockedBuildings.has(buildingType)) {
-      return { ok: false, error: "Это здание еще не изучено" };
-    }
-    const buildingCfg = gameState.balanceConfig.buildings[buildingType];
-    if (!buildingCfg) {
-      return { ok: false, error: "Неизвестный тип здания" };
-    }
-    if (!gameState.grid.isTileEmpty(x, y)) {
-      return { ok: false, error: "Клетка уже занята" };
-    }
+    const check = this.canPlaceBuilding(gameState, buildingType, x, y);
+    if (!check.ok) return check;
+
+    const { buildingCfg } = check;
     if (!gameState.storage.has(buildingCfg.buildCost)) {
       return { ok: false, error: "Недостаточно ресурсов для постройки" };
     }
 
     gameState.storage.consume(buildingCfg.buildCost);
+
+    const finalRotation = buildingCfg.requiresBeach
+      ? (this.getBeachSeaRotation(gameState.grid, x, y) + rotation) % 4
+      : rotation;
 
     const id = `bld_${gameState.nextBuildingId++}`;
     const building = new Building({
@@ -130,7 +170,7 @@ export class BuildCommand {
       type: buildingType,
       x,
       y,
-      rotation,
+      rotation: finalRotation,
       config: buildingCfg,
       maintenanceConfig: gameState.balanceConfig.maintenance,
       logisticsConfig: gameState.balanceConfig.logistics,

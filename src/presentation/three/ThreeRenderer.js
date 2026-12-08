@@ -100,16 +100,61 @@ export class ThreeRenderer {
     this.controls.enableRotate = enabled;
   }
 
-  setHoverTile(x, y, selectedTool, canAfford, rotation = 0) {
-    this.previewView.updateHover(x, y, selectedTool, canAfford, rotation);
-  }
+  updateOverlays({
+    currentTool,
+    canAfford,
+    rotation = 0,
+    roadLineItems = null,
+    inspectedBuildingId = null,
+  }) {
+    const hover = this.input.hoveredTile;
+    const hoverX = hover ? hover.x : null;
+    const hoverY = hover ? hover.y : null;
 
-  setRoadLinePreview(items) {
-    this.previewView.updateRoadLinePreview(items);
-  }
+    if (roadLineItems) {
+      this.previewView.updateRoadLinePreview(roadLineItems);
+    } else {
+      this.previewView.updateRoadLinePreview(null);
+      this.previewView.updateHover(
+        hoverX,
+        hoverY,
+        currentTool,
+        canAfford,
+        rotation,
+      );
+    }
 
-  setServiceRadiusHighlight(x, y, radius = 0, colorHex = 0x38bdf8) {
-    this.previewView.updateServiceRadius(x, y, radius, colorHex);
+    // Круговая подсветка зон влияния Рынка (голубая) и Склада (янтарная)
+    if (currentTool?.mode === "BUILDING") {
+      const cfg = this.state.balanceConfig.buildings[currentTool.id];
+      if (cfg && (cfg.isMarket || cfg.isStorage)) {
+        this.previewView.updateServiceRadius(
+          hoverX,
+          hoverY,
+          cfg.serviceRadius ?? 0,
+          cfg.isMarket ? 0x38bdf8 : 0xf59e0b,
+        );
+        return;
+      }
+    }
+
+    if (inspectedBuildingId) {
+      const inspected = this.state.buildings.get(inspectedBuildingId);
+      if (
+        inspected &&
+        (inspected.config.isMarket || inspected.config.isStorage)
+      ) {
+        this.previewView.updateServiceRadius(
+          inspected.x,
+          inspected.y,
+          inspected.config.serviceRadius ?? 0,
+          inspected.config.isMarket ? 0x38bdf8 : 0xf59e0b,
+        );
+        return;
+      }
+    }
+
+    this.previewView.updateServiceRadius(null, null);
   }
 
   render(dt = 0.016) {

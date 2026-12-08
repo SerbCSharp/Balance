@@ -26,7 +26,7 @@ export const ERA1_TECHS = {
     era: 1,
     prerequisites: ["forestry_and_masonry"],
     requirements: {
-      minPopulation: 8, // 2 крестьянских двора
+      minPopulation: 8,
       producedStats: {
         wood: 40,
         planks: 20,
@@ -49,7 +49,7 @@ export const ERA1_TECHS = {
     era: 1,
     prerequisites: ["forestry_and_masonry"],
     requirements: {
-      minPopulation: 12, // 3 крестьянских двора
+      minPopulation: 12,
       producedStats: {
         stone: 30,
         wood: 60,
@@ -71,7 +71,7 @@ export const ERA1_TECHS = {
     era: 1,
     prerequisites: ["brickmaking"],
     requirements: {
-      minPopulation: 16, // 4 крестьянских двора
+      minPopulation: 16,
       producedStats: {
         bricks: 50,
         stone: 60,
@@ -96,7 +96,7 @@ export const ERA1_TECHS = {
     era: 1,
     prerequisites: ["three_field_system", "brickmaking"],
     requirements: {
-      minPopulation: 20, // 5 крестьянских дворов
+      minPopulation: 20,
       producedStats: {
         grain: 80,
         bread: 60,
@@ -128,10 +128,35 @@ export const ERA1_TECHS = {
       researchCost: {
         stone: 30,
         iron_tools: 4,
-        manuscripts: 10, // Первые инженерные расчеты и карты дорог из скриптория
+        manuscripts: 10,
       },
       researchTime: 45,
     },
     effects: [{ type: "UNLOCK_ROAD", target: "cobblestone_road" }],
+  },
+  shipbuilding_and_trade: {
+    id: "shipbuilding_and_trade",
+    name: "Судостроение и Морская торговля",
+    era: 1,
+    prerequisites: [
+      "forestry_and_masonry",
+      "three_field_system",
+      "monastic_scriptoria",
+    ],
+    requirements: {
+      minPopulation: 20,
+      producedStats: {
+        planks: 80,
+        wool: 20,
+        manuscripts: 12,
+      },
+      researchCost: {
+        planks: 35,
+        iron_tools: 6,
+        manuscripts: 8,
+      },
+      researchTime: 50,
+    },
+    effects: [{ type: "UNLOCK_BUILDING", target: "trading_pier" }],
   },
 };

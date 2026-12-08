@@ -8,18 +8,15 @@ import { DemolishCommand } from "./application/commands/DemolishCommand.js";
 import { RoadPlannerService } from "./domain/services/RoadPlannerService.js";
 import { ThreeRenderer } from "./presentation/three/ThreeRenderer.js";
 import { HudController } from "./presentation/ui/HudController.js";
-import { RoadCostBadgeView } from "./presentation/ui/RoadCostBadgeView.js";
 
 // 1. Инициализация состояния и симуляции
 const gameState = new GameState(BALANCE_CONFIG, TECH_TREE_CONFIG);
 const simulation = new SimulationLoop(gameState);
 
-// 2. Создание canvas и монтирование UI
+// 2. Создание canvas и связывание UI с 3D-сценой
 const canvas = document.createElement("canvas");
 canvas.id = "game-canvas";
 document.body.appendChild(canvas);
-
-const roadCostBadge = new RoadCostBadgeView(document.body);
 
 let currentTool = { mode: "NONE", id: null };
 let buildRotation = 0;
@@ -30,9 +27,7 @@ const hud = new HudController(
   (tool) => {
     currentTool = tool;
     roadDrag = null;
-    if (tool.mode !== "BUILDING") {
-      buildRotation = 0;
-    }
+    if (tool.mode !== "BUILDING") buildRotation = 0;
     renderer.setCameraRotateEnabled(tool.mode !== "ROAD");
   },
   {
@@ -76,7 +71,7 @@ const renderer = new ThreeRenderer(canvas, gameState, {
       roadDrag,
     );
     roadDrag = null;
-    roadCostBadge.hide();
+    hud.hideRoadCostBadge();
 
     const tilesToBuild = plan.items
       .filter((it) => it.valid)
@@ -108,17 +103,14 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-if (SaveLoadService.hasSave()) {
-  const autoLoad = SaveLoadService.load(gameState);
-  if (autoLoad.ok) {
-    hud.showToast("Прогресс восстановлен", false);
-  }
+if (SaveLoadService.hasSave() && SaveLoadService.load(gameState).ok) {
+  hud.showToast("Прогресс восстановлен", false);
 }
 
 function handleLeftClick(x, y) {
   if (currentTool.mode === "NONE") {
     const tile = gameState.grid.getTile(x, y);
-    hud.inspectBuilding(tile && tile.buildingId ? tile.buildingId : null);
+    hud.inspectBuilding(tile?.buildingId || null);
     return;
   }
 
@@ -142,8 +134,7 @@ function handleRightClick(x, y) {
   if (roadDrag) {
     roadDrag = null;
     renderer.input.isDragging = false;
-    renderer.setRoadLinePreview(null);
-    roadCostBadge.hide();
+    hud.hideRoadCostBadge();
     return;
   }
 
@@ -169,18 +160,6 @@ function handleRightClick(x, y) {
   }
 }
 
-function canAffordCurrentTool() {
-  if (currentTool.mode === "ROAD") {
-    const cost = gameState.balanceConfig.roads[currentTool.id]?.buildCost;
-    return cost ? gameState.storage.has(cost) : false;
-  }
-  if (currentTool.mode === "BUILDING") {
-    const cost = gameState.balanceConfig.buildings[currentTool.id]?.buildCost;
-    return cost ? gameState.storage.has(cost) : false;
-  }
-  return true;
-}
-
 hud.update();
 
 // 3. Главный игровой цикл
@@ -194,57 +173,26 @@ function gameLoop(now) {
 
   simulation.update(dt);
 
-  const hover = renderer.input.hoveredTile;
-
+  let roadLineItems = null;
   if (roadDrag && currentTool.mode === "ROAD") {
     const plan = RoadPlannerService.buildDragPlan(
       gameState,
       currentTool.id,
       roadDrag,
     );
-    renderer.setRoadLinePreview(plan.items);
-    roadCostBadge.show(renderer.input.pointerScreenPos, plan);
+    roadLineItems = plan.items;
+    hud.showRoadCostBadge(renderer.input.pointerScreenPos, plan);
   } else {
-    renderer.setRoadLinePreview(null);
-    roadCostBadge.hide();
-    renderer.setHoverTile(
-      hover ? hover.x : null,
-      hover ? hover.y : null,
-      currentTool,
-      canAffordCurrentTool(),
-      buildRotation,
-    );
+    hud.hideRoadCostBadge();
   }
 
-  if (
-    currentTool.mode === "BUILDING" &&
-    (currentTool.id === "market" || currentTool.id === "warehouse")
-  ) {
-    const cfg = gameState.balanceConfig.buildings[currentTool.id];
-    renderer.setServiceRadiusHighlight(
-      hover ? hover.x : null,
-      hover ? hover.y : null,
-      cfg?.serviceRadius ?? 0,
-      cfg?.isMarket ? 0x38bdf8 : 0xf59e0b,
-    );
-  } else if (hud.inspectedBuildingId) {
-    const inspected = gameState.buildings.get(hud.inspectedBuildingId);
-    if (
-      inspected &&
-      (inspected.config.isMarket || inspected.config.isStorage)
-    ) {
-      renderer.setServiceRadiusHighlight(
-        inspected.x,
-        inspected.y,
-        inspected.config.serviceRadius ?? 0,
-        inspected.config.isMarket ? 0x38bdf8 : 0xf59e0b,
-      );
-    } else {
-      renderer.setServiceRadiusHighlight(null, null);
-    }
-  } else {
-    renderer.setServiceRadiusHighlight(null, null);
-  }
+  renderer.updateOverlays({
+    currentTool,
+    canAfford: BuildCommand.canAffordTool(gameState, currentTool),
+    rotation: buildRotation,
+    roadLineItems,
+    inspectedBuildingId: hud.inspectedBuildingId,
+  });
 
   renderer.render(dt);
 

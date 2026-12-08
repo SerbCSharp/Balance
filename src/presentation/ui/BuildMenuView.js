@@ -106,18 +106,20 @@ export class BuildMenuView extends BaseView {
           `<div class="res-tip-row"><span>Радиус торговли:</span> <b>${cfg.serviceRadius} тайлов</b></div>`,
           `<div class="res-tip-row"><span>Прилавки:</span> <b>${cfg.storageCapacity}</b> ед. каждого товара</div>`,
         );
+      } else if (cfg.isTradingPier) {
+        lines.push(
+          `<div class="res-tip-row"><span>Размещение:</span> <b>Только песчаный берег</b></div>`,
+          `<div class="build-tip-throughput">Морской бартер излишков на хлеб, железо и инструменты</div>`,
+        );
       } else if (cfg.isResidential) {
         const consText = formatBuildingThroughput(cfg, 1.0);
         lines.push(
           `<div class="res-tip-row"><span>Вместимость:</span> <b>до ${cfg.populationCapacity} жителей</b></div>`,
         );
         if (consText) {
-          lines.push(
-            `<div class="build-tip-throughput">${consText}</div>`,
-          );
+          lines.push(`<div class="build-tip-throughput">${consText}</div>`);
         }
       } else {
-        // Производственное здание
         const throughputText = formatBuildingThroughput(
           cfg,
           this.state.globalProductionMultiplier,
@@ -126,9 +128,7 @@ export class BuildMenuView extends BaseView {
           `<div class="res-tip-row"><span>Требуется рабочих:</span> <b>${cfg.workersRequired || 0}</b></div>`,
         );
         if (throughputText) {
-          lines.push(
-            `<div class="build-tip-throughput">${throughputText}</div>`,
-          );
+          lines.push(`<div class="build-tip-throughput">${throughputText}</div>`);
         }
       }
 

@@ -2,6 +2,7 @@ import { TopBarView } from "./TopBarView.js";
 import { BuildMenuView } from "./BuildMenuView.js";
 import { BuildingInspectorView } from "./BuildingInspectorView.js";
 import { TechTreeModalView } from "./TechTreeModalView.js";
+import { RoadCostBadgeView } from "./RoadCostBadgeView.js";
 
 export class HudController {
   constructor(
@@ -18,6 +19,7 @@ export class HudController {
     this.topBar = new TopBarView(gameState, rootContainer);
     this.inspector = new BuildingInspectorView(gameState, rootContainer, {
       onBuildingChanged,
+      onNotify: (msg, err) => this.showToast(msg, err),
     });
     this.techModal = new TechTreeModalView(
       gameState,
@@ -27,6 +29,7 @@ export class HudController {
     this.buildMenu = new BuildMenuView(gameState, rootContainer, (mode, id) =>
       this.selectTool(mode, id),
     );
+    this.roadCostBadge = new RoadCostBadgeView(rootContainer);
 
     this.#createControlsAndToast(rootContainer);
   }
@@ -64,6 +67,14 @@ export class HudController {
     this.inspector.open(buildingId);
   }
 
+  showRoadCostBadge(screenPos, plan) {
+    this.roadCostBadge.show(screenPos, plan);
+  }
+
+  hideRoadCostBadge() {
+    this.roadCostBadge.hide();
+  }
+
   showToast(message, isError = true) {
     this.toastEl.textContent = message;
     this.toastEl.style.background = isError ? "#991b1b" : "#166534";
@@ -80,6 +91,7 @@ export class HudController {
     if (mode !== "NONE") {
       this.inspectBuilding(null);
     }
+    this.hideRoadCostBadge();
     this.onSelectTool(this.selectedTool);
     this.buildMenu.render(this.selectedTool);
   }

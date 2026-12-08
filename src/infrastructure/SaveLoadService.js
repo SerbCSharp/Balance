@@ -42,6 +42,12 @@ export class SaveLoadService {
         marketStalls: { ...b.marketStalls },
         residents: b.residents,
         consumptionTimer: b.consumptionTimer,
+        shipPresent: b.shipPresent,
+        shipTimer: b.shipTimer,
+        autoTradeOffers: b.autoTradeOffers
+          ? Array.from(b.autoTradeOffers)
+          : undefined,
+        autoTradedThisVisit: b.autoTradedThisVisit,
       }));
 
       const payload = {
@@ -135,6 +141,18 @@ export class SaveLoadService {
         }
         if (bData.consumptionTimer !== undefined) {
           building.consumptionTimer = bData.consumptionTimer;
+        }
+        if (bData.shipPresent !== undefined) {
+          building.shipPresent = bData.shipPresent;
+        }
+        if (bData.shipTimer !== undefined) {
+          building.shipTimer = bData.shipTimer;
+        }
+        if (Array.isArray(bData.autoTradeOffers)) {
+          building.autoTradeOffers = new Set(bData.autoTradeOffers);
+        }
+        if (bData.autoTradedThisVisit !== undefined) {
+          building.autoTradedThisVisit = Boolean(bData.autoTradedThisVisit);
         }
 
         gameState.buildings.set(building.id, building);

@@ -17,6 +17,7 @@ import { buildBlacksmith } from "./models/blacksmith.js";
 import { buildSheepFarm } from "./models/sheepFarm.js";
 import { buildParchmentMaker } from "./models/parchmentMaker.js";
 import { buildMonasteryScriptorium } from "./models/monasteryScriptorium.js";
+import { buildTradingPier } from "./models/tradingPier.js";
 
 const MODEL_BUILDERS = {
   warehouse: buildWarehouse,
@@ -37,6 +38,7 @@ const MODEL_BUILDERS = {
   sheep_farm: buildSheepFarm,
   parchment_maker: buildParchmentMaker,
   monastery_scriptorium: buildMonasteryScriptorium,
+  trading_pier: buildTradingPier,
 };
 
 export class BuildingMeshFactory {

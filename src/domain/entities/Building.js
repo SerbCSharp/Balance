@@ -18,28 +18,27 @@ export class Building {
     this.maintenanceConfig = maintenanceConfig;
     this.logisticsConfig = logisticsConfig;
 
-    // Ручная пауза работы здания игроком
     this.isPaused = false;
-
-    // Техническое состояние (0..100%)
     this.condition = 100;
-
-    // Прогресс текущего производственного цикла (0..cycleTime)
     this.cycleProgress = 0;
 
-    // Внутренние буферы сырья и готовой продукции
     this.inputBuffer = {};
     this.outputBuffer = {};
-
-    // Для рынков: прилавки потребительских товаров
     this.marketStalls = {};
 
-    // Текущие показатели эффективности и логистики
+    // Состояние купеческого корабля и автоторговли для Торгового причала
+    if (config.isTradingPier) {
+      this.shipPresent = true;
+      this.shipTimer = config.shipDockDuration || 60;
+      this.autoTradeOffers = new Set();
+      this.autoTradedThisVisit = false;
+    }
+
     this.assignedWorkers = 0;
     this.efficiency = 1.0;
     this.hasRoadAccess = false;
     this.cachedDeliveryTime = null;
-    this.status = "IDLE"; // WORKING | PAUSED | NO_ROAD | NO_INPUTS | OUTPUT_FULL | NO_WORKERS | SHUTDOWN | IDLE
+    this.status = "IDLE";
   }
 
   get workersRequired() {
@@ -50,7 +49,8 @@ export class Building {
     return (
       !this.config.isStorage &&
       !this.config.isMarket &&
-      !this.config.isResidential
+      !this.config.isResidential &&
+      !this.config.isTradingPier
     );
   }
 
@@ -66,19 +66,71 @@ export class Building {
     }
   }
 
-  /** Вместимость входного буфера по конкретному ресурсу */
+  toggleAutoTrade(offerId) {
+    if (!this.config.isTradingPier) return;
+    if (!this.autoTradeOffers) this.autoTradeOffers = new Set();
+
+    if (this.autoTradeOffers.has(offerId)) {
+      this.autoTradeOffers.delete(offerId);
+    } else {
+      this.autoTradeOffers.add(offerId);
+      // Разрешаем сразу выполнить автосделку, если корабль уже в порту
+      this.autoTradedThisVisit = false;
+    }
+  }
+
+  /** Возвращает true в момент, когда пора выполнить автоторговлю за текущий визит корабля */
+  updateTradingPier(dt) {
+    if (!this.config.isTradingPier) return false;
+
+    if (this.condition < this.maintenanceConfig.shutdownThreshold) {
+      this.status = "SHUTDOWN";
+      return false;
+    }
+
+    if (!this.hasRoadAccess) {
+      this.status = "NO_ROAD";
+      return false;
+    }
+
+    this.status = "WORKING";
+    this.shipTimer = (this.shipTimer ?? 0) - dt;
+
+    if (this.shipTimer <= 0) {
+      this.shipPresent = !this.shipPresent;
+      this.shipTimer = this.shipPresent
+        ? this.config.shipDockDuration || 60
+        : this.config.shipAwayDuration || 75;
+
+      if (this.shipPresent) {
+        this.autoTradedThisVisit = false;
+      }
+    }
+
+    if (
+      this.shipPresent &&
+      !this.autoTradedThisVisit &&
+      this.cachedDeliveryTime !== null &&
+      this.autoTradeOffers &&
+      this.autoTradeOffers.size > 0
+    ) {
+      this.autoTradedThisVisit = true;
+      return true;
+    }
+
+    return false;
+  }
+
   getMaxInputBuffer(resourceId) {
     const perCycle = this.config.inputs?.[resourceId] || 0;
     return perCycle * this.logisticsConfig.bufferCycles;
   }
 
-  /** Вместимость выходного буфера по конкретному ресурсу */
   getMaxOutputBuffer(resourceId) {
     const perCycle = this.config.outputs?.[resourceId] || 0;
     return perCycle * this.logisticsConfig.bufferCycles;
   }
 
-  /** Сколько сырья нужно заказать со склада (учитывая уже едущие тележки) */
   getNeededInputs(inTransitInputs = {}) {
     if (!this.isProduction || this.isPaused || !this.config.inputs) return {};
     const needed = {};
@@ -94,7 +146,6 @@ export class Building {
     return needed;
   }
 
-  /** Сколько готовой продукции готово к отправке на склад */
   getReadyOutputs() {
     if (!this.isProduction || !this.config.outputs) return {};
     const ready = {};
@@ -104,7 +155,6 @@ export class Building {
     return ready;
   }
 
-  /** Расчет КПД с учетом паузы, штата, прочности и критического износа */
   recalculateEfficiency(assignedWorkers) {
     if (this.isPaused) {
       this.assignedWorkers = 0;
@@ -133,7 +183,6 @@ export class Building {
     this.efficiency = workerFactor * conditionFactor;
   }
 
-  /** Обновление износа и автоматический ремонт при падении ниже routineThreshold */
   updateMaintenance(dt, storagePool) {
     const wear = (this.config.wearRate || 0) * dt;
     this.condition = Math.max(0, this.condition - wear);
@@ -152,7 +201,6 @@ export class Building {
     }
   }
 
-  /** Тик производства. Возвращает объект произведенных ресурсов за этот тик (или null) */
   updateProduction(dt) {
     if (!this.isProduction) return null;
 

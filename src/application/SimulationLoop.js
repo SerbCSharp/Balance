@@ -1,5 +1,6 @@
 import { PathfindingService } from "../domain/services/PathfindingService.js";
 import { EconomyService } from "../domain/services/EconomyService.js";
+import { TradeCommand } from "./commands/TradeCommand.js";
 
 export class SimulationLoop {
   constructor(gameState) {
@@ -20,29 +21,31 @@ export class SimulationLoop {
     const buildings = this.state.getBuildingsList();
     const warehouses = this.state.getWarehouses();
 
-    // 1. Износ и плановый ремонт дорожного полотна
     this.#updateRoadMaintenance(dt);
 
-    // 2. Пересчитываем доступ к дорогам и кэш времени доставки только при изменениях сети
     if (this.state.networkDirty) {
       this.#rebuildRoadNetworkCache(buildings, warehouses);
       this.state.networkDirty = false;
     }
 
-    // 3. Двигаем виртуальные доставки ("невидимые тележки")
     this.#updateDeliveries(dt);
 
-    // 4. Обновляем жилые дома (потребление с рынка, рост/уход крестьян)
     this.economy.updateResidential(buildings, dt);
 
-    // 5. Распределяем рабочих по предприятиям и считаем КПД
     const totalPopulation = this.economy.getTotalPopulation(buildings);
     this.economy.distributeWorkers(buildings, totalPopulation);
 
-    // 6. Износ, авторемонт и производство
     const effectiveDt = dt * this.state.globalProductionMultiplier;
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
+
+      if (b.config.isTradingPier) {
+        const shouldAutoTrade = b.updateTradingPier(dt);
+        if (shouldAutoTrade) {
+          TradeCommand.executeAutoTrades(this.state, b);
+        }
+        continue;
+      }
 
       const produced = b.updateProduction(effectiveDt);
       if (produced) {
@@ -52,12 +55,10 @@ export class SimulationLoop {
       }
     }
 
-    // 7. Диспетчеризация логистики по кэшированным маршрутам
     if (warehouses.length > 0) {
       this.#dispatchLogistics(buildings);
     }
 
-    // 8. Прогресс активного исследования
     this.#updateResearch(dt);
   }
 

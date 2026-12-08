@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 import { ServiceRadiusOverlay } from "./ServiceRadiusOverlay.js";
 import { RoadLinePreview, applyGhostMaterial } from "./RoadLinePreview.js";
+import { BuildCommand } from "../../application/commands/BuildCommand.js";
 
 export class PlacementPreviewView {
   constructor(scene, worldGrid, roadBuilder) {
@@ -72,15 +73,32 @@ export class PlacementPreviewView {
       return;
     }
 
-    const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
-    const isRoadUpgrade =
-      selectedTool.mode === "ROAD" &&
-      selectedTool.id === "cobblestone_road" &&
-      tile.isLand &&
-      !tile.buildingId &&
-      tile.roadType === "dirt_road";
+    let isTileValid = false;
+    let effectiveRotation = rotation;
 
-    const isValid = (isTileFree || isRoadUpgrade) && canAfford;
+    if (selectedTool.mode === "BUILDING") {
+      const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
+      const bCfg =
+        this.scene?.userData?.balanceConfig?.buildings?.[selectedTool.id] ||
+        null;
+      const needsBeach = selectedTool.id === "trading_pier" || bCfg?.requiresBeach;
+
+      isTileValid = isTileFree && (!needsBeach || tile.isBeach);
+      if (needsBeach) {
+        effectiveRotation =
+          (BuildCommand.getBeachSeaRotation(this.grid, x, y) + rotation) % 4;
+      }
+    } else if (selectedTool.mode === "ROAD") {
+      const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
+      const isRoadUpgrade =
+        selectedTool.id === "cobblestone_road" &&
+        tile.isLand &&
+        !tile.buildingId &&
+        tile.roadType === "dirt_road";
+      isTileValid = isTileFree || isRoadUpgrade;
+    }
+
+    const isValid = isTileValid && canAfford;
 
     this.hoverMesh.visible = true;
     this.hoverMesh.position.set(x + 0.5, groundY + 0.006, y + 0.5);
@@ -90,7 +108,9 @@ export class PlacementPreviewView {
     this.#syncGhostMesh(x, y, selectedTool, isValid);
     this.ghostGroup.position.set(x + 0.5, groundY, y + 0.5);
     this.ghostGroup.rotation.y =
-      selectedTool.mode === "BUILDING" ? -(rotation % 4) * (Math.PI / 2) : 0;
+      selectedTool.mode === "BUILDING"
+        ? -(effectiveRotation % 4) * (Math.PI / 2)
+        : 0;
     this.ghostGroup.visible = true;
   }
 

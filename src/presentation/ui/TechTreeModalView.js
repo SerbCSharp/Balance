@@ -1,6 +1,10 @@
 import { BaseView } from "./BaseView.js";
 import { ResearchCommand } from "../../application/commands/ResearchCommand.js";
-import { RESOURCE_NAMES, formatCost } from "./uiConstants.js";
+import {
+  RESOURCE_NAMES,
+  formatCost,
+  formatBuildingThroughput,
+} from "./uiConstants.js";
 
 export class TechTreeModalView extends BaseView {
   constructor(gameState, rootContainer, onNotify) {
@@ -11,7 +15,6 @@ export class TechTreeModalView extends BaseView {
 
     this.#buildScaffold();
 
-    // Делегирование клика по кнопкам изучения технологий
     this.gridEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".research-start-btn");
       if (!btn) return;
@@ -53,6 +56,65 @@ export class TechTreeModalView extends BaseView {
     }
   }
 
+  #formatEffectsHtml(tech) {
+    const effects = tech.effects || [];
+    if (effects.length === 0) return "";
+
+    const badges = effects
+      .map((effect) => {
+        if (effect.type === "UNLOCK_BUILDING") {
+          const bCfg = this.state.balanceConfig.buildings[effect.target];
+          if (!bCfg) return null;
+
+          const details = [];
+          if (bCfg.buildCost) {
+            details.push(`Постройка: ${formatCost(bCfg.buildCost)}`);
+          }
+          const throughput = formatBuildingThroughput(bCfg, 1.0);
+          if (throughput) {
+            details.push(throughput);
+          } else if (bCfg.serviceRadius) {
+            details.push(`Радиус действия: ${bCfg.serviceRadius} тайлов`);
+          } else if (bCfg.isTradingPier) {
+            details.push("Строится на песчаном берегу (пляже)");
+          }
+
+          const titleAttr = details.join(" • ").replace(/"/g, "&quot;");
+          return `<span class="tech-unlock-tag" title="${titleAttr}">🏛 ${bCfg.name}</span>`;
+        }
+
+        if (effect.type === "UNLOCK_ROAD") {
+          const rCfg = this.state.balanceConfig.roads[effect.target];
+          if (!rCfg) return null;
+
+          const speedPct = Math.round((rCfg.speedMultiplier || 1) * 100);
+          const titleAttr =
+            `Стоимость: ${formatCost(rCfg.buildCost)} • Скорость тележек: ${speedPct}%`.replace(
+              /"/g,
+              "&quot;",
+            );
+          return `<span class="tech-unlock-tag road-tag" title="${titleAttr}">🛣 ${rCfg.name}</span>`;
+        }
+
+        if (effect.type === "GLOBAL_PRODUCTION_SPEED") {
+          const bonusPct = Math.round((effect.value - 1) * 100);
+          return `<span class="tech-unlock-tag bonus-tag">⚡ +${bonusPct}% к скорости производства</span>`;
+        }
+
+        return null;
+      })
+      .filter(Boolean);
+
+    if (badges.length === 0) return "";
+
+    return `
+      <div class="tech-unlocks">
+        <div class="tech-unlocks-label">Открывает:</div>
+        <div class="tech-unlocks-list">${badges.join("")}</div>
+      </div>
+    `;
+  }
+
   render() {
     if (!this.isOpen) return;
 
@@ -74,6 +136,8 @@ export class TechTreeModalView extends BaseView {
               `${RESOURCE_NAMES[r] || r}: ${this.state.totalProduced[r] || 0}/${q}`,
           )
           .join(", ");
+
+        const unlocksHtml = this.#formatEffectsHtml(tech);
 
         let footerHtml = "";
         let cardClass = "locked";
@@ -119,6 +183,7 @@ export class TechTreeModalView extends BaseView {
             <div class="tech-req">Население: от ${req.minPopulation || 0}</div>
             ${statsText ? `<div class="tech-req">Опыт: ${statsText}</div>` : ""}
             ${Object.keys(req.researchCost || {}).length ? `<div class="tech-req">Затраты: ${formatCost(req.researchCost)}</div>` : ""}
+            ${unlocksHtml}
             ${footerHtml}
           </div>
         `;

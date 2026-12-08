@@ -7,9 +7,11 @@ export class BuildingsView {
     this.grid = worldGrid;
     this.meshes = new Map();
     this.statusDotGeo = new THREE.SphereGeometry(0.09, 8, 8);
+    this._waveTime = 0;
   }
 
   sync(buildings, dt = 0.016) {
+    this._waveTime += dt;
     const activeIds = new Set();
 
     for (const b of buildings) {
@@ -22,10 +24,19 @@ export class BuildingsView {
         this.meshes.set(b.id, group);
       }
 
-      // Вращение лопастей мельницы при работе
       if (group.userData.rotor && b.status === "WORKING") {
         group.userData.rotor.rotation.z +=
           dt * 1.8 * Math.max(0.3, b.efficiency);
+      }
+
+      if (group.userData.shipGroup) {
+        const ship = group.userData.shipGroup;
+        ship.visible = Boolean(b.shipPresent);
+        if (ship.visible) {
+          ship.position.y = -0.18 + Math.sin(this._waveTime * 2.0) * 0.012;
+          ship.rotation.z = Math.sin(this._waveTime * 1.6) * 0.028;
+          ship.rotation.x = Math.cos(this._waveTime * 1.4) * 0.018;
+        }
       }
 
       const statusDot = group.userData.statusDot;
