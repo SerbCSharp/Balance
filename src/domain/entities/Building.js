@@ -26,7 +26,6 @@ export class Building {
     this.outputBuffer = {};
     this.marketStalls = {};
 
-    // Состояние купеческого корабля и автоторговли для Торгового причала
     if (config.isTradingPier) {
       this.shipPresent = true;
       this.shipTimer = config.shipDockDuration || 60;
@@ -74,13 +73,11 @@ export class Building {
       this.autoTradeOffers.delete(offerId);
     } else {
       this.autoTradeOffers.add(offerId);
-      // Разрешаем сразу выполнить автосделку, если корабль уже в порту
       this.autoTradedThisVisit = false;
     }
   }
 
-  /** Возвращает true в момент, когда пора выполнить автоторговлю за текущий визит корабля */
-  updateTradingPier(dt) {
+  updateTradingPier(dt, awayDurationOverride = null) {
     if (!this.config.isTradingPier) return false;
 
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
@@ -94,13 +91,19 @@ export class Building {
     }
 
     this.status = "WORKING";
+    const awayDuration =
+      awayDurationOverride ?? this.config.shipAwayDuration ?? 75;
+    if (!this.shipPresent && this.shipTimer > awayDuration) {
+      this.shipTimer = awayDuration;
+    }
+
     this.shipTimer = (this.shipTimer ?? 0) - dt;
 
     if (this.shipTimer <= 0) {
       this.shipPresent = !this.shipPresent;
       this.shipTimer = this.shipPresent
         ? this.config.shipDockDuration || 60
-        : this.config.shipAwayDuration || 75;
+        : awayDuration;
 
       if (this.shipPresent) {
         this.autoTradedThisVisit = false;

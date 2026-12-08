@@ -3,10 +3,6 @@ export class EconomyService {
     this.consumerGoods = consumerGoods;
   }
 
-  /**
-   * Равномерно распределяет доступное население по всем активным (не на паузе) предприятиям
-   * и обновляет их эффективность (efficiency).
-   */
   distributeWorkers(buildings, totalPopulation) {
     const activeFactories = buildings.filter(
       (b) => b.isProduction && !b.isPaused && b.workersRequired > 0,
@@ -26,12 +22,6 @@ export class EconomyService {
     }
   }
 
-  /**
-   * Обработка жилых домов:
-   * - Жители ищут ближайший рынок в круговом радиусе serviceRadius
-   * - Забирают еду/одежду с прилавков рынка
-   * - При наличии хлеба население растет до populationCapacity, при отсутствии — уходит
-   */
   updateResidential(buildings, dt) {
     const houses = buildings.filter((b) => b.config.isResidential);
     const markets = buildings.filter(
@@ -69,14 +59,12 @@ export class EconomyService {
     }
   }
 
-  /** Считает общее население всех жилых домов */
   getTotalPopulation(buildings) {
     return buildings
       .filter((b) => b.config.isResidential)
       .reduce((sum, h) => sum + (h.residents ?? 0), 0);
   }
 
-  /** Сколько товаров нужно заказать рынку со склада */
   getMarketRestockNeeds(market, inTransitGoods = {}) {
     if (!market.config.isMarket) return {};
     const maxCapacity = market.config.storageCapacity;
@@ -94,12 +82,12 @@ export class EconomyService {
     return needed;
   }
 
-  /**
-   * Считает текущий приход, расход и чистый прирост в минуту для каждого ресурса
-   * на основе активных производств и жилых домов.
-   */
-  calculateResourceRatesPerMinute(buildings, globalMultiplier = 1.0) {
+  calculateResourceRatesPerMinute(buildings, multiplierOrFn = 1.0) {
     const rates = {};
+    const getMultiplier =
+      typeof multiplierOrFn === "function"
+        ? multiplierOrFn
+        : () => multiplierOrFn;
 
     const ensure = (res) => {
       if (!rates[res]) {
@@ -113,7 +101,8 @@ export class EconomyService {
         if (b.isPaused || b.status !== "WORKING" || b.efficiency <= 0) continue;
 
         const cycleTime = b.config.cycleTime || 10;
-        const cyclesPerMin = (60 / cycleTime) * b.efficiency * globalMultiplier;
+        const cyclesPerMin =
+          (60 / cycleTime) * b.efficiency * getMultiplier(b.type);
 
         for (const [res, qty] of Object.entries(b.config.outputs || {})) {
           ensure(res).produced += qty * cyclesPerMin;

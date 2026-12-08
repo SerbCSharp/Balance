@@ -10,7 +10,7 @@ export class BuildingsView {
     this._waveTime = 0;
   }
 
-  sync(buildings, dt = 0.016) {
+  sync(buildings, dt = 0.016, { useCarrack = false } = {}) {
     this._waveTime += dt;
     const activeIds = new Set();
 
@@ -25,13 +25,18 @@ export class BuildingsView {
       }
 
       if (group.userData.rotor && b.status === "WORKING") {
-        group.userData.rotor.rotation.z +=
+        const axis = group.userData.rotorAxis || "z";
+        group.userData.rotor.rotation[axis] +=
           dt * 1.8 * Math.max(0.3, b.efficiency);
       }
 
       if (group.userData.shipGroup) {
         const ship = group.userData.shipGroup;
         ship.visible = Boolean(b.shipPresent);
+        if (group.userData.cogGroup && group.userData.carrackGroup) {
+          group.userData.cogGroup.visible = !useCarrack;
+          group.userData.carrackGroup.visible = useCarrack;
+        }
         if (ship.visible) {
           ship.position.y = -0.18 + Math.sin(this._waveTime * 2.0) * 0.012;
           ship.rotation.z = Math.sin(this._waveTime * 1.6) * 0.028;

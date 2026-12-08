@@ -1,0 +1,173 @@
+/* Верхняя панель ресурсов и населения */
+#top-bar {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 295px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.stat-pill {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.res-pill {
+  pointer-events: auto;
+  cursor: help;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.res-pill:hover {
+  border-color: #60a5fa;
+  background: rgba(30, 41, 59, 0.96);
+}
+
+.pop-pill {
+  border-color: #3b82f6;
+}
+
+.research-pill {
+  border-color: #a855f7;
+}
+
+.market-note {
+  color: #f472b6;
+  font-size: 12px;
+}
+
+/* Всплывающая подсказка баланса ресурса в минуту и подсказка строительства */
+#resource-tooltip,
+#build-tooltip {
+  position: fixed;
+  min-width: 225px;
+  max-width: 310px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.res-tip-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.res-tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-body);
+}
+
+.res-tip-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 2px 0;
+}
+
+.build-tip-throughput {
+  background: var(--bg-surface);
+  color: #93c5fd;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.build-tip-note {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* Плавающая плашка стоимости протяжки дороги рядом с курсором */
+#road-cost-badge {
+  position: fixed;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid #4ade80;
+  color: var(--text-primary);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 65;
+  white-space: nowrap;
+}
+
+#road-cost-badge.insufficient {
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+/* Кнопки управления в правом верхнем углу */
+.top-right-controls {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.action-btn {
+  background: #4f46e5;
+  color: #ffffff;
+  border: 1px solid #6366f1;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  transition: background 0.15s ease;
+}
+
+.action-btn:hover {
+  background: #4338ca;
+}
+
+.danger-btn {
+  background: rgba(127, 29, 29, 0.9);
+  border-color: #b91c1c;
+}
+
+.danger-btn:hover {
+  background: #991b1b;
+}
+
+/* Всплывающие уведомления */
+#toast {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 50;
+}

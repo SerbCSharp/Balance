@@ -13,31 +13,26 @@ export class GameState {
       balanceConfig.storageCapacityPerResource,
     );
 
-    // Карта построенных зданий: Map<id, Building>
     this.buildings = new Map();
     this.nextBuildingId = 1;
 
-    // Виртуальные доставки ("невидимые тележки"):
-    // { id, direction: 'TO_STORAGE' | 'FROM_STORAGE', targetBuildingId, resourceId, amount, remainingTime }
     this.deliveries = [];
     this.nextDeliveryId = 1;
 
-    // Флаг необходимости пересчета дорожной сети и кэша маршрутов
     this.networkDirty = true;
-
-    // Счетчик произведенных товаров за всю игру (для requirements в techTree)
     this.totalProduced = {};
 
-    // Технологии и исследования (заполняются через #unlockInitialTechs)
     this.unlockedTechs = new Set();
     this.unlockedBuildings = new Set();
     this.unlockedRoads = new Set();
     this.globalProductionMultiplier = 1.0;
+    this.buildingSpeedMultipliers = {};
+    this.cartSpeedMultiplier = 1.0;
+    this.shipAwayDurationOverride = null;
+    this.tradeVolumeMultiplier = 1;
 
-    // Текущее исследование: { techId, remainingTime, totalTime } | null
     this.activeResearch = null;
 
-    // Сразу применяем стартовую технологию (cost/researchTime === 0)
     this.#unlockInitialTechs();
   }
 
@@ -67,10 +62,58 @@ export class GameState {
         this.unlockedBuildings.add(effect.target);
       } else if (effect.type === "UNLOCK_ROAD") {
         this.unlockedRoads.add(effect.target);
-      } else if (effect.type === "GLOBAL_PRODUCTION_SPEED") {
-        this.globalProductionMultiplier *= effect.value;
       }
     }
+
+    this.syncTechModifiers();
+    this.markNetworkDirty();
+  }
+
+  syncTechModifiers() {
+    this.globalProductionMultiplier = 1.0;
+    this.buildingSpeedMultipliers = {};
+    this.cartSpeedMultiplier = 1.0;
+    this.shipAwayDurationOverride = null;
+    this.tradeVolumeMultiplier = 1;
+
+    for (const techId of this.unlockedTechs) {
+      const tech = this.techTreeConfig[techId];
+      for (const effect of tech?.effects || []) {
+        if (effect.type === "GLOBAL_PRODUCTION_SPEED") {
+          this.globalProductionMultiplier *= effect.value;
+        } else if (effect.type === "BUILDING_SPEED_MULTIPLIER") {
+          for (const target of effect.targets || []) {
+            this.buildingSpeedMultipliers[target] =
+              (this.buildingSpeedMultipliers[target] || 1.0) * effect.value;
+          }
+        } else if (effect.type === "CART_SPEED_MULTIPLIER") {
+          this.cartSpeedMultiplier *= effect.value;
+        } else if (effect.type === "FLEET_UPGRADE") {
+          if (effect.shipAwayDuration !== undefined) {
+            this.shipAwayDurationOverride =
+              this.shipAwayDurationOverride === null
+                ? effect.shipAwayDuration
+                : Math.min(
+                    this.shipAwayDurationOverride,
+                    effect.shipAwayDuration,
+                  );
+          }
+          if (effect.tradeVolumeMultiplier) {
+            this.tradeVolumeMultiplier = Math.max(
+              this.tradeVolumeMultiplier,
+              effect.tradeVolumeMultiplier,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  getBuildingProductionMultiplier(buildingType) {
+    return (
+      this.globalProductionMultiplier *
+      (this.buildingSpeedMultipliers[buildingType] || 1.0)
+    );
   }
 
   getBuildingsList() {

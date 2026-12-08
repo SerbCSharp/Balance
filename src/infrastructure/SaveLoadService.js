@@ -166,8 +166,7 @@ export class SaveLoadService {
       gameState.unlockedTechs = new Set(data.unlockedTechs || []);
       gameState.unlockedBuildings = new Set(data.unlockedBuildings || []);
       gameState.unlockedRoads = new Set(data.unlockedRoads || []);
-      gameState.globalProductionMultiplier =
-        data.globalProductionMultiplier ?? 1.0;
+      gameState.syncTechModifiers();
       gameState.activeResearch = data.activeResearch
         ? { ...data.activeResearch }
         : null;

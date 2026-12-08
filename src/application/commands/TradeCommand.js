@@ -1,4 +1,25 @@
+function scaleResourceMap(map, multiplier) {
+  const scaled = {};
+  for (const [res, qty] of Object.entries(map || {})) {
+    scaled[res] = qty * multiplier;
+  }
+  return scaled;
+}
+
 export class TradeCommand {
+  static getAvailableOffers(gameState, pier) {
+    const mult = gameState.tradeVolumeMultiplier || 1;
+    return (pier.config.tradeOffers || [])
+      .filter(
+        (o) => !o.requiredTech || gameState.unlockedTechs.has(o.requiredTech),
+      )
+      .map((o) => ({
+        ...o,
+        give: scaleResourceMap(o.give, mult),
+        receive: scaleResourceMap(o.receive, mult),
+      }));
+  }
+
   static executeBarter(gameState, pierId, offerId) {
     const pier = gameState.buildings.get(pierId);
     if (!pier || !pier.config.isTradingPier) {
@@ -24,7 +45,9 @@ export class TradeCommand {
       return { ok: false, error: "Купеческий корабль сейчас в плавании" };
     }
 
-    const offer = (pier.config.tradeOffers || []).find((o) => o.id === offerId);
+    const offer = this.getAvailableOffers(gameState, pier).find(
+      (o) => o.id === offerId,
+    );
     if (!offer) {
       return { ok: false, error: "Торговое предложение не найдено" };
     }

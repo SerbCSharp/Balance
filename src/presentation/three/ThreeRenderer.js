@@ -124,7 +124,6 @@ export class ThreeRenderer {
       );
     }
 
-    // Круговая подсветка зон влияния Рынка (голубая) и Склада (янтарная)
     if (currentTool?.mode === "BUILDING") {
       const cfg = this.state.balanceConfig.buildings[currentTool.id];
       if (cfg && (cfg.isMarket || cfg.isStorage)) {
@@ -159,10 +158,13 @@ export class ThreeRenderer {
 
   render(dt = 0.016) {
     const buildings = this.state.getBuildingsList();
+    const useCarrack = this.state.unlockedTechs.has(
+      "ocean_navigation_carracks",
+    );
     this.controls.update();
     this.gridView.syncRoads();
     this.natureView.sync();
-    this.buildingsView.sync(buildings, dt);
+    this.buildingsView.sync(buildings, dt, { useCarrack });
     this.smokeView.update(buildings, dt);
     this.renderer.render(this.scene, this.camera);
   }

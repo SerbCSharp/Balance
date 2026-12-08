@@ -1,4 +1,5 @@
 export const RESOURCE_NAMES = {
+  // Эпоха I
   wood: "Дерево",
   planks: "Доски",
   stone: "Камень",
@@ -15,6 +16,21 @@ export const RESOURCE_NAMES = {
   wool: "Шерсть",
   parchment: "Пергамент",
   manuscripts: "Манускрипты",
+  // Эпоха II
+  pig_iron: "Чугун",
+  cast_iron_goods: "Чуг. литьё",
+  broadcloth: "Сукно",
+  cotton: "Хлопок",
+  clothes: "Одежда",
+  paper: "Бумага",
+  books: "Книги",
+  blueprints: "Чертежи",
+  sand: "Песок",
+  glass: "Стекло",
+  lenses: "Линзы",
+  saltpeter: "Селитра",
+  sulfur: "Сера",
+  gunpowder: "Порох",
 };
 
 export const STATUS_LABELS = {

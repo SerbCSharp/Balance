@@ -110,7 +110,7 @@ export class TopBarView extends BaseView {
 
     this._latestRates = this.economy.calculateResourceRatesPerMinute(
       buildings,
-      this.state.globalProductionMultiplier,
+      (type) => this.state.getBuildingProductionMultiplier(type),
     );
 
     const marketStock = {};

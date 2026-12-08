@@ -35,18 +35,22 @@ export class SimulationLoop {
     const totalPopulation = this.economy.getTotalPopulation(buildings);
     this.economy.distributeWorkers(buildings, totalPopulation);
 
-    const effectiveDt = dt * this.state.globalProductionMultiplier;
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
 
       if (b.config.isTradingPier) {
-        const shouldAutoTrade = b.updateTradingPier(dt);
+        const shouldAutoTrade = b.updateTradingPier(
+          dt,
+          this.state.shipAwayDurationOverride,
+        );
         if (shouldAutoTrade) {
           TradeCommand.executeAutoTrades(this.state, b);
         }
         continue;
       }
 
+      const effectiveDt =
+        dt * this.state.getBuildingProductionMultiplier(b.type);
       const produced = b.updateProduction(effectiveDt);
       if (produced) {
         for (const [res, qty] of Object.entries(produced)) {
@@ -90,6 +94,7 @@ export class SimulationLoop {
         b.x,
         b.y,
         warehousesInRange,
+        this.state.cartSpeedMultiplier,
       );
     }
   }

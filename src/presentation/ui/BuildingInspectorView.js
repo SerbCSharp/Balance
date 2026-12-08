@@ -141,10 +141,13 @@ export class BuildingInspectorView extends BaseView {
     ];
 
     if (b.isProduction) {
+      const buildingMultiplier = this.state.getBuildingProductionMultiplier(
+        b.type,
+      );
       const effectiveMultiplier =
         !b.isPaused && b.efficiency > 0
-          ? b.efficiency * this.state.globalProductionMultiplier
-          : this.state.globalProductionMultiplier;
+          ? b.efficiency * buildingMultiplier
+          : buildingMultiplier;
 
       const rateLabel =
         !b.isPaused && b.efficiency > 0
@@ -215,7 +218,8 @@ export class BuildingInspectorView extends BaseView {
         b.cachedDeliveryTime !== null &&
         b.condition >= shutdownThreshold;
 
-      const offersHtml = (b.config.tradeOffers || [])
+      const availableOffers = TradeCommand.getAvailableOffers(this.state, b);
+      const offersHtml = availableOffers
         .map((offer) => {
           const canAfford = this.state.storage.has(offer.give);
           const disabledAttr = !canTradeNow || !canAfford ? "disabled" : "";

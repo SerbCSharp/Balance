@@ -1,0 +1,379 @@
+/* Карточка инспектора здания */
+#building-inspector {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  width: 315px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  z-index: 20;
+}
+
+.insp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.insp-header button {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.insp-header button:hover {
+  color: #ffffff;
+}
+
+.insp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.insp-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.insp-section {
+  background: var(--bg-surface);
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.insp-pause-btn {
+  margin-top: 6px;
+  width: 100%;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.insp-pause-btn:hover {
+  background: var(--border-default);
+}
+
+.insp-pause-btn.resumed {
+  background: #166534;
+  border-color: #22c55e;
+}
+
+.insp-pause-btn.resumed:hover {
+  background: #15803d;
+}
+
+/* Кнопки морского бартера и переключатель автоторговли на причале */
+.trade-offers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.trade-offer-row {
+  display: flex;
+  gap: 5px;
+  align-items: stretch;
+}
+
+.trade-offer-btn {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.trade-offer-btn:hover:not(:disabled) {
+  background: #1e3a8a;
+  border-color: #60a5fa;
+}
+
+.trade-offer-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trade-auto-btn {
+  background: var(--bg-canvas);
+  color: var(--text-muted);
+  border: 1px solid var(--border-default);
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.trade-auto-btn:hover {
+  border-color: #60a5fa;
+  color: var(--text-primary);
+}
+
+.trade-auto-btn.active {
+  background: #166534;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+/* Модальное окно древа технологий */
+#tech-modal {
+  position: fixed;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(1140px, 95vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  z-index: 40;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.era-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.era-tab-btn {
+  background: var(--bg-surface);
+  color: var(--text-body);
+  border: 1px solid var(--border-default);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.era-tab-btn:hover {
+  background: var(--bg-hover);
+}
+
+.era-tab-btn.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.modal-header button#close-tech-modal {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.modal-header button#close-tech-modal:hover {
+  color: #ffffff;
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1060px) {
+  .tech-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .tech-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tech-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.tech-card.unlocked {
+  border-color: #22c55e;
+  background: rgba(20, 83, 45, 0.25);
+}
+
+.tech-card.available {
+  border-color: #3b82f6;
+}
+
+.tech-card.locked {
+  opacity: 0.78;
+}
+
+.tech-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.tech-req {
+  color: var(--text-body);
+  line-height: 1.4;
+}
+
+/* Блок открываемых зданий и дорог в карточке технологии */
+.tech-unlocks {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-top: 2px;
+}
+
+.tech-unlocks-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.tech-unlocks-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tech-unlock-tag {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  color: #93c5fd;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: help;
+}
+
+.tech-unlock-tag.road-tag {
+  color: #fde047;
+}
+
+.tech-unlock-tag.bonus-tag {
+  color: #4ade80;
+}
+
+.tech-status {
+  color: #4ade80;
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.tech-reason {
+  color: #fbbf24;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.research-start-btn {
+  margin-top: auto;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 7px;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.research-start-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Полоса прогресса изучения технологии */
+.tech-card.researching {
+  border-color: #a855f7;
+  background: rgba(88, 28, 135, 0.25);
+  opacity: 1;
+}
+
+.research-progress-wrap {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.research-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #e9d5ff;
+  margin-bottom: 4px;
+}
+
+.research-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-canvas);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #6b21a8;
+}
+
+.research-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9333ea, #c084fc);
+  transition: width 0.25s linear;
+}

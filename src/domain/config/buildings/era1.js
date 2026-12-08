@@ -43,7 +43,7 @@ export const ERA1_BUILDINGS = {
     repairResource: "wood",
   },
   water_mill: {
-    name: "Мельница",
+    name: "Водяная мельница",
     buildCost: { planks: 16, stone: 12 },
     inputs: { grain: 4 },
     outputs: { flour: 4 },
@@ -115,6 +115,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 16,
     wearRate: 0.003,
     repairResource: "bricks",
+    obsoleteAfterTech: "blast_furnace_cast_iron",
   },
   blacksmith: {
     name: "Кузница",
@@ -147,6 +148,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.0015,
     repairResource: "planks",
+    obsoleteAfterTech: "papermaking_and_printing",
   },
   monastery_scriptorium: {
     name: "Монастырский скрипторий",
@@ -157,6 +159,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 20,
     wearRate: 0.001,
     repairResource: "bricks",
+    obsoleteAfterTech: "papermaking_and_printing",
   },
 
   // --- 6. МОРСКАЯ ТОРГОВЛЯ ---
@@ -165,13 +168,49 @@ export const ERA1_BUILDINGS = {
     isTradingPier: true,
     requiresBeach: true,
     buildCost: { planks: 24, stone: 12, iron_tools: 3 },
-    shipDockDuration: 60, // Корабль стоит у причала 60 секунд
-    shipAwayDuration: 75, // Корабль в плавании 75 секунд
+    shipDockDuration: 60,
+    shipAwayDuration: 75,
     tradeOffers: [
       { id: "planks_to_bread", give: { planks: 15 }, receive: { bread: 4 } },
       { id: "stone_to_tools", give: { stone: 12 }, receive: { iron_tools: 2 } },
       { id: "bricks_to_iron", give: { bricks: 10 }, receive: { iron: 2 } },
       { id: "wool_to_parchment", give: { wool: 8 }, receive: { parchment: 3 } },
+      {
+        id: "bricks_to_cotton",
+        give: { bricks: 10 },
+        receive: { cotton: 8 },
+        requiredTech: "textile_manufactories",
+      },
+      {
+        id: "planks_to_cotton",
+        give: { planks: 14 },
+        receive: { cotton: 8 },
+        requiredTech: "textile_manufactories",
+      },
+      {
+        id: "glass_to_cotton",
+        give: { glass: 4 },
+        receive: { cotton: 10 },
+        requiredTech: "ocean_navigation_carracks",
+      },
+      {
+        id: "books_to_bread",
+        give: { books: 4 },
+        receive: { bread: 12 },
+        requiredTech: "ocean_navigation_carracks",
+      },
+      {
+        id: "casting_to_tools",
+        give: { cast_iron_goods: 4 },
+        receive: { iron_tools: 6 },
+        requiredTech: "ocean_navigation_carracks",
+      },
+      {
+        id: "gunpowder_to_cotton",
+        give: { gunpowder: 4 },
+        receive: { cotton: 12 },
+        requiredTech: "ocean_navigation_carracks",
+      },
     ],
     wearRate: 0.002,
     repairResource: "planks",

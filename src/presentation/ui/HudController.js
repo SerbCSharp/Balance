@@ -3,6 +3,7 @@ import { BuildMenuView } from "./BuildMenuView.js";
 import { BuildingInspectorView } from "./BuildingInspectorView.js";
 import { TechTreeModalView } from "./TechTreeModalView.js";
 import { RoadCostBadgeView } from "./RoadCostBadgeView.js";
+import { isBuildingObsolete } from "./buildCategories.js";
 
 export class HudController {
   constructor(
@@ -97,6 +98,13 @@ export class HudController {
   }
 
   update() {
+    if (this.selectedTool.mode === "BUILDING" && this.selectedTool.id) {
+      const cfg = this.state.balanceConfig.buildings[this.selectedTool.id];
+      if (isBuildingObsolete(this.state, cfg)) {
+        this.selectTool("NONE", null);
+      }
+    }
+
     this.topBar.render();
     this.inspector.render();
     this.techModal.render();

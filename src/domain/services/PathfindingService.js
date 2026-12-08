@@ -6,12 +6,12 @@ export class PathfindingService {
     this.minConditionSpeedFactor = minConditionSpeedFactor;
   }
 
-  /**
-   * Считает минимальное время доставки (в одну сторону, в секундах)
-   * от здания в (startX, startY) до ближайшего здания из списка targetBuildings.
-   * Возвращает null, если пути по дорогам нет.
-   */
-  findFastestDeliveryTime(startX, startY, targetBuildings) {
+  findFastestDeliveryTime(
+    startX,
+    startY,
+    targetBuildings,
+    cartSpeedMultiplier = 1.0,
+  ) {
     const startRoads = this.grid.getAdjacentRoads(startX, startY);
     if (startRoads.length === 0 || targetBuildings.length === 0) {
       return null;
@@ -31,7 +31,7 @@ export class PathfindingService {
     const queue = [];
 
     for (const road of startRoads) {
-      const time = this.#getTileTravelTime(road);
+      const time = this.#getTileTravelTime(road, cartSpeedMultiplier);
       const key = `${road.x},${road.y}`;
       bestTime.set(key, time);
       queue.push({ x: road.x, y: road.y, time });
@@ -43,14 +43,14 @@ export class PathfindingService {
       const currentKey = `${current.x},${current.y}`;
 
       if (targetRoadKeys.has(currentKey)) {
-        return current.time + 1 / this.baseCartSpeed;
+        return current.time + 1 / (this.baseCartSpeed * cartSpeedMultiplier);
       }
 
       if (current.time > (bestTime.get(currentKey) ?? Infinity)) continue;
 
       for (const neighbor of this.grid.getNeighbors(current.x, current.y)) {
         if (!neighbor.roadType) continue;
-        const stepTime = this.#getTileTravelTime(neighbor);
+        const stepTime = this.#getTileTravelTime(neighbor, cartSpeedMultiplier);
         const nextTime = current.time + stepTime;
         const nextKey = `${neighbor.x},${neighbor.y}`;
 
@@ -64,13 +64,17 @@ export class PathfindingService {
     return null;
   }
 
-  #getTileTravelTime(roadTile) {
+  #getTileTravelTime(roadTile, cartSpeedMultiplier = 1.0) {
     const roadCfg = this.roadsConfig[roadTile.roadType];
     const baseMultiplier = roadCfg ? roadCfg.speedMultiplier : 1.0;
     const minFactor = this.minConditionSpeedFactor;
     const conditionFactor =
       minFactor + (1 - minFactor) * ((roadTile.roadCondition ?? 100) / 100);
-    const speed = this.baseCartSpeed * baseMultiplier * conditionFactor;
+    const speed =
+      this.baseCartSpeed *
+      cartSpeedMultiplier *
+      baseMultiplier *
+      conditionFactor;
     return 1 / speed;
   }
 }
