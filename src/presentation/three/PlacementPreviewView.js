@@ -5,10 +5,11 @@ import { RoadLinePreview, applyGhostMaterial } from "./RoadLinePreview.js";
 import { BuildCommand } from "../../application/commands/BuildCommand.js";
 
 export class PlacementPreviewView {
-  constructor(scene, worldGrid, roadBuilder) {
+  constructor(scene, worldGrid, roadBuilder, balanceConfig = null) {
     this.scene = scene;
     this.grid = worldGrid;
     this.roadBuilder = roadBuilder;
+    this.balanceConfig = balanceConfig;
 
     this.radiusOverlay = new ServiceRadiusOverlay(scene, worldGrid);
     this.roadLinePreview = new RoadLinePreview(scene, worldGrid, roadBuilder);
@@ -78,10 +79,8 @@ export class PlacementPreviewView {
 
     if (selectedTool.mode === "BUILDING") {
       const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
-      const bCfg =
-        this.scene?.userData?.balanceConfig?.buildings?.[selectedTool.id] ||
-        null;
-      const needsBeach = selectedTool.id === "trading_pier" || bCfg?.requiresBeach;
+      const bCfg = this.balanceConfig?.buildings?.[selectedTool.id] || null;
+      const needsBeach = Boolean(bCfg?.requiresBeach);
 
       isTileValid = isTileFree && (!needsBeach || tile.isBeach);
       if (needsBeach) {

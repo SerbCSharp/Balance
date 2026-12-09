@@ -1,24 +1,33 @@
 export const BUILD_CATEGORIES = [
   {
     id: "logistics",
-    label: "🛣 Дороги и логистика",
+    label: "🛣 Логистика",
     roads: ["dirt_road", "cobblestone_road"],
     buildings: ["warehouse", "market", "trading_pier"],
   },
   {
-    id: "housing",
-    label: "🏠 Жильё",
+    id: "population",
+    label: "🏠 Население",
     roads: [],
     buildings: ["peasant_house", "burgher_house"],
   },
   {
-    id: "food_textile",
-    label: "🌾 Еда и ткани",
+    id: "food",
+    label: "🌾 Еда",
+    roads: [],
+    buildings: ["grain_farm", "water_mill", "bakery"],
+  },
+  {
+    id: "materials",
+    label: "🪵 Стройматериалы",
+    roads: [],
+    buildings: ["lumberjack", "saw_pit", "quarry", "clay_pit", "brick_kiln"],
+  },
+  {
+    id: "textiles",
+    label: "🧵 Ткани",
     roads: [],
     buildings: [
-      "grain_farm",
-      "water_mill",
-      "bakery",
       "sheep_farm",
       "fulling_mill",
       "weaver_manufactory",
@@ -26,29 +35,34 @@ export const BUILD_CATEGORIES = [
     ],
   },
   {
-    id: "materials",
-    label: "⚒ Ресурсы и металл",
+    id: "metal",
+    label: "⚒ Металл",
     roads: [],
     buildings: [
-      "lumberjack",
-      "saw_pit",
-      "quarry",
-      "clay_pit",
-      "brick_kiln",
       "charcoal_burners",
       "iron_mine",
       "bloomery",
-      "blacksmith",
       "blast_furnace",
       "finery_forge",
+      "blacksmith",
       "foundry",
-      "sand_quarry",
-      "sulfur_mine",
     ],
   },
   {
+    id: "glass",
+    label: "🪟 Стекло",
+    roads: [],
+    buildings: ["sand_quarry", "glassworks", "optician"],
+  },
+  {
+    id: "gunpowder",
+    label: "💥 Порох",
+    roads: [],
+    buildings: ["saltpeter_works", "sulfur_mine", "powder_mill"],
+  },
+  {
     id: "science",
-    label: "📜 Ремесло и наука",
+    label: "📜 Наука",
     roads: [],
     buildings: [
       "parchment_maker",
@@ -56,10 +70,6 @@ export const BUILD_CATEGORIES = [
       "paper_mill",
       "printing_press",
       "university",
-      "glassworks",
-      "optician",
-      "saltpeter_works",
-      "powder_mill",
     ],
   },
 ];
@@ -112,13 +122,13 @@ export function getGroupedBuildEntries(gameState) {
     const cfg = gameState.balanceConfig.buildings[bId];
     if (!cfg || isBuildingObsolete(gameState, cfg)) continue;
 
-    let sciGroup = groups.find((g) => g.cat.id === "science");
-    if (!sciGroup) {
-      const sciCat = BUILD_CATEGORIES.find((c) => c.id === "science");
-      sciGroup = { cat: sciCat, entries: [] };
-      groups.push(sciGroup);
+    let fallbackGroup = groups.find((g) => g.cat.id === "science");
+    if (!fallbackGroup) {
+      const fallbackCat = BUILD_CATEGORIES.find((c) => c.id === "science");
+      fallbackGroup = { cat: fallbackCat, entries: [] };
+      groups.push(fallbackGroup);
     }
-    sciGroup.entries.push({ mode: "BUILDING", id: bId, cfg });
+    fallbackGroup.entries.push({ mode: "BUILDING", id: bId, cfg });
   }
 
   return groups;

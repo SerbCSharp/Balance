@@ -1,0 +1,258 @@
+/* Окно отчёта по производственным цепочкам */
+#economy-modal {
+  position: fixed;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(1080px, 95vw);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  z-index: 40;
+}
+
+.modal-header button#close-economy-modal {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.modal-header button#close-economy-modal:hover {
+  color: #ffffff;
+}
+
+.econ-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.econ-res-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.econ-res-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.econ-res-row.active {
+  border-color: #60a5fa;
+  background: #1e3a8a;
+}
+
+.econ-res-row.deficit b {
+  color: #f87171;
+}
+
+.econ-res-row.surplus b {
+  color: #4ade80;
+}
+
+.econ-res-row.flat b {
+  color: var(--text-muted);
+}
+
+.econ-chain-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+}
+
+.econ-advice {
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid #991b1b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #fecaca;
+}
+
+.econ-advice.ok {
+  background: rgba(20, 83, 45, 0.3);
+  border-color: #166534;
+  color: #bbf7d0;
+}
+
+.econ-chain-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.econ-tree {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.econ-node-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.econ-branch {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 22px;
+}
+
+/* Вертикальная ножка от развилки вверх + наконечник ▲ в родителя */
+.econ-branch::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 2px;
+  height: 16px;
+  background: var(--border-strong);
+  transform: translateX(-50%);
+}
+
+.econ-branch::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid var(--border-strong);
+}
+
+/* Ножка от каждого дочернего узла вверх к шине */
+.econ-branch > .econ-node-wrap {
+  padding: 12px 6px 0;
+}
+
+.econ-branch > .econ-node-wrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 12px;
+  background: var(--border-strong);
+  transform: translateX(-50%);
+}
+
+/* Горизонтальная шина на уровне padding-top у .econ-branch */
+.econ-branch > .econ-node-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.econ-branch > .econ-node-wrap:first-child::after {
+  left: 50%;
+}
+
+.econ-branch > .econ-node-wrap:last-child::after {
+  right: 50%;
+}
+
+.econ-branch > .econ-node-wrap:only-child::after {
+  display: none;
+}
+
+.econ-node {
+  min-width: 155px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.econ-node.deficit {
+  border-color: #ef4444;
+  background: rgba(127, 29, 29, 0.25);
+}
+
+.econ-node.surplus {
+  border-color: #22c55e;
+}
+
+.econ-node-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.econ-node-top span,
+.econ-node-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.econ-node-net {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.econ-node.deficit .econ-node-net {
+  color: #f87171;
+}
+
+.econ-node.surplus .econ-node-net {
+  color: #4ade80;
+}
+
+.econ-stalled {
+  color: #fbbf24;
+  margin-left: 4px;
+}
+
+.econ-build-btn {
+  margin-top: 4px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 5px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.econ-build-btn:hover {
+  background: #1d4ed8;
+}

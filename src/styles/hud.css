@@ -1,4 +1,4 @@
-/* Верхняя панель ресурсов и населения */
+/* Верхняя панель населения и логистики */
 #top-bar {
   position: fixed;
   top: 12px;
@@ -20,34 +20,11 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
-.res-pill {
-  pointer-events: auto;
-  cursor: help;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-
-.res-pill:hover {
-  border-color: #60a5fa;
-  background: rgba(30, 41, 59, 0.96);
-}
-
 .pop-pill {
   border-color: #3b82f6;
 }
 
-.research-pill {
-  border-color: #a855f7;
-}
-
-.market-note {
-  color: #f472b6;
-  font-size: 12px;
-}
-
-/* Всплывающая подсказка баланса ресурса в минуту и подсказка строительства */
-#resource-tooltip,
+/* Подсказка строительства */
 #build-tooltip {
   position: fixed;
   min-width: 225px;
@@ -77,12 +54,6 @@
   justify-content: space-between;
   gap: 12px;
   color: var(--text-body);
-}
-
-.res-tip-divider {
-  height: 1px;
-  background: var(--border-subtle);
-  margin: 2px 0;
 }
 
 .build-tip-throughput {

@@ -1,37 +1,48 @@
-/* Нижняя панель строительства с вкладками категорий */
+/* Компактный док строительства по центру + выдвижная полка */
 #build-bar {
   position: fixed;
   bottom: 12px;
   left: 12px;
-  right: 12px;
+  width: calc(100vw - 24px);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
-  background: rgba(15, 23, 42, 0.93);
-  padding: 9px 11px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
   z-index: 10;
+}
+
+.build-tabs,
+.build-shelf {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .build-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--border-subtle);
+  justify-content: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
 }
 
 .build-cat-tab {
-  background: var(--bg-canvas);
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-  padding: 5px 10px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--text-body);
+  border: 1px solid transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
@@ -40,47 +51,61 @@
 
 .build-cat-tab:hover {
   background: var(--bg-surface);
-  color: var(--text-secondary);
-  border-color: var(--border-default);
+  color: var(--text-primary);
 }
 
 .build-cat-tab.active {
-  background: #1d4ed8;
+  background: #2563eb;
   border-color: #60a5fa;
   color: #ffffff;
 }
 
-.cat-count {
-  font-weight: 400;
-  opacity: 0.8;
+.cat-key {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  opacity: 0.85;
 }
 
-.build-items {
+.build-cat-tab.active .cat-key {
+  color: #dbeafe;
+}
+
+.build-shelf {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: 12px;
 }
 
 .build-btn {
   background: var(--bg-surface);
   color: var(--text-secondary);
-  border: 1px solid var(--border-default);
-  padding: 7px 11px;
-  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  padding: 8px 12px;
+  border-radius: 8px;
   font-size: 12px;
+  font-weight: 500;
+  text-align: center;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     background 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .build-btn:hover {
   background: var(--bg-hover);
-  border-color: var(--border-strong);
+  border-color: var(--border-default);
+  color: var(--text-primary);
 }
 
 .build-btn.active {
-  background: #2563eb;
+  background: #1d4ed8;
   border-color: #60a5fa;
   color: #ffffff;
   font-weight: 600;

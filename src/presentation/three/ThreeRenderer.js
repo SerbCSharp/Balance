@@ -4,6 +4,7 @@ import { RoadMeshBuilder } from "./RoadMeshBuilder.js";
 import { GridView } from "./GridView.js";
 import { PlacementPreviewView } from "./PlacementPreviewView.js";
 import { BuildingsView } from "./BuildingsView.js";
+import { CartsView } from "./CartsView.js";
 import { NatureView } from "./NatureView.js";
 import { SmokeSystemView } from "./SmokeSystemView.js";
 import { InputController } from "./InputController.js";
@@ -14,8 +15,8 @@ export class ThreeRenderer {
     this.state = gameState;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x93c5fd);
-    this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.0055);
+    this.scene.background = new THREE.Color(0xc8e1f5);
+    this.scene.fog = new THREE.FogExp2(0xc8e1f5, 0.0085);
 
     const aspect = window.innerWidth / window.innerHeight;
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 300);
@@ -27,7 +28,7 @@ export class ThreeRenderer {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.92;
+    this.renderer.toneMappingExposure = 0.96;
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.target.set(15.5, 0.3, 15.5);
@@ -48,9 +49,11 @@ export class ThreeRenderer {
       this.scene,
       gameState.grid,
       roadBuilder,
+      gameState.balanceConfig,
     );
     this.natureView = new NatureView(this.scene, gameState.grid);
     this.buildingsView = new BuildingsView(this.scene, gameState.grid);
+    this.cartsView = new CartsView(this.scene, gameState.grid);
     this.smokeView = new SmokeSystemView(this.scene, this.buildingsView);
     this.input = new InputController(
       canvas,
@@ -65,19 +68,20 @@ export class ThreeRenderer {
   }
 
   #setupLights() {
-    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x84cc16, 0.7);
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a382, 0.95);
     hemiLight.position.set(16, 40, 16);
     this.scene.add(hemiLight);
 
-    const ambient = new THREE.AmbientLight(0xfff7ed, 0.25);
+    const ambient = new THREE.AmbientLight(0xfff7ed, 0.35);
     this.scene.add(ambient);
 
-    const dirLight = new THREE.DirectionalLight(0xfff3d6, 1.05);
+    const dirLight = new THREE.DirectionalLight(0xfff1d6, 0.82);
     dirLight.position.set(42, 48, 36);
     dirLight.target.position.set(15.5, 0, 15.5);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     dirLight.shadow.bias = -0.0005;
+    dirLight.shadow.radius = 3;
 
     const d = 24;
     dirLight.shadow.camera.left = -d;
@@ -161,10 +165,16 @@ export class ThreeRenderer {
     const useCarrack = this.state.unlockedTechs.has(
       "ocean_navigation_carracks",
     );
+    const transportTier = this.state.unlockedTechs.has(
+      "post_stations_and_roads",
+    )
+      ? "wagon"
+      : "handcart";
     this.controls.update();
     this.gridView.syncRoads();
     this.natureView.sync();
     this.buildingsView.sync(buildings, dt, { useCarrack });
+    this.cartsView.sync(this.state.deliveries, buildings, { transportTier });
     this.smokeView.update(buildings, dt);
     this.renderer.render(this.scene, this.camera);
   }

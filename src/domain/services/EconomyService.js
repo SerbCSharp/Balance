@@ -82,55 +82,6 @@ export class EconomyService {
     return needed;
   }
 
-  calculateResourceRatesPerMinute(buildings, multiplierOrFn = 1.0) {
-    const rates = {};
-    const getMultiplier =
-      typeof multiplierOrFn === "function"
-        ? multiplierOrFn
-        : () => multiplierOrFn;
-
-    const ensure = (res) => {
-      if (!rates[res]) {
-        rates[res] = { produced: 0, consumed: 0, net: 0 };
-      }
-      return rates[res];
-    };
-
-    for (const b of buildings) {
-      if (b.isProduction) {
-        if (b.isPaused || b.status !== "WORKING" || b.efficiency <= 0) continue;
-
-        const cycleTime = b.config.cycleTime || 10;
-        const cyclesPerMin =
-          (60 / cycleTime) * b.efficiency * getMultiplier(b.type);
-
-        for (const [res, qty] of Object.entries(b.config.outputs || {})) {
-          ensure(res).produced += qty * cyclesPerMin;
-        }
-
-        for (const [res, qty] of Object.entries(b.config.inputs || {})) {
-          ensure(res).consumed += qty * cyclesPerMin;
-        }
-      } else if (b.config.isResidential) {
-        const residents = b.residents ?? 0;
-        if (residents <= 0) continue;
-
-        const cycleTime = b.config.cycleTime || 24;
-        const cyclesPerMin = 60 / cycleTime;
-
-        for (const [res, qty] of Object.entries(b.config.inputs || {})) {
-          ensure(res).consumed += qty * cyclesPerMin;
-        }
-      }
-    }
-
-    for (const entry of Object.values(rates)) {
-      entry.net = entry.produced - entry.consumed;
-    }
-
-    return rates;
-  }
-
   #findNearestMarket(house, markets) {
     let best = null;
     let bestDist = Infinity;

@@ -1,6 +1,14 @@
 import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 
+const WARNING_DOT_COLORS = {
+  NO_ROAD: 0xef4444,
+  NO_WORKERS: 0xef4444,
+  SHUTDOWN: 0xef4444,
+  NO_INPUTS: 0xf59e0b,
+  OUTPUT_FULL: 0xc084fc,
+};
+
 export class BuildingsView {
   constructor(scene, worldGrid) {
     this.scene = scene;
@@ -46,12 +54,11 @@ export class BuildingsView {
 
       const statusDot = group.userData.statusDot;
       if (statusDot) {
-        if (b.status === "WORKING") statusDot.material.color.setHex(0x22c55e);
-        else if (b.status === "NO_ROAD")
-          statusDot.material.color.setHex(0xef4444);
-        else if (b.status === "NO_INPUTS")
-          statusDot.material.color.setHex(0xf59e0b);
-        else statusDot.material.color.setHex(0x94a3b8);
+        const warnColor = this.#getWarningDotColor(b);
+        statusDot.visible = warnColor !== null;
+        if (warnColor !== null) {
+          statusDot.material.color.setHex(warnColor);
+        }
       }
     }
 
@@ -75,6 +82,25 @@ export class BuildingsView {
     }
   }
 
+  #getWarningDotColor(building) {
+    if (building.isPaused || building.status === "WORKING") return null;
+
+    const needsRoad =
+      building.isProduction ||
+      building.config.isMarket ||
+      building.config.isTradingPier;
+
+    if (
+      needsRoad &&
+      building.hasRoadAccess &&
+      building.cachedDeliveryTime === null
+    ) {
+      return 0xef4444;
+    }
+
+    return WARNING_DOT_COLORS[building.status] ?? null;
+  }
+
   #createBuildingMesh(building) {
     const tile = this.grid.getTile(building.x, building.y);
     const groundY = tile && tile.isBeach ? 0.22 : 0.25;
@@ -90,9 +116,10 @@ export class BuildingsView {
 
     const dot = new THREE.Mesh(
       this.statusDotGeo,
-      new THREE.MeshBasicMaterial({ color: 0x94a3b8 }),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 }),
     );
     dot.position.y = topHeight + 0.16;
+    dot.visible = false;
     group.add(dot);
     group.userData.statusDot = dot;
 

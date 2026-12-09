@@ -77,6 +77,7 @@ export class SimulationLoop {
         warehouses.length === 0
       ) {
         b.cachedDeliveryTime = null;
+        b.cachedDeliveryPath = null;
         continue;
       }
 
@@ -87,15 +88,18 @@ export class SimulationLoop {
 
       if (warehousesInRange.length === 0) {
         b.cachedDeliveryTime = null;
+        b.cachedDeliveryPath = null;
         continue;
       }
 
-      b.cachedDeliveryTime = this.pathfinder.findFastestDeliveryTime(
+      const route = this.pathfinder.findFastestDeliveryRoute(
         b.x,
         b.y,
         warehousesInRange,
         this.state.cartSpeedMultiplier,
       );
+      b.cachedDeliveryTime = route ? route.time : null;
+      b.cachedDeliveryPath = route ? route.path : null;
     }
   }
 
@@ -201,10 +205,21 @@ export class SimulationLoop {
         const readyOutputs = b.getReadyOutputs();
         for (const [res, amount] of Object.entries(readyOutputs)) {
           const freeSpace = this.state.storage.getFreeSpace(res);
+          const perCycle = b.config.outputs?.[res] || 1;
+          const minBatch = perCycle * 2;
+          if (amount < minBatch && freeSpace >= minBatch) continue;
+
           const toSend = Math.min(amount, freeSpace);
           if (toSend > 0) {
             b.outputBuffer[res] -= toSend;
-            this.#spawnDelivery("TO_STORAGE", b.id, res, toSend, travelTime);
+            this.#spawnDelivery(
+              "TO_STORAGE",
+              b.id,
+              res,
+              toSend,
+              travelTime,
+              b.cachedDeliveryPath,
+            );
           }
         }
 
@@ -214,7 +229,14 @@ export class SimulationLoop {
           const toTake = Math.min(neededQty, available);
           if (toTake > 0) {
             this.state.storage.consume({ [res]: toTake });
-            this.#spawnDelivery("FROM_STORAGE", b.id, res, toTake, travelTime);
+            this.#spawnDelivery(
+              "FROM_STORAGE",
+              b.id,
+              res,
+              toTake,
+              travelTime,
+              b.cachedDeliveryPath,
+            );
           }
         }
       }
@@ -229,14 +251,28 @@ export class SimulationLoop {
           const toTake = Math.min(neededQty, available);
           if (toTake > 0) {
             this.state.storage.consume({ [good]: toTake });
-            this.#spawnDelivery("FROM_STORAGE", b.id, good, toTake, travelTime);
+            this.#spawnDelivery(
+              "FROM_STORAGE",
+              b.id,
+              good,
+              toTake,
+              travelTime,
+              b.cachedDeliveryPath,
+            );
           }
         }
       }
     }
   }
 
-  #spawnDelivery(direction, targetBuildingId, resourceId, amount, duration) {
+  #spawnDelivery(
+    direction,
+    targetBuildingId,
+    resourceId,
+    amount,
+    duration,
+    path = null,
+  ) {
     this.state.deliveries.push({
       id: this.state.nextDeliveryId++,
       direction,
@@ -244,6 +280,8 @@ export class SimulationLoop {
       resourceId,
       amount,
       remainingTime: duration,
+      totalTime: duration,
+      path,
     });
   }
 

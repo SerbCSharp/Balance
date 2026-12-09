@@ -28,8 +28,8 @@ export class GridView {
 
     const grassGeo = new THREE.BoxGeometry(innerWidth, 0.4, innerHeight);
     const grassMat = new THREE.MeshStandardMaterial({
-      color: 0x8bc34a,
-      roughness: 0.85,
+      color: 0x7ea862,
+      roughness: 0.94,
     });
     const grassMesh = new THREE.Mesh(grassGeo, grassMat);
     grassMesh.position.set(this.grid.width / 2, 0.05, this.grid.height / 2);
@@ -42,8 +42,8 @@ export class GridView {
       this.grid.height,
     );
     const beachMat = new THREE.MeshStandardMaterial({
-      color: 0xfef08a,
-      roughness: 0.88,
+      color: 0xede0a6,
+      roughness: 0.95,
     });
     const beachMesh = new THREE.Mesh(beachGeo, beachMat);
     beachMesh.position.set(this.grid.width / 2, 0.04, this.grid.height / 2);
@@ -56,8 +56,8 @@ export class GridView {
       this.grid.height + 0.4,
     );
     const rockMat = new THREE.MeshStandardMaterial({
-      color: 0x64748b,
-      roughness: 0.92,
+      color: 0x768394,
+      roughness: 0.95,
     });
     const rockMesh = new THREE.Mesh(rockGeo, rockMat);
     rockMesh.position.set(this.grid.width / 2, -0.75, this.grid.height / 2);
@@ -65,10 +65,13 @@ export class GridView {
     const gridHelper = new THREE.GridHelper(
       innerWidth,
       innerWidth,
-      0x7cb342,
-      0x7cb342,
+      0x6b9252,
+      0x6b9252,
     );
     gridHelper.position.set(this.grid.width / 2, 0.252, this.grid.height / 2);
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.22;
+    gridHelper.material.depthWrite = false;
 
     this.scene.add(rockMesh, beachMesh, grassMesh, gridHelper);
   }
@@ -77,11 +80,11 @@ export class GridView {
     const waterGeo = new THREE.PlaneGeometry(400, 400);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      roughness: 0.22,
-      metalness: 0.08,
+      color: 0x5ea9cf,
+      roughness: 0.35,
+      metalness: 0.04,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.92,
     });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
     waterMesh.position.set(this.grid.width / 2, 0.0, this.grid.height / 2);

@@ -5,7 +5,6 @@ export class NatureView {
     this.scene = scene;
     this.grid = worldGrid;
 
-    // Список декораций: { x, y, type: 'pine' | 'oak' | 'bush', offsetX, offsetZ, scale, rotY }
     this.decorations = [];
     this._lastOccupiedHash = "";
 
@@ -27,11 +26,9 @@ export class NatureView {
 
     for (let y = 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
-        // Оставляем центральную поляну (радиус 5.5 тайлов) чистой для первого поселения
         const distFromCenter = Math.hypot(x - cx, y - cy);
         if (distFromCenter < 5.5) continue;
 
-        // Плавная шумовая карта рощ (естественные лесные массивы и прогалины)
         const groveWave =
           Math.sin(x * 0.35) * Math.cos(y * 0.35) +
           Math.sin((x + y) * 0.22) * 0.6;
@@ -40,7 +37,6 @@ export class NatureView {
         const r2 = this.#pseudoRandom(x * 53 + y * 31);
         const r3 = this.#pseudoRandom(x * 71 + y * 13);
 
-        // Внутри рощ плотность выше (~42%), на открытых лугах — редкие кусты (~7%)
         const isInGrove = groveWave > 0.25;
         const spawnChance = isInGrove ? 0.42 : 0.07;
 
@@ -69,70 +65,59 @@ export class NatureView {
   #buildInstancedMeshes() {
     const count = Math.max(1, this.decorations.length);
 
-    // 1. Общие стволы деревьев (для елей и дубов)
     const trunkGeo = new THREE.CylinderGeometry(0.055, 0.085, 0.36, 6);
     trunkGeo.translate(0, 0.18, 0);
     const trunkMat = new THREE.MeshStandardMaterial({
-      color: 0x6d4c41,
-      roughness: 0.9,
+      color: 0x7a6558,
+      roughness: 0.94,
     });
     this.trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
     this.trunkMesh.castShadow = true;
     this.trunkMesh.receiveShadow = true;
     this.trunkMesh.frustumCulled = false;
 
-    // 2. Хвойные кроны (ели — два яруса конусов, объединенные в буфер)
     const pineGeo = this.#createPineCrownGeometry();
     const pineMat = new THREE.MeshStandardMaterial({
-      color: 0x2e7d32,
-      roughness: 0.82,
+      color: 0x4b6e52,
+      roughness: 0.92,
     });
     this.pineMesh = new THREE.InstancedMesh(pineGeo, pineMat, count);
     this.pineMesh.castShadow = true;
     this.pineMesh.receiveShadow = true;
     this.pineMesh.frustumCulled = false;
 
-    // 3. Лиственные кроны (дубы/березы — пышный икосаэдр)
     const oakGeo = new THREE.IcosahedronGeometry(0.28, 1);
     oakGeo.translate(0, 0.52, 0);
     const oakMat = new THREE.MeshStandardMaterial({
-      color: 0x558b2f,
-      roughness: 0.8,
+      color: 0x628056,
+      roughness: 0.9,
     });
     this.oakMesh = new THREE.InstancedMesh(oakGeo, oakMat, count);
     this.oakMesh.castShadow = true;
     this.oakMesh.receiveShadow = true;
     this.oakMesh.frustumCulled = false;
 
-    // 4. Небольшие кустики на лугах
     const bushGeo = new THREE.DodecahedronGeometry(0.16, 0);
     bushGeo.translate(0, 0.12, 0);
     const bushMat = new THREE.MeshStandardMaterial({
-      color: 0x689f38,
-      roughness: 0.85,
+      color: 0x6f8d5b,
+      roughness: 0.92,
     });
     this.bushMesh = new THREE.InstancedMesh(bushGeo, bushMat, count);
     this.bushMesh.castShadow = true;
     this.bushMesh.receiveShadow = true;
     this.bushMesh.frustumCulled = false;
 
-    this.scene.add(
-      this.trunkMesh,
-      this.pineMesh,
-      this.oakMesh,
-      this.bushMesh,
-    );
+    this.scene.add(this.trunkMesh, this.pineMesh, this.oakMesh, this.bushMesh);
   }
 
   #createPineCrownGeometry() {
-    // Два яруса еловых лап: нижний широкий и верхний поуже
     const bottom = new THREE.ConeGeometry(0.26, 0.45, 7);
     bottom.translate(0, 0.44, 0);
 
     const top = new THREE.ConeGeometry(0.19, 0.38, 7);
     top.translate(0, 0.68, 0);
 
-    // Склеиваем вершины двух конусов в один BufferGeometry
     const bPos = bottom.attributes.position.array;
     const tPos = top.attributes.position.array;
     const bNorm = bottom.attributes.normal.array;
@@ -165,14 +150,14 @@ export class NatureView {
     return geo;
   }
 
-  /** Скрывает деревья на занятых клетках (где построено здание или дорога) */
   sync() {
     let occupiedCount = 0;
     let hashSum = 0;
 
     for (const d of this.decorations) {
       const tile = this.grid.getTile(d.x, d.y);
-      const isOccupied = tile && (tile.buildingId !== null || tile.roadType !== null);
+      const isOccupied =
+        tile && (tile.buildingId !== null || tile.roadType !== null);
       if (isOccupied) {
         occupiedCount++;
         hashSum += d.x * 37 + d.y * 101;
@@ -196,11 +181,7 @@ export class NatureView {
       }
 
       const groundY = tile.isBeach ? 0.22 : 0.25;
-      dummy.position.set(
-        d.x + 0.5 + d.offsetX,
-        groundY,
-        d.y + 0.5 + d.offsetZ,
-      );
+      dummy.position.set(d.x + 0.5 + d.offsetX, groundY, d.y + 0.5 + d.offsetZ);
       dummy.rotation.set(0, d.rotY, 0);
       dummy.scale.setScalar(d.scale);
       dummy.updateMatrix();

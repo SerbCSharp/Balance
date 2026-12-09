@@ -1,0 +1,197 @@
+import { BaseView } from "./BaseView.js";
+import { ProductionChainService } from "../../domain/services/ProductionChainService.js";
+import { RESOURCE_NAMES, formatRateNumber } from "./uiConstants.js";
+
+function formatSignedRate(val) {
+  const rounded = Math.round(val * 10) / 10;
+  if (rounded > 0) return `+${formatRateNumber(rounded)}/м`;
+  if (rounded < 0) return `−${formatRateNumber(Math.abs(rounded))}/м`;
+  return "0/м";
+}
+
+function getBalanceTone(net) {
+  const rounded = Math.round(net * 10) / 10;
+  if (rounded < 0) return "deficit";
+  if (rounded > 0) return "surplus";
+  return "flat";
+}
+
+export class EconomyReportModalView extends BaseView {
+  constructor(gameState, rootContainer, onSelectBuilding) {
+    super("div", "economy-modal", "hidden");
+    this.state = gameState;
+    this.onSelectBuilding = onSelectBuilding;
+    this.isOpen = false;
+    this.selectedRes = "iron_tools";
+
+    this.#buildScaffold();
+    this.#bindEvents();
+    this.mount(rootContainer);
+  }
+
+  #buildScaffold() {
+    const header = document.createElement("div");
+    header.className = "modal-header";
+    header.innerHTML = `<h3>Сводка производства и цепочек</h3>`;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.id = "close-economy-modal";
+    closeBtn.textContent = "✕";
+    closeBtn.addEventListener("click", () => this.toggle(false));
+    header.appendChild(closeBtn);
+
+    const body = document.createElement("div");
+    body.className = "econ-layout";
+
+    this.listEl = document.createElement("div");
+    this.listEl.className = "econ-res-list";
+
+    this.treeEl = document.createElement("div");
+    this.treeEl.className = "econ-chain-pane";
+
+    body.append(this.listEl, this.treeEl);
+    this.el.append(header, body);
+  }
+
+  #bindEvents() {
+    this.listEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const row = e.target.closest("[data-res]");
+      if (!row) return;
+      this.selectedRes = row.dataset.res;
+      this.render();
+    });
+
+    this.treeEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+
+      const buildBtn = e.target.closest(".econ-build-btn");
+      if (buildBtn && this.onSelectBuilding) {
+        this.toggle(false);
+        this.onSelectBuilding(buildBtn.dataset.building);
+        return;
+      }
+
+      const node = e.target.closest("[data-res]");
+      if (node) {
+        this.selectedRes = node.dataset.res;
+        this.render();
+      }
+    });
+  }
+
+  toggle(forceState) {
+    this.isOpen = forceState !== undefined ? forceState : !this.isOpen;
+    this.el.classList.toggle("hidden", !this.isOpen);
+    if (this.isOpen) {
+      this.listEl._lastHtml = "";
+      this.treeEl._lastHtml = "";
+      this.render();
+    }
+  }
+
+  #renderNode(node) {
+    const name = RESOURCE_NAMES[node.resourceId] || node.resourceId;
+    const tone = getBalanceTone(node.rate.net);
+    const rec = node.recipe;
+    const canBuild =
+      rec &&
+      this.state.unlockedBuildings.has(rec.buildingType) &&
+      !(
+        rec.cfg.obsoleteAfterTech &&
+        this.state.unlockedTechs.has(rec.cfg.obsoleteAfterTech)
+      );
+
+    const stalledNote =
+      node.stalled > 0
+        ? `<span class="econ-stalled">простой: ${node.stalled}</span>`
+        : "";
+
+    const actionHtml =
+      Math.round(node.rate.net * 10) / 10 < 0 && canBuild
+        ? `<button class="econ-build-btn" data-building="${rec.buildingType}">+ ${rec.cfg.name}</button>`
+        : "";
+
+    const childrenHtml =
+      node.children.length > 0
+        ? `<div class="econ-branch">${node.children.map((c) => this.#renderNode(c)).join("")}</div>`
+        : "";
+
+    return `
+      <div class="econ-node-wrap">
+        <div class="econ-node ${tone}" data-res="${node.resourceId}">
+          <div class="econ-node-top">
+            <b>${name}</b>
+            <span>склад ${node.stock}</span>
+          </div>
+          <div class="econ-node-net">${formatSignedRate(node.rate.net)}</div>
+          <div class="econ-node-meta">
+            +${formatRateNumber(node.rate.produced)} / −${formatRateNumber(node.rate.consumed)}
+            ${stalledNote}
+          </div>
+          ${actionHtml}
+        </div>
+        ${childrenHtml}
+      </div>
+    `;
+  }
+
+  render() {
+    if (!this.isOpen) return;
+
+    const snapshot = ProductionChainService.buildSnapshot(this.state);
+    const activeIds = Object.keys(RESOURCE_NAMES).filter((id) => {
+      const r = snapshot.rates[id];
+      return (
+        this.state.storage.getAmount(id) > 0 ||
+        (r && (r.produced > 0 || r.consumed > 0))
+      );
+    });
+
+    if (activeIds.length > 0 && !activeIds.includes(this.selectedRes)) {
+      const firstDeficit = ProductionChainService.findBottlenecks(snapshot)[0];
+      this.selectedRes = firstDeficit ? firstDeficit.resourceId : activeIds[0];
+    }
+
+    const listHtml = activeIds
+      .map((id) => {
+        const r = snapshot.rates[id] || { produced: 0, consumed: 0, net: 0 };
+        const tone = getBalanceTone(r.net);
+        const active = id === this.selectedRes ? "active" : "";
+        return `
+          <button class="econ-res-row ${tone} ${active}" data-res="${id}">
+            <span>${RESOURCE_NAMES[id] || id}</span>
+            <span>${this.state.storage.getAmount(id)}</span>
+            <b>${formatSignedRate(r.net)}</b>
+          </button>
+        `;
+      })
+      .join("");
+    this.patchContent(this.listEl, listHtml);
+
+    const bottlenecks = ProductionChainService.findBottlenecks(snapshot);
+    const adviceHtml =
+      bottlenecks.length > 0
+        ? `<div class="econ-advice">Узкие места: ${bottlenecks
+            .slice(0, 4)
+            .map(
+              (b) =>
+                `<b>${RESOURCE_NAMES[b.resourceId] || b.resourceId}</b> (${formatSignedRate(b.rate.net)})`,
+            )
+            .join(", ")}</div>`
+        : `<div class="econ-advice ok">Потенциал цепочек в плюсе — проверь простои по дорогам и складам.</div>`;
+
+    const tree = ProductionChainService.buildTree(
+      this.state,
+      snapshot,
+      this.selectedRes,
+    );
+    const title = RESOURCE_NAMES[this.selectedRes] || this.selectedRes;
+    const treeHtml = `
+      ${adviceHtml}
+      <div class="econ-chain-title">${title} — от итога к сырью</div>
+      <div class="econ-tree">${this.#renderNode(tree)}</div>
+    `;
+    this.patchContent(this.treeEl, treeHtml);
+  }
+}

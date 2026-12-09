@@ -2,6 +2,7 @@ import { TopBarView } from "./TopBarView.js";
 import { BuildMenuView } from "./BuildMenuView.js";
 import { BuildingInspectorView } from "./BuildingInspectorView.js";
 import { TechTreeModalView } from "./TechTreeModalView.js";
+import { EconomyReportModalView } from "./EconomyReportModalView.js";
 import { RoadCostBadgeView } from "./RoadCostBadgeView.js";
 import { isBuildingObsolete } from "./buildCategories.js";
 
@@ -27,6 +28,11 @@ export class HudController {
       rootContainer,
       (msg, err) => this.showToast(msg, err),
     );
+    this.economyModal = new EconomyReportModalView(
+      gameState,
+      rootContainer,
+      (buildingId) => this.selectTool("BUILDING", buildingId),
+    );
     this.buildMenu = new BuildMenuView(gameState, rootContainer, (mode, id) =>
       this.selectTool(mode, id),
     );
@@ -49,13 +55,25 @@ export class HudController {
     resetBtn.textContent = "🔄 Новая игра";
     resetBtn.addEventListener("click", () => this.onReset && this.onReset());
 
+    const economyBtn = document.createElement("button");
+    economyBtn.id = "btn-toggle-economy";
+    economyBtn.className = "action-btn";
+    economyBtn.textContent = "📊 Экономика";
+    economyBtn.addEventListener("click", () => {
+      this.techModal.toggle(false);
+      this.economyModal.toggle();
+    });
+
     const techBtn = document.createElement("button");
     techBtn.id = "btn-toggle-tech";
     techBtn.className = "action-btn";
     techBtn.textContent = "📜 Технологии";
-    techBtn.addEventListener("click", () => this.techModal.toggle());
+    techBtn.addEventListener("click", () => {
+      this.economyModal.toggle(false);
+      this.techModal.toggle();
+    });
 
-    topRightEl.append(resetBtn, techBtn);
+    topRightEl.append(resetBtn, economyBtn, techBtn);
 
     this.toastEl = document.createElement("div");
     this.toastEl.id = "toast";
@@ -108,6 +126,7 @@ export class HudController {
     this.topBar.render();
     this.inspector.render();
     this.techModal.render();
+    this.economyModal.render();
     this.buildMenu.render(this.selectedTool);
   }
 }

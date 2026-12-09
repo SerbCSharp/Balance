@@ -53,7 +53,7 @@ export const ERA2_BUILDINGS = {
     repairResource: "planks",
   },
   cotton_mill: {
-    name: "Хлопкопрядильня",
+    name: "Хлопковая мануфактура",
     buildCost: { bricks: 16, planks: 14, iron_tools: 5 },
     inputs: { cotton: 3 },
     outputs: { clothes: 4 },

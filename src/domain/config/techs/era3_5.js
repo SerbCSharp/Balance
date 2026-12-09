@@ -47,19 +47,6 @@ export const ROADMAP_TECHS = {
     },
     effects: [{ type: "UNLOCK_BUILDING", target: "steelworks" }],
   },
-  railways: {
-    id: "railways",
-    name: "Железные дороги и Паровозы",
-    era: 3,
-    prerequisites: ["bessemer_steel"],
-    requirements: {
-      minPopulation: 150,
-      producedStats: { steel: 200 },
-      researchCost: { steel: 80, steam_engines: 15, blueprints: 75 },
-      researchTime: 140,
-    },
-    effects: [{ type: "UNLOCK_BUILDING", target: "train_depot" }],
-  },
   industrial_chemistry: {
     id: "industrial_chemistry",
     name: "Промышленная химия и Удобрения",
@@ -100,7 +87,7 @@ export const ROADMAP_TECHS = {
     id: "petrochemistry",
     name: "Нефтепереработка и Полимеры",
     era: 4,
-    prerequisites: ["industrial_chemistry", "railways"],
+    prerequisites: ["industrial_chemistry", "bessemer_steel"],
     requirements: {
       minPopulation: 220,
       producedStats: { chemicals: 300 },

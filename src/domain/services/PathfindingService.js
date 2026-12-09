@@ -6,7 +6,7 @@ export class PathfindingService {
     this.minConditionSpeedFactor = minConditionSpeedFactor;
   }
 
-  findFastestDeliveryTime(
+  findFastestDeliveryRoute(
     startX,
     startY,
     targetBuildings,
@@ -28,12 +28,15 @@ export class PathfindingService {
     if (targetRoadKeys.size === 0) return null;
 
     const bestTime = new Map();
+    const prev = new Map();
+    const coords = new Map();
     const queue = [];
 
     for (const road of startRoads) {
       const time = this.#getTileTravelTime(road, cartSpeedMultiplier);
       const key = `${road.x},${road.y}`;
       bestTime.set(key, time);
+      coords.set(key, { x: road.x, y: road.y });
       queue.push({ x: road.x, y: road.y, time });
     }
 
@@ -43,7 +46,18 @@ export class PathfindingService {
       const currentKey = `${current.x},${current.y}`;
 
       if (targetRoadKeys.has(currentKey)) {
-        return current.time + 1 / (this.baseCartSpeed * cartSpeedMultiplier);
+        const path = [];
+        let cursor = currentKey;
+        while (cursor) {
+          path.push(coords.get(cursor));
+          cursor = prev.get(cursor);
+        }
+        path.reverse();
+
+        return {
+          time: current.time + 1 / (this.baseCartSpeed * cartSpeedMultiplier),
+          path,
+        };
       }
 
       if (current.time > (bestTime.get(currentKey) ?? Infinity)) continue;
@@ -56,12 +70,30 @@ export class PathfindingService {
 
         if (nextTime < (bestTime.get(nextKey) ?? Infinity)) {
           bestTime.set(nextKey, nextTime);
+          prev.set(nextKey, currentKey);
+          coords.set(nextKey, { x: neighbor.x, y: neighbor.y });
           queue.push({ x: neighbor.x, y: neighbor.y, time: nextTime });
         }
       }
     }
 
     return null;
+  }
+
+  findFastestDeliveryTime(
+    startX,
+    startY,
+    targetBuildings,
+    cartSpeedMultiplier = 1.0,
+  ) {
+    return (
+      this.findFastestDeliveryRoute(
+        startX,
+        startY,
+        targetBuildings,
+        cartSpeedMultiplier,
+      )?.time ?? null
+    );
   }
 
   #getTileTravelTime(roadTile, cartSpeedMultiplier = 1.0) {
