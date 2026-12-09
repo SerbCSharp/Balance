@@ -58,7 +58,7 @@ export class SaveLoadService {
         resources: { ...gameState.storage.resources },
         roads,
         buildings,
-        deliveries: gameState.deliveries.map((d) => ({ ...d })),
+        deliveries: gameState.deliveries.map(({ path, ...rest }) => rest),
         totalProduced: { ...gameState.totalProduced },
         unlockedTechs: Array.from(gameState.unlockedTechs),
         unlockedBuildings: Array.from(gameState.unlockedBuildings),

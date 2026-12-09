@@ -241,6 +241,25 @@ export class SimulationLoop {
         }
       }
 
+      if (b.config.isTradingPier) {
+        for (const [res, amount] of Object.entries(b.outputBuffer || {})) {
+          if (amount <= 0) continue;
+          const freeSpace = this.state.storage.getFreeSpace(res);
+          const toSend = Math.min(amount, freeSpace);
+          if (toSend > 0) {
+            b.outputBuffer[res] -= toSend;
+            this.#spawnDelivery(
+              "TO_STORAGE",
+              b.id,
+              res,
+              toSend,
+              travelTime,
+              b.cachedDeliveryPath,
+            );
+          }
+        }
+      }
+
       if (b.config.isMarket) {
         const restockNeeds = this.economy.getMarketRestockNeeds(
           b,

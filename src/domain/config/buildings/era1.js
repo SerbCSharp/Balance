@@ -19,6 +19,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 8,
     wearRate: 0.0025,
     repairResource: "planks",
+    obsoleteAfterTech: "steam_power",
   },
   quarry: {
     name: "Каменоломня",

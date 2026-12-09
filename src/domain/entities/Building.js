@@ -37,6 +37,7 @@ export class Building {
     this.efficiency = 1.0;
     this.hasRoadAccess = false;
     this.cachedDeliveryTime = null;
+    this.cachedDeliveryPath = null;
     this.status = "IDLE";
   }
 

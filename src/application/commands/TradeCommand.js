@@ -7,23 +7,16 @@ export class TradeCommand {
         Object.entries(map || {}).map(([res, qty]) => [res, qty * volumeMult]),
       );
 
-    const offers = baseOffers.map((offer) => ({
-      ...offer,
-      give: scaleMap(offer.give),
-      receive: scaleMap(offer.receive),
-    }));
-
-    if (gameState.unlockedTechs.has("ocean_navigation_carracks")) {
-      for (const extra of pier?.config?.carrackOffers || []) {
-        offers.push({
-          ...extra,
-          give: scaleMap(extra.give),
-          receive: scaleMap(extra.receive),
-        });
-      }
-    }
-
-    return offers;
+    return baseOffers
+      .filter(
+        (offer) =>
+          !offer.requiredTech || gameState.unlockedTechs.has(offer.requiredTech),
+      )
+      .map((offer) => ({
+        ...offer,
+        give: scaleMap(offer.give),
+        receive: scaleMap(offer.receive),
+      }));
   }
 
   static executeBarter(gameState, pierId, offerId) {

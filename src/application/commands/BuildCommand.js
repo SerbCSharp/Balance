@@ -30,6 +30,12 @@ export class BuildCommand {
     if (!buildingCfg) {
       return { ok: false, error: "Неизвестный тип здания" };
     }
+    if (
+      buildingCfg.obsoleteAfterTech &&
+      gameState.unlockedTechs.has(buildingCfg.obsoleteAfterTech)
+    ) {
+      return { ok: false, error: "Это здание устарело" };
+    }
     const tile = gameState.grid.getTile(x, y);
     if (!tile || !gameState.grid.isTileEmpty(x, y)) {
       return { ok: false, error: "Клетка уже занята" };
