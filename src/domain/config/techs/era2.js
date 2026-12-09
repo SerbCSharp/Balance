@@ -45,7 +45,6 @@ export const ERA2_TECHS = {
       { type: "UNLOCK_BUILDING", target: "fulling_mill" },
       { type: "UNLOCK_BUILDING", target: "weaver_manufactory" },
       { type: "UNLOCK_BUILDING", target: "cotton_mill" },
-      { type: "UNLOCK_BUILDING", target: "burgher_house" },
     ],
   },
   agronomy_and_windmills: {
@@ -166,6 +165,7 @@ export const ERA2_TECHS = {
       { type: "UNLOCK_BUILDING", target: "sand_quarry" },
       { type: "UNLOCK_BUILDING", target: "glassworks" },
       { type: "UNLOCK_BUILDING", target: "optician" },
+      { type: "UNLOCK_BUILDING", target: "burgher_house" },
     ],
   },
   ocean_navigation_carracks: {

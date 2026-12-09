@@ -1,4 +1,5 @@
 import { EconomyService } from "../../domain/services/EconomyService.js";
+import { RESOURCE_NAMES } from "../../domain/config/resources.js";
 
 export class ResearchCommand {
   static getStatus(gameState, techId) {
@@ -44,9 +45,10 @@ export class ResearchCommand {
     for (const [res, targetQty] of Object.entries(req.producedStats || {})) {
       const currentQty = gameState.totalProduced[res] || 0;
       if (currentQty < targetQty) {
+        const resName = RESOURCE_NAMES[res] || res;
         return {
           canResearch: false,
-          reason: `Опыт производства (${res}): ${currentQty}/${targetQty}`,
+          reason: `Опыт производства (${resName}): ${currentQty}/${targetQty}`,
         };
       }
     }

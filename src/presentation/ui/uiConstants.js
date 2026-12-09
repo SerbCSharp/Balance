@@ -1,37 +1,6 @@
-export const RESOURCE_NAMES = {
-  // Эпоха I
-  wood: "Дерево",
-  planks: "Доски",
-  stone: "Камень",
-  iron_tools: "Инструменты",
-  grain: "Зерно",
-  flour: "Мука",
-  bread: "Хлеб",
-  clay: "Глина",
-  bricks: "Кирпич",
-  charcoal: "Уголь",
-  iron_ore: "Жел. руда",
-  iron: "Железо",
-  hides: "Шкуры",
-  wool: "Шерсть",
-  parchment: "Пергамент",
-  manuscripts: "Манускрипты",
-  // Эпоха II
-  pig_iron: "Чугун",
-  cast_iron_goods: "Чуг. литьё",
-  broadcloth: "Сукно",
-  cotton: "Хлопок",
-  clothes: "Одежда",
-  paper: "Бумага",
-  books: "Книги",
-  blueprints: "Чертежи",
-  sand: "Песок",
-  glass: "Стекло",
-  lenses: "Линзы",
-  saltpeter: "Селитра",
-  sulfur: "Сера",
-  gunpowder: "Порох",
-};
+import { RESOURCE_NAMES } from "../../domain/config/resources.js";
+
+export { RESOURCE_NAMES };
 
 export const STATUS_LABELS = {
   WORKING: { text: "Работает исправно", color: "#4ade80" },

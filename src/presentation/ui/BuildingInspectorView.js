@@ -205,12 +205,23 @@ export class BuildingInspectorView extends BaseView {
         `<button id="btn-toggle-building-pause" class="${pauseBtnClass}">${pauseBtnText}</button>`,
       );
     } else if (b.config.isTradingPier) {
+      const useCarrack = this.state.unlockedTechs.has(
+        "ocean_navigation_carracks",
+      );
+      const shipType = useCarrack ? "Каракка" : "Когг";
+      const volumeMult = this.state.tradeVolumeMultiplier || 1;
+      const awayDuration =
+        this.state.shipAwayDurationOverride ?? b.config.shipAwayDuration ?? 75;
+
       const secLeft = Math.max(0, Math.ceil(b.shipTimer ?? 0));
       const shipText = b.shipPresent
         ? `<b style="color:#4ade80">⛵ В порту (отплытие через ${secLeft}с)</b>`
         : `<b style="color:#fbbf24">🌊 В плавании (прибудет через ${secLeft}с)</b>`;
 
-      rows.push(`<div class="insp-row"><span>Корабль:</span> ${shipText}</div>`);
+      rows.push(
+        `<div class="insp-row"><span>Судно:</span> <b>${shipType}</b> (партии ×${volumeMult}, рейс ${awayDuration}с)</div>`,
+        `<div class="insp-row"><span>Статус рейса:</span> ${shipText}</div>`,
+      );
 
       const canTradeNow =
         b.shipPresent &&
