@@ -81,8 +81,10 @@ export class PlacementPreviewView {
       const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
       const bCfg = this.balanceConfig?.buildings?.[selectedTool.id] || null;
       const needsBeach = Boolean(bCfg?.requiresBeach);
+      const depositOk =
+        !bCfg?.requiresDeposit || tile.deposit === bCfg.requiresDeposit;
 
-      isTileValid = isTileFree && (!needsBeach || tile.isBeach);
+      isTileValid = isTileFree && (!needsBeach || tile.isBeach) && depositOk;
       if (needsBeach) {
         effectiveRotation =
           (BuildCommand.getBeachSeaRotation(this.grid, x, y) + rotation) % 4;

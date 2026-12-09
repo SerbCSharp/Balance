@@ -8,6 +8,7 @@ import { CartsView } from "./CartsView.js";
 import { NatureView } from "./NatureView.js";
 import { SmokeSystemView } from "./SmokeSystemView.js";
 import { InputController } from "./InputController.js";
+import { CLUSTER_RADIUS } from "../../application/GameState.js";
 
 export class ThreeRenderer {
   constructor(canvas, gameState, inputHandlers) {
@@ -139,6 +140,19 @@ export class ThreeRenderer {
         );
         return;
       }
+
+      if (cfg && hoverX !== null && hoverY !== null) {
+        const supplier = this.state.findNearbySupplier(cfg, hoverX, hoverY);
+        if (supplier) {
+          this.previewView.updateServiceRadius(
+            supplier.x,
+            supplier.y,
+            CLUSTER_RADIUS,
+            0x4ade80,
+          );
+          return;
+        }
+      }
     }
 
     if (inspectedBuildingId) {
@@ -165,9 +179,7 @@ export class ThreeRenderer {
     const useCarrack = this.state.unlockedTechs.has(
       "ocean_navigation_carracks",
     );
-    const transportTier = this.state.unlockedTechs.has(
-      "post_stations_and_roads",
-    )
+    const transportTier = this.state.unlockedTechs.has("stone_roads")
       ? "wagon"
       : "handcart";
     this.controls.update();

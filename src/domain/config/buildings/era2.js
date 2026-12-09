@@ -3,30 +3,30 @@ export const ERA2_BUILDINGS = {
   blast_furnace: {
     name: "Доменная печь",
     buildCost: { bricks: 25, stone: 20, iron_tools: 8 },
-    inputs: { iron_ore: 3, charcoal: 3 },
+    inputs: { iron_ore: 3, charcoal: 4 },
     outputs: { pig_iron: 3 },
     workersRequired: 4,
-    cycleTime: 12, // 15.0 руды + 15.0 угля/мин -> 15.0 чугуна/мин
+    cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
   },
   finery_forge: {
     name: "Кричный горн",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
-    inputs: { pig_iron: 2, charcoal: 1 },
+    inputs: { pig_iron: 2, charcoal: 2 },
     outputs: { iron: 3 },
     workersRequired: 2,
-    cycleTime: 12, // 10.0 чугуна + 5.0 угля/мин -> 15.0 ковкого железа/мин
+    cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "bricks",
   },
   foundry: {
     name: "Литейный двор",
     buildCost: { bricks: 18, planks: 12, iron_tools: 6 },
-    inputs: { pig_iron: 2, charcoal: 1 },
+    inputs: { pig_iron: 2, charcoal: 2 },
     outputs: { cast_iron_goods: 3 },
     workersRequired: 3,
-    cycleTime: 12, // 10.0 чугуна + 5.0 угля/мин -> 15.0 литья/мин
+    cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "pig_iron",
   },
@@ -38,7 +38,7 @@ export const ERA2_BUILDINGS = {
     inputs: { wool: 2 },
     outputs: { broadcloth: 2 },
     workersRequired: 2,
-    cycleTime: 15, // 8.0 шерсти/мин -> 8.0 сукна/мин
+    cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
   },
@@ -48,7 +48,7 @@ export const ERA2_BUILDINGS = {
     inputs: { broadcloth: 2 },
     outputs: { clothes: 3 },
     workersRequired: 3,
-    cycleTime: 15, // 8.0 сукна/мин -> 12.0 одежды/мин
+    cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
   },
@@ -58,7 +58,7 @@ export const ERA2_BUILDINGS = {
     inputs: { cotton: 3 },
     outputs: { clothes: 4 },
     workersRequired: 3,
-    cycleTime: 15, // 12.0 привозного хлопка/мин -> 16.0 одежды/мин
+    cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
   },
@@ -70,7 +70,7 @@ export const ERA2_BUILDINGS = {
     inputs: { wood: 2, wool: 1 },
     outputs: { paper: 4 },
     workersRequired: 3,
-    cycleTime: 12, // 10.0 дерева + 5.0 шерсти/мин -> 20.0 бумаги/мин
+    cycleTime: 12,
     wearRate: 0.002,
     repairResource: "planks",
   },
@@ -80,7 +80,7 @@ export const ERA2_BUILDINGS = {
     inputs: { paper: 3, pig_iron: 1 },
     outputs: { books: 3 },
     workersRequired: 3,
-    cycleTime: 12, // 15.0 бумаги + 5.0 чугуна/мин -> 15.0 книг/мин
+    cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "cast_iron_goods",
   },
@@ -90,7 +90,7 @@ export const ERA2_BUILDINGS = {
     inputs: { books: 2, bread: 2 },
     outputs: { blueprints: 2 },
     workersRequired: 4,
-    cycleTime: 15, // 8.0 книг + 8.0 хлеба/мин -> 8.0 чертежей/мин
+    cycleTime: 15,
     wearRate: 0.001,
     repairResource: "bricks",
   },
@@ -102,7 +102,7 @@ export const ERA2_BUILDINGS = {
     inputs: {},
     outputs: { sand: 2 },
     workersRequired: 2,
-    cycleTime: 8, // 15.0 песка/мин
+    cycleTime: 8,
     wearRate: 0.002,
     repairResource: "planks",
   },
@@ -112,7 +112,7 @@ export const ERA2_BUILDINGS = {
     inputs: { sand: 3, charcoal: 2 },
     outputs: { glass: 2 },
     workersRequired: 3,
-    cycleTime: 12, // 15.0 песка + 10.0 угля/мин -> 10.0 стекла/мин
+    cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
   },
@@ -122,7 +122,7 @@ export const ERA2_BUILDINGS = {
     inputs: { glass: 2, cast_iron_goods: 1 },
     outputs: { lenses: 2 },
     workersRequired: 2,
-    cycleTime: 15, // 8.0 стекла + 4.0 литья/мин -> 8.0 линз/мин
+    cycleTime: 15,
     wearRate: 0.002,
     repairResource: "glass",
   },
@@ -134,7 +134,7 @@ export const ERA2_BUILDINGS = {
     inputs: { wood: 2 },
     outputs: { saltpeter: 3 },
     workersRequired: 2,
-    cycleTime: 12, // 10.0 дерева/мин -> 15.0 селитры/мин
+    cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "planks",
   },
@@ -144,7 +144,8 @@ export const ERA2_BUILDINGS = {
     inputs: {},
     outputs: { sulfur: 1 },
     workersRequired: 4,
-    cycleTime: 12, // 5.0 серы/мин
+    cycleTime: 12,
+    requiresDeposit: "sulfur",
     wearRate: 0.0035,
     repairResource: "iron_tools",
   },
@@ -154,7 +155,7 @@ export const ERA2_BUILDINGS = {
     inputs: { saltpeter: 3, charcoal: 1, sulfur: 1 },
     outputs: { gunpowder: 3 },
     workersRequired: 3,
-    cycleTime: 12, // 15.0 селитры + 5.0 угля + 5.0 серы/мин -> 15.0 пороха/мин
+    cycleTime: 12,
     wearRate: 0.0035,
     repairResource: "stone",
   },

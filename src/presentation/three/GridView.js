@@ -19,6 +19,7 @@ export class GridView {
     this.scene.add(this.groundPlane);
 
     this.#buildIslandTerrain();
+    this.#buildNaturalZones();
     this.#buildOcean();
   }
 
@@ -74,6 +75,55 @@ export class GridView {
     gridHelper.material.depthWrite = false;
 
     this.scene.add(rockMesh, beachMesh, grassMesh, gridHelper);
+  }
+
+  #buildNaturalZones() {
+    const patchGeo = new THREE.PlaneGeometry(0.96, 0.96);
+    patchGeo.rotateX(-Math.PI / 2);
+    const fertileMat = new THREE.MeshStandardMaterial({
+      color: 0x6d9354,
+      roughness: 0.95,
+    });
+
+    const rockGeo = new THREE.BoxGeometry(0.24, 0.1, 0.2);
+    const ironMat = new THREE.MeshStandardMaterial({
+      color: 0x8c5338,
+      roughness: 0.9,
+    });
+    const sulfurMat = new THREE.MeshStandardMaterial({
+      color: 0xc4a84f,
+      roughness: 0.9,
+    });
+
+    for (let y = 1; y < this.grid.height - 1; y++) {
+      for (let x = 1; x < this.grid.width - 1; x++) {
+        const tile = this.grid.tiles[y][x];
+        if (!tile.deposit) continue;
+
+        if (tile.deposit === "fertile") {
+          const patch = new THREE.Mesh(patchGeo, fertileMat);
+          patch.position.set(x + 0.5, 0.251, y + 0.5);
+          patch.receiveShadow = true;
+          this.scene.add(patch);
+          continue;
+        }
+
+        const mat = tile.deposit === "iron" ? ironMat : sulfurMat;
+        for (const [ox, oz, s] of [
+          [0.34, 0.36, 1.0],
+          [0.64, 0.44, 0.82],
+          [0.48, 0.66, 0.9],
+        ]) {
+          const rock = new THREE.Mesh(rockGeo, mat);
+          rock.position.set(x + ox, 0.25 + 0.05 * s, y + oz);
+          rock.scale.setScalar(s);
+          rock.rotation.y = (x * 7 + y * 13 + ox * 10) % Math.PI;
+          rock.castShadow = true;
+          rock.receiveShadow = true;
+          this.scene.add(rock);
+        }
+      }
+    }
   }
 
   #buildOcean() {

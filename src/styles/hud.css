@@ -92,6 +92,32 @@
   color: #fca5a5;
 }
 
+/* Плашка месторождения / угодья у курсора */
+#tile-hint-badge {
+  position: fixed;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  z-index: 64;
+  white-space: nowrap;
+}
+
+#tile-hint-badge.good {
+  border-color: #4ade80;
+  color: #bbf7d0;
+}
+
+#tile-hint-badge.warn {
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
 /* Кнопки управления в правом верхнем углу */
 .top-right-controls {
   position: fixed;

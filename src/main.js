@@ -9,8 +9,10 @@ import { RoadPlannerService } from "./domain/services/RoadPlannerService.js";
 import { ThreeRenderer } from "./presentation/three/ThreeRenderer.js";
 import { HudController } from "./presentation/ui/HudController.js";
 
-// 1. Инициализация состояния и симуляции
+// 1. Инициализация состояния, загрузка сейва (до построения 3D-ландшафта) и симуляции
 const gameState = new GameState(BALANCE_CONFIG, TECH_TREE_CONFIG);
+const loadedSave =
+  SaveLoadService.hasSave() && SaveLoadService.load(gameState).ok;
 const simulation = new SimulationLoop(gameState);
 
 // 2. Создание canvas и связывание UI с 3D-сценой
@@ -103,7 +105,7 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-if (SaveLoadService.hasSave() && SaveLoadService.load(gameState).ok) {
+if (loadedSave) {
   hud.showToast("Прогресс восстановлен", false);
 }
 
@@ -182,8 +184,13 @@ function gameLoop(now) {
     );
     roadLineItems = plan.items;
     hud.showRoadCostBadge(renderer.input.pointerScreenPos, plan);
+    hud.updateTileHint(null, null);
   } else {
     hud.hideRoadCostBadge();
+    hud.updateTileHint(
+      renderer.input.hoveredTile,
+      renderer.input.pointerScreenPos,
+    );
   }
 
   renderer.updateOverlays({

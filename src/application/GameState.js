@@ -1,13 +1,20 @@
 import { WorldGrid } from "../domain/entities/WorldGrid.js";
 import { StoragePool } from "../domain/entities/StoragePool.js";
 
+export const CLUSTER_RADIUS = 2;
+export const CLUSTER_BONUS = 1.2;
+
+function createRandomMapSeed() {
+  return Math.floor(Math.random() * 999999) + 1;
+}
+
 export class GameState {
-  constructor(balanceConfig, techTreeConfig) {
+  constructor(balanceConfig, techTreeConfig, mapSeed = createRandomMapSeed()) {
     this.balanceConfig = balanceConfig;
     this.techTreeConfig = techTreeConfig;
 
     const { width, height } = balanceConfig.gridSize;
-    this.grid = new WorldGrid(width, height);
+    this.grid = new WorldGrid(width, height, mapSeed);
     this.storage = new StoragePool(
       balanceConfig.startingResources,
       balanceConfig.storageCapacityPerResource,
@@ -113,6 +120,60 @@ export class GameState {
     return (
       this.globalProductionMultiplier *
       (this.buildingSpeedMultipliers[buildingType] || 1.0)
+    );
+  }
+
+  findNearbySupplier(buildingCfg, x, y, excludeId = null) {
+    if (
+      !buildingCfg ||
+      buildingCfg.isStorage ||
+      buildingCfg.isMarket ||
+      buildingCfg.isResidential ||
+      buildingCfg.isTradingPier
+    ) {
+      return null;
+    }
+
+    const inputIds = Object.keys(buildingCfg.inputs || {});
+    if (inputIds.length === 0) return null;
+
+    let best = null;
+    let bestDist = Infinity;
+
+    for (const other of this.buildings.values()) {
+      if (other.id === excludeId || !other.isProduction || other.isPaused) {
+        continue;
+      }
+      const dist = Math.hypot(other.x - x, other.y - y);
+      if (dist > CLUSTER_RADIUS || dist >= bestDist) continue;
+
+      const outputs = other.config.outputs || {};
+      if (inputIds.some((res) => (outputs[res] || 0) > 0)) {
+        best = other;
+        bestDist = dist;
+      }
+    }
+
+    return best;
+  }
+
+  getClusterMultiplier(building) {
+    if (!building?.isProduction) return 1.0;
+    return this.findNearbySupplier(
+      building.config,
+      building.x,
+      building.y,
+      building.id,
+    )
+      ? CLUSTER_BONUS
+      : 1.0;
+  }
+
+  getLocalProductionMultiplier(building) {
+    if (!building?.isProduction) return 1.0;
+    return (
+      this.grid.getSiteMultiplier(building.config, building.x, building.y) *
+      this.getClusterMultiplier(building)
     );
   }
 

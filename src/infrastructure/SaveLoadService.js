@@ -53,6 +53,7 @@ export class SaveLoadService {
       const payload = {
         version: 1,
         savedAt: Date.now(),
+        mapSeed: gameState.grid.mapSeed ?? 1,
         nextBuildingId: gameState.nextBuildingId,
         nextDeliveryId: gameState.nextDeliveryId,
         resources: { ...gameState.storage.resources },
@@ -87,6 +88,8 @@ export class SaveLoadService {
       if (!data || data.version !== 1) {
         return { ok: false, error: "Несовместимый формат сохранения" };
       }
+
+      gameState.grid.generateNaturalZones(data.mapSeed ?? 1);
 
       for (let y = 0; y < gameState.grid.height; y++) {
         for (let x = 0; x < gameState.grid.width; x++) {

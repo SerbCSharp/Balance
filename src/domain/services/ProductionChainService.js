@@ -19,7 +19,9 @@ export class ProductionChainService {
       if (b.isProduction) {
         if (b.isPaused) continue;
 
-        const mult = gameState.getBuildingProductionMultiplier(b.type);
+        const mult =
+          gameState.getBuildingProductionMultiplier(b.type) *
+          gameState.getLocalProductionMultiplier(b);
         const factor = b.efficiency > 0 ? b.efficiency : 1;
         const cyclesPerMin = (60 / (b.config.cycleTime || 10)) * factor * mult;
 

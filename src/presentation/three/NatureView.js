@@ -29,15 +29,14 @@ export class NatureView {
         const distFromCenter = Math.hypot(x - cx, y - cy);
         if (distFromCenter < 5.5) continue;
 
-        const groveWave =
-          Math.sin(x * 0.35) * Math.cos(y * 0.35) +
-          Math.sin((x + y) * 0.22) * 0.6;
+        const tile = this.grid.getTile(x, y);
+        if (!tile || (tile.deposit && tile.deposit !== "fertile")) continue;
 
         const r1 = this.#pseudoRandom(x * 19 + y * 97);
         const r2 = this.#pseudoRandom(x * 53 + y * 31);
         const r3 = this.#pseudoRandom(x * 71 + y * 13);
 
-        const isInGrove = groveWave > 0.25;
+        const isInGrove = tile.isForest;
         const spawnChance = isInGrove ? 0.42 : 0.07;
 
         if (r1 > spawnChance) continue;

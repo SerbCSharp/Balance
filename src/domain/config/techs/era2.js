@@ -99,26 +99,6 @@ export const ERA2_TECHS = {
       },
     ],
   },
-  post_stations_and_roads: {
-    id: "post_stations_and_roads",
-    name: "Почтовые станции и Гужевые тракты",
-    era: 2,
-    prerequisites: ["stone_roads", "textile_manufactories"],
-    requirements: {
-      minPopulation: 44,
-      producedStats: {
-        planks: 160,
-        iron_tools: 30,
-      },
-      researchCost: {
-        stone: 45,
-        planks: 35,
-        iron_tools: 8,
-      },
-      researchTime: 60,
-    },
-    effects: [{ type: "CART_SPEED_MULTIPLIER", value: 1.25 }],
-  },
   papermaking_and_printing: {
     id: "papermaking_and_printing",
     name: "Бумажные мельницы и Книгопечатание",

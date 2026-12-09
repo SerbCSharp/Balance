@@ -1,0 +1,101 @@
+import { BaseView } from "./BaseView.js";
+import { CLUSTER_BONUS } from "../../application/GameState.js";
+
+const DEPOSIT_LABELS = {
+  iron: "Железная жила",
+  sulfur: "Серная жила",
+};
+
+export class TileHintBadgeView extends BaseView {
+  constructor(rootContainer = document.body) {
+    super("div", "tile-hint-badge", "hidden");
+    this.mount(rootContainer);
+  }
+
+  update(gameState, hoverTile, screenPos, currentTool) {
+    if (!hoverTile || !screenPos) {
+      this.hide();
+      return;
+    }
+
+    const tile = gameState.grid.getTile(hoverTile.x, hoverTile.y);
+    if (!tile || tile.buildingId || tile.roadType) {
+      this.hide();
+      return;
+    }
+
+    const info = this.#resolveHint(gameState, tile, currentTool);
+    if (!info) {
+      this.hide();
+      return;
+    }
+
+    this.el.textContent = info.text;
+    this.el.classList.toggle("warn", Boolean(info.warn));
+    this.el.classList.toggle("good", Boolean(info.good));
+    this.el.style.left = `${screenPos.x + 16}px`;
+    this.el.style.top = `${screenPos.y + 16}px`;
+    this.el.classList.remove("hidden");
+  }
+
+  hide() {
+    this.el.classList.add("hidden");
+  }
+
+  #resolveHint(gameState, tile, tool) {
+    if (tool?.mode === "ROAD") return null;
+
+    if (tool?.mode === "BUILDING" && tool.id) {
+      const cfg = gameState.balanceConfig.buildings[tool.id];
+      if (!cfg) return null;
+
+      const parts = [];
+      let good = false;
+      let warn = false;
+
+      if (cfg.requiresDeposit) {
+        if (tile.deposit === cfg.requiresDeposit) {
+          parts.push(DEPOSIT_LABELS[cfg.requiresDeposit]);
+          good = true;
+        } else {
+          parts.push(
+            `Нужна: ${(DEPOSIT_LABELS[cfg.requiresDeposit] || cfg.requiresDeposit).toLowerCase()}`,
+          );
+          warn = true;
+        }
+      } else if (cfg.preferDeposit || cfg.preferForest) {
+        const mult = gameState.grid.getSiteMultiplier(cfg, tile.x, tile.y);
+        const zone =
+          tile.deposit === "fertile"
+            ? "Пойма"
+            : tile.isForest
+              ? "Бор"
+              : "Обычная земля";
+        parts.push(`${zone} • темп ×${mult.toFixed(2)}`);
+        good = mult > 1;
+        warn = mult < 1;
+      }
+
+      if (
+        !warn &&
+        gameState.findNearbySupplier(cfg, tile.x, tile.y)
+      ) {
+        parts.push(`+${Math.round((CLUSTER_BONUS - 1) * 100)}% рядом поставщик`);
+        good = true;
+      }
+
+      return parts.length > 0 ? { text: parts.join(" • "), good, warn } : null;
+    }
+
+    if (tile.deposit === "iron" || tile.deposit === "sulfur") {
+      return { text: DEPOSIT_LABELS[tile.deposit] };
+    }
+    if (tile.deposit === "fertile") {
+      return { text: "Пойма • пашня ×1.35", good: true };
+    }
+    if (tile.isForest) {
+      return { text: "Бор • дровосек ×1.30", good: true };
+    }
+    return null;
+  }
+}

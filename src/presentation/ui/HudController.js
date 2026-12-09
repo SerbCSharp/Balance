@@ -4,6 +4,7 @@ import { BuildingInspectorView } from "./BuildingInspectorView.js";
 import { TechTreeModalView } from "./TechTreeModalView.js";
 import { EconomyReportModalView } from "./EconomyReportModalView.js";
 import { RoadCostBadgeView } from "./RoadCostBadgeView.js";
+import { TileHintBadgeView } from "./TileHintBadgeView.js";
 import { isBuildingObsolete } from "./buildCategories.js";
 
 export class HudController {
@@ -37,6 +38,7 @@ export class HudController {
       this.selectTool(mode, id),
     );
     this.roadCostBadge = new RoadCostBadgeView(rootContainer);
+    this.tileHintBadge = new TileHintBadgeView(rootContainer);
 
     this.#createControlsAndToast(rootContainer);
   }
@@ -92,6 +94,15 @@ export class HudController {
 
   hideRoadCostBadge() {
     this.roadCostBadge.hide();
+  }
+
+  updateTileHint(hoverTile, screenPos) {
+    this.tileHintBadge.update(
+      this.state,
+      hoverTile,
+      screenPos,
+      this.selectedTool,
+    );
   }
 
   showToast(message, isError = true) {

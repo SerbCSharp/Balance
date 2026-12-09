@@ -50,7 +50,9 @@ export class SimulationLoop {
       }
 
       const effectiveDt =
-        dt * this.state.getBuildingProductionMultiplier(b.type);
+        dt *
+        this.state.getBuildingProductionMultiplier(b.type) *
+        this.state.getLocalProductionMultiplier(b);
       const produced = b.updateProduction(effectiveDt);
       if (produced) {
         for (const [res, qty] of Object.entries(produced)) {

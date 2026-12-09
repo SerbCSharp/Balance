@@ -46,6 +46,16 @@ export class BuildCommand {
         error: "Это здание можно построить только на песчаном берегу (пляже)",
       };
     }
+    if (
+      buildingCfg.requiresDeposit &&
+      tile.deposit !== buildingCfg.requiresDeposit
+    ) {
+      const label =
+        buildingCfg.requiresDeposit === "iron"
+          ? "железной жиле"
+          : "серной жиле";
+      return { ok: false, error: `Строится только на ${label}` };
+    }
     return { ok: true, buildingCfg, tile };
   }
 
