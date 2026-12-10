@@ -9,7 +9,7 @@ export const RESOURCE_NAMES = {
   bread: "Хлеб",
   clay: "Глина",
   bricks: "Кирпич",
-  charcoal: "Уголь",
+  charcoal: "Древ. уголь",
   iron_ore: "Жел. руда",
   iron: "Железо",
   hides: "Шкуры",
@@ -31,4 +31,11 @@ export const RESOURCE_NAMES = {
   saltpeter: "Селитра",
   sulfur: "Сера",
   gunpowder: "Порох",
+  // Эпоха III
+  coal: "Кам. уголь",
+  coke: "Кокс",
+  steam_engines: "Паров. машины",
+  steel: "Сталь",
+  chemicals: "Химикаты",
+  fertilizer: "Удобрения",
 };

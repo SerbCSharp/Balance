@@ -9,6 +9,7 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
+    obsoleteAfterTech: "coal_and_coking",
   },
   finery_forge: {
     name: "Кричный горн",
