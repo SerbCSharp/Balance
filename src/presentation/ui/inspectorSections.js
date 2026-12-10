@@ -9,8 +9,8 @@ import {
 function resolveStatusInfo(building) {
   const needsRoad =
     building.isProduction ||
-    building.config.isMarket ||
-    building.config.isTradingPier;
+    building.kind === "market" ||
+    building.kind === "pier";
 
   if (building.isPaused) return STATUS_LABELS.PAUSED;
   if (needsRoad && !building.hasRoadAccess) return STATUS_LABELS.NO_ROAD;
@@ -166,11 +166,11 @@ export function renderInspectorBody(gameState, b) {
     `<div class="insp-row"><span>Прочность:</span> <b>${condPct}%</b>${condWarn} (ремонт: ${RESOURCE_NAMES[b.config.repairResource] || "—"})</div>`,
   ];
 
-  if (b.isProduction) {
+  if (b.kind === "production") {
     rows.push(...renderProductionRows(gameState, b));
-  } else if (b.config.isTradingPier) {
+  } else if (b.kind === "pier") {
     rows.push(...renderTradingPierRows(gameState, b, shutdownThreshold));
-  } else if (b.config.isResidential) {
+  } else if (b.kind === "residential") {
     const consumptionRate = formatBuildingThroughput(b.config, 1.0);
     rows.push(
       `<div class="insp-row"><span>Жильцы:</span> <b>${b.residents ?? 0} / ${b.config.populationCapacity}</b></div>`,
@@ -181,7 +181,7 @@ export function renderInspectorBody(gameState, b) {
         `<div class="insp-row"><span>Норма:</span> <span style="color:#cbd5e1">${consumptionRate}</span></div>`,
       );
     }
-  } else if (b.config.isMarket) {
+  } else if (b.kind === "market") {
     const stallsText = gameState.balanceConfig.consumerGoods
       .map(
         (g) =>
@@ -192,7 +192,7 @@ export function renderInspectorBody(gameState, b) {
       `<div class="insp-row"><span>Радиус торговли:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
       `<div class="insp-section"><b>Прилавки рынка:</b><br>${stallsText}</div>`,
     );
-  } else if (b.config.isStorage) {
+  } else if (b.kind === "storage") {
     rows.push(
       `<div class="insp-row"><span>Радиус логистики:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
       `<div class="insp-row"><span>Вместимость:</span> <b>+${gameState.storage.baseCapacityPerWarehouse}</b> к лимиту каждого товара</div>`,

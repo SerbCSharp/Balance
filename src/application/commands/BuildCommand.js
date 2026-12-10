@@ -1,4 +1,5 @@
 import { Building } from "../../domain/entities/Building.js";
+import { checkRoadPlacement } from "../../domain/services/roadPlacementRules.js";
 
 const PIER_DIRS = [
   { dx: 0, dy: 1, rot: 0 }, // Юг (+Z)
@@ -127,33 +128,14 @@ export class BuildCommand {
   }
 
   static canPlaceOrUpgradeRoad(gameState, roadType, x, y) {
-    if (!gameState.unlockedRoads.has(roadType)) {
-      return { ok: false, error: "Этот тип дороги еще не изучен" };
-    }
-    const roadCfg = gameState.balanceConfig.roads[roadType];
-    if (!roadCfg) {
-      return { ok: false, error: "Неизвестный тип дороги" };
-    }
-
-    const tile = gameState.grid.getTile(x, y);
-    if (!tile || !tile.isLand || tile.buildingId !== null) {
-      return { ok: false, error: "Клетка уже занята" };
-    }
-
-    const isUpgrade =
-      tile.roadType === "dirt_road" && roadType === "cobblestone_road";
-
-    if (tile.roadType !== null && !isUpgrade) {
-      return {
-        ok: false,
-        error:
-          tile.roadType === roadType
-            ? "Здесь уже проложена такая дорога"
-            : "Клетка уже занята",
-      };
-    }
-
-    return { ok: true, isUpgrade, roadCfg };
+    return checkRoadPlacement(
+      gameState.grid,
+      gameState.balanceConfig.roads,
+      gameState.unlockedRoads,
+      roadType,
+      x,
+      y,
+    );
   }
 
   static buildRoad(gameState, roadType, x, y) {
@@ -267,7 +249,7 @@ export class BuildCommand {
     gameState.grid.placeBuilding(x, y, id);
     gameState.markNetworkDirty();
 
-    if (buildingCfg.isStorage) {
+    if (building.kind === "storage") {
       gameState.syncWarehouseCount();
     }
 

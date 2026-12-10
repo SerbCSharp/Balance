@@ -1,4 +1,5 @@
 import { ResearchCommand } from "../../application/commands/ResearchCommand.js";
+import { getBuildingKind } from "../../domain/services/buildingKind.js";
 import {
   RESOURCE_NAMES,
   formatCost,
@@ -23,7 +24,7 @@ function formatEffectBadge(gameState, effect) {
       details.push(throughput);
     } else if (bCfg.serviceRadius) {
       details.push(`Радиус действия: ${bCfg.serviceRadius} тайлов`);
-    } else if (bCfg.isTradingPier) {
+    } else if (getBuildingKind(bCfg) === "pier") {
       details.push("Строится на песчаном берегу (пляже)");
     }
 

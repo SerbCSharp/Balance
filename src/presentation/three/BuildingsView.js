@@ -87,8 +87,8 @@ export class BuildingsView {
 
     const needsRoad =
       building.isProduction ||
-      building.config.isMarket ||
-      building.config.isTradingPier;
+      building.kind === "market" ||
+      building.kind === "pier";
 
     if (
       needsRoad &&

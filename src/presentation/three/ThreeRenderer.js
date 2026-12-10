@@ -9,6 +9,7 @@ import { NatureView } from "./NatureView.js";
 import { SmokeSystemView } from "./SmokeSystemView.js";
 import { InputController } from "./InputController.js";
 import { CLUSTER_RADIUS } from "../../application/GameState.js";
+import { getBuildingKind } from "../../domain/services/buildingKind.js";
 
 export class ThreeRenderer {
   constructor(canvas, gameState, inputHandlers) {
@@ -134,12 +135,13 @@ export class ThreeRenderer {
 
     if (currentTool?.mode === "BUILDING") {
       const cfg = this.state.balanceConfig.buildings[currentTool.id];
-      if (cfg && (cfg.isMarket || cfg.isStorage)) {
+      const kind = getBuildingKind(cfg);
+      if (cfg && (kind === "market" || kind === "storage")) {
         this.previewView.updateServiceRadius(
           hoverX,
           hoverY,
           cfg.serviceRadius ?? 0,
-          cfg.isMarket ? 0x38bdf8 : 0xf59e0b,
+          kind === "market" ? 0x38bdf8 : 0xf59e0b,
         );
         return;
       }
@@ -162,13 +164,13 @@ export class ThreeRenderer {
       const inspected = this.state.buildings.get(inspectedBuildingId);
       if (
         inspected &&
-        (inspected.config.isMarket || inspected.config.isStorage)
+        (inspected.kind === "market" || inspected.kind === "storage")
       ) {
         this.previewView.updateServiceRadius(
           inspected.x,
           inspected.y,
           inspected.config.serviceRadius ?? 0,
-          inspected.config.isMarket ? 0x38bdf8 : 0xf59e0b,
+          inspected.kind === "market" ? 0x38bdf8 : 0xf59e0b,
         );
         return;
       }
@@ -187,6 +189,7 @@ export class ThreeRenderer {
       : "handcart";
     this.controls.update();
     this.gridView.syncRoads();
+    this.gridView.syncDeposits();
     this.natureView.sync();
     this.buildingsView.sync(buildings, dt, { useCarrack });
     this.cartsView.sync(this.state.deliveries, buildings, { transportTier });

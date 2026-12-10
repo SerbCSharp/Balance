@@ -23,9 +23,9 @@ export class EconomyService {
   }
 
   updateResidential(buildings, dt) {
-    const houses = buildings.filter((b) => b.config.isResidential);
+    const houses = buildings.filter((b) => b.kind === "residential");
     const markets = buildings.filter(
-      (b) => b.config.isMarket && b.hasRoadAccess,
+      (b) => b.kind === "market" && b.hasRoadAccess,
     );
 
     for (const house of houses) {
@@ -61,12 +61,12 @@ export class EconomyService {
 
   getTotalPopulation(buildings) {
     return buildings
-      .filter((b) => b.config.isResidential)
+      .filter((b) => b.kind === "residential")
       .reduce((sum, h) => sum + (h.residents ?? 0), 0);
   }
 
   getMarketRestockNeeds(market, inTransitGoods = {}) {
-    if (!market.config.isMarket) return {};
+    if (market.kind !== "market") return {};
     const maxCapacity = market.config.storageCapacity;
     const thresholdRatio = market.config.restockThresholdRatio;
     const batchSize = market.config.restockBatchSize;

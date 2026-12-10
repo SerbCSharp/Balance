@@ -52,7 +52,7 @@ export class BuildingInspectorView extends BaseView {
       }
 
       const autoBtn = e.target.closest(".trade-auto-btn");
-      if (autoBtn && b.config.isTradingPier) {
+      if (autoBtn && b.kind === "pier") {
         b.toggleAutoTrade(autoBtn.dataset.offer);
         if (this.onBuildingChanged) this.onBuildingChanged(b);
         this.render();
@@ -60,7 +60,7 @@ export class BuildingInspectorView extends BaseView {
       }
 
       const tradeBtn = e.target.closest(".trade-offer-btn");
-      if (tradeBtn && b.config.isTradingPier) {
+      if (tradeBtn && b.kind === "pier") {
         const res = TradeCommand.executeBarter(
           this.state,
           b.id,

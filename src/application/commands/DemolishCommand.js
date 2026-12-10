@@ -44,7 +44,7 @@ export class DemolishCommand {
           }
         }
 
-        if (building.config.isStorage) {
+        if (building.kind === "storage") {
           gameState.syncWarehouseCount();
         }
       }

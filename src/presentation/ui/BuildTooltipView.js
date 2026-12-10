@@ -1,4 +1,5 @@
 import { BaseView } from "./BaseView.js";
+import { getBuildingKind } from "../../domain/services/buildingKind.js";
 import {
   RESOURCE_NAMES,
   formatCost,
@@ -71,27 +72,28 @@ export class BuildTooltipView extends BaseView {
     const cfg = this.state.balanceConfig.buildings[id];
     if (!cfg) return "";
 
+    const kind = getBuildingKind(cfg);
     const lines = [
       `<div class="res-tip-title">${cfg.name}</div>`,
       `<div class="res-tip-row"><span>Постройка:</span> <b>${formatCost(cfg.buildCost)}</b></div>`,
     ];
 
-    if (cfg.isStorage) {
+    if (kind === "storage") {
       lines.push(
         `<div class="res-tip-row"><span>Радиус логистики:</span> <b>${cfg.serviceRadius} тайлов</b></div>`,
         `<div class="res-tip-row"><span>Вместимость:</span> <b>+${this.state.storage.baseCapacityPerResource}</b> к лимиту каждого товара</div>`,
       );
-    } else if (cfg.isMarket) {
+    } else if (kind === "market") {
       lines.push(
         `<div class="res-tip-row"><span>Радиус торговли:</span> <b>${cfg.serviceRadius} тайлов</b></div>`,
         `<div class="res-tip-row"><span>Прилавки:</span> <b>${cfg.storageCapacity}</b> ед. каждого товара</div>`,
       );
-    } else if (cfg.isTradingPier) {
+    } else if (kind === "pier") {
       lines.push(
         `<div class="res-tip-row"><span>Размещение:</span> <b>Только песчаный берег</b></div>`,
         `<div class="build-tip-throughput">Морской бартер излишков на хлеб, хлопок, железо и инструменты</div>`,
       );
-    } else if (cfg.isResidential) {
+    } else if (kind === "residential") {
       const consText = formatBuildingThroughput(cfg, 1.0);
       lines.push(
         `<div class="res-tip-row"><span>Вместимость:</span> <b>до ${cfg.populationCapacity} жителей</b></div>`,

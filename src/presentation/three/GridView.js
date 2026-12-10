@@ -41,7 +41,7 @@ export class GridView {
     this.scene.add(waterMesh);
   }
 
-  syncRoads() {
+  syncDeposits() {
     for (const [key, cluster] of this.depositGroups.entries()) {
       const [tx, ty] = key.split(",").map(Number);
       const tile = this.grid.getTile(tx, ty);
@@ -49,7 +49,9 @@ export class GridView {
         tile && tile.roadType === null && tile.buildingId === null,
       );
     }
+  }
 
+  syncRoads() {
     const activeKeys = new Set();
 
     for (let y = 0; y < this.grid.height; y++) {

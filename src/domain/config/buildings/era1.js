@@ -173,7 +173,7 @@ export const ERA1_BUILDINGS = {
   // --- 6. МОРСКАЯ ТОРГОВЛЯ ---
   trading_pier: {
     name: "Торговый причал",
-    isTradingPier: true,
+    kind: "pier",
     requiresBeach: true,
     buildCost: { planks: 24, stone: 12, iron_tools: 3 },
     shipDockDuration: 60,

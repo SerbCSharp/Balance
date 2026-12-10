@@ -1,3 +1,5 @@
+import { getBuildingKind } from "../services/buildingKind.js";
+
 export class Building {
   constructor({
     id,
@@ -26,7 +28,7 @@ export class Building {
     this.outputBuffer = {};
     this.marketStalls = {};
 
-    if (config.isTradingPier) {
+    if (this.kind === "pier") {
       this.shipPresent = true;
       this.shipTimer = config.shipDockDuration || 60;
       this.autoTradeOffers = new Set();
@@ -41,17 +43,16 @@ export class Building {
     this.status = "IDLE";
   }
 
+  get kind() {
+    return getBuildingKind(this.config);
+  }
+
   get workersRequired() {
     return this.config.workersRequired || 0;
   }
 
   get isProduction() {
-    return (
-      !this.config.isStorage &&
-      !this.config.isMarket &&
-      !this.config.isResidential &&
-      !this.config.isTradingPier
-    );
+    return this.kind === "production";
   }
 
   togglePause() {
@@ -67,7 +68,7 @@ export class Building {
   }
 
   toggleAutoTrade(offerId) {
-    if (!this.config.isTradingPier) return;
+    if (this.kind !== "pier") return;
     if (!this.autoTradeOffers) this.autoTradeOffers = new Set();
 
     if (this.autoTradeOffers.has(offerId)) {
@@ -79,7 +80,7 @@ export class Building {
   }
 
   updateTradingPier(dt, awayDurationOverride = null) {
-    if (!this.config.isTradingPier) return false;
+    if (this.kind !== "pier") return false;
 
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
       this.status = "SHUTDOWN";

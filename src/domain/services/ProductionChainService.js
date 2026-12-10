@@ -1,4 +1,5 @@
-import { TradeCommand } from "../../application/commands/TradeCommand.js";
+import { getBuildingKind, isProductionConfig } from "./buildingKind.js";
+import { getAvailableTradeOffers } from "./tradeOfferRules.js";
 
 export class ProductionChainService {
   static buildSnapshot(gameState) {
@@ -16,7 +17,9 @@ export class ProductionChainService {
       gameState.balanceConfig.maintenance?.shutdownThreshold ?? 25;
 
     for (const b of buildings) {
-      if (b.isProduction) {
+      const kind = getBuildingKind(b.config);
+
+      if (kind === "production") {
         if (b.isPaused) continue;
 
         const mult =
@@ -37,7 +40,7 @@ export class ProductionChainService {
         for (const [res, qty] of Object.entries(b.config.inputs || {})) {
           ensureRate(res).consumed += qty * cyclesPerMin;
         }
-      } else if (b.config.isTradingPier) {
+      } else if (kind === "pier") {
         if (
           !b.autoTradeOffers?.size ||
           !b.hasRoadAccess ||
@@ -49,10 +52,17 @@ export class ProductionChainService {
 
         const dockDuration = b.config.shipDockDuration || 60;
         const awayDuration =
-          gameState.shipAwayDurationOverride ?? b.config.shipAwayDuration ?? 75;
+          gameState.shipAwayDurationOverride ??
+          b.config.shipAwayDuration ??
+          75;
         const visitsPerMin = 60 / (dockDuration + awayDuration);
 
-        for (const offer of TradeCommand.getAvailableOffers(gameState, b)) {
+        const offers = getAvailableTradeOffers(
+          b,
+          gameState.unlockedTechs,
+          gameState.tradeVolumeMultiplier,
+        );
+        for (const offer of offers) {
           if (!b.autoTradeOffers.has(offer.id)) continue;
 
           for (const [res, qty] of Object.entries(offer.give || {})) {
@@ -62,7 +72,7 @@ export class ProductionChainService {
             ensureRate(res).produced += qty * visitsPerMin;
           }
         }
-      } else if (b.config.isResidential) {
+      } else if (kind === "residential") {
         if ((b.residents ?? 0) <= 0) continue;
         const cyclesPerMin = 60 / (b.config.cycleTime || 24);
         for (const [res, qty] of Object.entries(b.config.inputs || {})) {
@@ -79,14 +89,7 @@ export class ProductionChainService {
     for (const [bType, cfg] of Object.entries(
       gameState.balanceConfig.buildings,
     )) {
-      if (
-        cfg.isStorage ||
-        cfg.isMarket ||
-        cfg.isResidential ||
-        cfg.isTradingPier
-      ) {
-        continue;
-      }
+      if (!isProductionConfig(cfg)) continue;
       for (const outRes of Object.keys(cfg.outputs || {})) {
         if (!recipeByOutput[outRes]) recipeByOutput[outRes] = [];
         recipeByOutput[outRes].push({ buildingType: bType, cfg });

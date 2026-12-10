@@ -38,7 +38,7 @@ export class SimulationLoop {
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
 
-      if (b.config.isTradingPier) {
+      if (b.kind === "pier") {
         const shouldAutoTrade = b.updateTradingPier(
           dt,
           this.state.shipAwayDurationOverride,
@@ -74,8 +74,8 @@ export class SimulationLoop {
 
       if (
         !b.hasRoadAccess ||
-        b.config.isStorage ||
-        b.config.isResidential ||
+        b.kind === "storage" ||
+        b.kind === "residential" ||
         warehouses.length === 0
       ) {
         b.cachedDeliveryTime = null;
@@ -170,7 +170,7 @@ export class SimulationLoop {
         const target = this.state.buildings.get(delivery.targetBuildingId);
         if (!target) continue;
 
-        if (target.config.isMarket) {
+        if (target.kind === "market") {
           target.marketStalls[delivery.resourceId] =
             (target.marketStalls[delivery.resourceId] || 0) + delivery.amount;
         } else {
@@ -196,7 +196,11 @@ export class SimulationLoop {
     }
 
     for (const b of buildings) {
-      if (!b.hasRoadAccess || b.config.isStorage || b.config.isResidential) {
+      if (
+        !b.hasRoadAccess ||
+        b.kind === "storage" ||
+        b.kind === "residential"
+      ) {
         continue;
       }
 
@@ -214,14 +218,14 @@ export class SimulationLoop {
           const toSend = Math.min(amount, freeSpace);
           if (toSend > 0) {
             b.outputBuffer[res] -= toSend;
-            this.#spawnDelivery(
-              "TO_STORAGE",
-              b.id,
-              res,
-              toSend,
-              travelTime,
-              b.cachedDeliveryPath,
-            );
+            this.state.enqueueDelivery({
+              direction: "TO_STORAGE",
+              targetBuildingId: b.id,
+              resourceId: res,
+              amount: toSend,
+              duration: travelTime,
+              path: b.cachedDeliveryPath,
+            });
           }
         }
 
@@ -231,38 +235,38 @@ export class SimulationLoop {
           const toTake = Math.min(neededQty, available);
           if (toTake > 0) {
             this.state.storage.consume({ [res]: toTake });
-            this.#spawnDelivery(
-              "FROM_STORAGE",
-              b.id,
-              res,
-              toTake,
-              travelTime,
-              b.cachedDeliveryPath,
-            );
+            this.state.enqueueDelivery({
+              direction: "FROM_STORAGE",
+              targetBuildingId: b.id,
+              resourceId: res,
+              amount: toTake,
+              duration: travelTime,
+              path: b.cachedDeliveryPath,
+            });
           }
         }
       }
 
-      if (b.config.isTradingPier) {
+      if (b.kind === "pier") {
         for (const [res, amount] of Object.entries(b.outputBuffer || {})) {
           if (amount <= 0) continue;
           const freeSpace = this.state.storage.getFreeSpace(res);
           const toSend = Math.min(amount, freeSpace);
           if (toSend > 0) {
             b.outputBuffer[res] -= toSend;
-            this.#spawnDelivery(
-              "TO_STORAGE",
-              b.id,
-              res,
-              toSend,
-              travelTime,
-              b.cachedDeliveryPath,
-            );
+            this.state.enqueueDelivery({
+              direction: "TO_STORAGE",
+              targetBuildingId: b.id,
+              resourceId: res,
+              amount: toSend,
+              duration: travelTime,
+              path: b.cachedDeliveryPath,
+            });
           }
         }
       }
 
-      if (b.config.isMarket) {
+      if (b.kind === "market") {
         const restockNeeds = this.economy.getMarketRestockNeeds(
           b,
           inTransitTo.get(b.id),
@@ -272,38 +276,18 @@ export class SimulationLoop {
           const toTake = Math.min(neededQty, available);
           if (toTake > 0) {
             this.state.storage.consume({ [good]: toTake });
-            this.#spawnDelivery(
-              "FROM_STORAGE",
-              b.id,
-              good,
-              toTake,
-              travelTime,
-              b.cachedDeliveryPath,
-            );
+            this.state.enqueueDelivery({
+              direction: "FROM_STORAGE",
+              targetBuildingId: b.id,
+              resourceId: good,
+              amount: toTake,
+              duration: travelTime,
+              path: b.cachedDeliveryPath,
+            });
           }
         }
       }
     }
-  }
-
-  #spawnDelivery(
-    direction,
-    targetBuildingId,
-    resourceId,
-    amount,
-    duration,
-    path = null,
-  ) {
-    this.state.deliveries.push({
-      id: this.state.nextDeliveryId++,
-      direction,
-      targetBuildingId,
-      resourceId,
-      amount,
-      remainingTime: duration,
-      totalTime: duration,
-      path,
-    });
   }
 
   #updateResearch(dt) {

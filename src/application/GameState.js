@@ -1,8 +1,13 @@
 import { WorldGrid } from "../domain/entities/WorldGrid.js";
 import { StoragePool } from "../domain/entities/StoragePool.js";
+import {
+  CLUSTER_RADIUS,
+  CLUSTER_BONUS,
+  findNearbySupplier,
+  getClusterMultiplier,
+} from "../domain/services/clusterRules.js";
 
-export const CLUSTER_RADIUS = 2;
-export const CLUSTER_BONUS = 1.2;
+export { CLUSTER_RADIUS, CLUSTER_BONUS };
 
 function createRandomMapSeed() {
   return Math.floor(Math.random() * 999999) + 1;
@@ -124,49 +129,17 @@ export class GameState {
   }
 
   findNearbySupplier(buildingCfg, x, y, excludeId = null) {
-    if (
-      !buildingCfg ||
-      buildingCfg.isStorage ||
-      buildingCfg.isMarket ||
-      buildingCfg.isResidential ||
-      buildingCfg.isTradingPier
-    ) {
-      return null;
-    }
-
-    const inputIds = Object.keys(buildingCfg.inputs || {});
-    if (inputIds.length === 0) return null;
-
-    let best = null;
-    let bestDist = Infinity;
-
-    for (const other of this.buildings.values()) {
-      if (other.id === excludeId || !other.isProduction || other.isPaused) {
-        continue;
-      }
-      const dist = Math.hypot(other.x - x, other.y - y);
-      if (dist > CLUSTER_RADIUS || dist >= bestDist) continue;
-
-      const outputs = other.config.outputs || {};
-      if (inputIds.some((res) => (outputs[res] || 0) > 0)) {
-        best = other;
-        bestDist = dist;
-      }
-    }
-
-    return best;
+    return findNearbySupplier(
+      this.buildings.values(),
+      buildingCfg,
+      x,
+      y,
+      excludeId,
+    );
   }
 
   getClusterMultiplier(building) {
-    if (!building?.isProduction) return 1.0;
-    return this.findNearbySupplier(
-      building.config,
-      building.x,
-      building.y,
-      building.id,
-    )
-      ? CLUSTER_BONUS
-      : 1.0;
+    return getClusterMultiplier(this.buildings.values(), building);
   }
 
   getLocalProductionMultiplier(building) {
@@ -177,16 +150,38 @@ export class GameState {
     );
   }
 
+  enqueueDelivery({
+    direction,
+    targetBuildingId,
+    resourceId,
+    amount,
+    duration,
+    path = null,
+  }) {
+    const delivery = {
+      id: this.nextDeliveryId++,
+      direction,
+      targetBuildingId,
+      resourceId,
+      amount,
+      remainingTime: duration,
+      totalTime: duration,
+      path: path || null,
+    };
+    this.deliveries.push(delivery);
+    return delivery;
+  }
+
   getBuildingsList() {
     return Array.from(this.buildings.values());
   }
 
   getWarehouses() {
-    return this.getBuildingsList().filter((b) => b.config.isStorage);
+    return this.getBuildingsList().filter((b) => b.kind === "storage");
   }
 
   getMarkets() {
-    return this.getBuildingsList().filter((b) => b.config.isMarket);
+    return this.getBuildingsList().filter((b) => b.kind === "market");
   }
 
   syncWarehouseCount() {

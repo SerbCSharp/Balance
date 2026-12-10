@@ -1,7 +1,7 @@
 export const BASE_BUILDINGS = {
   warehouse: {
     name: "Амбар и Склад",
-    isStorage: true,
+    kind: "storage",
     buildCost: { planks: 15, stone: 10 },
     serviceRadius: 6,
     wearRate: 0.001,
@@ -9,7 +9,7 @@ export const BASE_BUILDINGS = {
   },
   market: {
     name: "Рыночная площадь",
-    isMarket: true,
+    kind: "market",
     buildCost: { wood: 10, planks: 6 },
     serviceRadius: 6,
     storageCapacity: 100,
@@ -20,7 +20,7 @@ export const BASE_BUILDINGS = {
   },
   peasant_house: {
     name: "Крестьянский двор",
-    isResidential: true,
+    kind: "residential",
     buildCost: { wood: 8, planks: 6 },
     inputs: { bread: 1 },
     outputs: {},
@@ -31,7 +31,7 @@ export const BASE_BUILDINGS = {
   },
   burgher_house: {
     name: "Бюргерский дом",
-    isResidential: true,
+    kind: "residential",
     buildCost: { bricks: 16, planks: 12, glass: 4 },
     inputs: { bread: 2, clothes: 1 },
     outputs: {},

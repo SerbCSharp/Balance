@@ -19,7 +19,7 @@ export class CartsView {
     this.smallWheelGeo = new THREE.CylinderGeometry(0.044, 0.044, 0.02, 8);
     this.smallWheelGeo.rotateZ(Math.PI / 2);
 
-    // Крытый фургон (после post_stations_and_roads)
+    // Крытый фургон (после stone_roads)
     this.wagonBodyGeo = new THREE.BoxGeometry(0.16, 0.08, 0.26);
     this.canopyGeo = new THREE.CylinderGeometry(
       0.075,
@@ -58,7 +58,7 @@ export class CartsView {
 
     for (const b of buildings) {
       byId.set(b.id, b);
-      if (b.config?.isStorage) warehouses.push(b);
+      if (b.kind === "storage") warehouses.push(b);
     }
 
     // Сначала обновляем уже показанные — они не мигают и не исчезают

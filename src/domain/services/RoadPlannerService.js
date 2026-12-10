@@ -1,4 +1,4 @@
-import { BuildCommand } from "../../application/commands/BuildCommand.js";
+import { checkRoadPlacement } from "./roadPlacementRules.js";
 
 export class RoadPlannerService {
   static computeLShapedPath(startX, startY, endX, endY, primaryAxis = null) {
@@ -60,8 +60,10 @@ export class RoadPlannerService {
     let affordableCount = 0;
 
     const items = rawPath.map((pt) => {
-      const check = BuildCommand.canPlaceOrUpgradeRoad(
-        gameState,
+      const check = checkRoadPlacement(
+        gameState.grid,
+        gameState.balanceConfig.roads,
+        gameState.unlockedRoads,
         roadType,
         pt.x,
         pt.y,

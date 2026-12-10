@@ -1,27 +1,17 @@
+import { getAvailableTradeOffers } from "../../domain/services/tradeOfferRules.js";
+
 export class TradeCommand {
   static getAvailableOffers(gameState, pier) {
-    const baseOffers = pier?.config?.tradeOffers || [];
-    const volumeMult = gameState.tradeVolumeMultiplier || 1;
-    const scaleMap = (map) =>
-      Object.fromEntries(
-        Object.entries(map || {}).map(([res, qty]) => [res, qty * volumeMult]),
-      );
-
-    return baseOffers
-      .filter(
-        (offer) =>
-          !offer.requiredTech || gameState.unlockedTechs.has(offer.requiredTech),
-      )
-      .map((offer) => ({
-        ...offer,
-        give: scaleMap(offer.give),
-        receive: scaleMap(offer.receive),
-      }));
+    return getAvailableTradeOffers(
+      pier,
+      gameState.unlockedTechs,
+      gameState.tradeVolumeMultiplier,
+    );
   }
 
   static executeBarter(gameState, pierId, offerId) {
     const pier = gameState.buildings.get(pierId);
-    if (!pier || !pier.config.isTradingPier) {
+    if (!pier || pier.kind !== "pier") {
       return { ok: false, error: "Причал не найден" };
     }
 
@@ -60,15 +50,13 @@ export class TradeCommand {
     const travelTime = pier.cachedDeliveryTime;
     for (const [res, qty] of Object.entries(offer.receive)) {
       if (travelTime > 0) {
-        gameState.deliveries.push({
-          id: gameState.nextDeliveryId++,
+        gameState.enqueueDelivery({
           direction: "TO_STORAGE",
           targetBuildingId: pier.id,
           resourceId: res,
           amount: qty,
-          remainingTime: travelTime,
-          totalTime: travelTime,
-          path: pier.cachedDeliveryPath || null,
+          duration: travelTime,
+          path: pier.cachedDeliveryPath,
         });
       } else {
         gameState.storage.add(res, qty);
