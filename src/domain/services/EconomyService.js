@@ -3,6 +3,12 @@ export class EconomyService {
     this.consumerGoods = consumerGoods;
   }
 
+  static getTotalPopulation(buildings) {
+    return buildings
+      .filter((b) => b.kind === "residential")
+      .reduce((sum, h) => sum + (h.residents ?? 0), 0);
+  }
+
   distributeWorkers(buildings, totalPopulation) {
     const activeFactories = buildings.filter(
       (b) => b.isProduction && !b.isPaused && b.workersRequired > 0,
@@ -60,9 +66,7 @@ export class EconomyService {
   }
 
   getTotalPopulation(buildings) {
-    return buildings
-      .filter((b) => b.kind === "residential")
-      .reduce((sum, h) => sum + (h.residents ?? 0), 0);
+    return EconomyService.getTotalPopulation(buildings);
   }
 
   getMarketRestockNeeds(market, inTransitGoods = {}) {

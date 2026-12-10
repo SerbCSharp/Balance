@@ -1,5 +1,5 @@
 import { BaseView } from "./BaseView.js";
-import { CLUSTER_BONUS } from "../../application/GameState.js";
+import { CLUSTER_BONUS } from "../../domain/services/clusterRules.js";
 
 const DEPOSIT_LABELS = {
   iron: "Железная жила",
@@ -76,10 +76,7 @@ export class TileHintBadgeView extends BaseView {
         warn = mult < 1;
       }
 
-      if (
-        !warn &&
-        gameState.findNearbySupplier(cfg, tile.x, tile.y)
-      ) {
+      if (!warn && gameState.findNearbySupplier(cfg, tile.x, tile.y)) {
         parts.push(`+${Math.round((CLUSTER_BONUS - 1) * 100)}% рядом поставщик`);
         good = true;
       }

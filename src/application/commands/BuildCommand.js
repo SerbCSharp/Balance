@@ -1,12 +1,9 @@
 import { Building } from "../../domain/entities/Building.js";
 import { checkRoadPlacement } from "../../domain/services/roadPlacementRules.js";
-
-const PIER_DIRS = [
-  { dx: 0, dy: 1, rot: 0 }, // Юг (+Z)
-  { dx: -1, dy: 0, rot: 1 }, // Запад (-X)
-  { dx: 0, dy: -1, rot: 2 }, // Север (-Z)
-  { dx: 1, dy: 0, rot: 3 }, // Восток (+X)
-];
+import {
+  checkBuildingTilePlacement,
+  resolveBuildingRotation,
+} from "../../domain/services/buildingPlacementRules.js";
 
 export class BuildCommand {
   static canAffordTool(gameState, tool) {
@@ -20,65 +17,6 @@ export class BuildCommand {
       return cost ? gameState.storage.has(cost) : false;
     }
     return true;
-  }
-
-  static isValidPierOrientation(grid, x, y, rot) {
-    const dir = PIER_DIRS[((rot % 4) + 4) % 4];
-    const { dx, dy } = dir;
-    const rx = -dy;
-    const ry = dx;
-
-    const isLand = (tx, ty) => Boolean(grid.getTile(tx, ty)?.isLand);
-
-    if (!isLand(x - dx, y - dy)) return false;
-    if (!isLand(x + rx, y + ry) && !isLand(x - rx, y - ry)) return false;
-
-    if (isLand(x + dx, y + dy)) return false;
-    if (isLand(x + dx * 2, y + dy * 2)) return false;
-
-    if (isLand(x + dx + rx, y + dy + ry)) return false;
-    if (isLand(x + dx * 2 + rx, y + dy * 2 + ry)) return false;
-
-    return true;
-  }
-
-  static getBeachSeaRotation(grid, x, y) {
-    let bestRot = 0;
-    let bestScore = -1;
-
-    for (const { dx, dy, rot } of PIER_DIRS) {
-      const t1 = grid.getTile(x + dx, y + dy);
-      if (t1?.isLand) continue;
-
-      const t2 = grid.getTile(x + dx * 2, y + dy * 2);
-      const right = grid.getTile(x + dx - dy, y + dy + dx);
-      const left = grid.getTile(x + dx + dy, y + dy - dx);
-
-      let score = 2;
-      if (this.isValidPierOrientation(grid, x, y, rot)) score += 10;
-      if (!t2?.isLand) score += 3;
-      if (!right?.isLand) score += 1;
-      if (!left?.isLand) score += 1;
-
-      if (score > bestScore) {
-        bestScore = score;
-        bestRot = rot;
-      }
-    }
-
-    return bestRot;
-  }
-
-  static resolveBuildingRotation(grid, buildingCfg, x, y, rotation = 0) {
-    if (buildingCfg?.requiresBeach) {
-      return this.getBeachSeaRotation(grid, x, y);
-    }
-    return ((rotation % 4) + 4) % 4;
-  }
-
-  static hasOpenWaterForPier(grid, x, y) {
-    const rot = this.getBeachSeaRotation(grid, x, y);
-    return this.isValidPierOrientation(grid, x, y, rot);
   }
 
   static canPlaceBuilding(gameState, buildingType, x, y) {
@@ -95,36 +33,7 @@ export class BuildCommand {
     ) {
       return { ok: false, error: "Это здание устарело" };
     }
-    const tile = gameState.grid.getTile(x, y);
-    if (!tile || !gameState.grid.isTileEmpty(x, y)) {
-      return { ok: false, error: "Клетка уже занята" };
-    }
-    if (buildingCfg.requiresBeach && !tile.isBeach) {
-      return {
-        ok: false,
-        error: "Это здание можно построить только на песчаном берегу (пляже)",
-      };
-    }
-    if (
-      buildingCfg.requiresBeach &&
-      !this.hasOpenWaterForPier(gameState.grid, x, y)
-    ) {
-      return {
-        ok: false,
-        error: "Неровный берег — выберите более прямой пляж с чистой водой",
-      };
-    }
-    if (
-      buildingCfg.requiresDeposit &&
-      tile.deposit !== buildingCfg.requiresDeposit
-    ) {
-      const label =
-        buildingCfg.requiresDeposit === "iron"
-          ? "железной жиле"
-          : "серной жиле";
-      return { ok: false, error: `Строится только на ${label}` };
-    }
-    return { ok: true, buildingCfg, tile };
+    return checkBuildingTilePlacement(gameState.grid, buildingCfg, x, y);
   }
 
   static canPlaceOrUpgradeRoad(gameState, roadType, x, y) {
@@ -225,7 +134,7 @@ export class BuildCommand {
 
     gameState.storage.consume(buildingCfg.buildCost);
 
-    const finalRotation = this.resolveBuildingRotation(
+    const finalRotation = resolveBuildingRotation(
       gameState.grid,
       buildingCfg,
       x,

@@ -8,7 +8,7 @@ import { CartsView } from "./CartsView.js";
 import { NatureView } from "./NatureView.js";
 import { SmokeSystemView } from "./SmokeSystemView.js";
 import { InputController } from "./InputController.js";
-import { CLUSTER_RADIUS } from "../../application/GameState.js";
+import { CLUSTER_RADIUS } from "../../domain/services/clusterRules.js";
 import { getBuildingKind } from "../../domain/services/buildingKind.js";
 
 export class ThreeRenderer {
@@ -107,6 +107,18 @@ export class ThreeRenderer {
 
   setCameraRotateEnabled(enabled) {
     this.controls.enableRotate = enabled;
+  }
+
+  cancelDrag() {
+    this.input.cancelDrag();
+  }
+
+  getHoveredTile() {
+    return this.input.hoveredTile;
+  }
+
+  getPointerScreenPos() {
+    return this.input.pointerScreenPos;
   }
 
   updateOverlays({

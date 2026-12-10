@@ -1,13 +1,9 @@
 import { WorldGrid } from "../domain/entities/WorldGrid.js";
 import { StoragePool } from "../domain/entities/StoragePool.js";
 import {
-  CLUSTER_RADIUS,
-  CLUSTER_BONUS,
   findNearbySupplier,
   getClusterMultiplier,
 } from "../domain/services/clusterRules.js";
-
-export { CLUSTER_RADIUS, CLUSTER_BONUS };
 
 function createRandomMapSeed() {
   return Math.floor(Math.random() * 999999) + 1;

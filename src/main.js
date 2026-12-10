@@ -137,7 +137,7 @@ function handleLeftClick(x, y) {
 function handleRightClick(x, y) {
   if (roadDrag) {
     roadDrag = null;
-    renderer.input.isDragging = false;
+    renderer.cancelDrag();
     hud.hideRoadCostBadge();
     return;
   }
@@ -177,6 +177,7 @@ function gameLoop(now) {
 
   simulation.update(dt);
 
+  const screenPos = renderer.getPointerScreenPos();
   let roadLineItems = null;
   if (roadDrag && currentTool.mode === "ROAD") {
     const plan = RoadPlannerService.buildDragPlan(
@@ -185,14 +186,11 @@ function gameLoop(now) {
       roadDrag,
     );
     roadLineItems = plan.items;
-    hud.showRoadCostBadge(renderer.input.pointerScreenPos, plan);
+    hud.showRoadCostBadge(screenPos, plan);
     hud.updateTileHint(null, null);
   } else {
     hud.hideRoadCostBadge();
-    hud.updateTileHint(
-      renderer.input.hoveredTile,
-      renderer.input.pointerScreenPos,
-    );
+    hud.updateTileHint(renderer.getHoveredTile(), screenPos);
   }
 
   renderer.updateOverlays({

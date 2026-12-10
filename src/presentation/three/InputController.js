@@ -33,6 +33,13 @@ export class InputController {
     this.#bindEvents();
   }
 
+  cancelDrag() {
+    this.isDragging = false;
+    if (this.pointerDownButton === 0) {
+      this.pointerDownButton = null;
+    }
+  }
+
   #bindEvents() {
     this.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 

@@ -1,4 +1,4 @@
-import { TradeCommand } from "../../application/commands/TradeCommand.js";
+import { getAvailableTradeOffers } from "../../domain/services/tradeOfferRules.js";
 import {
   RESOURCE_NAMES,
   STATUS_LABELS,
@@ -121,7 +121,11 @@ function renderTradingPierRows(gameState, b, shutdownThreshold) {
     b.cachedDeliveryTime !== null &&
     b.condition >= shutdownThreshold;
 
-  const offersHtml = TradeCommand.getAvailableOffers(gameState, b)
+  const offersHtml = getAvailableTradeOffers(
+    b,
+    gameState.unlockedTechs,
+    gameState.tradeVolumeMultiplier,
+  )
     .map((offer) => {
       const canAfford = gameState.storage.has(offer.give);
       const disabledAttr = !canTradeNow || !canAfford ? "disabled" : "";

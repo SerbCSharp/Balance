@@ -5,13 +5,12 @@ export class TopBarView extends BaseView {
   constructor(gameState, rootContainer) {
     super("div", "top-bar");
     this.state = gameState;
-    this.economy = new EconomyService();
     this.mount(rootContainer);
   }
 
   render() {
     const buildings = this.state.getBuildingsList();
-    const pop = this.economy.getTotalPopulation(buildings);
+    const pop = EconomyService.getTotalPopulation(buildings);
     const reqWorkers = buildings.reduce(
       (s, b) => s + (b.isPaused ? 0 : b.workersRequired),
       0,

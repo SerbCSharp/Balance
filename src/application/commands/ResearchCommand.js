@@ -32,8 +32,7 @@ export class ResearchCommand {
     const req = tech.requirements || {};
 
     // 2. Проверка минимального населения
-    const economy = new EconomyService();
-    const pop = economy.getTotalPopulation(gameState.getBuildingsList());
+    const pop = EconomyService.getTotalPopulation(gameState.getBuildingsList());
     if (req.minPopulation && pop < req.minPopulation) {
       return {
         canResearch: false,

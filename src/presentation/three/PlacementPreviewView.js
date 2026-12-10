@@ -2,7 +2,10 @@ import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 import { ServiceRadiusOverlay } from "./ServiceRadiusOverlay.js";
 import { RoadLinePreview, applyGhostMaterial } from "./RoadLinePreview.js";
-import { BuildCommand } from "../../application/commands/BuildCommand.js";
+import {
+  checkBuildingTilePlacement,
+  resolveBuildingRotation,
+} from "../../domain/services/buildingPlacementRules.js";
 
 export class PlacementPreviewView {
   constructor(scene, worldGrid, roadBuilder, balanceConfig = null) {
@@ -78,17 +81,9 @@ export class PlacementPreviewView {
     let effectiveRotation = rotation;
 
     if (selectedTool.mode === "BUILDING") {
-      const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
       const bCfg = this.balanceConfig?.buildings?.[selectedTool.id] || null;
-      const needsBeach = Boolean(bCfg?.requiresBeach);
-      const depositOk =
-        !bCfg?.requiresDeposit || tile.deposit === bCfg.requiresDeposit;
-      const waterOk =
-        !needsBeach || BuildCommand.hasOpenWaterForPier(this.grid, x, y);
-
-      isTileValid =
-        isTileFree && (!needsBeach || tile.isBeach) && waterOk && depositOk;
-      effectiveRotation = BuildCommand.resolveBuildingRotation(
+      isTileValid = checkBuildingTilePlacement(this.grid, bCfg, x, y).ok;
+      effectiveRotation = resolveBuildingRotation(
         this.grid,
         bCfg,
         x,
