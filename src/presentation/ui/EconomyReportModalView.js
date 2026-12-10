@@ -1,6 +1,7 @@
 import { BaseView } from "./BaseView.js";
 import { ProductionChainService } from "../../domain/services/ProductionChainService.js";
 import { RESOURCE_NAMES, formatRateNumber } from "./uiConstants.js";
+import { makeModalDraggable } from "./modalDrag.js";
 
 function formatSignedRate(val) {
   const rounded = Math.round(val * 10) / 10;
@@ -18,11 +19,11 @@ function getBalanceTone(net) {
 
 export class EconomyReportModalView extends BaseView {
   constructor(gameState, rootContainer, onSelectBuilding) {
-    super("div", "economy-modal", "hidden");
+    super("div", "economy-modal", "hidden is-compact");
     this.state = gameState;
     this.onSelectBuilding = onSelectBuilding;
     this.isOpen = false;
-    this.selectedRes = "iron_tools";
+    this.selectedRes = null;
 
     this.#buildScaffold();
     this.#bindEvents();
@@ -40,6 +41,8 @@ export class EconomyReportModalView extends BaseView {
     closeBtn.addEventListener("click", () => this.toggle(false));
     header.appendChild(closeBtn);
 
+    makeModalDraggable(this.el, header);
+
     const body = document.createElement("div");
     body.className = "econ-layout";
 
@@ -47,7 +50,7 @@ export class EconomyReportModalView extends BaseView {
     this.listEl.className = "econ-res-list";
 
     this.treeEl = document.createElement("div");
-    this.treeEl.className = "econ-chain-pane";
+    this.treeEl.className = "econ-chain-pane hidden";
 
     body.append(this.listEl, this.treeEl);
     this.el.append(header, body);
@@ -58,8 +61,10 @@ export class EconomyReportModalView extends BaseView {
       if (e.button !== 0) return;
       const row = e.target.closest("[data-res]");
       if (!row) return;
-      this.selectedRes = row.dataset.res;
+      const resId = row.dataset.res;
+      this.selectedRes = this.selectedRes === resId ? null : resId;
       this.render();
+      this.#clampIfDragged();
     });
 
     this.treeEl.addEventListener("pointerdown", (e) => {
@@ -78,6 +83,14 @@ export class EconomyReportModalView extends BaseView {
         this.render();
       }
     });
+  }
+
+  #clampIfDragged() {
+    if (this.el.style.transform !== "none") return;
+    const left = parseFloat(this.el.style.left);
+    if (Number.isNaN(left)) return;
+    const maxLeft = Math.max(8, window.innerWidth - this.el.offsetWidth - 8);
+    this.el.style.left = `${Math.min(maxLeft, Math.max(8, left))}px`;
   }
 
   toggle(forceState) {
@@ -148,10 +161,13 @@ export class EconomyReportModalView extends BaseView {
       );
     });
 
-    if (activeIds.length > 0 && !activeIds.includes(this.selectedRes)) {
-      const firstDeficit = ProductionChainService.findBottlenecks(snapshot)[0];
-      this.selectedRes = firstDeficit ? firstDeficit.resourceId : activeIds[0];
+    if (this.selectedRes && !activeIds.includes(this.selectedRes)) {
+      this.selectedRes = null;
     }
+
+    const hasSelection = Boolean(this.selectedRes);
+    this.el.classList.toggle("is-compact", !hasSelection);
+    this.treeEl.classList.toggle("hidden", !hasSelection);
 
     const listHtml = activeIds
       .map((id) => {
@@ -168,6 +184,11 @@ export class EconomyReportModalView extends BaseView {
       })
       .join("");
     this.patchContent(this.listEl, listHtml);
+
+    if (!hasSelection) {
+      this.patchContent(this.treeEl, "");
+      return;
+    }
 
     const bottlenecks = ProductionChainService.findBottlenecks(snapshot);
     const adviceHtml =

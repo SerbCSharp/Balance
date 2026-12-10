@@ -83,12 +83,18 @@ export class PlacementPreviewView {
       const needsBeach = Boolean(bCfg?.requiresBeach);
       const depositOk =
         !bCfg?.requiresDeposit || tile.deposit === bCfg.requiresDeposit;
+      const waterOk =
+        !needsBeach || BuildCommand.hasOpenWaterForPier(this.grid, x, y);
 
-      isTileValid = isTileFree && (!needsBeach || tile.isBeach) && depositOk;
-      if (needsBeach) {
-        effectiveRotation =
-          (BuildCommand.getBeachSeaRotation(this.grid, x, y) + rotation) % 4;
-      }
+      isTileValid =
+        isTileFree && (!needsBeach || tile.isBeach) && waterOk && depositOk;
+      effectiveRotation = BuildCommand.resolveBuildingRotation(
+        this.grid,
+        bCfg,
+        x,
+        y,
+        rotation,
+      );
     } else if (selectedTool.mode === "ROAD") {
       const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
       const isRoadUpgrade =

@@ -101,6 +101,8 @@ const renderer = new ThreeRenderer(canvas, gameState, {
 
 window.addEventListener("keydown", (e) => {
   if (e.code === "KeyR" && currentTool.mode === "BUILDING") {
+    const cfg = gameState.balanceConfig.buildings[currentTool.id];
+    if (cfg?.requiresBeach) return;
     buildRotation = (buildRotation + 1) % 4;
   }
 });

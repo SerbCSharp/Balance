@@ -117,9 +117,11 @@ export class BuildTooltipView extends BaseView {
         `<div class="res-tip-row"><span>Ремонт (ТО):</span> <span>${RESOURCE_NAMES[cfg.repairResource] || cfg.repairResource}</span></div>`,
       );
     }
-    lines.push(
-      `<div class="build-tip-note">Клавиша [R] — повернуть перед постройкой</div>`,
-    );
+    if (!cfg.requiresBeach) {
+      lines.push(
+        `<div class="build-tip-note">Клавиша [R] — повернуть перед постройкой</div>`,
+      );
+    }
 
     return lines.join("");
   }

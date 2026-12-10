@@ -15,13 +15,16 @@ export class ThreeRenderer {
     this.canvas = canvas;
     this.state = gameState;
 
+    const centerX = gameState.grid.width / 2;
+    const centerZ = gameState.grid.height / 2;
+
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xc8e1f5);
-    this.scene.fog = new THREE.FogExp2(0xc8e1f5, 0.0085);
+    this.scene.fog = new THREE.FogExp2(0xc8e1f5, 0.0075);
 
     const aspect = window.innerWidth / window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 300);
-    this.camera.position.set(38, 14.5, 45);
+    this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 320);
+    this.camera.position.set(centerX + 24, 17.5, centerZ + 32);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -32,17 +35,17 @@ export class ThreeRenderer {
     this.renderer.toneMappingExposure = 0.96;
 
     this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.target.set(15.5, 0.3, 15.5);
+    this.controls.target.set(centerX, 0.3, centerZ);
     this.controls.enableZoom = true;
     this.controls.minDistance = 4;
-    this.controls.maxDistance = 65;
+    this.controls.maxDistance = 80;
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.maxPolarAngle = Math.PI / 2.2;
     this.controls.minPolarAngle = 0.2;
     this.controls.update();
 
-    this.#setupLights();
+    this.#setupLights(centerX, centerZ);
 
     const roadBuilder = new RoadMeshBuilder();
     this.gridView = new GridView(this.scene, gameState.grid, roadBuilder);
@@ -68,29 +71,29 @@ export class ThreeRenderer {
     window.addEventListener("resize", () => this.#onResize());
   }
 
-  #setupLights() {
+  #setupLights(centerX, centerZ) {
     const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a382, 0.95);
-    hemiLight.position.set(16, 40, 16);
+    hemiLight.position.set(centerX, 44, centerZ);
     this.scene.add(hemiLight);
 
     const ambient = new THREE.AmbientLight(0xfff7ed, 0.35);
     this.scene.add(ambient);
 
     const dirLight = new THREE.DirectionalLight(0xfff1d6, 0.82);
-    dirLight.position.set(42, 48, 36);
-    dirLight.target.position.set(15.5, 0, 15.5);
+    dirLight.position.set(centerX + 28, 52, centerZ + 22);
+    dirLight.target.position.set(centerX, 0, centerZ);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     dirLight.shadow.bias = -0.0005;
     dirLight.shadow.radius = 3;
 
-    const d = 24;
+    const d = Math.max(this.state.grid.width, this.state.grid.height) * 0.72;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
     dirLight.shadow.camera.near = 10;
-    dirLight.shadow.camera.far = 110;
+    dirLight.shadow.camera.far = 130;
 
     this.scene.add(dirLight, dirLight.target);
   }

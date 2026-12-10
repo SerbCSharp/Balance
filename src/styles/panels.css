@@ -22,6 +22,12 @@
   padding-bottom: 8px;
   margin-bottom: 8px;
   border-bottom: 1px solid var(--border-subtle);
+  cursor: grab;
+  touch-action: none;
+}
+
+.is-dragging .insp-header {
+  cursor: grabbing;
 }
 
 .insp-header button {
@@ -161,4 +167,10 @@
   margin-bottom: 14px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-subtle);
+  cursor: grab;
+  touch-action: none;
+}
+
+.is-dragging .modal-header {
+  cursor: grabbing;
 }

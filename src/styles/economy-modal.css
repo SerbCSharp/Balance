@@ -16,6 +16,10 @@
   z-index: 40;
 }
 
+#economy-modal.is-compact {
+  width: min(304px, 95vw);
+}
+
 .modal-header button#close-economy-modal {
   background: none;
   border: none;
@@ -35,6 +39,10 @@
   gap: 14px;
   min-height: 0;
   overflow: hidden;
+}
+
+#economy-modal.is-compact .econ-layout {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .econ-res-list {

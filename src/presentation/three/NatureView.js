@@ -30,7 +30,14 @@ export class NatureView {
         if (distFromCenter < 5.5) continue;
 
         const tile = this.grid.getTile(x, y);
-        if (!tile || (tile.deposit && tile.deposit !== "fertile")) continue;
+        if (
+          !tile ||
+          !tile.isLand ||
+          tile.isBeach ||
+          (tile.deposit && tile.deposit !== "fertile")
+        ) {
+          continue;
+        }
 
         const r1 = this.#pseudoRandom(x * 19 + y * 97);
         const r2 = this.#pseudoRandom(x * 53 + y * 31);

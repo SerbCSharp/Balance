@@ -1,6 +1,7 @@
 import { BaseView } from "./BaseView.js";
 import { ResearchCommand } from "../../application/commands/ResearchCommand.js";
 import { renderTechCard } from "./techCardRenderer.js";
+import { makeModalDraggable } from "./modalDrag.js";
 
 const ERA_TITLES = {
   1: "Эпоха I: Средневековье",
@@ -33,6 +34,7 @@ export class TechTreeModalView extends BaseView {
     closeBtn.addEventListener("click", () => this.toggle(false));
 
     header.append(this.tabsEl, closeBtn);
+    makeModalDraggable(this.el, header);
 
     this.gridEl = document.createElement("div");
     this.gridEl.className = "tech-grid";

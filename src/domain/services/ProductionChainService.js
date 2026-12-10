@@ -29,7 +29,7 @@ export class ProductionChainService {
           ensureRate(res).produced += qty * cyclesPerMin;
           if (!producersByRes[res]) producersByRes[res] = new Set();
           producersByRes[res].add(b.type);
-          if (b.status !== "WORKING") {
+          if (b.status !== "WORKING" && b.status !== "OUTPUT_FULL") {
             stalledByRes[res] = (stalledByRes[res] || 0) + 1;
           }
         }
@@ -49,9 +49,7 @@ export class ProductionChainService {
 
         const dockDuration = b.config.shipDockDuration || 60;
         const awayDuration =
-          gameState.shipAwayDurationOverride ??
-          b.config.shipAwayDuration ??
-          75;
+          gameState.shipAwayDurationOverride ?? b.config.shipAwayDuration ?? 75;
         const visitsPerMin = 60 / (dockDuration + awayDuration);
 
         for (const offer of TradeCommand.getAvailableOffers(gameState, b)) {

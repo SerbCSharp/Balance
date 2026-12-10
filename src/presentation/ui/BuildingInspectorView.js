@@ -2,6 +2,7 @@ import { BaseView } from "./BaseView.js";
 import { TradeCommand } from "../../application/commands/TradeCommand.js";
 import { formatCost } from "./uiConstants.js";
 import { renderInspectorBody } from "./inspectorSections.js";
+import { makeModalDraggable } from "./modalDrag.js";
 
 export class BuildingInspectorView extends BaseView {
   constructor(gameState, rootContainer, { onBuildingChanged, onNotify } = {}) {
@@ -28,6 +29,7 @@ export class BuildingInspectorView extends BaseView {
     closeBtn.addEventListener("click", () => this.open(null));
 
     header.append(this.titleEl, closeBtn);
+    makeModalDraggable(this.el, header);
 
     this.bodyEl = document.createElement("div");
     this.bodyEl.className = "insp-body";

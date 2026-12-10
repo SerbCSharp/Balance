@@ -55,6 +55,7 @@ export class ServiceRadiusOverlay {
         const dy = y - centerY;
         if (dx * dx + dy * dy <= radiusSq) {
           const tile = this.grid.getTile(x, y);
+          if (!tile.isLand) continue;
           const topY = tile.isBeach ? 0.228 : 0.258;
           dummy.position.set(x + 0.5, topY, y + 0.5);
           dummy.updateMatrix();

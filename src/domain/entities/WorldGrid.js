@@ -5,22 +5,17 @@ export class WorldGrid {
     this.mapSeed = mapSeed;
 
     this.tiles = Array.from({ length: height }, (_, y) =>
-      Array.from({ length: width }, (_, x) => {
-        const isBeach =
-          x === 0 || x === width - 1 || y === 0 || y === height - 1;
-
-        return {
-          x,
-          y,
-          isLand: true,
-          isBeach,
-          deposit: null,
-          isForest: false,
-          roadType: null,
-          roadCondition: 100,
-          buildingId: null,
-        };
-      }),
+      Array.from({ length: width }, (_, x) => ({
+        x,
+        y,
+        isLand: true,
+        isBeach: false,
+        deposit: null,
+        isForest: false,
+        roadType: null,
+        roadCondition: 100,
+        buildingId: null,
+      })),
     );
 
     this.generateNaturalZones(mapSeed);
@@ -31,10 +26,111 @@ export class WorldGrid {
     return v - Math.floor(v);
   }
 
+  #getMaxRadius() {
+    return Math.min(this.width, this.height) * 0.415;
+  }
+
+  #generateIslandShape(mapSeed) {
+    const cx = (this.width - 1) / 2;
+    const cy = (this.height - 1) / 2;
+    const maxR = this.#getMaxRadius();
+
+    const p1 = this.#rand(mapSeed * 13 + 3) * Math.PI * 2;
+    const p2 = this.#rand(mapSeed * 29 + 7) * Math.PI * 2;
+    const p3 = this.#rand(mapSeed * 47 + 11) * Math.PI * 2;
+
+    const coves = [0, 1].map((idx) => {
+      const a =
+        this.#rand(mapSeed * 67 + idx * 19) * Math.PI * 2 + idx * Math.PI * 0.85;
+      const dist = maxR * (0.88 + this.#rand(mapSeed * 73 + idx * 23) * 0.14);
+      return {
+        x: cx + Math.cos(a) * dist,
+        y: cy + Math.sin(a) * dist,
+        r: 3.4 + this.#rand(mapSeed * 89 + idx * 31) * 1.4,
+      };
+    });
+
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const tile = this.tiles[y][x];
+        if (
+          x === 0 ||
+          x === this.width - 1 ||
+          y === 0 ||
+          y === this.height - 1
+        ) {
+          tile.isLand = false;
+          continue;
+        }
+
+        const dx = x - cx;
+        const dy = y - cy;
+        const dist = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+
+        const coastRadius =
+          maxR *
+          (0.92 +
+            0.1 * Math.sin(angle * 2 + p1) +
+            0.075 * Math.cos(angle * 3 + p2) +
+            0.045 * Math.sin(angle * 5 + p3));
+
+        let isLand = dist <= coastRadius;
+        for (const cove of coves) {
+          if (Math.hypot(x - cove.x, y - cove.y) <= cove.r) {
+            isLand = false;
+          }
+        }
+
+        if (dist <= 6.5) isLand = true;
+        tile.isLand = isLand;
+      }
+    }
+
+    // Оставляем только связный массив суши от центра
+    const startX = Math.floor(cx);
+    const startY = Math.floor(cy);
+    const visited = new Set([`${startX},${startY}`]);
+    const queue = [{ x: startX, y: startY }];
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      for (const n of this.getNeighbors(cur.x, cur.y)) {
+        const key = `${n.x},${n.y}`;
+        if (!n.isLand || visited.has(key)) continue;
+        visited.add(key);
+        queue.push({ x: n.x, y: n.y });
+      }
+    }
+
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const tile = this.tiles[y][x];
+        if (tile.isLand && !visited.has(`${x},${y}`)) {
+          tile.isLand = false;
+        }
+      }
+    }
+
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const tile = this.tiles[y][x];
+        if (!tile.isLand) {
+          tile.isBeach = false;
+          continue;
+        }
+        tile.isBeach = this.getNeighbors(x, y).some((n) => !n.isLand);
+      }
+    }
+  }
+
   generateNaturalZones(mapSeed = 1) {
     this.mapSeed = mapSeed;
+    this.#generateIslandShape(mapSeed);
+
     const cx = this.width / 2;
     const cy = this.height / 2;
+    const maxR = this.#getMaxRadius();
 
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
@@ -44,7 +140,7 @@ export class WorldGrid {
           Math.sin(x * 0.35 + mapSeed * 0.7) *
             Math.cos(y * 0.35 - mapSeed * 0.4) +
           Math.sin((x + y) * 0.22 + mapSeed) * 0.6;
-        t.isForest = !t.isBeach && groveWave > 0.25;
+        t.isForest = t.isLand && !t.isBeach && groveWave > 0.25;
       }
     }
 
@@ -52,7 +148,7 @@ export class WorldGrid {
       for (let y = 1; y < this.height - 1; y++) {
         for (let x = 1; x < this.width - 1; x++) {
           const t = this.tiles[y][x];
-          if (t.isBeach || t.deposit) continue;
+          if (!t.isLand || t.isBeach || t.deposit) continue;
           const jitter =
             (this.#rand(x * 41 + y * 83 + mapSeed * 19) - 0.5) * 0.9;
           if (Math.hypot(x - centerX, y - centerY) + jitter <= radius) {
@@ -63,33 +159,52 @@ export class WorldGrid {
       }
     };
 
-    const pickSpot = (idx, minDist, maxDist) => {
-      const angle =
-        this.#rand(mapSeed * 31 + idx * 17) * Math.PI * 2 + idx * 1.3;
-      const dist =
-        minDist + this.#rand(mapSeed * 59 + idx * 23) * (maxDist - minDist);
-      return {
-        x: Math.max(
+    const pickInlandSpot = (idx, minDist, maxDist) => {
+      let best = { x: Math.floor(cx), y: Math.floor(cy) };
+      let bestScore = Infinity;
+
+      for (let attempt = 0; attempt < 16; attempt++) {
+        const angle =
+          this.#rand(mapSeed * 31 + idx * 17 + attempt * 13) * Math.PI * 2 +
+          idx * 1.3;
+        const dist =
+          minDist +
+          this.#rand(mapSeed * 59 + idx * 23 + attempt * 7) *
+            (maxDist - minDist);
+        const x = Math.max(
           2,
           Math.min(this.width - 3, Math.round(cx + Math.cos(angle) * dist)),
-        ),
-        y: Math.max(
+        );
+        const y = Math.max(
           2,
           Math.min(this.height - 3, Math.round(cy + Math.sin(angle) * dist)),
-        ),
-      };
+        );
+        const tile = this.getTile(x, y);
+        if (tile && tile.isLand && !tile.isBeach) {
+          return { x, y };
+        }
+        if (tile && tile.isLand && dist < bestScore) {
+          best = { x, y };
+          bestScore = dist;
+        }
+      }
+      return best;
     };
 
     for (let i = 0; i < 3; i++) {
-      const p = pickSpot(i + 1, 4.5, 9.5);
+      const p = pickInlandSpot(i + 1, maxR * 0.28, maxR * 0.68);
       paintBlob("fertile", p.x, p.y, 2.3);
     }
     for (let i = 0; i < 3; i++) {
-      const p = pickSpot(i + 10, 7.5, i === 0 ? 9.0 : 12.5);
+      const p = pickInlandSpot(
+        i + 10,
+        maxR * 0.42,
+        i === 0 ? maxR * 0.52 : maxR * 0.78,
+      );
       paintBlob("iron", p.x, p.y, 1.55);
     }
     for (let i = 0; i < 2; i++) {
-      const p = pickSpot(i + 20, 9.0, 13.0);
+      const p = pickInlandSpot(i + 20, maxR * 0.54, maxR * 0.8);
       paintBlob("sulfur", p.x, p.y, 1.35);
     }
   }

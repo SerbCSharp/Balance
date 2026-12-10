@@ -3,7 +3,7 @@ import { ERA1_BUILDINGS } from "./buildings/era1.js";
 import { ERA2_BUILDINGS } from "./buildings/era2.js";
 
 export const BALANCE_CONFIG = {
-  gridSize: { width: 32, height: 32 },
+  gridSize: { width: 42, height: 42 },
   baseCartSpeed: 1.5,
   storageCapacityPerResource: 100,
   demolishRefundRatio: 0.5,
@@ -38,7 +38,7 @@ export const BALANCE_CONFIG = {
     planks: 50,
     stone: 35,
     iron_tools: 12,
-    bread: 40,
+    bread: 75,
   },
 
   maintenance: {
