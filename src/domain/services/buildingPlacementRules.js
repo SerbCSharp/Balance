@@ -13,14 +13,18 @@ export function isValidPierOrientation(grid, x, y, rot) {
 
   const isLand = (tx, ty) => Boolean(grid.getTile(tx, ty)?.isLand);
 
+  // Ровный берег: суша сзади и оба плеча по бокам, чтобы контур не уходил мысом вперёд
   if (!isLand(x - dx, y - dy)) return false;
-  if (!isLand(x + rx, y + ry) && !isLand(x - rx, y - ry)) return false;
+  if (!isLand(x + rx, y + ry) || !isLand(x - rx, y - ry)) return false;
 
-  if (isLand(x + dx, y + dy)) return false;
-  if (isLand(x + dx * 2, y + dy * 2)) return false;
-
-  if (isLand(x + dx + rx, y + dy + ry)) return false;
-  if (isLand(x + dx * 2 + rx, y + dy * 2 + ry)) return false;
+  // Чистая акватория 3×2 перед пирсом (центр, левый и правый борт)
+  for (let step = 1; step <= 2; step++) {
+    for (const side of [-1, 0, 1]) {
+      if (isLand(x + dx * step + rx * side, y + dy * step + ry * side)) {
+        return false;
+      }
+    }
+  }
 
   return true;
 }

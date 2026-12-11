@@ -242,7 +242,7 @@ export function buildTradingPier(g) {
 
   // 5. Корабль у края пирса: когг (Эпоха I) -> каракка (после ocean_navigation_carracks)
   const shipGroup = new THREE.Group();
-  shipGroup.position.set(0.48, -0.18, 1.32);
+  shipGroup.position.set(0.34, -0.18, 1.38);
 
   const cogGroup = buildCogModel(darkWood, oakWood, deckWood, sailCream);
   const carrackGroup = buildCarrackModel(

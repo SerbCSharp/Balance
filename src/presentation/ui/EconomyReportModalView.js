@@ -103,7 +103,7 @@ export class EconomyReportModalView extends BaseView {
     }
   }
 
-  #renderNode(node) {
+  #renderNode(node, maxCap) {
     const name = RESOURCE_NAMES[node.resourceId] || node.resourceId;
     const tone = getBalanceTone(node.rate.net);
     const rec = node.recipe;
@@ -127,7 +127,7 @@ export class EconomyReportModalView extends BaseView {
 
     const childrenHtml =
       node.children.length > 0
-        ? `<div class="econ-branch">${node.children.map((c) => this.#renderNode(c)).join("")}</div>`
+        ? `<div class="econ-branch">${node.children.map((c) => this.#renderNode(c, maxCap)).join("")}</div>`
         : "";
 
     return `
@@ -135,7 +135,7 @@ export class EconomyReportModalView extends BaseView {
         <div class="econ-node ${tone}" data-res="${node.resourceId}">
           <div class="econ-node-top">
             <b>${name}</b>
-            <span>склад ${node.stock}</span>
+            <span>склад ${node.stock}/${maxCap}</span>
           </div>
           <div class="econ-node-net">${formatSignedRate(node.rate.net)}</div>
           <div class="econ-node-meta">
@@ -152,6 +152,7 @@ export class EconomyReportModalView extends BaseView {
   render() {
     if (!this.isOpen) return;
 
+    const maxCap = this.state.storage.getMaxCapacityPerResource();
     const snapshot = ProductionChainService.buildSnapshot(this.state);
     const activeIds = Object.keys(RESOURCE_NAMES).filter((id) => {
       const r = snapshot.rates[id];
@@ -177,7 +178,7 @@ export class EconomyReportModalView extends BaseView {
         return `
           <button class="econ-res-row ${tone} ${active}" data-res="${id}">
             <span>${RESOURCE_NAMES[id] || id}</span>
-            <span>${this.state.storage.getAmount(id)}</span>
+            <span>${this.state.storage.getAmount(id)}/${maxCap}</span>
             <b>${formatSignedRate(r.net)}</b>
           </button>
         `;
@@ -211,7 +212,7 @@ export class EconomyReportModalView extends BaseView {
     const treeHtml = `
       ${adviceHtml}
       <div class="econ-chain-title">${title} — от итога к сырью</div>
-      <div class="econ-tree">${this.#renderNode(tree)}</div>
+      <div class="econ-tree">${this.#renderNode(tree, maxCap)}</div>
     `;
     this.patchContent(this.treeEl, treeHtml);
   }
