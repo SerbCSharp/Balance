@@ -22,6 +22,18 @@ export class SimulationLoop {
     this.wearRebuildTimer = 0;
   }
 
+  fastForward(seconds, step = 1.0) {
+    let remaining = Math.floor(Math.max(0, seconds || 0));
+    if (remaining <= 0) return false;
+
+    while (remaining > 0) {
+      const dt = Math.min(step, remaining);
+      this.update(dt);
+      remaining -= dt;
+    }
+    return true;
+  }
+
   update(dt) {
     const buildings = this.state.getBuildingsList();
     const warehouses = this.state.getWarehouses();

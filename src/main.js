@@ -3,36 +3,46 @@ import { TECH_TREE_CONFIG } from "./domain/config/techTree.js";
 import { GameState } from "./application/GameState.js";
 import { SimulationLoop } from "./application/SimulationLoop.js";
 import { SaveLoadService } from "./infrastructure/SaveLoadService.js";
-import { BuildCommand } from "./application/commands/BuildCommand.js";
-import { DemolishCommand } from "./application/commands/DemolishCommand.js";
-import { RoadPlannerService } from "./domain/services/RoadPlannerService.js";
 import { ThreeRenderer } from "./presentation/three/ThreeRenderer.js";
 import { HudController } from "./presentation/ui/HudController.js";
+import { ToolController } from "./presentation/ToolController.js";
 
-// 1. Инициализация состояния, загрузка сейва (до построения 3D-ландшафта) и симуляции
+// 1. Инициализация состояния, загрузка сейва и оффлайн-симуляции
 const gameState = new GameState(BALANCE_CONFIG, TECH_TREE_CONFIG);
-const loadedSave =
-  SaveLoadService.hasSave() && SaveLoadService.load(gameState).ok;
+const loadResult = SaveLoadService.hasSave()
+  ? SaveLoadService.load(gameState)
+  : { ok: false };
 const simulation = new SimulationLoop(gameState);
 
-// 2. Создание canvas и связывание UI с 3D-сценой
+if (
+  loadResult.ok &&
+  SaveLoadService.getSettings().offlineProgress &&
+  simulation.fastForward(loadResult.offlineSeconds)
+) {
+  SaveLoadService.save(gameState);
+}
+
+SaveLoadService.bindAutoSaveOnExit(gameState);
+
+// 2. Инициализация слоёв представления и контроллеров
 const canvas = document.createElement("canvas");
 canvas.id = "game-canvas";
 document.body.appendChild(canvas);
 
-let currentTool = { mode: "NONE", id: null };
-let buildRotation = 0;
-let roadDrag = null;
+const tools = new ToolController(gameState, {
+  onStateChanged: () => SaveLoadService.save(gameState),
+});
 
 const hud = new HudController(
   gameState,
-  (tool) => {
-    currentTool = tool;
-    roadDrag = null;
-    if (tool.mode !== "BUILDING") buildRotation = 0;
-    renderer.setCameraRotateEnabled(tool.mode !== "ROAD");
-  },
+  (tool) => tools.selectTool(tool),
   {
+    settings: SaveLoadService.getSettings(),
+    onUpdateSettings: (patch) => {
+      const updated = SaveLoadService.updateSettings(patch);
+      SaveLoadService.save(gameState);
+      return updated;
+    },
     onReset: () => {
       SaveLoadService.clearSave();
       window.location.reload();
@@ -44,124 +54,16 @@ const hud = new HudController(
   },
 );
 
-const renderer = new ThreeRenderer(canvas, gameState, {
-  onLeftClickTile: (x, y) => handleLeftClick(x, y),
-  onRightClickTile: (x, y) => handleRightClick(x, y),
-  onDragStart: (x, y) => {
-    if (currentTool.mode !== "ROAD") return false;
-    roadDrag = { startX: x, startY: y, endX: x, endY: y, primaryAxis: null };
-    return true;
-  },
-  onDragMove: (x, y) => {
-    if (!roadDrag) return;
-    if (
-      !roadDrag.primaryAxis &&
-      (x !== roadDrag.startX || y !== roadDrag.startY)
-    ) {
-      const dx = Math.abs(x - roadDrag.startX);
-      const dy = Math.abs(y - roadDrag.startY);
-      roadDrag.primaryAxis = dx >= dy ? "x" : "y";
-    }
-    roadDrag.endX = x;
-    roadDrag.endY = y;
-  },
-  onDragEnd: () => {
-    if (!roadDrag) return;
-    const plan = RoadPlannerService.buildDragPlan(
-      gameState,
-      currentTool.id,
-      roadDrag,
-    );
-    roadDrag = null;
-    hud.hideRoadCostBadge();
+const renderer = new ThreeRenderer(
+  canvas,
+  gameState,
+  tools.getInputHandlers(),
+);
 
-    const tilesToBuild = plan.items
-      .filter((it) => it.valid)
-      .map((it) => ({ x: it.x, y: it.y }));
+tools.attach(hud, renderer);
 
-    if (tilesToBuild.length === 0) {
-      if (plan.items.length > 0) {
-        hud.showToast("Невозможно проложить дорогу на выбранном участке", true);
-      }
-      return;
-    }
-
-    const result = BuildCommand.buildRoadLine(
-      gameState,
-      currentTool.id,
-      tilesToBuild,
-    );
-    if (result.ok) {
-      SaveLoadService.save(gameState);
-    } else if (result.error) {
-      hud.showToast(result.error, true);
-    }
-  },
-});
-
-window.addEventListener("keydown", (e) => {
-  if (e.code === "KeyR" && currentTool.mode === "BUILDING") {
-    const cfg = gameState.balanceConfig.buildings[currentTool.id];
-    if (cfg?.requiresBeach) return;
-    buildRotation = (buildRotation + 1) % 4;
-  }
-});
-
-if (loadedSave) {
+if (loadResult.ok) {
   hud.showToast("Прогресс восстановлен", false);
-}
-
-function handleLeftClick(x, y) {
-  if (currentTool.mode === "NONE") {
-    const tile = gameState.grid.getTile(x, y);
-    hud.inspectBuilding(tile?.buildingId || null);
-    return;
-  }
-
-  if (currentTool.mode === "BUILDING") {
-    const result = BuildCommand.buildBuilding(
-      gameState,
-      currentTool.id,
-      x,
-      y,
-      buildRotation,
-    );
-    if (result.ok) {
-      SaveLoadService.save(gameState);
-    } else if (result.error) {
-      hud.showToast(result.error, true);
-    }
-  }
-}
-
-function handleRightClick(x, y) {
-  if (roadDrag) {
-    roadDrag = null;
-    renderer.cancelDrag();
-    hud.hideRoadCostBadge();
-    return;
-  }
-
-  if (currentTool.mode !== "NONE") {
-    hud.selectTool("NONE", null);
-    return;
-  }
-
-  const tile = gameState.grid.getTile(x, y);
-  const wasInspected = tile && tile.buildingId === hud.inspectedBuildingId;
-
-  const result = DemolishCommand.execute(gameState, x, y);
-  if (result.ok) {
-    if (wasInspected) hud.inspectBuilding(null);
-    SaveLoadService.save(gameState);
-    const refundPct = Math.round(
-      gameState.balanceConfig.demolishRefundRatio * 100,
-    );
-    hud.showToast(
-      `Постройка снесена (возврат ${refundPct}% и остатков)`,
-      false,
-    );
-  }
 }
 
 hud.update();
@@ -176,31 +78,7 @@ function gameLoop(now) {
   lastTime = now;
 
   simulation.update(dt);
-
-  const screenPos = renderer.getPointerScreenPos();
-  let roadLineItems = null;
-  if (roadDrag && currentTool.mode === "ROAD") {
-    const plan = RoadPlannerService.buildDragPlan(
-      gameState,
-      currentTool.id,
-      roadDrag,
-    );
-    roadLineItems = plan.items;
-    hud.showRoadCostBadge(screenPos, plan);
-    hud.updateTileHint(null, null);
-  } else {
-    hud.hideRoadCostBadge();
-    hud.updateTileHint(renderer.getHoveredTile(), screenPos);
-  }
-
-  renderer.updateOverlays({
-    currentTool,
-    canAfford: BuildCommand.canAffordTool(gameState, currentTool),
-    rotation: buildRotation,
-    roadLineItems,
-    inspectedBuildingId: hud.inspectedBuildingId,
-  });
-
+  tools.syncView();
   renderer.render(dt);
 
   uiUpdateTimer += dt;

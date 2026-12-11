@@ -1,6 +1,8 @@
 import { Building } from "../domain/entities/Building.js";
 
 const STORAGE_KEY = "balance_medieval_save_v1";
+const SETTINGS_KEY = "balance_medieval_settings_v1";
+const MAX_OFFLINE_SECONDS = 86400; // 1 сутки
 
 export class SaveLoadService {
   static hasSave() {
@@ -9,6 +11,40 @@ export class SaveLoadService {
     } catch {
       return false;
     }
+  }
+
+  static getSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        offlineProgress: Boolean(parsed.offlineProgress),
+      };
+    } catch {
+      return { offlineProgress: false };
+    }
+  }
+
+  static updateSettings(patch) {
+    const next = { ...this.getSettings(), ...patch };
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+    } catch {
+      // Игнорируем ошибки квоты localStorage
+    }
+    return next;
+  }
+
+  static bindAutoSaveOnExit(gameState) {
+    const saveNow = () => this.save(gameState);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        saveNow();
+      }
+    });
+
+    window.addEventListener("pagehide", saveNow);
   }
 
   static save(gameState) {
@@ -176,7 +212,12 @@ export class SaveLoadService {
 
       gameState.markNetworkDirty();
 
-      return { ok: true, savedAt: data.savedAt };
+      const elapsedSeconds = data.savedAt
+        ? Math.max(0, (Date.now() - data.savedAt) / 1000)
+        : 0;
+      const offlineSeconds = Math.min(MAX_OFFLINE_SECONDS, elapsedSeconds);
+
+      return { ok: true, savedAt: data.savedAt, offlineSeconds };
     } catch (err) {
       return { ok: false, error: `Ошибка загрузки: ${err.message}` };
     }
@@ -185,6 +226,7 @@ export class SaveLoadService {
   static clearSave() {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(SETTINGS_KEY);
       return { ok: true };
     } catch {
       return { ok: false };

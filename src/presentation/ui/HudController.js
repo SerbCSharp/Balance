@@ -11,13 +11,16 @@ export class HudController {
   constructor(
     gameState,
     onSelectTool,
-    { onReset, onBuildingChanged } = {},
+    { settings, onUpdateSettings, onReset, onBuildingChanged } = {},
     rootContainer = document.body,
   ) {
     this.state = gameState;
     this.onSelectTool = onSelectTool;
+    this.settings = { offlineProgress: false, ...(settings || {}) };
+    this.onUpdateSettings = onUpdateSettings;
     this.onReset = onReset;
     this.selectedTool = { mode: "NONE", id: null };
+    this.settingsMenuOpen = false;
 
     this.topBar = new TopBarView(gameState, rootContainer);
     this.inspector = new BuildingInspectorView(gameState, rootContainer, {
@@ -48,6 +51,13 @@ export class HudController {
     return this.inspector.inspectedBuildingId;
   }
 
+  #toggleSettingsMenu(forceState) {
+    this.settingsMenuOpen =
+      forceState !== undefined ? forceState : !this.settingsMenuOpen;
+    this.settingsPopoverEl.classList.toggle("hidden", !this.settingsMenuOpen);
+    this.settingsBtnEl.classList.toggle("active", this.settingsMenuOpen);
+  }
+
   #bindGlobalHotkeys() {
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
@@ -55,6 +65,10 @@ export class HudController {
       }
 
       if (e.code === "Escape") {
+        if (this.settingsMenuOpen) {
+          this.#toggleSettingsMenu(false);
+          return;
+        }
         if (this.techModal.isOpen) {
           this.techModal.toggle(false);
           return;
@@ -83,6 +97,7 @@ export class HudController {
         const index = Number(e.code.slice(5)) - 1;
         if (index < 0 || index > 8) return;
 
+        this.#toggleSettingsMenu(false);
         if (this.buildMenu.toggleCategoryByIndex(index)) {
           this.inspectBuilding(null);
         }
@@ -94,17 +109,12 @@ export class HudController {
     const topRightEl = document.createElement("div");
     topRightEl.className = "top-right-controls";
 
-    const resetBtn = document.createElement("button");
-    resetBtn.id = "btn-reset-game";
-    resetBtn.className = "action-btn danger-btn";
-    resetBtn.textContent = "🔄 Новая игра";
-    resetBtn.addEventListener("click", () => this.onReset && this.onReset());
-
     const economyBtn = document.createElement("button");
     economyBtn.id = "btn-toggle-economy";
     economyBtn.className = "action-btn";
     economyBtn.textContent = "📊 Экономика";
     economyBtn.addEventListener("click", () => {
+      this.#toggleSettingsMenu(false);
       this.techModal.toggle(false);
       this.economyModal.toggle();
     });
@@ -114,11 +124,81 @@ export class HudController {
     techBtn.className = "action-btn";
     techBtn.textContent = "📜 Технологии";
     techBtn.addEventListener("click", () => {
+      this.#toggleSettingsMenu(false);
       this.economyModal.toggle(false);
       this.techModal.toggle();
     });
 
-    topRightEl.append(resetBtn, economyBtn, techBtn);
+    const settingsWrap = document.createElement("div");
+    settingsWrap.className = "settings-wrap";
+
+    this.settingsBtnEl = document.createElement("button");
+    this.settingsBtnEl.id = "btn-toggle-settings";
+    this.settingsBtnEl.className = "action-btn settings-btn";
+    this.settingsBtnEl.title = "Настройки";
+    this.settingsBtnEl.textContent = "⚙️";
+    this.settingsBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.#toggleSettingsMenu();
+    });
+
+    this.settingsPopoverEl = document.createElement("div");
+    this.settingsPopoverEl.id = "settings-popover";
+    this.settingsPopoverEl.className = "settings-popover hidden";
+    this.settingsPopoverEl.addEventListener("click", (e) =>
+      e.stopPropagation(),
+    );
+
+    const offlineRow = document.createElement("label");
+    offlineRow.className = "settings-option";
+
+    const offlineTextWrap = document.createElement("div");
+    offlineTextWrap.className = "settings-option-text";
+    offlineTextWrap.innerHTML = `
+      <b>Оффлайн-прогресс</b>
+      <span>Жизнь города при закрытой игре (до 24ч)</span>
+    `;
+
+    const offlineCheckbox = document.createElement("input");
+    offlineCheckbox.type = "checkbox";
+    offlineCheckbox.checked = Boolean(this.settings.offlineProgress);
+    offlineCheckbox.addEventListener("change", () => {
+      const nextValue = offlineCheckbox.checked;
+      if (this.onUpdateSettings) {
+        this.settings = this.onUpdateSettings({ offlineProgress: nextValue });
+      } else {
+        this.settings.offlineProgress = nextValue;
+      }
+      this.showToast(
+        nextValue ? "Оффлайн-прогресс включён" : "Оффлайн-прогресс выключен",
+        false,
+      );
+    });
+
+    offlineRow.append(offlineTextWrap, offlineCheckbox);
+
+    const divider = document.createElement("div");
+    divider.className = "settings-divider";
+
+    const resetBtn = document.createElement("button");
+    resetBtn.id = "btn-reset-game";
+    resetBtn.className = "settings-reset-btn";
+    resetBtn.textContent = "🔄 Новая игра";
+    resetBtn.addEventListener("click", () => {
+      this.#toggleSettingsMenu(false);
+      if (this.onReset) this.onReset();
+    });
+
+    this.settingsPopoverEl.append(offlineRow, divider, resetBtn);
+    settingsWrap.append(this.settingsBtnEl, this.settingsPopoverEl);
+
+    document.addEventListener("pointerdown", (e) => {
+      if (this.settingsMenuOpen && !settingsWrap.contains(e.target)) {
+        this.#toggleSettingsMenu(false);
+      }
+    });
+
+    topRightEl.append(economyBtn, techBtn, settingsWrap);
 
     this.toastEl = document.createElement("div");
     this.toastEl.id = "toast";
