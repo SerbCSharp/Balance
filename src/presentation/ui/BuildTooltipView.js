@@ -1,5 +1,6 @@
 import { BaseView } from "./BaseView.js";
 import { getBuildingKind } from "../../domain/services/buildingKind.js";
+import { MAX_ACTIVE_ERA } from "../../domain/config/techTree.js";
 import {
   RESOURCE_NAMES,
   formatCost,
@@ -119,6 +120,17 @@ export class BuildTooltipView extends BaseView {
         `<div class="res-tip-row"><span>Ремонт (ТО):</span> <span>${RESOURCE_NAMES[cfg.repairResource] || cfg.repairResource}</span></div>`,
       );
     }
+
+    if (cfg.obsoleteAfterTech) {
+      const obsoleteTech =
+        this.state.techTreeConfig?.[cfg.obsoleteAfterTech] || null;
+      if (obsoleteTech && obsoleteTech.era <= MAX_ACTIVE_ERA) {
+        lines.push(
+          `<div class="build-tip-note" style="color:#fca5a5">Устареет после изучения: ${obsoleteTech.name}</div>`,
+        );
+      }
+    }
+
     if (!cfg.requiresBeach) {
       lines.push(
         `<div class="build-tip-note">Клавиша [R] — повернуть перед постройкой</div>`,

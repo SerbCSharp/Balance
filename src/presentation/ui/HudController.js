@@ -41,10 +41,53 @@ export class HudController {
     this.tileHintBadge = new TileHintBadgeView(rootContainer);
 
     this.#createControlsAndToast(rootContainer);
+    this.#bindGlobalHotkeys();
   }
 
   get inspectedBuildingId() {
     return this.inspector.inspectedBuildingId;
+  }
+
+  #bindGlobalHotkeys() {
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+        return;
+      }
+
+      if (e.code === "Escape") {
+        if (this.techModal.isOpen) {
+          this.techModal.toggle(false);
+          return;
+        }
+        if (this.economyModal.isOpen) {
+          this.economyModal.toggle(false);
+          return;
+        }
+        if (this.inspectedBuildingId) {
+          this.inspectBuilding(null);
+          return;
+        }
+        if (
+          this.selectedTool.mode !== "NONE" ||
+          this.buildMenu.openCategoryId
+        ) {
+          this.buildMenu.collapse();
+        }
+        return;
+      }
+
+      if (e.code.startsWith("Digit")) {
+        if (this.techModal.isOpen || this.economyModal.isOpen) {
+          return;
+        }
+        const index = Number(e.code.slice(5)) - 1;
+        if (index < 0 || index > 8) return;
+
+        if (this.buildMenu.toggleCategoryByIndex(index)) {
+          this.inspectBuilding(null);
+        }
+      }
+    });
   }
 
   #createControlsAndToast(rootContainer) {

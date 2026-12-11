@@ -27,7 +27,7 @@ export class BuildMenuView extends BaseView {
     this.el.append(this.shelfEl, this.tabsEl);
   }
 
-  #toggleCategory(catId) {
+  toggleCategory(catId) {
     const closing = this.openCategoryId === catId;
     this.openCategoryId = closing ? null : catId;
     this.tooltip.hide();
@@ -40,11 +40,18 @@ export class BuildMenuView extends BaseView {
     this.render(this.currentTool);
   }
 
+  toggleCategoryByIndex(index) {
+    const group = this.availableCategories[index];
+    if (!group) return false;
+    this.toggleCategory(group.cat.id);
+    return true;
+  }
+
   #bindEvents() {
     this.tabsEl.addEventListener("click", (e) => {
       const tab = e.target.closest("button[data-cat]");
       if (!tab) return;
-      this.#toggleCategory(tab.dataset.cat);
+      this.toggleCategory(tab.dataset.cat);
     });
 
     this.shelfEl.addEventListener("click", (e) => {
@@ -73,28 +80,10 @@ export class BuildMenuView extends BaseView {
       if (related === btn) return;
       this.tooltip.hide();
     });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
-        return;
-      }
-
-      if (e.code === "Escape" && this.openCategoryId) {
-        this.collapse();
-        return;
-      }
-
-      if (e.code.startsWith("Digit")) {
-        const index = Number(e.code.slice(5)) - 1;
-        const group = this.availableCategories[index];
-        if (!group) return;
-        this.#toggleCategory(group.cat.id);
-      }
-    });
   }
 
   collapse() {
-    if (!this.openCategoryId) return;
+    if (!this.openCategoryId && this.currentTool.mode === "NONE") return;
     this.openCategoryId = null;
     this.tooltip.hide();
 

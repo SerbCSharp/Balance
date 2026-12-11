@@ -201,7 +201,7 @@ export class EconomyReportModalView extends BaseView {
                 `<b>${RESOURCE_NAMES[b.resourceId] || b.resourceId}</b> (${formatSignedRate(b.rate.net)})`,
             )
             .join(", ")}</div>`
-        : `<div class="econ-advice ok">Потенциал цепочек в плюсе — проверь простои по дорогам и складам.</div>`;
+        : `<div class="econ-advice ok">Текущая выработка перекрывает спрос — проверь простои по дорогам и складам.</div>`;
 
     const tree = ProductionChainService.buildTree(
       this.state,

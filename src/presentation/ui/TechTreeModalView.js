@@ -1,11 +1,15 @@
 import { BaseView } from "./BaseView.js";
 import { ResearchCommand } from "../../application/commands/ResearchCommand.js";
+import { MAX_ACTIVE_ERA } from "../../domain/config/techTree.js";
 import { renderTechCard } from "./techCardRenderer.js";
 import { makeModalDraggable } from "./modalDrag.js";
 
 const ERA_TITLES = {
   1: "Эпоха I: Средневековье",
   2: "Эпоха II: Ренессанс",
+  3: "Эпоха III: Промышленная революция",
+  4: "Эпоха IV: Электричество и Нефть",
+  5: "Эпоха V: Современность",
 };
 
 export class TechTreeModalView extends BaseView {
@@ -77,7 +81,12 @@ export class TechTreeModalView extends BaseView {
     if (!this.isOpen) return;
 
     const allTechs = Object.values(this.state.techTreeConfig);
-    const tabsHtml = [1, 2]
+    const activeEras = Array.from(
+      { length: MAX_ACTIVE_ERA },
+      (_, idx) => idx + 1,
+    );
+
+    const tabsHtml = activeEras
       .map((era) => {
         const eraTechs = allTechs.filter((t) => t.era === era);
         const doneCount = eraTechs.filter((t) =>

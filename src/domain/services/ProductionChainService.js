@@ -25,7 +25,7 @@ export class ProductionChainService {
         const mult =
           gameState.getBuildingProductionMultiplier(b.type) *
           gameState.getLocalProductionMultiplier(b);
-        const factor = b.efficiency > 0 ? b.efficiency : 1;
+        const factor = Math.max(0, b.efficiency ?? 0);
         const cyclesPerMin = (60 / (b.config.cycleTime || 10)) * factor * mult;
 
         for (const [res, qty] of Object.entries(b.config.outputs || {})) {

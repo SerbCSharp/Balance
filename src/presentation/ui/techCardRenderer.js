@@ -80,6 +80,28 @@ function renderEffectsHtml(gameState, tech) {
   `;
 }
 
+function renderObsoleteHtml(gameState, tech) {
+  const obsoleteBuildings = Object.values(
+    gameState.balanceConfig.buildings || {},
+  ).filter((bCfg) => bCfg?.obsoleteAfterTech === tech.id);
+
+  if (obsoleteBuildings.length === 0) return "";
+
+  const tags = obsoleteBuildings
+    .map(
+      (bCfg) =>
+        `<span class="tech-unlock-tag obsolete-tag" title="Станет недоступно для новой постройки (уже построенные продолжат работу)">♻ ${bCfg.name}</span>`,
+    )
+    .join("");
+
+  return `
+    <div class="tech-unlocks">
+      <div class="tech-unlocks-label">Заменяет (уберёт из стройки):</div>
+      <div class="tech-unlocks-list">${tags}</div>
+    </div>
+  `;
+}
+
 export function renderTechCard(gameState, tech) {
   const activeResearch = gameState.activeResearch;
   const unlocked = gameState.unlockedTechs.has(tech.id);
@@ -137,6 +159,7 @@ export function renderTechCard(gameState, tech) {
       ${statsText ? `<div class="tech-req">Опыт: ${statsText}</div>` : ""}
       ${Object.keys(req.researchCost || {}).length ? `<div class="tech-req">Затраты: ${formatCost(req.researchCost)}</div>` : ""}
       ${renderEffectsHtml(gameState, tech)}
+      ${renderObsoleteHtml(gameState, tech)}
       ${footerHtml}
     </div>
   `;

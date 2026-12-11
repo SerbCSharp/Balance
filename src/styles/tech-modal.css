@@ -1,16 +1,16 @@
 /* Модальное окно древа технологий */
 #tech-modal {
   position: fixed;
-  top: 46%;
+  top: 49%;
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(1140px, 95vw);
-  max-height: 82vh;
+  max-height: 90vh;
   overflow-y: auto;
   background: rgba(15, 23, 42, 0.97);
   border: 1px solid var(--border-default);
   border-radius: 12px;
-  padding: 16px;
+  padding: 14px 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
   z-index: 40;
 }
@@ -80,10 +80,10 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  padding: 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   font-size: 12px;
 }
 
@@ -108,7 +108,7 @@
 
 .tech-req {
   color: var(--text-body);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 /* Блок открываемых зданий и дорог в карточке технологии */
@@ -116,7 +116,7 @@
   background: rgba(15, 23, 42, 0.65);
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  padding: 6px 8px;
+  padding: 5px 8px;
   margin-top: 2px;
 }
 
@@ -150,17 +150,23 @@
   color: #4ade80;
 }
 
+.tech-unlock-tag.obsolete-tag {
+  color: #fca5a5;
+  border-color: #991b1b;
+  background: rgba(127, 29, 29, 0.25);
+}
+
 .tech-status {
   color: #4ade80;
   font-weight: 600;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .tech-reason {
   color: #fbbf24;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .research-start-btn {
@@ -188,7 +194,7 @@
 
 .research-progress-wrap {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .research-progress-label {
