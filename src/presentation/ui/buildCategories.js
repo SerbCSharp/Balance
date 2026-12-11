@@ -21,7 +21,14 @@ export const BUILD_CATEGORIES = [
     id: "materials",
     label: "🪵 Стройматериалы",
     roads: [],
-    buildings: ["lumberjack", "saw_pit", "quarry", "clay_pit", "brick_kiln"],
+    buildings: [
+      "lumberjack",
+      "saw_pit",
+      "steam_sawmill",
+      "quarry",
+      "clay_pit",
+      "brick_kiln",
+    ],
   },
   {
     id: "textiles",
@@ -40,12 +47,17 @@ export const BUILD_CATEGORIES = [
     roads: [],
     buildings: [
       "charcoal_burners",
+      "coal_mine",
+      "coking_plant",
       "iron_mine",
       "bloomery",
       "blast_furnace",
+      "coke_blast_furnace",
       "finery_forge",
       "blacksmith",
       "foundry",
+      "steam_engine_works",
+      "steelworks",
     ],
   },
   {
@@ -56,9 +68,15 @@ export const BUILD_CATEGORIES = [
   },
   {
     id: "gunpowder",
-    label: "💥 Порох",
+    label: "💥 Порох и Химия",
     roads: [],
-    buildings: ["saltpeter_works", "sulfur_mine", "powder_mill"],
+    buildings: [
+      "saltpeter_works",
+      "sulfur_mine",
+      "powder_mill",
+      "chemical_plant",
+      "fertilizer_factory",
+    ],
   },
   {
     id: "science",

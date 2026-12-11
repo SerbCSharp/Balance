@@ -5,6 +5,8 @@ const SETTINGS_KEY = "balance_medieval_settings_v1";
 const MAX_OFFLINE_SECONDS = 86400; // 1 сутки
 
 export class SaveLoadService {
+  static isResetting = false;
+
   static hasSave() {
     try {
       return Boolean(localStorage.getItem(STORAGE_KEY));
@@ -48,6 +50,10 @@ export class SaveLoadService {
   }
 
   static save(gameState) {
+    if (this.isResetting) {
+      return { ok: false };
+    }
+
     try {
       const roads = [];
       for (let y = 0; y < gameState.grid.height; y++) {
@@ -224,6 +230,7 @@ export class SaveLoadService {
   }
 
   static clearSave() {
+    this.isResetting = true;
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(SETTINGS_KEY);

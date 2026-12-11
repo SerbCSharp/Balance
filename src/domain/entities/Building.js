@@ -1,4 +1,7 @@
-import { getBuildingKind } from "../services/buildingKind.js";
+import {
+  getBuildingKind,
+  resolveBuildingInputs,
+} from "../services/buildingKind.js";
 
 export class Building {
   constructor({
@@ -53,6 +56,10 @@ export class Building {
 
   get isProduction() {
     return this.kind === "production";
+  }
+
+  getActiveInputs(unlockedTechs = null) {
+    return resolveBuildingInputs(this.config, unlockedTechs);
   }
 
   togglePause() {
@@ -126,8 +133,9 @@ export class Building {
     return false;
   }
 
-  getMaxInputBuffer(resourceId) {
-    const perCycle = this.config.inputs?.[resourceId] || 0;
+  getMaxInputBuffer(resourceId, unlockedTechs = null) {
+    const inputs = this.getActiveInputs(unlockedTechs);
+    const perCycle = inputs[resourceId] || 0;
     return perCycle * this.logisticsConfig.bufferCycles;
   }
 
@@ -136,16 +144,17 @@ export class Building {
     return perCycle * this.logisticsConfig.bufferCycles;
   }
 
-  getNeededInputs(inTransitInputs = {}) {
-    if (!this.isProduction || this.isPaused || !this.config.inputs) return {};
+  getNeededInputs(inTransitInputs = {}, unlockedTechs = null) {
+    if (!this.isProduction || this.isPaused) return {};
+    const inputs = this.getActiveInputs(unlockedTechs);
     const needed = {};
 
-    for (const [res, perCycle] of Object.entries(this.config.inputs)) {
+    for (const [res, perCycle] of Object.entries(inputs)) {
       const current =
         (this.inputBuffer[res] || 0) + (inTransitInputs[res] || 0);
       const target = perCycle * this.logisticsConfig.restockThresholdCycles;
       if (current < target) {
-        needed[res] = this.getMaxInputBuffer(res) - current;
+        needed[res] = this.getMaxInputBuffer(res, unlockedTechs) - current;
       }
     }
     return needed;
@@ -206,7 +215,7 @@ export class Building {
     }
   }
 
-  updateProduction(dt) {
+  updateProduction(dt, unlockedTechs = null) {
     if (!this.isProduction) return null;
 
     if (this.isPaused) {
@@ -229,7 +238,8 @@ export class Building {
       return null;
     }
 
-    if (!this.#hasEnoughInputs()) {
+    const inputs = this.getActiveInputs(unlockedTechs);
+    if (!this.#hasEnoughInputs(inputs)) {
       this.status = "NO_INPUTS";
       return null;
     }
@@ -248,7 +258,7 @@ export class Building {
     }
 
     this.cycleProgress -= cycleTime;
-    this.#consumeInputs();
+    this.#consumeInputs(inputs);
 
     const produced = {};
     for (const [res, qty] of Object.entries(this.config.outputs || {})) {
@@ -258,15 +268,15 @@ export class Building {
     return produced;
   }
 
-  #hasEnoughInputs() {
-    for (const [res, qty] of Object.entries(this.config.inputs || {})) {
+  #hasEnoughInputs(inputs) {
+    for (const [res, qty] of Object.entries(inputs)) {
       if ((this.inputBuffer[res] || 0) < qty) return false;
     }
     return true;
   }
 
-  #consumeInputs() {
-    for (const [res, qty] of Object.entries(this.config.inputs || {})) {
+  #consumeInputs(inputs) {
+    for (const [res, qty] of Object.entries(inputs)) {
       this.inputBuffer[res] = Math.max(0, (this.inputBuffer[res] || 0) - qty);
     }
   }

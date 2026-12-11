@@ -2,7 +2,9 @@ import { WorldGrid } from "../domain/entities/WorldGrid.js";
 import { StoragePool } from "../domain/entities/StoragePool.js";
 import {
   findNearbySupplier,
+  findNearbyFertilizerFactory,
   getClusterMultiplier,
+  getFertilizerMultiplier,
 } from "../domain/services/clusterRules.js";
 
 function createRandomMapSeed() {
@@ -134,15 +136,30 @@ export class GameState {
     );
   }
 
+  findNearbyFertilizerFactory(buildingType, x, y, requireWorking = true) {
+    return findNearbyFertilizerFactory(
+      this.buildings.values(),
+      buildingType,
+      x,
+      y,
+      requireWorking,
+    );
+  }
+
   getClusterMultiplier(building) {
     return getClusterMultiplier(this.buildings.values(), building);
+  }
+
+  getFertilizerMultiplier(building) {
+    return getFertilizerMultiplier(this.buildings.values(), building);
   }
 
   getLocalProductionMultiplier(building) {
     if (!building?.isProduction) return 1.0;
     return (
       this.grid.getSiteMultiplier(building.config, building.x, building.y) *
-      this.getClusterMultiplier(building)
+      this.getClusterMultiplier(building) *
+      this.getFertilizerMultiplier(building)
     );
   }
 

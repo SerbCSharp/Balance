@@ -1,9 +1,13 @@
 import { BaseView } from "./BaseView.js";
-import { CLUSTER_BONUS } from "../../domain/services/clusterRules.js";
+import {
+  CLUSTER_BONUS,
+  FERTILIZER_BONUS,
+} from "../../domain/services/clusterRules.js";
 
 const DEPOSIT_LABELS = {
   iron: "Железная жила",
   sulfur: "Серная жила",
+  coal: "Угольная жила",
 };
 
 export class TileHintBadgeView extends BaseView {
@@ -77,14 +81,28 @@ export class TileHintBadgeView extends BaseView {
       }
 
       if (!warn && gameState.findNearbySupplier(cfg, tile.x, tile.y)) {
-        parts.push(`+${Math.round((CLUSTER_BONUS - 1) * 100)}% рядом поставщик`);
+        parts.push(
+          `+${Math.round((CLUSTER_BONUS - 1) * 100)}% рядом поставщик`,
+        );
+        good = true;
+      }
+
+      if (
+        !warn &&
+        gameState.findNearbyFertilizerFactory(tool.id, tile.x, tile.y, false)
+      ) {
+        parts.push(`+${Math.round((FERTILIZER_BONUS - 1) * 100)}% удобрения`);
         good = true;
       }
 
       return parts.length > 0 ? { text: parts.join(" • "), good, warn } : null;
     }
 
-    if (tile.deposit === "iron" || tile.deposit === "sulfur") {
+    if (
+      tile.deposit === "iron" ||
+      tile.deposit === "sulfur" ||
+      tile.deposit === "coal"
+    ) {
       return { text: DEPOSIT_LABELS[tile.deposit] };
     }
     if (tile.deposit === "fertile") {

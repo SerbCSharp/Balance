@@ -236,14 +236,20 @@ export function buildNaturalZones(scene, grid) {
   });
 
   const rockGeo = new THREE.BoxGeometry(0.24, 0.1, 0.2);
-  const ironMat = new THREE.MeshStandardMaterial({
-    color: 0x8c5338,
-    roughness: 0.9,
-  });
-  const sulfurMat = new THREE.MeshStandardMaterial({
-    color: 0xc4a84f,
-    roughness: 0.9,
-  });
+  const depositMaterials = {
+    iron: new THREE.MeshStandardMaterial({
+      color: 0x8c5338,
+      roughness: 0.9,
+    }),
+    sulfur: new THREE.MeshStandardMaterial({
+      color: 0xc4a84f,
+      roughness: 0.9,
+    }),
+    coal: new THREE.MeshStandardMaterial({
+      color: 0x2d333b,
+      roughness: 0.85,
+    }),
+  };
 
   for (let y = 1; y < grid.height - 1; y++) {
     for (let x = 1; x < grid.width - 1; x++) {
@@ -258,7 +264,9 @@ export function buildNaturalZones(scene, grid) {
         continue;
       }
 
-      const mat = tile.deposit === "iron" ? ironMat : sulfurMat;
+      const mat = depositMaterials[tile.deposit];
+      if (!mat) continue;
+
       const cluster = new THREE.Group();
       const count = tileHash(x * 13 + y * 29) > 0.45 ? 3 : 2;
 

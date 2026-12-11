@@ -95,7 +95,7 @@ export class SimulationLoop {
         dt *
         this.state.getBuildingProductionMultiplier(b.type) *
         this.state.getLocalProductionMultiplier(b);
-      const produced = b.updateProduction(effectiveDt);
+      const produced = b.updateProduction(effectiveDt, this.state.unlockedTechs);
       if (produced) {
         for (const [res, qty] of Object.entries(produced)) {
           this.state.recordProduction(res, qty);

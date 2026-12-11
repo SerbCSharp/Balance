@@ -207,6 +207,10 @@ export class WorldGrid {
       const p = pickInlandSpot(i + 20, maxR * 0.54, maxR * 0.8);
       paintBlob("sulfur", p.x, p.y, 1.35);
     }
+    for (let i = 0; i < 3; i++) {
+      const p = pickInlandSpot(i + 30, maxR * 0.46, maxR * 0.82);
+      paintBlob("coal", p.x, p.y, 1.5);
+    }
   }
 
   getSiteMultiplier(buildingCfg, x, y) {

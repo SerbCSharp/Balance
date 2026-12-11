@@ -5,6 +5,12 @@ const PIER_DIRS = [
   { dx: 1, dy: 0, rot: 3 }, // Восток (+X)
 ];
 
+const DEPOSIT_REQUIREMENT_LABELS = {
+  iron: "железной жиле",
+  sulfur: "серной жиле",
+  coal: "угольной жиле",
+};
+
 export function isValidPierOrientation(grid, x, y, rot) {
   const dir = PIER_DIRS[((rot % 4) + 4) % 4];
   const { dx, dy } = dir;
@@ -13,11 +19,9 @@ export function isValidPierOrientation(grid, x, y, rot) {
 
   const isLand = (tx, ty) => Boolean(grid.getTile(tx, ty)?.isLand);
 
-  // Ровный берег: суша сзади и оба плеча по бокам, чтобы контур не уходил мысом вперёд
   if (!isLand(x - dx, y - dy)) return false;
   if (!isLand(x + rx, y + ry) || !isLand(x - rx, y - ry)) return false;
 
-  // Чистая акватория 3×2 перед пирсом (центр, левый и правый борт)
   for (let step = 1; step <= 2; step++) {
     for (const side of [-1, 0, 1]) {
       if (isLand(x + dx * step + rx * side, y + dy * step + ry * side)) {
@@ -97,9 +101,8 @@ export function checkBuildingTilePlacement(grid, buildingCfg, x, y) {
     tile.deposit !== buildingCfg.requiresDeposit
   ) {
     const label =
-      buildingCfg.requiresDeposit === "iron"
-        ? "железной жиле"
-        : "серной жиле";
+      DEPOSIT_REQUIREMENT_LABELS[buildingCfg.requiresDeposit] ||
+      buildingCfg.requiresDeposit;
     return { ok: false, error: `Строится только на ${label}` };
   }
 

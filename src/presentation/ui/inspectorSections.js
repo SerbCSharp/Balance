@@ -31,8 +31,12 @@ function renderProductionRows(gameState, b) {
   const rows = [];
   const siteMult = gameState.grid.getSiteMultiplier(b.config, b.x, b.y);
   const clusterMult = gameState.getClusterMultiplier(b);
+  const fertilizerMult = gameState.getFertilizerMultiplier(b);
   const buildingMultiplier =
-    gameState.getBuildingProductionMultiplier(b.type) * siteMult * clusterMult;
+    gameState.getBuildingProductionMultiplier(b.type) *
+    siteMult *
+    clusterMult *
+    fertilizerMult;
   const effectiveMultiplier =
     !b.isPaused && b.efficiency > 0
       ? b.efficiency * buildingMultiplier
@@ -50,6 +54,11 @@ function renderProductionRows(gameState, b) {
     `<div class="insp-row"><span>Эффективность (КПД):</span> <b>${Math.round(b.efficiency * 100)}%</b></div>`,
   );
 
+  if (b.config.serviceRadius) {
+    rows.push(
+      `<div class="insp-row"><span>Радиус удобрения полей:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
+    );
+  }
   if (siteMult !== 1) {
     rows.push(
       `<div class="insp-row"><span>Место:</span> <b>×${siteMult.toFixed(2)}</b></div>`,
@@ -58,6 +67,11 @@ function renderProductionRows(gameState, b) {
   if (clusterMult > 1) {
     rows.push(
       `<div class="insp-row"><span>Рядом поставщик:</span> <b style="color:#4ade80">+${Math.round((clusterMult - 1) * 100)}%</b></div>`,
+    );
+  }
+  if (fertilizerMult > 1) {
+    rows.push(
+      `<div class="insp-row"><span>Удобрения (туковый завод):</span> <b style="color:#4ade80">+${Math.round((fertilizerMult - 1) * 100)}%</b></div>`,
     );
   }
   if (throughputText) {

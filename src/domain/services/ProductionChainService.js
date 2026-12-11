@@ -1,4 +1,8 @@
-import { getBuildingKind, isProductionConfig } from "./buildingKind.js";
+import {
+  getBuildingKind,
+  isProductionConfig,
+  resolveBuildingInputs,
+} from "./buildingKind.js";
 import { getAvailableTradeOffers } from "./tradeOfferRules.js";
 
 export class ProductionChainService {
@@ -37,7 +41,8 @@ export class ProductionChainService {
           }
         }
 
-        for (const [res, qty] of Object.entries(b.config.inputs || {})) {
+        const inputs = b.getActiveInputs(gameState.unlockedTechs);
+        for (const [res, qty] of Object.entries(inputs)) {
           ensureRate(res).consumed += qty * cyclesPerMin;
         }
       } else if (kind === "pier") {
@@ -137,7 +142,10 @@ export class ProductionChainService {
     nextVisited.add(resourceId);
 
     const recipe = this.pickProducerRecipe(gameState, snapshot, resourceId);
-    const inputIds = recipe ? Object.keys(recipe.cfg.inputs || {}) : [];
+    const activeInputs = recipe
+      ? resolveBuildingInputs(recipe.cfg, gameState.unlockedTechs)
+      : {};
+    const inputIds = Object.keys(activeInputs);
     const children = inputIds.map((inRes) =>
       this.buildTree(gameState, snapshot, inRes, nextVisited),
     );

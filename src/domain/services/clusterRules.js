@@ -1,7 +1,10 @@
-import { isProductionConfig } from "./buildingKind.js";
+import { isProductionConfig, resolveBuildingInputs } from "./buildingKind.js";
 
 export const CLUSTER_RADIUS = 2;
 export const CLUSTER_BONUS = 1.2;
+
+export const FERTILIZER_RADIUS = 4;
+export const FERTILIZER_BONUS = 1.5;
 
 export function findNearbySupplier(
   buildings,
@@ -9,10 +12,12 @@ export function findNearbySupplier(
   x,
   y,
   excludeId = null,
+  unlockedTechs = null,
 ) {
   if (!isProductionConfig(buildingCfg)) return null;
 
-  const inputIds = Object.keys(buildingCfg.inputs || {});
+  const activeInputs = resolveBuildingInputs(buildingCfg, unlockedTechs);
+  const inputIds = Object.keys(activeInputs);
   if (inputIds.length === 0) return null;
 
   let best = null;
@@ -35,7 +40,34 @@ export function findNearbySupplier(
   return best;
 }
 
-export function getClusterMultiplier(buildings, building) {
+export function findNearbyFertilizerFactory(
+  buildings,
+  buildingType,
+  x,
+  y,
+  requireWorking = true,
+) {
+  if (buildingType !== "grain_farm") return null;
+
+  let best = null;
+  let bestDist = Infinity;
+
+  for (const other of buildings) {
+    if (other.type !== "fertilizer_factory" || other.isPaused) continue;
+    if (requireWorking && other.status !== "WORKING") continue;
+
+    const radius = other.config?.serviceRadius ?? FERTILIZER_RADIUS;
+    const dist = Math.hypot(other.x - x, other.y - y);
+    if (dist <= radius && dist < bestDist) {
+      best = other;
+      bestDist = dist;
+    }
+  }
+
+  return best;
+}
+
+export function getClusterMultiplier(buildings, building, unlockedTechs = null) {
   if (!building?.isProduction) return 1.0;
   return findNearbySupplier(
     buildings,
@@ -43,7 +75,21 @@ export function getClusterMultiplier(buildings, building) {
     building.x,
     building.y,
     building.id,
+    unlockedTechs,
   )
     ? CLUSTER_BONUS
+    : 1.0;
+}
+
+export function getFertilizerMultiplier(buildings, building) {
+  if (!building?.isProduction) return 1.0;
+  return findNearbyFertilizerFactory(
+    buildings,
+    building.type,
+    building.x,
+    building.y,
+    true,
+  )
+    ? FERTILIZER_BONUS
     : 1.0;
 }

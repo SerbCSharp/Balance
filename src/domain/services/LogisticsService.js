@@ -170,7 +170,10 @@ export class LogisticsService {
       }
     }
 
-    const neededInputs = building.getNeededInputs(inTransit);
+    const neededInputs = building.getNeededInputs(
+      inTransit,
+      gameState.unlockedTechs,
+    );
     for (const [res, neededQty] of Object.entries(neededInputs)) {
       const available = gameState.storage.getAmount(res);
       const toTake = Math.min(neededQty, available);

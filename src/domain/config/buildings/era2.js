@@ -15,6 +15,10 @@ export const ERA2_BUILDINGS = {
     name: "Кричный горн",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { pig_iron: 2, charcoal: 2 },
+    modernInputs: {
+      afterTech: "petrochemistry",
+      inputs: { pig_iron: 2, coal: 2 },
+    },
     outputs: { iron: 3 },
     workersRequired: 2,
     cycleTime: 12,
@@ -25,6 +29,10 @@ export const ERA2_BUILDINGS = {
     name: "Литейный двор",
     buildCost: { bricks: 18, planks: 12, iron_tools: 6 },
     inputs: { pig_iron: 2, charcoal: 2 },
+    modernInputs: {
+      afterTech: "petrochemistry",
+      inputs: { pig_iron: 2, coal: 2 },
+    },
     outputs: { cast_iron_goods: 3 },
     workersRequired: 3,
     cycleTime: 12,
@@ -111,6 +119,10 @@ export const ERA2_BUILDINGS = {
     name: "Стеклодувная мастерская",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { sand: 3, charcoal: 2 },
+    modernInputs: {
+      afterTech: "petrochemistry",
+      inputs: { sand: 3, coal: 2 },
+    },
     outputs: { glass: 2 },
     workersRequired: 3,
     cycleTime: 12,
@@ -154,6 +166,10 @@ export const ERA2_BUILDINGS = {
     name: "Пороховая мельница",
     buildCost: { stone: 20, planks: 14, cast_iron_goods: 5 },
     inputs: { saltpeter: 3, charcoal: 1, sulfur: 1 },
+    modernInputs: {
+      afterTech: "petrochemistry",
+      inputs: { saltpeter: 3, coal: 1, sulfur: 1 },
+    },
     outputs: { gunpowder: 3 },
     workersRequired: 3,
     cycleTime: 12,

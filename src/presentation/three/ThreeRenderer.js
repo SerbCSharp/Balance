@@ -109,18 +109,6 @@ export class ThreeRenderer {
     this.controls.enableRotate = enabled;
   }
 
-  cancelDrag() {
-    this.input.cancelDrag();
-  }
-
-  getHoveredTile() {
-    return this.input.hoveredTile;
-  }
-
-  getPointerScreenPos() {
-    return this.input.pointerScreenPos;
-  }
-
   updateOverlays({
     currentTool,
     canAfford,
@@ -148,12 +136,18 @@ export class ThreeRenderer {
     if (currentTool?.mode === "BUILDING") {
       const cfg = this.state.balanceConfig.buildings[currentTool.id];
       const kind = getBuildingKind(cfg);
-      if (cfg && (kind === "market" || kind === "storage")) {
+      if (cfg && (kind === "market" || kind === "storage" || cfg.serviceRadius)) {
+        const color =
+          kind === "market"
+            ? 0x38bdf8
+            : kind === "storage"
+              ? 0xf59e0b
+              : 0x4ade80;
         this.previewView.updateServiceRadius(
           hoverX,
           hoverY,
           cfg.serviceRadius ?? 0,
-          kind === "market" ? 0x38bdf8 : 0xf59e0b,
+          color,
         );
         return;
       }
@@ -176,13 +170,21 @@ export class ThreeRenderer {
       const inspected = this.state.buildings.get(inspectedBuildingId);
       if (
         inspected &&
-        (inspected.kind === "market" || inspected.kind === "storage")
+        (inspected.kind === "market" ||
+          inspected.kind === "storage" ||
+          inspected.config?.serviceRadius)
       ) {
+        const color =
+          inspected.kind === "market"
+            ? 0x38bdf8
+            : inspected.kind === "storage"
+              ? 0xf59e0b
+              : 0x4ade80;
         this.previewView.updateServiceRadius(
           inspected.x,
           inspected.y,
           inspected.config.serviceRadius ?? 0,
-          inspected.kind === "market" ? 0x38bdf8 : 0xf59e0b,
+          color,
         );
         return;
       }
