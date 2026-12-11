@@ -193,14 +193,23 @@ export class ThreeRenderer {
     this.previewView.updateServiceRadius(null, null);
   }
 
+  #resolveTransportTier() {
+    if (this.state.unlockedTechs.has("steam_power")) {
+      return "steam_truck";
+    }
+    if (this.state.unlockedTechs.has("stone_roads")) {
+      return "wagon";
+    }
+    return "handcart";
+  }
+
   render(dt = 0.016) {
     const buildings = this.state.getBuildingsList();
     const useCarrack = this.state.unlockedTechs.has(
       "ocean_navigation_carracks",
     );
-    const transportTier = this.state.unlockedTechs.has("stone_roads")
-      ? "wagon"
-      : "handcart";
+    const transportTier = this.#resolveTransportTier();
+
     this.controls.update();
     this.gridView.syncRoads();
     this.gridView.syncDeposits();

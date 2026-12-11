@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { CartMeshBuilder } from "./CartMeshBuilder.js";
 
 const MAX_VISIBLE_CARTS = 16;
 const LANE_OFFSET = 0.1;
@@ -9,45 +9,9 @@ export class CartsView {
   constructor(scene, worldGrid) {
     this.scene = scene;
     this.grid = worldGrid;
+    this.meshBuilder = new CartMeshBuilder();
     this.meshes = new Map();
     this.hiddenDeliveryIds = new Set();
-
-    // Двуколка (старт)
-    this.handcartBodyGeo = new THREE.BoxGeometry(0.13, 0.06, 0.17);
-    this.shaftGeo = new THREE.BoxGeometry(0.016, 0.016, 0.1);
-    this.packGeo = new THREE.BoxGeometry(0.095, 0.045, 0.11);
-    this.smallWheelGeo = new THREE.CylinderGeometry(0.044, 0.044, 0.02, 8);
-    this.smallWheelGeo.rotateZ(Math.PI / 2);
-
-    // Крытый фургон (после stone_roads)
-    this.wagonBodyGeo = new THREE.BoxGeometry(0.16, 0.08, 0.26);
-    this.canopyGeo = new THREE.CylinderGeometry(
-      0.075,
-      0.075,
-      0.19,
-      8,
-      1,
-      false,
-      0,
-      Math.PI,
-    );
-    this.canopyGeo.rotateZ(Math.PI / 2);
-    this.canopyGeo.rotateY(Math.PI / 2);
-    this.wagonWheelGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.024, 8);
-    this.wagonWheelGeo.rotateZ(Math.PI / 2);
-
-    this.bodyMat = new THREE.MeshStandardMaterial({
-      color: 0x6b4423,
-      roughness: 0.9,
-    });
-    this.wheelMat = new THREE.MeshStandardMaterial({
-      color: 0x3b2616,
-      roughness: 0.92,
-    });
-    this.canvasMat = new THREE.MeshStandardMaterial({
-      color: 0xe7dfd1,
-      roughness: 0.88,
-    });
   }
 
   sync(deliveries, buildings = [], { transportTier = "handcart" } = {}) {
@@ -61,7 +25,6 @@ export class CartsView {
       if (b.kind === "storage") warehouses.push(b);
     }
 
-    // Сначала обновляем уже показанные — они не мигают и не исчезают
     const ordered = [...deliveries].sort((a, b) => {
       const aShown = this.meshes.has(a.id) ? 0 : 1;
       const bShown = this.meshes.has(b.id) ? 0 : 1;
@@ -116,7 +79,7 @@ export class CartsView {
       }
 
       if (!cart) {
-        cart = this.#createCartMesh(transportTier, d.direction);
+        cart = this.meshBuilder.createCart(transportTier, d.direction);
         cart.userData.variantKey = variantKey;
         this.scene.add(cart);
         this.meshes.set(d.id, cart);
@@ -207,67 +170,6 @@ export class CartsView {
       z: roadPt.z + (dz / len) * step,
       inYard: true,
     };
-  }
-
-  #createCartMesh(transportTier, direction) {
-    return transportTier === "wagon"
-      ? this.#buildWagon(direction)
-      : this.#buildHandcart(direction);
-  }
-
-  #buildHandcart(direction) {
-    const group = new THREE.Group();
-
-    const body = new THREE.Mesh(this.handcartBodyGeo, this.bodyMat);
-    body.position.y = 0.068;
-    body.castShadow = true;
-    group.add(body);
-
-    const pack = new THREE.Mesh(this.packGeo, this.canvasMat);
-    const loadScaleY = direction === "TO_STORAGE" ? 1.15 : 0.75;
-    pack.scale.y = loadScaleY;
-    pack.position.set(0, 0.098 + 0.0225 * loadScaleY, -0.01);
-    pack.castShadow = true;
-    group.add(pack);
-
-    for (const sx of [-0.045, 0.045]) {
-      const shaft = new THREE.Mesh(this.shaftGeo, this.wheelMat);
-      shaft.position.set(sx, 0.06, 0.12);
-      group.add(shaft);
-    }
-
-    for (const sx of [-0.075, 0.075]) {
-      const wheel = new THREE.Mesh(this.smallWheelGeo, this.wheelMat);
-      wheel.position.set(sx, 0.044, -0.01);
-      group.add(wheel);
-    }
-
-    return group;
-  }
-
-  #buildWagon(direction) {
-    const group = new THREE.Group();
-
-    const body = new THREE.Mesh(this.wagonBodyGeo, this.bodyMat);
-    body.position.y = 0.08;
-    body.castShadow = true;
-    group.add(body);
-
-    const canopy = new THREE.Mesh(this.canopyGeo, this.canvasMat);
-    canopy.scale.y = direction === "TO_STORAGE" ? 1.08 : 0.88;
-    canopy.position.set(0, 0.12, -0.01);
-    canopy.castShadow = true;
-    group.add(canopy);
-
-    for (const sx of [-0.09, 0.09]) {
-      for (const sz of [-0.075, 0.075]) {
-        const wheel = new THREE.Mesh(this.wagonWheelGeo, this.wheelMat);
-        wheel.position.set(sx, 0.05, sz);
-        group.add(wheel);
-      }
-    }
-
-    return group;
   }
 
   #samplePoints(points, t, reversed, laneOffset) {
