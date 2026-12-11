@@ -86,10 +86,6 @@ export class PathfindingService {
     this.minConditionSpeedFactor = minConditionSpeedFactor;
   }
 
-  /**
-   * Строит единое поле расстояний от всех складов сразу за один проход Дейкстры.
-   * Возвращает объект с таблицами времени и предков для мгновенного запроса маршрута любого здания.
-   */
   buildWarehouseField(warehouses, cartSpeedMultiplier = 1.0) {
     const width = this.grid.width;
     const height = this.grid.height;
@@ -113,7 +109,6 @@ export class PathfindingService {
       const w = warehouses[wIdx];
       for (const road of this.grid.getAdjacentRoads(w.x, w.y)) {
         const idx = road.y * width + road.x;
-        // Время последнего шага от склада на примыкающую дорожную плитку
         if (exitStepTime < bestTime[idx]) {
           bestTime[idx] = exitStepTime;
           prev[idx] = -1;
@@ -124,10 +119,10 @@ export class PathfindingService {
     }
 
     const dirs = [
-      [0, -1],
-,
- ,
-      [-1, 0],
+      { dx: 0, dy: -1 },
+      { dx: 1, dy: 0 },
+      { dx: 0, dy: 1 },
+      { dx: -1, dy: 0 },
     ];
 
     while (heap.size > 0) {
@@ -137,7 +132,6 @@ export class PathfindingService {
       const cx = currentIdx % width;
       const cy = (currentIdx - cx) / width;
       const currentTile = this.grid.tiles[cy][cx];
-      // При движении от склада к зданию тележка входит на currentTile со стороны nextTile
       const stepIntoCurrent = this.#getTileTravelTime(
         currentTile,
         cartSpeedMultiplier,
@@ -146,8 +140,8 @@ export class PathfindingService {
       const wIdx = warehouseIdx[currentIdx];
 
       for (let d = 0; d < 4; d++) {
-        const nx = cx + dirs[d][0];
-        const ny = cy + dirs[d][1];
+        const nx = cx + dirs[d].dx;
+        const ny = cy + dirs[d].dy;
         if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
 
         const neighbor = this.grid.tiles[ny][nx];
@@ -166,10 +160,6 @@ export class PathfindingService {
     return { width, bestTime, prev, warehouseIdx, warehouses };
   }
 
-  /**
-   * Извлекает готовый маршрут от (startX, startY) до ближайшего доступного склада
-   * по предвычисленному полю расстояний за O(длина пути).
-   */
   resolveRouteFromField(field, startX, startY, allowedWarehousesSet = null) {
     const startRoads = this.grid.getAdjacentRoads(startX, startY);
     if (startRoads.length === 0 || !field || field.warehouses.length === 0) {
@@ -258,4 +248,3 @@ export class PathfindingService {
     return 1 / speed;
   }
 }
-
