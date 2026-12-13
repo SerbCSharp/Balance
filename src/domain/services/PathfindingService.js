@@ -218,22 +218,6 @@ export class PathfindingService {
     return this.resolveRouteFromField(field, startX, startY);
   }
 
-  findFastestDeliveryTime(
-    startX,
-    startY,
-    targetBuildings,
-    cartSpeedMultiplier = 1.0,
-  ) {
-    return (
-      this.findFastestDeliveryRoute(
-        startX,
-        startY,
-        targetBuildings,
-        cartSpeedMultiplier,
-      )?.time ?? null
-    );
-  }
-
   #getTileTravelTime(roadTile, cartSpeedMultiplier = 1.0) {
     const roadCfg = this.roadsConfig[roadTile.roadType];
     const baseMultiplier = roadCfg ? roadCfg.speedMultiplier : 1.0;

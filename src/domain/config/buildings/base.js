@@ -40,4 +40,21 @@ export const BASE_BUILDINGS = {
     wearRate: 0.0015,
     repairResource: "bricks",
   },
+  tenement_house: {
+    name: "Доходный дом",
+    kind: "residential",
+    buildCost: {
+      bricks: 32,
+      planks: 18,
+      glass: 10,
+      steel: 6,
+      cast_iron_goods: 4,
+    },
+    inputs: { bread: 4, clothes: 2 },
+    outputs: {},
+    populationCapacity: 25,
+    cycleTime: 24,
+    wearRate: 0.0018,
+    repairResource: "bricks",
+  },
 };

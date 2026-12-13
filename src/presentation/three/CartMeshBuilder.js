@@ -203,6 +203,17 @@ export class CartMeshBuilder {
       group.add(rearWheel);
     }
 
+    group.userData.chimneys = [
+      {
+        x: 0,
+        y: 0.27,
+        z: 0.125,
+        color: "dark",
+        scale: 0.38,
+        maxAge: 1.1,
+      },
+    ];
+
     return group;
   }
 }

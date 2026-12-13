@@ -4,7 +4,7 @@ import { ERA2_BUILDINGS } from "./buildings/era2.js";
 import { ERA3_BUILDINGS } from "./buildings/era3.js";
 
 export const BALANCE_CONFIG = {
-  gridSize: { width: 42, height: 42 },
+  gridSize: { width: 54, height: 54 },
   baseCartSpeed: 1.5,
   storageCapacityPerResource: 100,
   demolishRefundRatio: 0.5,

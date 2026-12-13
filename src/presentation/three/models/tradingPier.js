@@ -210,18 +210,18 @@ export function buildTradingPier(g) {
   g.add(box(0.11, 0.2, 0.025, oakWood, -0.16, 0.14, -0.425));
   g.add(box(0.09, 0.09, 0.025, 0xfef08a, 0.08, 0.22, -0.24, 0xf59e0b));
 
-  // 3. Свайный деревянный пирс, уходящий в открытую воду (+Z)
+  // 3. Удлинённый свайный деревянный пирс, уходящий в открытую воду (+Z)
   for (const dx of [-0.15, 0.15]) {
-    for (const dz of [0.08, 0.48, 0.88, 1.28]) {
+    for (const dz of [0.08, 0.47, 0.86, 1.25, 1.64]) {
       g.add(cyl(0.03, 0.036, 0.38, 8, darkWood, dx, -0.11, dz));
     }
   }
 
-  g.add(box(0.4, 0.04, 1.38, deckWood, 0, 0.065, 0.64));
-  g.add(box(0.028, 0.03, 1.38, darkWood, -0.19, 0.095, 0.64));
-  g.add(box(0.028, 0.03, 1.38, darkWood, 0.19, 0.095, 0.64));
+  g.add(box(0.4, 0.04, 1.72, deckWood, 0, 0.065, 0.81));
+  g.add(box(0.028, 0.03, 1.72, darkWood, -0.19, 0.095, 0.81));
+  g.add(box(0.028, 0.03, 1.72, darkWood, 0.19, 0.095, 0.81));
 
-  for (const dz of [0.85, 1.22]) {
+  for (const dz of [0.85, 1.22, 1.56]) {
     g.add(cyl(0.026, 0.03, 0.09, 8, darkWood, -0.16, 0.13, dz));
     g.add(cyl(0.026, 0.03, 0.09, 8, darkWood, 0.16, 0.13, dz));
   }
@@ -242,7 +242,7 @@ export function buildTradingPier(g) {
 
   // 5. Корабль у края пирса: когг (Эпоха I) -> каракка (после ocean_navigation_carracks)
   const shipGroup = new THREE.Group();
-  shipGroup.position.set(0.34, -0.18, 1.38);
+  shipGroup.position.set(0.38, -0.18, 1.72);
 
   const cogGroup = buildCogModel(darkWood, oakWood, deckWood, sailCream);
   const carrackGroup = buildCarrackModel(

@@ -43,7 +43,10 @@ export const ERA3_TECHS = {
       researchCost: { steam_engines: 10, bricks: 80, blueprints: 60 },
       researchTime: 130,
     },
-    effects: [{ type: "UNLOCK_BUILDING", target: "steelworks" }],
+    effects: [
+      { type: "UNLOCK_BUILDING", target: "steelworks" },
+      { type: "UNLOCK_BUILDING", target: "tenement_house" },
+    ],
   },
   industrial_chemistry: {
     id: "industrial_chemistry",

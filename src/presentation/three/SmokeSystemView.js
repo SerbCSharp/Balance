@@ -1,14 +1,16 @@
 import * as THREE from "three";
 
-const MAX_PARTICLES = 320;
+const MAX_PARTICLES = 450;
 
 export class SmokeSystemView {
-  constructor(scene, buildingsView) {
+  constructor(scene, buildingsView, cartsView = null) {
     this.scene = scene;
     this.buildingsView = buildingsView;
+    this.cartsView = cartsView;
 
     this.particles = [];
     this.spawnTimers = new Map();
+    this.cartSpawnTimers = new Map();
     this._tempWorldPos = new THREE.Vector3();
 
     this.#buildMesh();
@@ -67,6 +69,8 @@ export class SmokeSystemView {
             this._tempWorldPos.y,
             this._tempWorldPos.z,
             ch.color,
+            ch.scale ?? 1.0,
+            ch.maxAge ?? null,
           );
         }
       } else {
@@ -77,6 +81,46 @@ export class SmokeSystemView {
     for (const id of this.spawnTimers.keys()) {
       if (!activeIds.has(id)) {
         this.spawnTimers.delete(id);
+      }
+    }
+
+    // Дымок из труб паровых тележек (локомобилей)
+    const activeCartIds = new Set();
+    if (this.cartsView?.meshes) {
+      for (const [id, cartGroup] of this.cartsView.meshes.entries()) {
+        const chimneys = cartGroup?.userData?.chimneys;
+        if (!chimneys || chimneys.length === 0) continue;
+
+        activeCartIds.add(id);
+
+        const prevTimer = this.cartSpawnTimers.get(id) || 0;
+        const nextTimer = prevTimer + dt;
+
+        if (nextTimer >= 0.22) {
+          this.cartSpawnTimers.set(id, nextTimer - 0.22);
+          cartGroup.updateMatrixWorld();
+
+          for (const ch of chimneys) {
+            this._tempWorldPos.set(ch.x, ch.y, ch.z);
+            cartGroup.localToWorld(this._tempWorldPos);
+            this.#spawnPuff(
+              this._tempWorldPos.x,
+              this._tempWorldPos.y,
+              this._tempWorldPos.z,
+              ch.color,
+              ch.scale ?? 0.38,
+              ch.maxAge ?? 1.1,
+            );
+          }
+        } else {
+          this.cartSpawnTimers.set(id, nextTimer);
+        }
+      }
+    }
+
+    for (const id of this.cartSpawnTimers.keys()) {
+      if (!activeCartIds.has(id)) {
+        this.cartSpawnTimers.delete(id);
       }
     }
 
@@ -93,10 +137,10 @@ export class SmokeSystemView {
 
       const t = p.age / p.maxAge;
       p.y += p.vy * dt;
-      p.x += (p.vx + Math.sin(p.age * 2.5 + p.phase) * 0.03) * dt;
-      p.z += (p.vz + Math.cos(p.age * 2.1 + p.phase) * 0.03) * dt;
+      p.x += (p.vx + Math.sin(p.age * 2.5 + p.phase) * 0.03 * p.baseScale) * dt;
+      p.z += (p.vz + Math.cos(p.age * 2.1 + p.phase) * 0.03 * p.baseScale) * dt;
 
-      const grow = 0.6 + t * 1.45;
+      const grow = (0.6 + t * 1.45) * p.baseScale;
       const fade = t > 0.65 ? Math.max(0.01, (1 - t) / 0.35) : 1;
       const scale = grow * fade;
 
@@ -120,20 +164,22 @@ export class SmokeSystemView {
     }
   }
 
-  #spawnPuff(x, y, z, colorType) {
+  #spawnPuff(x, y, z, colorType, baseScale = 1.0, customMaxAge = null) {
     if (this.particles.length >= MAX_PARTICLES) return;
 
+    const jitter = 0.03 * baseScale;
     this.particles.push({
-      x: x + (Math.random() - 0.5) * 0.03,
+      x: x + (Math.random() - 0.5) * jitter,
       y,
-      z: z + (Math.random() - 0.5) * 0.03,
-      vx: 0.07 + Math.random() * 0.04,
-      vy: 0.28 + Math.random() * 0.08,
-      vz: -0.04 + (Math.random() - 0.5) * 0.03,
+      z: z + (Math.random() - 0.5) * jitter,
+      vx: (0.07 + Math.random() * 0.04) * Math.max(0.55, baseScale),
+      vy: (0.28 + Math.random() * 0.08) * Math.max(0.55, baseScale),
+      vz: (-0.04 + (Math.random() - 0.5) * 0.03) * Math.max(0.55, baseScale),
       age: 0,
-      maxAge: 2.4 + Math.random() * 0.8,
+      maxAge: customMaxAge ?? 2.4 + Math.random() * 0.8,
       phase: Math.random() * Math.PI * 2,
       isDark: colorType === "dark",
+      baseScale,
     });
   }
 }

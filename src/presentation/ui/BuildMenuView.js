@@ -1,6 +1,8 @@
 import { BaseView } from "./BaseView.js";
-import { BuildTooltipView } from "./BuildTooltipView.js";
+import { BuildCommand } from "../../application/commands/BuildCommand.js";
+import { getBuildingKind } from "../../domain/services/buildingKind.js";
 import { getGroupedBuildEntries } from "./buildCategories.js";
+import { RESOURCE_NAMES, formatCost, formatRateNumber } from "./uiConstants.js";
 
 export class BuildMenuView extends BaseView {
   constructor(gameState, rootContainer, onSelectTool) {
@@ -11,7 +13,6 @@ export class BuildMenuView extends BaseView {
     this.openCategoryId = null;
     this.availableCategories = [];
 
-    this.tooltip = new BuildTooltipView(gameState, rootContainer);
     this.#buildScaffold();
     this.#bindEvents();
     this.mount(rootContainer);
@@ -30,7 +31,6 @@ export class BuildMenuView extends BaseView {
   toggleCategory(catId) {
     const closing = this.openCategoryId === catId;
     this.openCategoryId = closing ? null : catId;
-    this.tooltip.hide();
 
     if (closing && this.currentTool.mode !== "NONE") {
       this.onSelectTool("NONE", null);
@@ -66,26 +66,11 @@ export class BuildMenuView extends BaseView {
         this.onSelectTool(mode, id);
       }
     });
-
-    this.shelfEl.addEventListener("mouseover", (e) => {
-      const btn = e.target.closest("button[data-mode]");
-      if (!btn) return;
-      this.tooltip.show(btn, btn.dataset.mode, btn.dataset.id);
-    });
-
-    this.shelfEl.addEventListener("mouseout", (e) => {
-      const btn = e.target.closest("button[data-mode]");
-      if (!btn) return;
-      const related = e.relatedTarget?.closest?.("button[data-mode]");
-      if (related === btn) return;
-      this.tooltip.hide();
-    });
   }
 
   collapse() {
     if (!this.openCategoryId && this.currentTool.mode === "NONE") return;
     this.openCategoryId = null;
-    this.tooltip.hide();
 
     if (this.currentTool.mode !== "NONE") {
       this.onSelectTool("NONE", null);
@@ -95,13 +80,48 @@ export class BuildMenuView extends BaseView {
     this.render(this.currentTool);
   }
 
+  #formatEntryOutput(mode, id, cfg) {
+    if (mode === "ROAD") {
+      return `Скорость: ${Math.round((cfg.speedMultiplier || 1) * 100)}%`;
+    }
+
+    const kind = getBuildingKind(cfg);
+    if (kind === "residential") {
+      return `Вместимость: ${cfg.populationCapacity || 0} жит.`;
+    }
+    if (kind === "storage") {
+      return `Склад: +${this.state.storage.baseCapacityPerResource} к лимиту`;
+    }
+    if (kind === "market") {
+      return "Торговля товарами";
+    }
+    if (kind === "pier") {
+      return "Морской бартер";
+    }
+
+    const outputs = Object.entries(cfg.outputs || {});
+    if (outputs.length === 0) return "";
+
+    const cycleTime = cfg.cycleTime || 10;
+    const mult = this.state.getBuildingProductionMultiplier(id);
+    const cyclesPerMin = (60 / cycleTime) * mult;
+
+    const list = outputs
+      .map(
+        ([res, qty]) =>
+          `${RESOURCE_NAMES[res] || res} (${formatRateNumber(qty * cyclesPerMin)}/мин)`,
+      )
+      .join(", ");
+
+    return `Выпуск: ${list}`;
+  }
+
   render(selectedTool) {
     const hadTool = this.currentTool.mode !== "NONE";
     this.currentTool = selectedTool;
 
     if (hadTool && selectedTool.mode === "NONE") {
       this.openCategoryId = null;
-      this.tooltip.hide();
     }
 
     this.availableCategories = getGroupedBuildEntries(this.state);
@@ -136,7 +156,18 @@ export class BuildMenuView extends BaseView {
       .map(({ mode, id, cfg }) => {
         const active =
           selectedTool.mode === mode && selectedTool.id === id ? "active" : "";
-        return `<button class="build-btn ${active}" data-mode="${mode}" data-id="${id}">${cfg.name}</button>`;
+        const canAfford = BuildCommand.canAffordTool(this.state, { mode, id });
+        const unaffordable = canAfford ? "" : "unaffordable";
+        const outputText = this.#formatEntryOutput(mode, id, cfg);
+        const costText = formatCost(cfg.buildCost);
+
+        return `
+          <button class="build-btn ${active} ${unaffordable}" data-mode="${mode}" data-id="${id}">
+            <span class="build-btn-name">${cfg.name}</span>
+            ${outputText ? `<span class="build-btn-output">${outputText}</span>` : ""}
+            <span class="build-btn-cost">${costText}</span>
+          </button>
+        `;
       })
       .join("");
 

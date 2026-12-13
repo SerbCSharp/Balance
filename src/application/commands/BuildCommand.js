@@ -60,10 +60,8 @@ export class BuildCommand {
 
     gameState.storage.consume(check.roadCfg.buildCost);
 
-    const tile = gameState.grid.getTile(x, y);
     if (check.isUpgrade) {
-      tile.roadType = roadType;
-      tile.roadCondition = 100;
+      gameState.grid.upgradeRoad(x, y, roadType);
     } else {
       gameState.grid.placeRoad(x, y, roadType);
     }
@@ -86,7 +84,10 @@ export class BuildCommand {
     }
 
     if (validTiles.length === 0) {
-      return { ok: false, error: "На выбранном участке нельзя проложить дорогу" };
+      return {
+        ok: false,
+        error: "На выбранном участке нельзя проложить дорогу",
+      };
     }
 
     const roadCfg = gameState.balanceConfig.roads[roadType];
@@ -98,10 +99,8 @@ export class BuildCommand {
       }
       gameState.storage.consume(roadCfg.buildCost);
 
-      const tile = gameState.grid.getTile(item.x, item.y);
       if (item.isUpgrade) {
-        tile.roadType = roadType;
-        tile.roadCondition = 100;
+        gameState.grid.upgradeRoad(item.x, item.y, roadType);
       } else {
         gameState.grid.placeRoad(item.x, item.y, roadType);
       }

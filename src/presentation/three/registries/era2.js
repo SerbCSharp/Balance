@@ -1,3 +1,4 @@
+import { buildWindmill } from "../models/windmill.js";
 import { buildBlastFurnace } from "../models/blastFurnace.js";
 import { buildFineryForge } from "../models/fineryForge.js";
 import { buildFoundry } from "../models/foundry.js";
@@ -15,6 +16,7 @@ import { buildSulfurMine } from "../models/sulfurMine.js";
 import { buildPowderMill } from "../models/powderMill.js";
 
 export const ERA2_MODEL_BUILDERS = {
+  windmill: buildWindmill,
   blast_furnace: buildBlastFurnace,
   finery_forge: buildFineryForge,
   foundry: buildFoundry,

@@ -16,9 +16,9 @@ export function buildCoalMine(g) {
   g.add(box(0.6, 0.34, 0.34, rockMid, -0.11, 0.55, -0.23));
   g.add(box(0.36, 0.24, 0.26, rockDark, -0.2, 0.78, -0.25));
 
-  g.add(box(0.22, 0.22, 0.06, coalBlack, -0.27, 0.2, 0.04));
-  g.add(box(0.16, 0.14, 0.06, coalGloss, -0.25, 0.4, -0.04));
-  g.add(box(0.2, 0.2, 0.06, coalBlack, 0.29, 0.2, 0.04));
+  g.add(box(0.22, 0.22, 0.05, coalBlack, -0.27, 0.2, 0.048));
+  g.add(box(0.16, 0.14, 0.05, coalGloss, -0.25, 0.4, -0.032));
+  g.add(box(0.2, 0.2, 0.05, coalBlack, 0.29, 0.2, 0.048));
 
   for (const dx of [-0.07, 0.21]) {
     for (const dz of [-0.04, 0.16]) {
@@ -34,7 +34,7 @@ export function buildCoalMine(g) {
   wheelRim.rotation.z = Math.PI / 2;
   rotor.add(wheelRim);
   rotor.add(box(0.03, 0.2, 0.018, ironFrame, 0, 0, 0));
-  rotor.add(box(0.03, 0.018, 0.2, ironFrame, 0, 0, 0));
+  rotor.add(box(0.026, 0.018, 0.2, ironFrame, 0, 0, 0));
   g.add(rotor);
   g.userData.rotor = rotor;
   g.userData.rotorAxis = "x";
@@ -43,10 +43,10 @@ export function buildCoalMine(g) {
   g.add(box(0.04, 0.05, 0.04, 0xfef08a, 0.07, 0.28, 0.16, 0xf59e0b));
 
   for (let z = 0.16; z <= 0.42; z += 0.065) {
-    g.add(box(0.22, 0.014, 0.024, beam, 0.07, 0.032, z));
+    g.add(box(0.22, 0.014, 0.024, beam, 0.07, 0.037, z));
   }
-  g.add(box(0.018, 0.02, 0.32, 0x94a3b8, 0.01, 0.045, 0.28));
-  g.add(box(0.018, 0.02, 0.32, 0x94a3b8, 0.13, 0.045, 0.28));
+  g.add(box(0.018, 0.02, 0.32, 0x94a3b8, 0.01, 0.054, 0.28));
+  g.add(box(0.018, 0.02, 0.32, 0x94a3b8, 0.13, 0.054, 0.28));
 
   g.add(box(0.17, 0.11, 0.2, 0x475569, 0.07, 0.11, 0.31));
   g.add(box(0.14, 0.05, 0.16, coalBlack, 0.07, 0.18, 0.31));

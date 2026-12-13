@@ -10,6 +10,7 @@ export class GridView {
     this.grid = worldGrid;
     this.roadBuilder = roadBuilder;
     this.roadMeshes = new Map();
+    this._lastRoadVersion = -1;
 
     const rayGeo = new THREE.PlaneGeometry(worldGrid.width, worldGrid.height);
     rayGeo.rotateX(-Math.PI / 2);
@@ -42,16 +43,19 @@ export class GridView {
   }
 
   syncDeposits() {
-    for (const [key, cluster] of this.depositGroups.entries()) {
+    for (const [key, depositObj] of this.depositGroups.entries()) {
       const [tx, ty] = key.split(",").map(Number);
       const tile = this.grid.getTile(tx, ty);
-      cluster.visible = Boolean(
+      depositObj.visible = Boolean(
         tile && tile.roadType === null && tile.buildingId === null,
       );
     }
   }
 
   syncRoads() {
+    if (this._lastRoadVersion === this.grid.roadVersion) return;
+    this._lastRoadVersion = this.grid.roadVersion;
+
     const activeKeys = new Set();
 
     for (let y = 0; y < this.grid.height; y++) {

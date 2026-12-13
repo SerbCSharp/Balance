@@ -187,8 +187,13 @@ export function buildIslandTerrain(scene, grid) {
     1.55,
     0x768394,
     0.95,
-    -0.82,
+    -0.92,
   );
+  if (rockMesh) {
+    rockMesh.material.polygonOffset = true;
+    rockMesh.material.polygonOffsetFactor = 1;
+    rockMesh.material.polygonOffsetUnits = 1;
+  }
 
   const beachMesh = buildLayerMesh(
     grid,
@@ -229,10 +234,6 @@ export function buildNaturalZones(scene, grid) {
   const fertileMat = new THREE.MeshStandardMaterial({
     color: 0x6d9354,
     roughness: 0.95,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
   });
 
   const rockGeo = new THREE.BoxGeometry(0.24, 0.1, 0.2);
@@ -258,9 +259,10 @@ export function buildNaturalZones(scene, grid) {
 
       if (tile.deposit === "fertile") {
         const patch = new THREE.Mesh(patchGeo, fertileMat);
-        patch.position.set(x + 0.5, 0.254, y + 0.5);
+        patch.position.set(x + 0.5, 0.2515, y + 0.5);
         patch.receiveShadow = true;
         scene.add(patch);
+        depositGroups.set(`${x},${y}`, patch);
         continue;
       }
 

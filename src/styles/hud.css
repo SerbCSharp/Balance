@@ -24,53 +24,6 @@
   border-color: #3b82f6;
 }
 
-/* Подсказка строительства */
-#build-tooltip {
-  position: fixed;
-  min-width: 225px;
-  max-width: 310px;
-  background: rgba(15, 23, 42, 0.96);
-  border: 1px solid var(--border-default);
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 12px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.res-tip-title {
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--text-primary);
-  margin-bottom: 2px;
-}
-
-.res-tip-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--text-body);
-}
-
-.build-tip-throughput {
-  background: var(--bg-surface);
-  color: #93c5fd;
-  padding: 5px 8px;
-  border-radius: 5px;
-  font-weight: 600;
-  margin-top: 2px;
-}
-
-.build-tip-note {
-  color: var(--text-muted);
-  font-size: 11px;
-  margin-top: 2px;
-}
-
 /* Плавающая плашка стоимости протяжки дороги рядом с курсором */
 #road-cost-badge {
   position: fixed;

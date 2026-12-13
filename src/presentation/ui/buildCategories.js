@@ -1,25 +1,25 @@
 export const BUILD_CATEGORIES = [
   {
     id: "logistics",
-    label: "🛣 Логистика",
+    label: "Логистика",
     roads: ["dirt_road", "cobblestone_road"],
     buildings: ["warehouse", "market", "trading_pier"],
   },
   {
     id: "population",
-    label: "🏠 Население",
+    label: "Население",
     roads: [],
-    buildings: ["peasant_house", "burgher_house"],
+    buildings: ["peasant_house", "burgher_house", "tenement_house"],
   },
   {
     id: "food",
-    label: "🌾 Еда",
+    label: "Еда",
     roads: [],
-    buildings: ["grain_farm", "water_mill", "bakery"],
+    buildings: ["grain_farm", "water_mill", "windmill", "bakery"],
   },
   {
     id: "materials",
-    label: "🪵 Стройматериалы",
+    label: "Стройматериалы",
     roads: [],
     buildings: [
       "lumberjack",
@@ -32,7 +32,7 @@ export const BUILD_CATEGORIES = [
   },
   {
     id: "textiles",
-    label: "🧵 Ткани",
+    label: "Ткани",
     roads: [],
     buildings: [
       "sheep_farm",
@@ -43,7 +43,7 @@ export const BUILD_CATEGORIES = [
   },
   {
     id: "metal",
-    label: "⚒ Металл",
+    label: "Металл",
     roads: [],
     buildings: [
       "charcoal_burners",
@@ -62,13 +62,13 @@ export const BUILD_CATEGORIES = [
   },
   {
     id: "glass",
-    label: "🪟 Стекло",
+    label: "Стекло",
     roads: [],
     buildings: ["sand_quarry", "glassworks", "optician"],
   },
   {
     id: "gunpowder",
-    label: "💥 Порох и Химия",
+    label: "Порох и Химия",
     roads: [],
     buildings: [
       "saltpeter_works",
@@ -80,7 +80,7 @@ export const BUILD_CATEGORIES = [
   },
   {
     id: "science",
-    label: "📜 Наука",
+    label: "Наука",
     roads: [],
     buildings: [
       "parchment_maker",
@@ -95,19 +95,8 @@ export const BUILD_CATEGORIES = [
 export function isBuildingObsolete(gameState, cfg) {
   return Boolean(
     cfg?.obsoleteAfterTech &&
-      gameState.unlockedTechs.has(cfg.obsoleteAfterTech),
+    gameState.unlockedTechs.has(cfg.obsoleteAfterTech),
   );
-}
-
-export function findCategoryForTool(tool) {
-  if (!tool || tool.mode === "NONE" || !tool.id) return null;
-  for (const cat of BUILD_CATEGORIES) {
-    if (tool.mode === "ROAD" && cat.roads.includes(tool.id)) return cat.id;
-    if (tool.mode === "BUILDING" && cat.buildings.includes(tool.id)) {
-      return cat.id;
-    }
-  }
-  return null;
 }
 
 export function getGroupedBuildEntries(gameState) {

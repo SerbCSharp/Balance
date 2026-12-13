@@ -47,7 +47,8 @@ export class TechTreeModalView extends BaseView {
   }
 
   #bindEvents() {
-    this.tabsEl.addEventListener("click", (e) => {
+    this.tabsEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
       const tab = e.target.closest(".era-tab-btn");
       if (!tab) return;
       this.selectedEra = Number(tab.dataset.era) || 1;
@@ -55,7 +56,8 @@ export class TechTreeModalView extends BaseView {
       this.render();
     });
 
-    this.gridEl.addEventListener("click", (e) => {
+    this.gridEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
       const btn = e.target.closest(".research-start-btn");
       if (!btn) return;
 

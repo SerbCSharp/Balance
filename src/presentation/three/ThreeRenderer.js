@@ -39,7 +39,7 @@ export class ThreeRenderer {
     this.controls.target.set(centerX, 0.3, centerZ);
     this.controls.enableZoom = true;
     this.controls.minDistance = 4;
-    this.controls.maxDistance = 80;
+    this.controls.maxDistance = 98;
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.maxPolarAngle = Math.PI / 2.2;
@@ -59,7 +59,11 @@ export class ThreeRenderer {
     this.natureView = new NatureView(this.scene, gameState.grid);
     this.buildingsView = new BuildingsView(this.scene, gameState.grid);
     this.cartsView = new CartsView(this.scene, gameState.grid);
-    this.smokeView = new SmokeSystemView(this.scene, this.buildingsView);
+    this.smokeView = new SmokeSystemView(
+      this.scene,
+      this.buildingsView,
+      this.cartsView,
+    );
     this.input = new InputController(
       canvas,
       this.camera,
@@ -136,7 +140,10 @@ export class ThreeRenderer {
     if (currentTool?.mode === "BUILDING") {
       const cfg = this.state.balanceConfig.buildings[currentTool.id];
       const kind = getBuildingKind(cfg);
-      if (cfg && (kind === "market" || kind === "storage" || cfg.serviceRadius)) {
+      if (
+        cfg &&
+        (kind === "market" || kind === "storage" || cfg.serviceRadius)
+      ) {
         const color =
           kind === "market"
             ? 0x38bdf8

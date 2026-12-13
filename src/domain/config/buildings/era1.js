@@ -58,6 +58,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.002,
     repairResource: "planks",
+    obsoleteAfterTech: "agronomy_and_windmills",
   },
   bakery: {
     name: "Пекарня",

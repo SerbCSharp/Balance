@@ -154,6 +154,7 @@ export class SaveLoadService {
           tile.roadCondition = r.roadCondition ?? 100;
         }
       }
+      gameState.grid.roadVersion++;
 
       for (const bData of data.buildings || []) {
         const cfg = gameState.balanceConfig.buildings[bData.type];

@@ -47,6 +47,7 @@ function renderProductionRows(gameState, b) {
   const throughputText = formatBuildingThroughput(
     b.config,
     effectiveMultiplier,
+    gameState.unlockedTechs,
   );
 
   rows.push(
@@ -80,11 +81,12 @@ function renderProductionRows(gameState, b) {
     );
   }
 
-  if (b.config.inputs && Object.keys(b.config.inputs).length > 0) {
-    const inText = Object.entries(b.config.inputs)
+  const activeInputs = b.getActiveInputs(gameState.unlockedTechs);
+  if (Object.keys(activeInputs).length > 0) {
+    const inText = Object.entries(activeInputs)
       .map(
         ([res, req]) =>
-          `${RESOURCE_NAMES[res] || res}: <b>${b.inputBuffer[res] || 0}</b>/${b.getMaxInputBuffer(res)} (нужно ${req})`,
+          `${RESOURCE_NAMES[res] || res}: <b>${b.inputBuffer[res] || 0}</b>/${b.getMaxInputBuffer(res, gameState.unlockedTechs)} (нужно ${req})`,
       )
       .join("<br>");
     rows.push(
@@ -189,7 +191,11 @@ export function renderInspectorBody(gameState, b) {
   } else if (b.kind === "pier") {
     rows.push(...renderTradingPierRows(gameState, b, shutdownThreshold));
   } else if (b.kind === "residential") {
-    const consumptionRate = formatBuildingThroughput(b.config, 1.0);
+    const consumptionRate = formatBuildingThroughput(
+      b.config,
+      1.0,
+      gameState.unlockedTechs,
+    );
     rows.push(
       `<div class="insp-row"><span>Жильцы:</span> <b>${b.residents ?? 0} / ${b.config.populationCapacity}</b></div>`,
       `<div class="insp-row"><span>Потребление:</span> ${formatCost(b.config.inputs)}</div>`,
@@ -213,7 +219,7 @@ export function renderInspectorBody(gameState, b) {
   } else if (b.kind === "storage") {
     rows.push(
       `<div class="insp-row"><span>Радиус логистики:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
-      `<div class="insp-row"><span>Вместимость:</span> <b>+${gameState.storage.baseCapacityPerWarehouse}</b> к лимиту каждого товара</div>`,
+      `<div class="insp-row"><span>Вместимость:</span> <b>+${gameState.storage.baseCapacityPerResource}</b> к лимиту каждого товара</div>`,
     );
   }
 

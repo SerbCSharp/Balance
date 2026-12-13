@@ -66,9 +66,10 @@ export const ERA2_TECHS = {
       researchTime: 55,
     },
     effects: [
+      { type: "UNLOCK_BUILDING", target: "windmill" },
       {
         type: "BUILDING_SPEED_MULTIPLIER",
-        targets: ["grain_farm", "water_mill", "bakery"],
+        targets: ["grain_farm", "windmill", "bakery"],
         value: 1.25,
       },
     ],

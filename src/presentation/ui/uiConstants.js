@@ -1,4 +1,5 @@
 import { RESOURCE_NAMES } from "../../domain/config/resources.js";
+import { resolveBuildingInputs } from "../../domain/services/buildingKind.js";
 
 export { RESOURCE_NAMES };
 
@@ -24,11 +25,16 @@ export function formatRateNumber(val) {
   return Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(1);
 }
 
-export function formatBuildingThroughput(cfg, multiplier = 1.0) {
+export function formatBuildingThroughput(
+  cfg,
+  multiplier = 1.0,
+  unlockedTechs = null,
+) {
   const cycleTime = cfg.cycleTime || 10;
   const cyclesPerMin = (60 / cycleTime) * multiplier;
+  const activeInputs = resolveBuildingInputs(cfg, unlockedTechs);
 
-  const inputsList = Object.entries(cfg.inputs || {}).map(
+  const inputsList = Object.entries(activeInputs).map(
     ([res, qty]) =>
       `${formatRateNumber(qty * cyclesPerMin)} ${(RESOURCE_NAMES[res] || res).toLowerCase()}/мин`,
   );

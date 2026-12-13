@@ -1,4 +1,16 @@
 export const ERA2_BUILDINGS = {
+  // --- 0. АГРОНОМИЯ И ВЕТРЯНЫЕ МЕЛЬНИЦЫ ---
+  windmill: {
+    name: "Ветряная мельница",
+    buildCost: { bricks: 14, planks: 18, stone: 10, iron_tools: 3 },
+    inputs: { grain: 6 },
+    outputs: { flour: 7 },
+    workersRequired: 2,
+    cycleTime: 10,
+    wearRate: 0.002,
+    repairResource: "planks",
+  },
+
   // --- 1. ДОМЕННЫЙ ПРОЦЕСС, ПЕРЕДЕЛ И ЛИТЬЕ ЧУГУНА ---
   blast_furnace: {
     name: "Доменная печь",
