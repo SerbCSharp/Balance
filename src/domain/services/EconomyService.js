@@ -9,25 +9,18 @@ export class EconomyService {
       .reduce((sum, h) => sum + (h.residents ?? 0), 0);
   }
 
-  static getPowerStats(buildings) {
+  static getPowerStats(buildings, unlockedTechs = null) {
     let produced = 0;
     let required = 0;
 
     for (const b of buildings) {
       if (!b.isProduction || b.isPaused) continue;
 
-      if (b.powerOutput > 0) {
-        const isGenerating =
-          b.hasRoadAccess &&
-          b.status !== "SHUTDOWN" &&
-          b.status !== "NO_INPUTS" &&
-          b.status !== "NO_WORKERS";
-        if (isGenerating) {
-          produced += b.powerOutput * Math.max(0, b.efficiency ?? 1);
-        }
+      if (b.powerOutput > 0 && b.canOperate(unlockedTechs)) {
+        produced += b.powerOutput * Math.max(0, b.efficiency ?? 1);
       }
 
-      if (b.powerRequired > 0) {
+      if (b.powerRequired > 0 && b.canOperate(unlockedTechs)) {
         required += b.powerRequired;
       }
     }
@@ -40,11 +33,19 @@ export class EconomyService {
     };
   }
 
-  distributeWorkers(buildings, totalPopulation) {
-    const activeFactories = buildings.filter(
-      (b) => b.isProduction && !b.isPaused && b.workersRequired > 0,
-    );
-    const totalRequired = activeFactories.reduce(
+  distributeWorkers(buildings, totalPopulation, unlockedTechs = null) {
+    const operableFactories = [];
+
+    for (const b of buildings) {
+      if (!b.isProduction) continue;
+      if (!b.canOperate(unlockedTechs) || b.workersRequired <= 0) {
+        b.recalculateEfficiency(0, 1.0);
+        continue;
+      }
+      operableFactories.push(b);
+    }
+
+    const totalRequired = operableFactories.reduce(
       (sum, b) => sum + b.workersRequired,
       0,
     );
@@ -54,16 +55,16 @@ export class EconomyService {
     const staffingRatio = Math.min(1, totalPopulation / totalRequired);
 
     // 1. Сначала рассчитываем КПД электростанций (они не зависят от входящей энергии)
-    for (const factory of activeFactories) {
+    for (const factory of operableFactories) {
       if (factory.powerOutput > 0) {
         const assigned = factory.workersRequired * staffingRatio;
         factory.recalculateEfficiency(assigned, 1.0);
       }
     }
 
-    // 2. Считаем доступную мощность и распределяем по остальным заводам
-    const powerStats = EconomyService.getPowerStats(buildings);
-    for (const factory of activeFactories) {
+    // 2. Считаем доступную мощность и распределяем по остальным работающим заводам
+    const powerStats = EconomyService.getPowerStats(buildings, unlockedTechs);
+    for (const factory of operableFactories) {
       if (factory.powerOutput > 0) continue;
       const assigned = factory.workersRequired * staffingRatio;
       factory.recalculateEfficiency(assigned, powerStats.ratio);
@@ -85,20 +86,35 @@ export class EconomyService {
         house.consumptionTimer = 0;
       }
 
+      const effectiveCap = house.effectivePopulationCapacity;
+      const isShutdown =
+        house.condition < house.maintenanceConfig.shutdownThreshold;
+
+      if (isShutdown) {
+        house.status = "SHUTDOWN";
+      }
+
       house.consumptionTimer += dt;
       const cycleTime = house.config.cycleTime || 24;
 
       if (house.consumptionTimer < cycleTime) continue;
       house.consumptionTimer -= cycleTime;
 
+      if (isShutdown) {
+        house.residents = Math.max(0, house.residents - 1);
+        house.status = "SHUTDOWN";
+        continue;
+      }
+
       const market = this.#findNearestMarket(house, markets);
       const fed = market ? this.#tryBuyGoodsFromMarket(house, market) : false;
 
       if (fed) {
-        house.residents = Math.min(
-          house.config.populationCapacity,
-          house.residents + 1,
-        );
+        if (house.residents < effectiveCap) {
+          house.residents = Math.min(effectiveCap, house.residents + 1);
+        } else if (house.residents > effectiveCap) {
+          house.residents = Math.max(effectiveCap, house.residents - 1);
+        }
         house.status = "WORKING";
       } else {
         house.residents = Math.max(0, house.residents - 1);

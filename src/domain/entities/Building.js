@@ -67,8 +67,31 @@ export class Building {
     return this.kind === "production";
   }
 
+  get effectivePopulationCapacity() {
+    if (this.kind !== "residential") return 0;
+    const baseCap = this.config.populationCapacity || 0;
+    if (this.condition < this.maintenanceConfig.shutdownThreshold) {
+      return 0;
+    }
+    if (this.condition < this.maintenanceConfig.criticalThreshold) {
+      const mult = this.maintenanceConfig.criticalPenaltyMultiplier ?? 0.5;
+      return Math.max(1, Math.floor(baseCap * mult));
+    }
+    return baseCap;
+  }
+
   getActiveInputs(unlockedTechs = null) {
     return resolveBuildingInputs(this.config, unlockedTechs);
+  }
+
+  canOperate(unlockedTechs = null) {
+    if (!this.isProduction || this.isPaused) return false;
+    if (this.condition < this.maintenanceConfig.shutdownThreshold) return false;
+    if (!this.hasRoadAccess) return false;
+    if (this.#isOutputBufferFull()) return false;
+    const inputs = this.getActiveInputs(unlockedTechs);
+    if (!this.#hasEnoughInputs(inputs)) return false;
+    return true;
   }
 
   togglePause() {

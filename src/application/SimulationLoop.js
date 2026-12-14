@@ -65,7 +65,11 @@ export class SimulationLoop {
     this.economy.updateResidential(buildings, dt);
 
     const totalPopulation = this.economy.getTotalPopulation(buildings);
-    this.economy.distributeWorkers(buildings, totalPopulation);
+    this.economy.distributeWorkers(
+      buildings,
+      totalPopulation,
+      this.state.unlockedTechs,
+    );
 
     this.#updateBuildings(buildings, dt);
 

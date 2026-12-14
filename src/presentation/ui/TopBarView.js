@@ -12,10 +12,15 @@ export class TopBarView extends BaseView {
     const buildings = this.state.getBuildingsList();
     const pop = EconomyService.getTotalPopulation(buildings);
     const reqWorkers = buildings.reduce(
-      (s, b) => s + (b.isPaused ? 0 : b.workersRequired),
+      (s, b) =>
+        s +
+        (b.canOperate(this.state.unlockedTechs) ? b.workersRequired : 0),
       0,
     );
-    const power = EconomyService.getPowerStats(buildings);
+    const power = EconomyService.getPowerStats(
+      buildings,
+      this.state.unlockedTechs,
+    );
 
     const powerPill =
       power.produced > 0 || power.required > 0

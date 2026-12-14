@@ -216,8 +216,14 @@ export function renderInspectorBody(gameState, b) {
       1.0,
       gameState.unlockedTechs,
     );
+    const effectiveCap = b.effectivePopulationCapacity;
+    const baseCap = b.config.populationCapacity;
+    const capPenalty =
+      effectiveCap < baseCap
+        ? ` <span style="color:#fbbf24">(износ: макс. ${effectiveCap})</span>`
+        : "";
     rows.push(
-      `<div class="insp-row"><span>Жильцы:</span> <b>${b.residents ?? 0} / ${b.config.populationCapacity}</b></div>`,
+      `<div class="insp-row"><span>Жильцы:</span> <b>${b.residents ?? 0} / ${baseCap}</b>${capPenalty}</div>`,
       `<div class="insp-row"><span>Потребление:</span> ${formatCost(b.config.inputs)}</div>`,
     );
     if (consumptionRate) {
