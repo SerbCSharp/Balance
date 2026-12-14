@@ -48,6 +48,16 @@ export class BuildingsView {
         this.meshes.set(b.id, group);
       }
 
+      if (group.userData.monumentStages) {
+        const completed = b.stageIndex || 0;
+        group.userData.monumentStages.forEach((stageMesh, idx) => {
+          stageMesh.visible = completed > idx;
+        });
+        if (group.userData.monumentCranes) {
+          group.userData.monumentCranes.visible = !b.isMonumentComplete;
+        }
+      }
+
       if (group.userData.eraModels) {
         const models = group.userData.eraModels;
         const effectiveEra = resolveBuildingEra(group, visualEra, unlockedTechs);
@@ -125,7 +135,8 @@ export class BuildingsView {
     const needsRoad =
       building.isProduction ||
       building.kind === "market" ||
-      building.kind === "pier";
+      building.kind === "pier" ||
+      (building.isMonument && !building.isMonumentComplete);
 
     if (
       needsRoad &&

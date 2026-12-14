@@ -2,6 +2,13 @@ import {
   getBuildingKind,
   resolveBuildingInputs,
 } from "../services/buildingKind.js";
+import {
+  isMonumentComplete,
+  getCurrentMonumentStage,
+  getMonumentPopulationCapacity,
+  getMonumentNeededInputs,
+  deliverMonumentResource,
+} from "../services/monumentRules.js";
 
 export class Building {
   constructor({
@@ -38,6 +45,13 @@ export class Building {
       this.autoTradedThisVisit = false;
     }
 
+    if (this.kind === "monument") {
+      this.stageIndex = 0;
+      this.stageDelivered = {};
+      this.residents = 0;
+      this.consumptionTimer = 0;
+    }
+
     this.assignedWorkers = 0;
     this.powerSupplyRatio = 1.0;
     this.efficiency = 1.0;
@@ -50,32 +64,47 @@ export class Building {
   get kind() {
     return getBuildingKind(this.config);
   }
-
   get workersRequired() {
     return this.config.workersRequired || 0;
   }
-
   get powerRequired() {
     return this.config.powerRequired || 0;
   }
-
   get powerOutput() {
     return this.config.powerOutput || 0;
   }
-
   get isProduction() {
     return this.kind === "production";
   }
+  get isMonument() {
+    return this.kind === "monument";
+  }
+  get isMonumentComplete() {
+    return isMonumentComplete(this);
+  }
+
+  getCurrentMonumentStage() {
+    return getCurrentMonumentStage(this);
+  }
+  getMonumentNeededInputs(inTransit = {}) {
+    return getMonumentNeededInputs(this, inTransit);
+  }
+  deliverMonumentResource(res, qty) {
+    deliverMonumentResource(this, res, qty);
+  }
 
   get effectivePopulationCapacity() {
-    if (this.kind !== "residential") return 0;
-    const baseCap = this.config.populationCapacity || 0;
-    if (this.condition < this.maintenanceConfig.shutdownThreshold) {
-      return 0;
-    }
+    const baseCap = this.isMonument
+      ? getMonumentPopulationCapacity(this)
+      : this.kind === "residential"
+        ? this.config.populationCapacity || 0
+        : 0;
+    if (baseCap <= 0) return 0;
+    if (this.condition < this.maintenanceConfig.shutdownThreshold) return 0;
     if (this.condition < this.maintenanceConfig.criticalThreshold) {
       const mult = this.maintenanceConfig.criticalPenaltyMultiplier ?? 0.5;
-      return Math.max(1, Math.floor(baseCap * mult));
+      const cap = Math.floor(baseCap * mult);
+      return this.isMonument ? cap : Math.max(1, cap);
     }
     return baseCap;
   }
@@ -87,29 +116,21 @@ export class Building {
   canOperate(unlockedTechs = null) {
     if (!this.isProduction || this.isPaused) return false;
     if (this.condition < this.maintenanceConfig.shutdownThreshold) return false;
-    if (!this.hasRoadAccess) return false;
-    if (this.#isOutputBufferFull()) return false;
-    const inputs = this.getActiveInputs(unlockedTechs);
-    if (!this.#hasEnoughInputs(inputs)) return false;
-    return true;
+    if (!this.hasRoadAccess || this.#isOutputBufferFull()) return false;
+    return this.#hasEnoughInputs(this.getActiveInputs(unlockedTechs));
   }
 
   togglePause() {
     if (!this.isProduction) return;
     this.isPaused = !this.isPaused;
-    if (this.isPaused) {
-      this.assignedWorkers = 0;
-      this.efficiency = 0;
-      this.status = "PAUSED";
-    } else {
-      this.status = "IDLE";
-    }
+    this.assignedWorkers = 0;
+    this.efficiency = this.isPaused ? 0 : this.efficiency;
+    this.status = this.isPaused ? "PAUSED" : "IDLE";
   }
 
   toggleAutoTrade(offerId) {
     if (this.kind !== "pier") return;
     if (!this.autoTradeOffers) this.autoTradeOffers = new Set();
-
     if (this.autoTradeOffers.has(offerId)) {
       this.autoTradeOffers.delete(offerId);
     } else {
@@ -118,82 +139,63 @@ export class Building {
     }
   }
 
-  updateTradingPier(
-    dt,
-    awayDurationOverride = null,
-    dockDurationOverride = null,
-  ) {
+  updateTradingPier(dt, awayOverride = null, dockOverride = null) {
     if (this.kind !== "pier") return false;
-
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
       this.status = "SHUTDOWN";
       return false;
     }
-
     if (!this.hasRoadAccess) {
       this.status = "NO_ROAD";
       return false;
     }
 
     this.status = "WORKING";
-    const dockDuration =
-      dockDurationOverride ?? this.config.shipDockDuration ?? 60;
-    const awayDuration =
-      awayDurationOverride ?? this.config.shipAwayDuration ?? 75;
-
-    if (this.shipPresent && this.shipTimer > dockDuration) {
-      this.shipTimer = dockDuration;
-    } else if (!this.shipPresent && this.shipTimer > awayDuration) {
-      this.shipTimer = awayDuration;
-    }
+    const dockDur = dockOverride ?? this.config.shipDockDuration ?? 60;
+    const awayDur = awayOverride ?? this.config.shipAwayDuration ?? 75;
+    const limit = this.shipPresent ? dockDur : awayDur;
+    if (this.shipTimer > limit) this.shipTimer = limit;
 
     this.shipTimer = (this.shipTimer ?? 0) - dt;
-
     if (this.shipTimer <= 0) {
       this.shipPresent = !this.shipPresent;
-      this.shipTimer = this.shipPresent ? dockDuration : awayDuration;
-
-      if (this.shipPresent) {
-        this.autoTradedThisVisit = false;
-      }
+      this.shipTimer = this.shipPresent ? dockDur : awayDur;
+      if (this.shipPresent) this.autoTradedThisVisit = false;
     }
 
     if (
       this.shipPresent &&
       !this.autoTradedThisVisit &&
       this.cachedDeliveryTime !== null &&
-      this.autoTradeOffers &&
-      this.autoTradeOffers.size > 0
+      this.autoTradeOffers?.size > 0
     ) {
       this.autoTradedThisVisit = true;
       return true;
     }
-
     return false;
   }
 
-  getMaxInputBuffer(resourceId, unlockedTechs = null) {
-    const inputs = this.getActiveInputs(unlockedTechs);
-    const perCycle = inputs[resourceId] || 0;
-    return perCycle * this.logisticsConfig.bufferCycles;
+  getMaxInputBuffer(res, unlockedTechs = null) {
+    return (
+      (this.getActiveInputs(unlockedTechs)[res] || 0) *
+      this.logisticsConfig.bufferCycles
+    );
   }
 
-  getMaxOutputBuffer(resourceId) {
-    const perCycle = this.config.outputs?.[resourceId] || 0;
-    return perCycle * this.logisticsConfig.bufferCycles;
+  getMaxOutputBuffer(res) {
+    return (
+      (this.config.outputs?.[res] || 0) * this.logisticsConfig.bufferCycles
+    );
   }
 
-  getNeededInputs(inTransitInputs = {}, unlockedTechs = null) {
+  getNeededInputs(inTransit = {}, unlockedTechs = null) {
     if (!this.isProduction || this.isPaused) return {};
     const inputs = this.getActiveInputs(unlockedTechs);
     const needed = {};
-
     for (const [res, perCycle] of Object.entries(inputs)) {
-      const current =
-        (this.inputBuffer[res] || 0) + (inTransitInputs[res] || 0);
-      const target = perCycle * this.logisticsConfig.restockThresholdCycles;
-      if (current < target) {
-        needed[res] = this.getMaxInputBuffer(res, unlockedTechs) - current;
+      const cur = (this.inputBuffer[res] || 0) + (inTransit[res] || 0);
+      if (cur < perCycle * this.logisticsConfig.restockThresholdCycles) {
+        needed[res] = this.getMaxInputBuffer(res, unlockedTechs) - cur;
       }
     }
     return needed;
@@ -202,8 +204,8 @@ export class Building {
   getReadyOutputs() {
     if (!this.isProduction || !this.config.outputs) return {};
     const ready = {};
-    for (const [res, amount] of Object.entries(this.outputBuffer)) {
-      if (amount > 0) ready[res] = amount;
+    for (const [res, amt] of Object.entries(this.outputBuffer)) {
+      if (amt > 0) ready[res] = amt;
     }
     return ready;
   }
@@ -215,7 +217,6 @@ export class Building {
       this.efficiency = 0;
       return;
     }
-
     this.assignedWorkers = assignedWorkers;
     this.powerSupplyRatio = this.powerRequired > 0 ? powerSupplyRatio : 1.0;
 
@@ -224,75 +225,63 @@ export class Building {
       return;
     }
 
-    const workerFactor =
+    const workerF =
       this.workersRequired > 0
         ? Math.min(1, assignedWorkers / this.workersRequired)
         : 1;
-
-    const powerFactor =
+    const powerF =
       this.powerRequired > 0 ? Math.max(0, Math.min(1, powerSupplyRatio)) : 1;
-
-    let conditionFactor = this.condition / 100;
-
+    let condF = this.condition / 100;
     if (this.condition < this.maintenanceConfig.criticalThreshold) {
-      conditionFactor *= this.maintenanceConfig.criticalPenaltyMultiplier;
+      condF *= this.maintenanceConfig.criticalPenaltyMultiplier;
     }
-
-    this.efficiency = workerFactor * powerFactor * conditionFactor;
+    this.efficiency = workerF * powerF * condF;
   }
 
   updateMaintenance(dt, storagePool) {
-    const wear = (this.config.wearRate || 0) * dt;
-    this.condition = Math.max(0, this.condition - wear);
-
+    this.condition = Math.max(
+      0,
+      this.condition - (this.config.wearRate || 0) * dt,
+    );
     if (
       this.condition <= this.maintenanceConfig.routineThreshold &&
-      this.config.repairResource
+      this.config.repairResource &&
+      storagePool.consume({ [this.config.repairResource]: 1 })
     ) {
-      const repairCost = { [this.config.repairResource]: 1 };
-      if (storagePool.consume(repairCost)) {
-        this.condition = Math.min(
-          100,
-          this.condition + this.maintenanceConfig.repairAmount,
-        );
-      }
+      this.condition = Math.min(
+        100,
+        this.condition + this.maintenanceConfig.repairAmount,
+      );
     }
   }
 
   updateProduction(dt, unlockedTechs = null) {
     if (!this.isProduction) return null;
-
     if (this.isPaused) {
       this.status = "PAUSED";
       return null;
     }
-
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
       this.status = "SHUTDOWN";
       return null;
     }
-
     if (!this.hasRoadAccess) {
       this.status = "NO_ROAD";
       return null;
     }
-
     if (this.#isOutputBufferFull()) {
       this.status = "OUTPUT_FULL";
       return null;
     }
-
     const inputs = this.getActiveInputs(unlockedTechs);
     if (!this.#hasEnoughInputs(inputs)) {
       this.status = "NO_INPUTS";
       return null;
     }
-
     if (this.powerRequired > 0 && this.powerSupplyRatio <= 0) {
       this.status = "NO_POWER";
       return null;
     }
-
     if (this.efficiency <= 0) {
       this.status = "NO_WORKERS";
       return null;
@@ -300,11 +289,8 @@ export class Building {
 
     this.status = "WORKING";
     this.cycleProgress += dt * this.efficiency;
-
     const cycleTime = this.config.cycleTime || 10;
-    if (this.cycleProgress < cycleTime) {
-      return null;
-    }
+    if (this.cycleProgress < cycleTime) return null;
 
     this.cycleProgress -= cycleTime;
     this.#consumeInputs(inputs);
@@ -318,10 +304,9 @@ export class Building {
   }
 
   #hasEnoughInputs(inputs) {
-    for (const [res, qty] of Object.entries(inputs)) {
-      if ((this.inputBuffer[res] || 0) < qty) return false;
-    }
-    return true;
+    return Object.entries(inputs).every(
+      ([res, qty]) => (this.inputBuffer[res] || 0) >= qty,
+    );
   }
 
   #consumeInputs(inputs) {
@@ -331,11 +316,8 @@ export class Building {
   }
 
   #isOutputBufferFull() {
-    for (const [res] of Object.entries(this.config.outputs || {})) {
-      if ((this.outputBuffer[res] || 0) >= this.getMaxOutputBuffer(res)) {
-        return true;
-      }
-    }
-    return false;
+    return Object.keys(this.config.outputs || {}).some(
+      (res) => (this.outputBuffer[res] || 0) >= this.getMaxOutputBuffer(res),
+    );
   }
 }

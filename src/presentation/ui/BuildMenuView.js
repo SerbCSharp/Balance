@@ -86,7 +86,7 @@ export class BuildMenuView extends BaseView {
     }
 
     const kind = getBuildingKind(cfg);
-    if (kind === "residential") {
+    if (kind === "residential" || kind === "monument") {
       return `Вместимость: ${cfg.populationCapacity || 0} жит.`;
     }
     if (kind === "storage") {

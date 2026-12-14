@@ -15,7 +15,12 @@ export const BUILD_CATEGORIES = [
     id: "population",
     label: "Население",
     roads: [],
-    buildings: ["peasant_house", "burgher_house", "tenement_house"],
+    buildings: [
+      "peasant_house",
+      "burgher_house",
+      "tenement_house",
+      "eco_arcology",
+    ],
   },
   {
     id: "food",
@@ -164,4 +169,3 @@ export function getGroupedBuildEntries(gameState) {
 
   return groups;
 }
-

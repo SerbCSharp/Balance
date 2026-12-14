@@ -5,7 +5,7 @@ export class EconomyService {
 
   static getTotalPopulation(buildings) {
     return buildings
-      .filter((b) => b.kind === "residential")
+      .filter((b) => b.kind === "residential" || b.kind === "monument")
       .reduce((sum, h) => sum + (h.residents ?? 0), 0);
   }
 
@@ -81,7 +81,6 @@ export class EconomyService {
 
     const staffingRatio = Math.min(1, totalPopulation / totalRequired);
 
-    // 1. Сначала рассчитываем КПД электростанций (они не зависят от входящей энергии)
     for (const factory of operableFactories) {
       if (factory.powerOutput > 0) {
         const assigned = factory.workersRequired * staffingRatio;
@@ -89,7 +88,6 @@ export class EconomyService {
       }
     }
 
-    // 2. Считаем доступную мощность и распределяем по остальным работающим заводам
     const powerStats = EconomyService.getPowerStats(buildings, unlockedTechs);
     for (const factory of operableFactories) {
       if (factory.powerOutput > 0) continue;
@@ -100,9 +98,41 @@ export class EconomyService {
 
   updateResidential(buildings, dt) {
     const houses = buildings.filter((b) => b.kind === "residential");
+    const monuments = buildings.filter((b) => b.kind === "monument");
     const markets = buildings.filter(
       (b) => b.kind === "market" && b.hasRoadAccess,
     );
+
+    for (const monument of monuments) {
+      const effectiveCap = monument.effectivePopulationCapacity;
+      const isShutdown =
+        monument.condition < monument.maintenanceConfig.shutdownThreshold;
+
+      if (isShutdown) {
+        monument.status = "SHUTDOWN";
+      } else if (!monument.isMonumentComplete && !monument.hasRoadAccess) {
+        monument.status = "NO_ROAD";
+      } else {
+        monument.status = "WORKING";
+      }
+
+      monument.consumptionTimer = (monument.consumptionTimer || 0) + dt;
+      const cycleTime = monument.config.cycleTime || 18;
+      if (monument.consumptionTimer < cycleTime) continue;
+      monument.consumptionTimer -= cycleTime;
+
+      if (isShutdown) {
+        monument.residents = Math.max(0, (monument.residents ?? 0) - 2);
+        continue;
+      }
+
+      const cur = monument.residents ?? 0;
+      if (cur < effectiveCap) {
+        monument.residents = Math.min(effectiveCap, cur + 5);
+      } else if (cur > effectiveCap) {
+        monument.residents = Math.max(effectiveCap, cur - 5);
+      }
+    }
 
     for (const house of houses) {
       if (house.residents === undefined) {

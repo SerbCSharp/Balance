@@ -90,6 +90,8 @@ export class SaveLoadService {
           ? Array.from(b.autoTradeOffers)
           : undefined,
         autoTradedThisVisit: b.autoTradedThisVisit,
+        stageIndex: b.stageIndex,
+        stageDelivered: b.stageDelivered ? { ...b.stageDelivered } : undefined,
       }));
 
       const payload = {
@@ -199,6 +201,12 @@ export class SaveLoadService {
         }
         if (bData.autoTradedThisVisit !== undefined) {
           building.autoTradedThisVisit = Boolean(bData.autoTradedThisVisit);
+        }
+        if (bData.stageIndex !== undefined) {
+          building.stageIndex = bData.stageIndex;
+        }
+        if (bData.stageDelivered !== undefined) {
+          building.stageDelivered = { ...(bData.stageDelivered || {}) };
         }
 
         gameState.buildings.set(building.id, building);

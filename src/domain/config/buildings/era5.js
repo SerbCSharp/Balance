@@ -154,4 +154,42 @@ export const ERA5_BUILDINGS = {
     wearRate: 0.002,
     repairResource: "lithium",
   },
+
+  // --- 5. ФИНАЛЬНЫЙ МЕГАПРОЕКТ: ЭКО-АРКОЛОГИЯ ---
+  eco_arcology: {
+    name: "Эко-Аркология",
+    kind: "monument",
+    buildCost: {
+      steel: 80,
+      bricks: 60,
+      composites: 30,
+      robots: 10,
+    },
+    populationCapacity: 150,
+    cycleTime: 18,
+    wearRate: 0.001,
+    repairResource: "composites",
+    stages: [
+      {
+        name: "1. Геотермальный фундамент",
+        cost: { steel: 80, bricks: 80, electric_motors: 15 },
+        populationBonus: 20,
+      },
+      {
+        name: "2. Композитный каркас",
+        cost: { composites: 80, robots: 20 },
+        populationBonus: 50,
+      },
+      {
+        name: "3. Светопрозрачный купол",
+        cost: { glass: 120, silicon: 60 },
+        populationBonus: 100,
+      },
+      {
+        name: "4. Замкнутая биосфера",
+        cost: { lithium: 60, microchips: 50, fertilizer: 40 },
+        populationBonus: 150,
+      },
+    ],
+  },
 };

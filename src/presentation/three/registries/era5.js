@@ -7,6 +7,7 @@ import { buildRoboticsFactory } from "../models/roboticsFactory.js";
 import { buildLithiumMine } from "../models/lithiumMine.js";
 import { buildSolarPlant } from "../models/solarPlant.js";
 import { buildDroneHub } from "../models/droneHub.js";
+import { buildArcology } from "../models/arcology.js";
 
 export const ERA5_MODEL_BUILDERS = {
   data_center: buildDataCenter,
@@ -18,5 +19,5 @@ export const ERA5_MODEL_BUILDERS = {
   lithium_mine: buildLithiumMine,
   solar_plant: buildSolarPlant,
   drone_hub: buildDroneHub,
+  eco_arcology: buildArcology,
 };
-

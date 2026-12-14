@@ -69,4 +69,22 @@ export const ERA5_TECHS = {
       { type: "UNLOCK_BUILDING", target: "drone_hub" },
     ],
   },
+  eco_arcology: {
+    id: "eco_arcology",
+    name: "Био-архитектура и Эко-Аркология",
+    era: 5,
+    prerequisites: ["green_energy_and_drones"],
+    requirements: {
+      minPopulation: 550,
+      producedStats: { robots: 350, composites: 700, lithium: 500 },
+      researchCost: {
+        composites: 250,
+        robots: 120,
+        lithium: 200,
+        blueprints: 450,
+      },
+      researchTime: 360,
+    },
+    effects: [{ type: "UNLOCK_BUILDING", target: "eco_arcology" }],
+  },
 };

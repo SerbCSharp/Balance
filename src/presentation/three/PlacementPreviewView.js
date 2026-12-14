@@ -172,6 +172,15 @@ export class PlacementPreviewView {
       const seed = x * 7 + y * 13;
       previewObj = BuildingMeshFactory.create(selectedTool.id, seed).group;
 
+      if (previewObj.userData.monumentStages) {
+        for (const stageMesh of previewObj.userData.monumentStages) {
+          stageMesh.visible = true;
+        }
+        if (previewObj.userData.monumentCranes) {
+          previewObj.userData.monumentCranes.visible = false;
+        }
+      }
+
       if (previewObj.userData.eraModels) {
         const models = previewObj.userData.eraModels;
         const effectiveEra = resolveBuildingEra(

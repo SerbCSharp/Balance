@@ -132,6 +132,8 @@ export class LogisticsService {
         if (target.kind === "market") {
           target.marketStalls[delivery.resourceId] =
             (target.marketStalls[delivery.resourceId] || 0) + delivery.amount;
+        } else if (target.kind === "monument") {
+          target.deliverMonumentResource(delivery.resourceId, delivery.amount);
         } else {
           target.inputBuffer[delivery.resourceId] =
             (target.inputBuffer[delivery.resourceId] || 0) + delivery.amount;
@@ -173,6 +175,13 @@ export class LogisticsService {
           travelTime,
           inTransitTo.get(b.id),
         );
+      } else if (b.kind === "monument") {
+        this.#dispatchMonumentLogistics(
+          gameState,
+          b,
+          travelTime,
+          inTransitTo.get(b.id),
+        );
       }
     }
   }
@@ -188,6 +197,27 @@ export class LogisticsService {
       map[d.resourceId] = (map[d.resourceId] || 0) + d.amount;
     }
     return inTransitTo;
+  }
+
+  #dispatchMonumentLogistics(gameState, monument, travelTime, inTransit) {
+    if (monument.isMonumentComplete) return;
+    const needed = monument.getMonumentNeededInputs(inTransit);
+    for (const [res, neededQty] of Object.entries(needed)) {
+      const available = gameState.storage.getAmount(res);
+      const batch = Math.min(20, neededQty, available);
+      if (batch > 0) {
+        gameState.storage.consume({ [res]: batch });
+        gameState.enqueueDelivery({
+          direction: "FROM_STORAGE",
+          targetBuildingId: monument.id,
+          resourceId: res,
+          amount: batch,
+          duration: travelTime,
+          path: monument.cachedDeliveryPath,
+          isDrone: monument.isDroneDelivery,
+        });
+      }
+    }
   }
 
   #dispatchFactoryLogistics(gameState, building, travelTime, inTransit) {
