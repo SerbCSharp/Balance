@@ -3,7 +3,13 @@ export const BUILD_CATEGORIES = [
     id: "logistics",
     label: "Логистика",
     roads: ["dirt_road", "cobblestone_road", "asphalt_road"],
-    buildings: ["warehouse", "truck_depot", "market", "trading_pier"],
+    buildings: [
+      "warehouse",
+      "truck_depot",
+      "drone_hub",
+      "market",
+      "trading_pier",
+    ],
   },
   {
     id: "population",
@@ -60,6 +66,11 @@ export const BUILD_CATEGORIES = [
       "steelworks",
       "coal_power_plant",
       "electric_motor_plant",
+      "uranium_mine",
+      "enrichment_plant",
+      "nuclear_power_plant",
+      "solar_plant",
+      "robotics_factory",
     ],
   },
   {
@@ -72,6 +83,8 @@ export const BUILD_CATEGORIES = [
       "optician",
       "silicon_plant",
       "microchip_fab",
+      "lithium_mine",
+      "data_center",
     ],
   },
   {
@@ -86,6 +99,7 @@ export const BUILD_CATEGORIES = [
       "fertilizer_factory",
       "oil_well",
       "oil_refinery",
+      "composites_plant",
     ],
   },
   {
@@ -150,3 +164,4 @@ export function getGroupedBuildEntries(gameState) {
 
   return groups;
 }
+

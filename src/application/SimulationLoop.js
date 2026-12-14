@@ -150,7 +150,8 @@ export class SimulationLoop {
     const research = this.state.activeResearch;
     if (!research) return;
 
-    research.remainingTime -= dt;
+    const dc = this.state.getDataCenterBonuses();
+    research.remainingTime -= dt * dc.researchMultiplier;
     if (research.remainingTime <= 0) {
       this.state.applyTechUnlock(research.techId);
       this.state.activeResearch = null;

@@ -1,6 +1,6 @@
 import { CartMeshBuilder } from "./CartMeshBuilder.js";
 
-const MAX_VISIBLE_CARTS = 16;
+const MAX_VISIBLE_CARTS = 24;
 const LANE_OFFSET = 0.1;
 const MIN_SPAWN_SPACING = 0.85;
 const YARD_ENTRY_DEPTH = 0.42;
@@ -45,33 +45,38 @@ export class CartsView {
       );
       const reversed = d.direction === "FROM_STORAGE";
       const t = reversed ? 1 - rawProgress : rawProgress;
+      const isDrone = Boolean(d.isDrone);
 
       const factory = byId.get(d.targetBuildingId) || null;
       const warehouse = this.#findWarehouseAtRoadEnd(
         d.path[d.path.length - 1],
         warehouses,
       );
-      const points = this.#buildWorldWaypoints(d.path, factory, warehouse);
-      const jitter = ((d.id % 5) - 2) * 0.012;
+      const points = isDrone
+        ? d.path.map((p) => ({ x: p.x + 0.5, z: p.y + 0.5, inYard: true }))
+        : this.#buildWorldWaypoints(d.path, factory, warehouse);
+      const jitter = isDrone ? 0 : ((d.id % 5) - 2) * 0.012;
       const pose = this.#samplePoints(
         points,
         t,
         reversed,
-        LANE_OFFSET + jitter,
+        isDrone ? 0 : LANE_OFFSET + jitter,
       );
 
       const alreadyShown = this.meshes.has(d.id);
       if (!alreadyShown) {
         if (
           this.meshes.size >= MAX_VISIBLE_CARTS ||
-          this.#isCrowdedSameDir(pose, visiblePoses)
+          (!isDrone && this.#isCrowdedSameDir(pose, visiblePoses))
         ) {
           this.hiddenDeliveryIds.add(d.id);
           continue;
         }
       }
 
-      const variantKey = `${transportTier}:${d.direction}`;
+      const variantKey = isDrone
+        ? `drone:${d.direction}`
+        : `${transportTier}:${d.direction}`;
       let cart = this.meshes.get(d.id);
       if (cart && cart.userData.variantKey !== variantKey) {
         this.scene.remove(cart);
@@ -79,19 +84,23 @@ export class CartsView {
       }
 
       if (!cart) {
-        cart = this.meshBuilder.createCart(transportTier, d.direction);
+        cart = this.meshBuilder.createCart(transportTier, d.direction, isDrone);
         cart.userData.variantKey = variantKey;
         this.scene.add(cart);
         this.meshes.set(d.id, cart);
       }
 
-      visiblePoses.push(pose);
+      if (!isDrone) {
+        visiblePoses.push(pose);
+      }
 
       const tile = this.grid.getTile(Math.floor(pose.x), Math.floor(pose.z));
-      const roadTopY = tile?.isBeach ? 0.255 : 0.285;
+      const baseY = tile?.isBeach ? 0.255 : 0.285;
+      const flightArc = isDrone ? 0.38 + Math.sin(rawProgress * Math.PI) * 1.15 : 0;
 
-      cart.position.set(pose.x, roadTopY, pose.z);
+      cart.position.set(pose.x, baseY + flightArc, pose.z);
       cart.rotation.y = pose.yaw;
+      cart.rotation.x = isDrone ? 0.14 : 0;
     }
 
     for (const [id, mesh] of this.meshes.entries()) {
@@ -129,7 +138,7 @@ export class CartsView {
 
     for (const w of warehouses) {
       const dist = Math.abs(w.x - roadTile.x) + Math.abs(w.y - roadTile.y);
-      if (dist === 1) return w;
+      if (dist <= 1) return w;
       if (dist < bestDist) {
         best = w;
         bestDist = dist;

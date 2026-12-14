@@ -51,7 +51,7 @@ export const ERA4_BUILDINGS = {
     name: "Автотранспортная база",
     kind: "storage",
     buildCost: { bricks: 35, steel: 20, glass: 12 },
-    serviceRadius: 10,
+    serviceRadius: 8,
     wearRate: 0.0015,
     repairResource: "steel",
   },

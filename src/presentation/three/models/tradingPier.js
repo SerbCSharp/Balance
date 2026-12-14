@@ -9,6 +9,7 @@ import {
   buildCarrackModel,
   buildSteamerModel,
   buildCargoShipModel,
+  buildContainerShipModel,
 } from "./shipModels.js";
 
 export function buildTradingPier(g) {
@@ -32,7 +33,7 @@ export function buildTradingPier(g) {
     modern: modernPier,
   };
 
-  // 2. Корабль у края пирса: когг -> каракка -> стальной пароход -> дизельный сухогруз
+  // 2. Корабль у края пирса: когг -> каракка -> пароход -> сухогруз -> контейнеровоз
   const shipGroup = new THREE.Group();
   shipGroup.position.set(0.42, -0.18, 1.72);
 
@@ -45,12 +46,20 @@ export function buildTradingPier(g) {
   );
   const steamerGroup = buildSteamerModel(deckWood);
   const cargoShipGroup = buildCargoShipModel();
+  const containerShipGroup = buildContainerShipModel();
 
   carrackGroup.visible = false;
   steamerGroup.visible = false;
   cargoShipGroup.visible = false;
+  containerShipGroup.visible = false;
 
-  shipGroup.add(cogGroup, carrackGroup, steamerGroup, cargoShipGroup);
+  shipGroup.add(
+    cogGroup,
+    carrackGroup,
+    steamerGroup,
+    cargoShipGroup,
+    containerShipGroup,
+  );
   g.add(shipGroup);
 
   g.userData.shipGroup = shipGroup;
@@ -59,7 +68,7 @@ export function buildTradingPier(g) {
     carrack: carrackGroup,
     steamer: steamerGroup,
     cargo_ship: cargoShipGroup,
-    container_ship: cargoShipGroup,
+    container_ship: containerShipGroup,
   };
 
   return 0.72;

@@ -57,6 +57,12 @@ export class CartMeshBuilder {
     this.dieselRimGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.03, 10);
     this.dieselRimGeo.rotateZ(Math.PI / 2);
 
+    // 5. Грузовой дрон-квадрокоптер (после green_energy_and_drones)
+    this.droneBodyGeo = new THREE.BoxGeometry(0.11, 0.035, 0.13);
+    this.droneArmGeo = new THREE.BoxGeometry(0.24, 0.014, 0.016);
+    this.droneRotorGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.006, 12);
+    this.dronePodGeo = new THREE.BoxGeometry(0.085, 0.055, 0.095);
+
     // Общие материалы
     this.bodyMat = new THREE.MeshStandardMaterial({
       color: 0x6b4423,
@@ -121,9 +127,23 @@ export class CartMeshBuilder {
       roughness: 0.45,
       metalness: 0.6,
     });
+    this.droneRotorMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.6,
+      transparent: true,
+      opacity: 0.78,
+    });
+    this.dronePodMat = new THREE.MeshStandardMaterial({
+      color: 0xf97316,
+      roughness: 0.5,
+    });
   }
 
-  createCart(transportTier, direction) {
+  createCart(transportTier, direction, isDrone = false) {
+    if (isDrone) {
+      return this.#buildDrone(direction);
+    }
     if (transportTier === "diesel_truck") {
       return this.#buildDieselTruck(direction);
     }
@@ -134,6 +154,43 @@ export class CartMeshBuilder {
       return this.#buildWagon(direction);
     }
     return this.#buildHandcart(direction);
+  }
+
+  #buildDrone(direction) {
+    const group = new THREE.Group();
+
+    const body = new THREE.Mesh(this.droneBodyGeo, this.dieselBoxLoadedMat);
+    body.position.y = 0.04;
+    body.castShadow = true;
+    group.add(body);
+
+    for (const rot of [Math.PI / 4, -Math.PI / 4]) {
+      const arm = new THREE.Mesh(this.droneArmGeo, this.ironMat);
+      arm.position.y = 0.045;
+      arm.rotation.y = rot;
+      group.add(arm);
+    }
+
+    for (const [rx, rz] of [
+      [-0.085, -0.085],
+      [0.085, -0.085],
+      [-0.085, 0.085],
+      [0.085, 0.085],
+    ]) {
+      const rotor = new THREE.Mesh(this.droneRotorGeo, this.droneRotorMat);
+      rotor.position.set(rx, 0.056, rz);
+      group.add(rotor);
+    }
+
+    const pod = new THREE.Mesh(
+      this.dronePodGeo,
+      direction === "TO_STORAGE" ? this.dronePodMat : this.dieselBoxEmptyMat,
+    );
+    pod.position.y = 0.0;
+    pod.castShadow = true;
+    group.add(pod);
+
+    return group;
   }
 
   #buildHandcart(direction) {
@@ -262,30 +319,24 @@ export class CartMeshBuilder {
 
     return group;
   }
-
   #buildDieselTruck(direction) {
     const group = new THREE.Group();
-
     const chassis = new THREE.Mesh(this.dieselChassisGeo, this.ironMat);
     chassis.position.set(0, 0.058, 0);
     chassis.castShadow = true;
     group.add(chassis);
-
     const cab = new THREE.Mesh(this.dieselCabGeo, this.dieselCabMat);
     cab.position.set(0, 0.125, 0.115);
     cab.castShadow = true;
     group.add(cab);
-
     const windshield = new THREE.Mesh(this.dieselWindshieldGeo, this.glassMat);
     windshield.position.set(0, 0.14, 0.162);
     group.add(windshield);
-
     for (const sx of [-0.055, 0.055]) {
       const light = new THREE.Mesh(this.dieselHeadlightGeo, this.lightMat);
       light.position.set(sx, 0.088, 0.163);
       group.add(light);
     }
-
     const boxMat =
       direction === "TO_STORAGE"
         ? this.dieselBoxLoadedMat
@@ -294,20 +345,17 @@ export class CartMeshBuilder {
     cargoBox.position.set(0, 0.138, -0.055);
     cargoBox.castShadow = true;
     group.add(cargoBox);
-
     for (const sx of [-0.092, 0.092]) {
       for (const sz of [0.115, -0.095]) {
         const tire = new THREE.Mesh(this.dieselTireGeo, this.tireMat);
         tire.position.set(sx, 0.046, sz);
         tire.castShadow = true;
         group.add(tire);
-
         const rim = new THREE.Mesh(this.dieselRimGeo, this.rimMat);
         rim.position.set(sx, 0.046, sz);
         group.add(rim);
       }
     }
-
     return group;
   }
 }

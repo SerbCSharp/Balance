@@ -18,17 +18,18 @@
 .era-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .era-tab-btn {
   background: var(--bg-surface);
   color: var(--text-body);
   border: 1px solid var(--border-default);
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background 0.15s ease,

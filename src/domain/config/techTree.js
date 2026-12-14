@@ -4,7 +4,7 @@ import { ERA3_TECHS } from "./techs/era3.js";
 import { ERA4_TECHS } from "./techs/era4.js";
 import { ERA5_TECHS } from "./techs/era5.js";
 
-export const MAX_ACTIVE_ERA = 4;
+export const MAX_ACTIVE_ERA = 5;
 
 const ALL_TECHS = {
   ...ERA1_TECHS,

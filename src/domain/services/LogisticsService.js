@@ -5,6 +5,16 @@ export class LogisticsService {
   }
 
   rebuildRoadNetworkCache(gameState, buildings, warehouses) {
+    const shutdownThreshold =
+      gameState.balanceConfig.maintenance?.shutdownThreshold ?? 25;
+    const droneHubs = warehouses.filter(
+      (w) => w.config.isDroneHub && w.condition >= shutdownThreshold,
+    );
+    const droneSpeed =
+      (gameState.balanceConfig.baseCartSpeed || 1.5) *
+      2.0 *
+      (gameState.cartSpeedMultiplier || 1.0);
+
     const globalField =
       warehouses.length > 0
         ? this.pathfinder.buildWarehouseField(
@@ -15,9 +25,9 @@ export class LogisticsService {
 
     for (const b of buildings) {
       b.hasRoadAccess = gameState.grid.hasRoadAccess(b.x, b.y);
+      b.isDroneDelivery = false;
 
       if (
-        !b.hasRoadAccess ||
         b.kind === "storage" ||
         b.kind === "residential" ||
         warehouses.length === 0
@@ -27,35 +37,67 @@ export class LogisticsService {
         continue;
       }
 
-      const warehousesInRange = warehouses.filter((w) => {
-        const radius = w.config.serviceRadius ?? 0;
-        return Math.hypot(b.x - w.x, b.y - w.y) <= radius;
-      });
+      // 1. Проверяем воздушную доставку от ближайшего хаба дронов
+      let bestDroneHub = null;
+      let bestDroneDist = Infinity;
+      for (const hub of droneHubs) {
+        if (hub.id === b.id) continue;
+        const radius = hub.config.serviceRadius ?? 0;
+        const dist = Math.hypot(b.x - hub.x, b.y - hub.y);
+        if (dist <= radius && dist < bestDroneDist) {
+          bestDroneHub = hub;
+          bestDroneDist = dist;
+        }
+      }
 
-      if (warehousesInRange.length === 0) {
+      // 2. Проверяем наземный маршрут по дорогам до обычных складов в радиусе
+      let roadRoute = null;
+      if (b.hasRoadAccess) {
+        const warehousesInRange = warehouses.filter((w) => {
+          const radius = w.config.serviceRadius ?? 0;
+          return Math.hypot(b.x - w.x, b.y - w.y) <= radius;
+        });
+
+        if (warehousesInRange.length > 0) {
+          roadRoute = this.pathfinder.resolveRouteFromField(
+            globalField,
+            b.x,
+            b.y,
+            new Set(warehousesInRange),
+          );
+
+          if (!roadRoute && warehousesInRange.length < warehouses.length) {
+            roadRoute = this.pathfinder.findFastestDeliveryRoute(
+              b.x,
+              b.y,
+              warehousesInRange,
+              gameState.cartSpeedMultiplier,
+            );
+          }
+        }
+      }
+
+      const droneTime = bestDroneHub
+        ? Math.max(0.4, bestDroneDist / droneSpeed)
+        : Infinity;
+      const roadTime = roadRoute ? roadRoute.time : Infinity;
+
+      if (droneTime <= roadTime && bestDroneHub) {
+        b.hasRoadAccess = true;
+        b.isDroneDelivery = true;
+        b.cachedDeliveryTime = droneTime;
+        b.cachedDeliveryPath = [
+          { x: b.x, y: b.y },
+          { x: bestDroneHub.x, y: bestDroneHub.y },
+        ];
+      } else if (roadRoute) {
+        b.isDroneDelivery = false;
+        b.cachedDeliveryTime = roadRoute.time;
+        b.cachedDeliveryPath = roadRoute.path;
+      } else {
         b.cachedDeliveryTime = null;
         b.cachedDeliveryPath = null;
-        continue;
       }
-
-      let route = this.pathfinder.resolveRouteFromField(
-        globalField,
-        b.x,
-        b.y,
-        new Set(warehousesInRange),
-      );
-
-      if (!route && warehousesInRange.length < warehouses.length) {
-        route = this.pathfinder.findFastestDeliveryRoute(
-          b.x,
-          b.y,
-          warehousesInRange,
-          gameState.cartSpeedMultiplier,
-        );
-      }
-
-      b.cachedDeliveryTime = route ? route.time : null;
-      b.cachedDeliveryPath = route ? route.path : null;
     }
   }
 
@@ -166,6 +208,7 @@ export class LogisticsService {
           amount: toSend,
           duration: travelTime,
           path: building.cachedDeliveryPath,
+          isDrone: building.isDroneDelivery,
         });
       }
     }
@@ -186,6 +229,7 @@ export class LogisticsService {
           amount: toTake,
           duration: travelTime,
           path: building.cachedDeliveryPath,
+          isDrone: building.isDroneDelivery,
         });
       }
     }
@@ -205,6 +249,7 @@ export class LogisticsService {
           amount: toSend,
           duration: travelTime,
           path: pier.cachedDeliveryPath,
+          isDrone: pier.isDroneDelivery,
         });
       }
     }
@@ -224,6 +269,7 @@ export class LogisticsService {
           amount: toTake,
           duration: travelTime,
           path: market.cachedDeliveryPath,
+          isDrone: market.isDroneDelivery,
         });
       }
     }

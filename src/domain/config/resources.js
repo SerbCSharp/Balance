@@ -44,4 +44,10 @@ export const RESOURCE_NAMES = {
   electric_motors: "Электромоторы",
   silicon: "Кремний",
   microchips: "Микрочипы",
+  // Эпоха V
+  uranium_ore: "Урановая руда",
+  nuclear_fuel: "Ядерное топливо",
+  composites: "Композиты",
+  robots: "Роботы",
+  lithium: "Литий",
 };

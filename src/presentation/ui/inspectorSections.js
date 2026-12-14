@@ -74,6 +74,18 @@ function renderProductionRows(gameState, b) {
       `<div class="insp-row"><span>Электроэнергия:</span> <b style="color:${supplyPct < 100 ? "#f87171" : "#facc15"}">⚡ ${b.powerRequired} МВт (${supplyPct}%)</b></div>`,
     );
   }
+  if (b.config.researchSpeedBonus || b.config.productionSpeedBonus) {
+    const resPct = Math.round((b.config.researchSpeedBonus || 0) * 100);
+    const prodPct = Math.round((b.config.productionSpeedBonus || 0) * 100);
+    rows.push(
+      `<div class="insp-row"><span>Кластер АСУ:</span> <b style="color:#38bdf8">+${resPct}% наука / +${prodPct}% выпуск</b></div>`,
+    );
+  }
+  if (b.isDroneDelivery) {
+    rows.push(
+      `<div class="insp-row"><span>Логистика:</span> <b style="color:#38bdf8">🚁 Воздушный коридор дронов</b></div>`,
+    );
+  }
   if (b.config.serviceRadius) {
     rows.push(
       `<div class="insp-row"><span>Радиус удобрения полей:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
@@ -243,9 +255,13 @@ export function renderInspectorBody(gameState, b) {
       `<div class="insp-section"><b>Прилавки рынка:</b><br>${stallsText}</div>`,
     );
   } else if (b.kind === "storage") {
+    const modeLabel = b.config.isDroneHub
+      ? "Воздушная доставка дронами (по прямой)"
+      : "Наземный транспорт по дорогам";
     rows.push(
+      `<div class="insp-row"><span>Режим доставки:</span> <b>${modeLabel}</b></div>`,
       `<div class="insp-row"><span>Радиус логистики:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
-      `<div class="insp-row"><span>Вместимость:</span> <b>+${gameState.storage.baseCapacityPerResource}</b> к лимиту каждого товара</div>`,
+      `<div class="insp-row"><span>Вместимость:</span> <b>+${gameState.storage.baseCapacityPerWarehouse}</b> к лимиту каждого товара</div>`,
     );
   }
 

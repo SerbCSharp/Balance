@@ -90,7 +90,7 @@ export class BuildMenuView extends BaseView {
       return `Вместимость: ${cfg.populationCapacity || 0} жит.`;
     }
     if (kind === "storage") {
-      return `Склад: +${this.state.storage.baseCapacityPerResource} к лимиту`;
+      return `Склад: +${this.state.storage.baseCapacityPerWarehouse} к лимиту`;
     }
     if (kind === "market") {
       return "Торговля товарами";

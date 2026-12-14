@@ -267,6 +267,19 @@ export function buildNaturalZones(scene, grid) {
       color: 0x3f3a34,
       roughness: 0.95,
     }),
+    uranium: new THREE.MeshStandardMaterial({
+      color: 0x365314,
+      roughness: 0.72,
+      emissive: 0x65a30d,
+      emissiveIntensity: 0.45,
+    }),
+    lithium: new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe,
+      roughness: 0.45,
+      metalness: 0.25,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.25,
+    }),
   };
 
   for (let y = 1; y < grid.height - 1; y++) {
@@ -348,3 +361,4 @@ export function buildNaturalZones(scene, grid) {
 
   return depositGroups;
 }
+

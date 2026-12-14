@@ -95,7 +95,7 @@ export class TechTreeModalView extends BaseView {
           this.state.unlockedTechs.has(t.id),
         ).length;
         const active = this.selectedEra === era ? "active" : "";
-        return `<button class="era-tab-btn ${active}" data-era="${era}">${ERA_TITLES[era]} (${doneCount}/${eraTechs.length})</button>`;
+        return `<button class="era-tab-btn ${active}" data-era="${era}" title="Изучено: ${doneCount} из ${eraTechs.length}">${ERA_TITLES[era]}</button>`;
       })
       .join("");
     this.patchContent(this.tabsEl, tabsHtml);

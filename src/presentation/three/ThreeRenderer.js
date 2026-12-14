@@ -11,6 +11,14 @@ import { InputController } from "./InputController.js";
 import { CLUSTER_RADIUS } from "../../domain/services/clusterRules.js";
 import { getBuildingKind } from "../../domain/services/buildingKind.js";
 
+function resolveRadiusHighlightColor(cfg) {
+  const kind = getBuildingKind(cfg);
+  if (cfg?.isDroneHub) return 0x06b6d4;
+  if (kind === "market") return 0x38bdf8;
+  if (kind === "storage") return 0xf59e0b;
+  return 0x4ade80;
+}
+
 export class ThreeRenderer {
   constructor(canvas, gameState, inputHandlers) {
     this.canvas = canvas;
@@ -113,6 +121,25 @@ export class ThreeRenderer {
     this.controls.enableRotate = enabled;
   }
 
+  #findCoveringDroneHub(x, y) {
+    if (x === null || y === null) return null;
+    const shutdownThreshold =
+      this.state.balanceConfig.maintenance?.shutdownThreshold ?? 25;
+    let best = null;
+    let bestDist = Infinity;
+
+    for (const w of this.state.getWarehouses()) {
+      if (!w.config?.isDroneHub || w.condition < shutdownThreshold) continue;
+      const radius = w.config.serviceRadius ?? 0;
+      const dist = Math.hypot(x - w.x, y - w.y);
+      if (dist <= radius && dist < bestDist) {
+        best = w;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+
   updateOverlays({
     currentTool,
     canAfford,
@@ -149,17 +176,11 @@ export class ThreeRenderer {
         cfg &&
         (kind === "market" || kind === "storage" || cfg.serviceRadius)
       ) {
-        const color =
-          kind === "market"
-            ? 0x38bdf8
-            : kind === "storage"
-              ? 0xf59e0b
-              : 0x4ade80;
         this.previewView.updateServiceRadius(
           hoverX,
           hoverY,
           cfg.serviceRadius ?? 0,
-          color,
+          resolveRadiusHighlightColor(cfg),
         );
         return;
       }
@@ -175,6 +196,19 @@ export class ThreeRenderer {
           );
           return;
         }
+
+        if (kind !== "residential") {
+          const droneHub = this.#findCoveringDroneHub(hoverX, hoverY);
+          if (droneHub) {
+            this.previewView.updateServiceRadius(
+              droneHub.x,
+              droneHub.y,
+              droneHub.config.serviceRadius ?? 0,
+              0x06b6d4,
+            );
+            return;
+          }
+        }
       }
     }
 
@@ -186,17 +220,11 @@ export class ThreeRenderer {
           inspected.kind === "storage" ||
           inspected.config?.serviceRadius)
       ) {
-        const color =
-          inspected.kind === "market"
-            ? 0x38bdf8
-            : inspected.kind === "storage"
-              ? 0xf59e0b
-              : 0x4ade80;
         this.previewView.updateServiceRadius(
           inspected.x,
           inspected.y,
           inspected.config.serviceRadius ?? 0,
-          color,
+          resolveRadiusHighlightColor(inspected.config),
         );
         return;
       }

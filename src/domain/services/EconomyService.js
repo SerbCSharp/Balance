@@ -33,6 +33,33 @@ export class EconomyService {
     };
   }
 
+  static getDataCenterBonuses(buildings, unlockedTechs = null) {
+    const activeCenters = buildings
+      .filter(
+        (b) =>
+          b.isProduction &&
+          b.canOperate(unlockedTechs) &&
+          (b.config.researchSpeedBonus || b.config.productionSpeedBonus) &&
+          b.efficiency > 0,
+      )
+      .sort((a, b) => b.efficiency - a.efficiency);
+
+    let researchBonus = 0;
+    let productionBonus = 0;
+
+    activeCenters.forEach((dc, idx) => {
+      const weight = Math.pow(0.5, idx) * dc.efficiency;
+      researchBonus += (dc.config.researchSpeedBonus || 0) * weight;
+      productionBonus += (dc.config.productionSpeedBonus || 0) * weight;
+    });
+
+    return {
+      activeCount: activeCenters.length,
+      researchMultiplier: 1 + researchBonus,
+      productionMultiplier: 1 + productionBonus,
+    };
+  }
+
   distributeWorkers(buildings, totalPopulation, unlockedTechs = null) {
     const operableFactories = [];
 

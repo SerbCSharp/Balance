@@ -57,6 +57,7 @@ export class TradeCommand {
           amount: qty,
           duration: travelTime,
           path: pier.cachedDeliveryPath,
+          isDrone: pier.isDroneDelivery,
         });
       } else {
         gameState.storage.add(res, qty);
@@ -74,3 +75,4 @@ export class TradeCommand {
     }
   }
 }
+

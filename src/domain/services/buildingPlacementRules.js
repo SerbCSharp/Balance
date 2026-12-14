@@ -10,6 +10,8 @@ const DEPOSIT_REQUIREMENT_LABELS = {
   sulfur: "серной жиле",
   coal: "угольной жиле",
   oil: "нефтяной жиле",
+  uranium: "урановой жиле",
+  lithium: "литиевой жиле",
 };
 
 export function isValidPierOrientation(grid, x, y, rot) {
@@ -109,3 +111,4 @@ export function checkBuildingTilePlacement(grid, buildingCfg, x, y) {
 
   return { ok: true, buildingCfg, tile };
 }
+

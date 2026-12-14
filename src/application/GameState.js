@@ -1,5 +1,6 @@
 import { WorldGrid } from "../domain/entities/WorldGrid.js";
 import { StoragePool } from "../domain/entities/StoragePool.js";
+import { EconomyService } from "../domain/services/EconomyService.js";
 import {
   findNearbySupplier,
   findNearbyFertilizerFactory,
@@ -147,9 +148,18 @@ export class GameState {
     }
   }
 
+  getDataCenterBonuses() {
+    return EconomyService.getDataCenterBonuses(
+      this.getBuildingsList(),
+      this.unlockedTechs,
+    );
+  }
+
   getBuildingProductionMultiplier(buildingType) {
+    const dc = this.getDataCenterBonuses();
     return (
       this.globalProductionMultiplier *
+      dc.productionMultiplier *
       (this.buildingSpeedMultipliers[buildingType] || 1.0)
     );
   }
@@ -198,6 +208,7 @@ export class GameState {
     amount,
     duration,
     path = null,
+    isDrone = false,
   }) {
     const delivery = {
       id: this.nextDeliveryId++,
@@ -208,6 +219,7 @@ export class GameState {
       remainingTime: duration,
       totalTime: duration,
       path: path || null,
+      isDrone: Boolean(isDrone),
     };
     this.deliveries.push(delivery);
     return delivery;
