@@ -221,10 +221,6 @@ export class GameState {
     return this.getBuildingsList().filter((b) => b.kind === "storage");
   }
 
-  getMarkets() {
-    return this.getBuildingsList().filter((b) => b.kind === "market");
-  }
-
   syncWarehouseCount() {
     this.storage.setWarehouseCount(this.getWarehouses().length);
   }

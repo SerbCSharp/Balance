@@ -58,6 +58,7 @@ export class PlacementPreviewView {
     selectedTool = { mode: "NONE", id: null },
     canAfford = true,
     rotation = 0,
+    { visualEra = "medieval", shipTier = "cog" } = {},
   ) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
@@ -107,7 +108,7 @@ export class PlacementPreviewView {
     this.hoverMat.color.setHex(isValid ? 0x4ade80 : 0xef4444);
     this.hoverMat.opacity = 0.38;
 
-    this.#syncGhostMesh(x, y, selectedTool, isValid);
+    this.#syncGhostMesh(x, y, selectedTool, isValid, visualEra, shipTier);
     this.ghostGroup.position.set(x + 0.5, groundY, y + 0.5);
     this.ghostGroup.rotation.y =
       selectedTool.mode === "BUILDING"
@@ -116,8 +117,8 @@ export class PlacementPreviewView {
     this.ghostGroup.visible = true;
   }
 
-  #syncGhostMesh(x, y, selectedTool, isValid) {
-    let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}`;
+  #syncGhostMesh(x, y, selectedTool, isValid, visualEra, shipTier) {
+    let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}:${visualEra}:${shipTier}`;
     const neighbors = this.#getRoadNeighbors(x, y);
 
     if (selectedTool.mode === "BUILDING") {
@@ -146,6 +147,24 @@ export class PlacementPreviewView {
     if (selectedTool.mode === "BUILDING") {
       const seed = x * 7 + y * 13;
       previewObj = BuildingMeshFactory.create(selectedTool.id, seed).group;
+
+      if (previewObj.userData.eraModels) {
+        const models = previewObj.userData.eraModels;
+        const activeModel = models[visualEra] || models.medieval;
+        for (const model of Object.values(models)) {
+          model.visible = model === activeModel;
+        }
+      }
+
+      if (previewObj.userData.shipModels) {
+        const activeShip =
+          previewObj.userData.shipModels[shipTier] ||
+          previewObj.userData.shipModels.cog;
+        for (const model of Object.values(previewObj.userData.shipModels)) {
+          model.visible = model === activeShip;
+        }
+      }
+
       previewObj.userData = {};
     } else if (selectedTool.mode === "ROAD") {
       const roadMesh = this.roadBuilder.createSegment(

@@ -47,29 +47,6 @@ export class BuildCommand {
     );
   }
 
-  static buildRoad(gameState, roadType, x, y) {
-    const check = this.canPlaceOrUpgradeRoad(gameState, roadType, x, y);
-    if (!check.ok) return check;
-
-    if (!gameState.storage.has(check.roadCfg.buildCost)) {
-      return {
-        ok: false,
-        error: "Недостаточно ресурсов для строительства дороги",
-      };
-    }
-
-    gameState.storage.consume(check.roadCfg.buildCost);
-
-    if (check.isUpgrade) {
-      gameState.grid.upgradeRoad(x, y, roadType);
-    } else {
-      gameState.grid.placeRoad(x, y, roadType);
-    }
-
-    gameState.markNetworkDirty();
-    return { ok: true, upgraded: check.isUpgrade };
-  }
-
   static buildRoadLine(gameState, roadType, tiles) {
     if (!Array.isArray(tiles) || tiles.length === 0) {
       return { ok: false };

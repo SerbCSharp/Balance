@@ -15,15 +15,16 @@ export function buildTradingPier(g) {
   const deckWood = 0xb45309;
   const sailCream = 0xfef3c7;
 
-  // 1. Конструкция самого пирса: средневековый -> индустриальный
+  // 1. Конструкция самого пирса: единый механизм eraModels
   const medievalPier = buildMedievalPierModel();
   const industrialPier = buildIndustrialPierModel();
   industrialPier.visible = false;
 
   g.add(medievalPier, industrialPier);
-  g.userData.pierModels = {
+  g.userData.eraModels = {
     medieval: medievalPier,
     industrial: industrialPier,
+    modern: industrialPier,
   };
 
   // 2. Корабль у края пирса: когг -> каракка -> стальной пароход

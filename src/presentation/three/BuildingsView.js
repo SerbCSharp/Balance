@@ -9,17 +9,6 @@ const WARNING_DOT_COLORS = {
   OUTPUT_FULL: 0xc084fc,
 };
 
-function resolvePierEraModel(shipTier) {
-  if (
-    shipTier === "steamer" ||
-    shipTier === "cargo_ship" ||
-    shipTier === "container_ship"
-  ) {
-    return "industrial";
-  }
-  return "medieval";
-}
-
 export class BuildingsView {
   constructor(scene, worldGrid) {
     this.scene = scene;
@@ -65,16 +54,6 @@ export class BuildingsView {
         const axis = group.userData.rotorAxis || "z";
         group.userData.rotor.rotation[axis] +=
           dt * 1.8 * Math.max(0.3, b.efficiency);
-      }
-
-      if (group.userData.pierModels) {
-        const pierStyle = resolvePierEraModel(shipTier);
-        const activePier =
-          group.userData.pierModels[pierStyle] ||
-          group.userData.pierModels.medieval;
-        for (const model of Object.values(group.userData.pierModels)) {
-          model.visible = model === activePier;
-        }
       }
 
       if (group.userData.shipGroup) {

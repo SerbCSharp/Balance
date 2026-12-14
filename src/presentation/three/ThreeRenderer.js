@@ -134,6 +134,10 @@ export class ThreeRenderer {
         currentTool,
         canAfford,
         rotation,
+        {
+          visualEra: this.#resolveVisualEra(),
+          shipTier: this.state.shipTier,
+        },
       );
     }
 

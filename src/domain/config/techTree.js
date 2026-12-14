@@ -15,7 +15,3 @@ const ALL_TECHS = {
 export const TECH_TREE_CONFIG = Object.fromEntries(
   Object.entries(ALL_TECHS).filter(([, tech]) => tech.era <= MAX_ACTIVE_ERA),
 );
-
-export const FUTURE_TECH_TREE_CONFIG = Object.fromEntries(
-  Object.entries(ALL_TECHS).filter(([, tech]) => tech.era > MAX_ACTIVE_ERA),
-);
