@@ -10,17 +10,11 @@ export class LogisticsService {
     const droneHubs = warehouses.filter(
       (w) => w.config.isDroneHub && w.condition >= shutdownThreshold,
     );
-    const droneSpeed =
-      (gameState.balanceConfig.baseCartSpeed || 1.5) *
-      2.0 *
-      (gameState.cartSpeedMultiplier || 1.0);
+    const droneSpeed = (gameState.balanceConfig.baseCartSpeed || 1.5) * 2.0;
 
     const globalField =
       warehouses.length > 0
-        ? this.pathfinder.buildWarehouseField(
-            warehouses,
-            gameState.cartSpeedMultiplier,
-          )
+        ? this.pathfinder.buildWarehouseField(warehouses)
         : null;
 
     for (const b of buildings) {
@@ -71,7 +65,6 @@ export class LogisticsService {
               b.x,
               b.y,
               warehousesInRange,
-              gameState.cartSpeedMultiplier,
             );
           }
         }

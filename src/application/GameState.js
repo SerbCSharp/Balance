@@ -46,7 +46,6 @@ export class GameState {
     this.unlockedRoads = new Set();
     this.globalProductionMultiplier = 1.0;
     this.buildingSpeedMultipliers = {};
-    this.cartSpeedMultiplier = 1.0;
     this.shipTier = "cog";
     this.shipAwayDurationOverride = null;
     this.shipDockDurationOverride = null;
@@ -93,7 +92,6 @@ export class GameState {
   syncTechModifiers() {
     this.globalProductionMultiplier = 1.0;
     this.buildingSpeedMultipliers = {};
-    this.cartSpeedMultiplier = 1.0;
     this.shipTier = "cog";
     this.shipAwayDurationOverride = null;
     this.shipDockDurationOverride = null;
@@ -109,8 +107,6 @@ export class GameState {
             this.buildingSpeedMultipliers[target] =
               (this.buildingSpeedMultipliers[target] || 1.0) * effect.value;
           }
-        } else if (effect.type === "CART_SPEED_MULTIPLIER") {
-          this.cartSpeedMultiplier *= effect.value;
         } else if (effect.type === "FLEET_UPGRADE") {
           if (effect.shipTier) {
             const curRank = SHIP_TIER_ORDER.indexOf(this.shipTier);

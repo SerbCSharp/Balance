@@ -86,7 +86,7 @@ export class PathfindingService {
     this.minConditionSpeedFactor = minConditionSpeedFactor;
   }
 
-  buildWarehouseField(warehouses, cartSpeedMultiplier = 1.0) {
+  buildWarehouseField(warehouses) {
     const width = this.grid.width;
     const height = this.grid.height;
     const totalTiles = width * height;
@@ -103,7 +103,7 @@ export class PathfindingService {
     }
 
     const heap = new MinHeap();
-    const exitStepTime = 1 / (this.baseCartSpeed * cartSpeedMultiplier);
+    const exitStepTime = 1 / this.baseCartSpeed;
 
     for (let wIdx = 0; wIdx < warehouses.length; wIdx++) {
       const w = warehouses[wIdx];
@@ -132,10 +132,7 @@ export class PathfindingService {
       const cx = currentIdx % width;
       const cy = (currentIdx - cx) / width;
       const currentTile = this.grid.tiles[cy][cx];
-      const stepIntoCurrent = this.#getTileTravelTime(
-        currentTile,
-        cartSpeedMultiplier,
-      );
+      const stepIntoCurrent = this.#getTileTravelTime(currentTile);
       const nextTime = currentTime + stepIntoCurrent;
       const wIdx = warehouseIdx[currentIdx];
 
@@ -205,30 +202,18 @@ export class PathfindingService {
     };
   }
 
-  findFastestDeliveryRoute(
-    startX,
-    startY,
-    targetBuildings,
-    cartSpeedMultiplier = 1.0,
-  ) {
-    const field = this.buildWarehouseField(
-      targetBuildings,
-      cartSpeedMultiplier,
-    );
+  findFastestDeliveryRoute(startX, startY, targetBuildings) {
+    const field = this.buildWarehouseField(targetBuildings);
     return this.resolveRouteFromField(field, startX, startY);
   }
 
-  #getTileTravelTime(roadTile, cartSpeedMultiplier = 1.0) {
+  #getTileTravelTime(roadTile) {
     const roadCfg = this.roadsConfig[roadTile.roadType];
     const baseMultiplier = roadCfg ? roadCfg.speedMultiplier : 1.0;
     const minFactor = this.minConditionSpeedFactor;
     const conditionFactor =
       minFactor + (1 - minFactor) * ((roadTile.roadCondition ?? 100) / 100);
-    const speed =
-      this.baseCartSpeed *
-      cartSpeedMultiplier *
-      baseMultiplier *
-      conditionFactor;
+    const speed = this.baseCartSpeed * baseMultiplier * conditionFactor;
     return 1 / speed;
   }
 }

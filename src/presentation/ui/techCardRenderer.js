@@ -60,11 +60,6 @@ function formatEffectBadge(gameState, effect) {
     return `<span class="tech-unlock-tag bonus-tag">⚡ +${bonusPct}%: ${names}</span>`;
   }
 
-  if (effect.type === "CART_SPEED_MULTIPLIER") {
-    const bonusPct = Math.round((effect.value - 1) * 100);
-    return `<span class="tech-unlock-tag bonus-tag">🛒 +${bonusPct}% к скорости тележек</span>`;
-  }
-
   if (effect.type === "FLEET_UPGRADE") {
     const label = FLEET_UPGRADE_LABELS[effect.shipTier] || "Улучшение флота";
     const parts = [`рейс ${effect.shipAwayDuration}с`];
