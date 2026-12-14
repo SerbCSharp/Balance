@@ -6,6 +6,13 @@ import {
   formatBuildingThroughput,
 } from "./uiConstants.js";
 
+const FLEET_UPGRADE_LABELS = {
+  carrack: "Каракки",
+  steamer: "Стальные пароходы",
+  cargo_ship: "Дизельные сухогрузы",
+  container_ship: "Контейнеровозы",
+};
+
 function escapeAttr(text) {
   return text.replace(/"/g, "&quot;");
 }
@@ -59,7 +66,13 @@ function formatEffectBadge(gameState, effect) {
   }
 
   if (effect.type === "FLEET_UPGRADE") {
-    return `<span class="tech-unlock-tag road-tag">⛵ Каракки: рейс ${effect.shipAwayDuration}с, сделки ×${effect.tradeVolumeMultiplier} и экспорт</span>`;
+    const label = FLEET_UPGRADE_LABELS[effect.shipTier] || "Улучшение флота";
+    const parts = [`рейс ${effect.shipAwayDuration}с`];
+    if (effect.shipDockDuration !== undefined) {
+      parts.push(`порт ${effect.shipDockDuration}с`);
+    }
+    parts.push(`сделки ×${effect.tradeVolumeMultiplier}`);
+    return `<span class="tech-unlock-tag road-tag">⛵ ${label}: ${parts.join(", ")}</span>`;
   }
 
   return null;

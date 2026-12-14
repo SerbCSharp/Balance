@@ -86,7 +86,11 @@ export class Building {
     }
   }
 
-  updateTradingPier(dt, awayDurationOverride = null) {
+  updateTradingPier(
+    dt,
+    awayDurationOverride = null,
+    dockDurationOverride = null,
+  ) {
     if (this.kind !== "pier") return false;
 
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
@@ -100,9 +104,14 @@ export class Building {
     }
 
     this.status = "WORKING";
+    const dockDuration =
+      dockDurationOverride ?? this.config.shipDockDuration ?? 60;
     const awayDuration =
       awayDurationOverride ?? this.config.shipAwayDuration ?? 75;
-    if (!this.shipPresent && this.shipTimer > awayDuration) {
+
+    if (this.shipPresent && this.shipTimer > dockDuration) {
+      this.shipTimer = dockDuration;
+    } else if (!this.shipPresent && this.shipTimer > awayDuration) {
       this.shipTimer = awayDuration;
     }
 
@@ -110,9 +119,7 @@ export class Building {
 
     if (this.shipTimer <= 0) {
       this.shipPresent = !this.shipPresent;
-      this.shipTimer = this.shipPresent
-        ? this.config.shipDockDuration || 60
-        : awayDuration;
+      this.shipTimer = this.shipPresent ? dockDuration : awayDuration;
 
       if (this.shipPresent) {
         this.autoTradedThisVisit = false;

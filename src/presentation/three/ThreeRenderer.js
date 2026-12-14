@@ -210,18 +210,29 @@ export class ThreeRenderer {
     return "handcart";
   }
 
+  #resolveVisualEra() {
+    if (this.state.unlockedTechs.has("electrification")) {
+      return "modern";
+    }
+    if (this.state.unlockedTechs.has("steam_power")) {
+      return "industrial";
+    }
+    return "medieval";
+  }
+
   render(dt = 0.016) {
     const buildings = this.state.getBuildingsList();
-    const useCarrack = this.state.unlockedTechs.has(
-      "ocean_navigation_carracks",
-    );
     const transportTier = this.#resolveTransportTier();
+    const visualEra = this.#resolveVisualEra();
 
     this.controls.update();
     this.gridView.syncRoads();
     this.gridView.syncDeposits();
     this.natureView.sync();
-    this.buildingsView.sync(buildings, dt, { useCarrack });
+    this.buildingsView.sync(buildings, dt, {
+      shipTier: this.state.shipTier,
+      visualEra,
+    });
     this.cartsView.sync(this.state.deliveries, buildings, { transportTier });
     this.smokeView.update(buildings, dt);
     this.renderer.render(this.scene, this.camera);

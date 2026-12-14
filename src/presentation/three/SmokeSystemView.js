@@ -46,7 +46,24 @@ export class SmokeSystemView {
 
     for (const b of buildings) {
       const meshGroup = this.buildingsView.meshes.get(b.id);
-      const chimneys = meshGroup?.userData?.chimneys;
+      const isSteamerDocked =
+        b.kind === "pier" &&
+        b.shipPresent &&
+        meshGroup?.userData?.shipModels?.steamer?.visible;
+
+      const chimneys = isSteamerDocked
+        ? [
+            {
+              x: 0.42,
+              y: 0.52,
+              z: 1.59,
+              color: "dark",
+              scale: 0.55,
+              maxAge: 1.8,
+            },
+          ]
+        : meshGroup?.userData?.chimneys;
+
       if (!chimneys || chimneys.length === 0) continue;
 
       activeIds.add(b.id);

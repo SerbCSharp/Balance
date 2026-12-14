@@ -6,6 +6,14 @@ import {
   formatBuildingThroughput,
 } from "./uiConstants.js";
 
+const SHIP_TIER_NAMES = {
+  cog: "Когг",
+  carrack: "Каракка",
+  steamer: "Стальной пароход",
+  cargo_ship: "Дизельный сухогруз",
+  container_ship: "Контейнеровоз",
+};
+
 function resolveStatusInfo(building) {
   const needsRoad =
     building.isProduction ||
@@ -120,9 +128,10 @@ function renderProductionRows(gameState, b) {
 }
 
 function renderTradingPierRows(gameState, b, shutdownThreshold) {
-  const useCarrack = gameState.unlockedTechs.has("ocean_navigation_carracks");
-  const shipType = useCarrack ? "Каракка" : "Когг";
+  const shipType = SHIP_TIER_NAMES[gameState.shipTier] || "Когг";
   const volumeMult = gameState.tradeVolumeMultiplier || 1;
+  const dockDuration =
+    gameState.shipDockDurationOverride ?? b.config.shipDockDuration ?? 60;
   const awayDuration =
     gameState.shipAwayDurationOverride ?? b.config.shipAwayDuration ?? 75;
 
@@ -162,7 +171,7 @@ function renderTradingPierRows(gameState, b, shutdownThreshold) {
     .join("");
 
   return [
-    `<div class="insp-row"><span>Судно:</span> <b>${shipType}</b> (партии ×${volumeMult}, рейс ${awayDuration}с)</div>`,
+    `<div class="insp-row"><span>Судно:</span> <b>${shipType}</b> (партии ×${volumeMult}, порт ${dockDuration}с / рейс ${awayDuration}с)</div>`,
     `<div class="insp-row"><span>Статус рейса:</span> ${shipText}</div>`,
     `<div class="insp-section"><b>Морской бартер со складом:</b><div class="trade-offers-list">${offersHtml}</div></div>`,
   ];

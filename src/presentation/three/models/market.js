@@ -1,6 +1,8 @@
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import * as THREE from "three";
+import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
-export function buildMarket(g) {
+function buildMedievalMarket() {
+  const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const timberWood = 0x92400e;
@@ -8,25 +10,14 @@ export function buildMarket(g) {
   const cobbleBorder = 0x94a3b8;
   const stoneGray = 0x64748b;
 
-  // 1. Мощёная рыночная площадь с каменной окантовкой
-  g.add(box(0.9, 0.03, 0.9, cobbleBorder, 0, 0.015, 0));
-  g.add(box(0.84, 0.012, 0.84, cobbleLight, 0, 0.036, 0));
+  m.add(box(0.9, 0.03, 0.9, cobbleBorder, 0, 0.015, 0));
+  m.add(box(0.84, 0.012, 0.84, cobbleLight, 0, 0.036, 0));
 
-  // 2. Центральный каменный колодец с воротом и черепичным навесом
-  g.add(cyl(0.115, 0.125, 0.13, 12, stoneGray, 0.02, 0.1, 0.02));
-  g.add(cyl(0.088, 0.088, 0.008, 12, 0x0ea5e9, 0.02, 0.168, 0.02));
+  m.add(cyl(0.115, 0.125, 0.13, 12, stoneGray, 0.02, 0.1, 0.02));
+  m.add(cyl(0.088, 0.088, 0.008, 12, 0x0ea5e9, 0.02, 0.168, 0.02));
 
-  // Стойки навеса колодца и деревянный ворот с ведром
-  g.add(box(0.024, 0.24, 0.024, darkWood, -0.08, 0.25, 0.02));
-  g.add(box(0.024, 0.24, 0.024, darkWood, 0.12, 0.25, 0.02));
-  const windlass = cyl(0.016, 0.016, 0.18, 8, oakWood, 0.02, 0.26, 0.02);
-  windlass.rotation.z = Math.PI / 2;
-  g.add(windlass);
+  g_addWellRoof(m, darkWood, oakWood);
 
-  g.add(pitchedRoof(0.28, 0.12, 0.24, 0xb45309, 0.02, 0.36, 0.02));
-  g.add(box(0.025, 0.025, 0.26, darkWood, 0.02, 0.48, 0.02));
-
-  // 3. Три торговых шатра с прилавками и товарами
   const stalls = [
     {
       x: -0.25,
@@ -64,55 +55,134 @@ export function buildMarket(g) {
   ];
 
   for (const s of stalls) {
-    // Деревянный прилавок со столешницей
-    g.add(box(0.32, 0.11, 0.22, oakWood, s.x, 0.095, s.z));
-    g.add(box(0.34, 0.02, 0.24, timberWood, s.x, 0.158, s.z));
+    m.add(box(0.32, 0.11, 0.22, oakWood, s.x, 0.095, s.z));
+    m.add(box(0.34, 0.02, 0.24, timberWood, s.x, 0.158, s.z));
 
-    // Три лотка/тюка с товарами на столешнице (чётко выше столешницы)
     for (const item of s.goods) {
-      g.add(box(0.06, 0.045, 0.14, item.color, s.x + item.ox, 0.19, s.z));
+      m.add(box(0.06, 0.045, 0.14, item.color, s.x + item.ox, 0.19, s.z));
     }
 
-    // 4 стойки шатра
     for (const ox of [-0.14, 0.14]) {
       for (const oz of [-0.09, 0.09]) {
-        g.add(box(0.022, 0.28, 0.022, darkWood, s.x + ox, 0.23, s.z + oz));
+        m.add(box(0.022, 0.28, 0.022, darkWood, s.x + ox, 0.23, s.z + oz));
       }
     }
 
-    // Двускатный шатёр со светлой центральной полосой и коньком
-    g.add(pitchedRoof(0.36, 0.15, 0.28, s.roofMain, s.x, 0.36, s.z));
-    g.add(pitchedRoof(0.366, 0.153, 0.09, s.roofStripe, s.x, 0.361, s.z));
-    g.add(box(0.025, 0.025, 0.3, darkWood, s.x, 0.515, s.z));
+    m.add(pitchedRoof(0.36, 0.15, 0.28, s.roofMain, s.x, 0.36, s.z));
+    m.add(pitchedRoof(0.366, 0.153, 0.09, s.roofStripe, s.x, 0.361, s.z));
+    m.add(box(0.025, 0.025, 0.3, darkWood, s.x, 0.515, s.z));
   }
 
-  // 4. Мешки с зерном и дубовые бочки возле шатров
-  g.add(cyl(0.042, 0.048, 0.1, 8, 0xfef3c7, -0.04, 0.09, -0.28));
-  g.add(cyl(0.042, 0.048, 0.095, 8, 0xfde68a, 0.05, 0.088, -0.26));
+  m.add(cyl(0.042, 0.048, 0.1, 8, 0xfef3c7, -0.04, 0.09, -0.28));
+  m.add(cyl(0.042, 0.048, 0.095, 8, 0xfde68a, 0.05, 0.088, -0.26));
 
-  g.add(cyl(0.045, 0.045, 0.12, 8, oakWood, 0.04, 0.1, 0.33));
-  g.add(cyl(0.045, 0.045, 0.12, 8, timberWood, -0.05, 0.1, 0.35));
+  m.add(cyl(0.045, 0.045, 0.12, 8, oakWood, 0.04, 0.1, 0.33));
+  m.add(cyl(0.045, 0.045, 0.12, 8, timberWood, -0.05, 0.1, 0.35));
 
-  // 5. Купеческая тележка с товаром и уличный фонарный столб (справа спереди)
-  g.add(box(0.22, 0.08, 0.15, timberWood, 0.26, 0.12, 0.22));
-  // Груз в кузове тележки (ящик и мешок)
-  g.add(box(0.09, 0.06, 0.11, 0xf59e0b, 0.22, 0.185, 0.22));
-  g.add(cyl(0.04, 0.045, 0.08, 8, 0xfef3c7, 0.31, 0.19, 0.22));
+  m.add(box(0.22, 0.08, 0.15, timberWood, 0.26, 0.12, 0.22));
+  m.add(box(0.09, 0.06, 0.11, 0xf59e0b, 0.22, 0.185, 0.22));
+  m.add(cyl(0.04, 0.045, 0.08, 8, 0xfef3c7, 0.31, 0.19, 0.22));
 
-  // Два колеса тележки
   for (const oz of [0.135, 0.305]) {
     const wheel = cyl(0.055, 0.055, 0.02, 10, darkWood, 0.26, 0.095, oz);
     wheel.rotation.x = Math.PI / 2;
-    g.add(wheel);
+    m.add(wheel);
   }
-  // Оглобли повозки
-  g.add(box(0.14, 0.016, 0.016, darkWood, 0.11, 0.1, 0.18));
-  g.add(box(0.14, 0.016, 0.016, darkWood, 0.11, 0.1, 0.26));
+  m.add(box(0.14, 0.016, 0.016, darkWood, 0.11, 0.1, 0.18));
+  m.add(box(0.14, 0.016, 0.016, darkWood, 0.11, 0.1, 0.26));
 
-  // Рыночный столб с тёплым светящимся фонарём
-  g.add(box(0.03, 0.42, 0.03, darkWood, 0.37, 0.25, 0.36));
-  g.add(box(0.08, 0.025, 0.025, darkWood, 0.34, 0.45, 0.36));
-  g.add(box(0.05, 0.06, 0.05, 0xfef08a, 0.31, 0.41, 0.36, 0xf59e0b));
+  m.add(box(0.03, 0.42, 0.03, darkWood, 0.37, 0.25, 0.36));
+  m.add(box(0.08, 0.025, 0.025, darkWood, 0.34, 0.45, 0.36));
+  m.add(box(0.05, 0.06, 0.05, 0xfef08a, 0.31, 0.41, 0.36, 0xf59e0b));
+
+  return m;
+}
+
+function g_addWellRoof(m, darkWood, oakWood) {
+  m.add(box(0.024, 0.24, 0.024, darkWood, -0.08, 0.25, 0.02));
+  m.add(box(0.024, 0.24, 0.024, darkWood, 0.12, 0.25, 0.02));
+  const windlass = cyl(0.016, 0.016, 0.18, 8, oakWood, 0.02, 0.26, 0.02);
+  windlass.rotation.z = Math.PI / 2;
+  m.add(windlass);
+
+  m.add(pitchedRoof(0.28, 0.12, 0.24, 0xb45309, 0.02, 0.36, 0.02));
+  m.add(box(0.025, 0.025, 0.26, darkWood, 0.02, 0.48, 0.02));
+}
+
+function buildIndustrialMarket() {
+  const m = new THREE.Group();
+  const brick = 0x991b1b;
+  const darkBrick = 0x7f1d1d;
+  const stone = 0x64748b;
+  const trim = 0xe2e8f0;
+  const steel = 0x334155;
+  const iron = 0x1e293b;
+  const glass = 0xbae6fd;
+
+  // 1. Мощёная городская площадь и каменный цоколь пассажа
+  m.add(box(0.9, 0.03, 0.9, 0x94a3b8, 0, 0.015, 0));
+  m.add(box(0.82, 0.07, 0.68, stone, 0, 0.065, -0.04));
+
+  // 2. Крытый кирпичный пассаж с высокими витринными окнами
+  m.add(box(0.76, 0.38, 0.6, brick, 0, 0.29, -0.04));
+  for (const dx of [-0.36, -0.14, 0.14, 0.36]) {
+    m.add(box(0.045, 0.4, 0.63, darkBrick, dx, 0.29, -0.04));
+  }
+  m.add(box(0.8, 0.03, 0.64, trim, 0, 0.49, -0.04));
+
+  // Витрины с тёплым светом по фасаду и бокам
+  for (const dx of [-0.25, 0.25]) {
+    m.add(box(0.14, 0.22, 0.025, 0xfef08a, dx, 0.27, 0.265, 0xf59e0b));
+    m.add(box(0.15, 0.02, 0.03, trim, dx, 0.39, 0.265));
+  }
+  for (const dz of [-0.18, 0.1]) {
+    m.add(box(0.025, 0.2, 0.14, 0xfef08a, -0.385, 0.28, dz, 0xf59e0b));
+    m.add(box(0.025, 0.2, 0.14, 0xfef08a, 0.385, 0.28, dz, 0xf59e0b));
+  }
+
+  // Центральный портал входа с полосатым маркизом
+  m.add(box(0.18, 0.26, 0.03, iron, 0, 0.23, 0.265));
+  const awning = box(0.24, 0.025, 0.14, 0xdc2626, 0, 0.37, 0.32);
+  awning.rotation.x = 0.25;
+  m.add(awning);
+
+  // 3. Крыша пассажа со стеклянным световым фонарём и часовой башенкой
+  m.add(pitchedRoof(0.82, 0.22, 0.66, steel, 0, 0.5, -0.04));
+  m.add(box(0.46, 0.07, 0.22, glass, 0, 0.69, -0.08, 0x38bdf8));
+  m.add(pitchedRoof(0.5, 0.07, 0.24, iron, 0, 0.725, -0.08));
+
+  // Башенка с часами над главным входом
+  m.add(box(0.18, 0.22, 0.18, brick, 0, 0.72, 0.16));
+  m.add(box(0.21, 0.025, 0.21, trim, 0, 0.83, 0.16));
+  const clock = cyl(0.055, 0.055, 0.02, 12, 0xfef08a, 0, 0.73, 0.252);
+  clock.rotation.x = Math.PI / 2;
+  m.add(clock);
+  const cupola = cone(0.13, 0.18, 4, steel, 0, 0.93, 0.16);
+  cupola.rotation.y = Math.PI / 4;
+  m.add(cupola);
+
+  // 4. Уличные лотки с товарами и чугунный газовый фонарь перед входом
+  m.add(box(0.2, 0.09, 0.12, 0x78350f, -0.25, 0.075, 0.37));
+  m.add(box(0.07, 0.04, 0.09, 0xf59e0b, -0.3, 0.14, 0.37));
+  m.add(box(0.07, 0.04, 0.09, 0xef4444, -0.2, 0.14, 0.37));
+
+  m.add(cyl(0.015, 0.022, 0.36, 8, iron, 0.34, 0.21, 0.37));
+  m.add(box(0.05, 0.065, 0.05, 0xfef08a, 0.34, 0.41, 0.37, 0xf59e0b));
+
+  return m;
+}
+
+export function buildMarket(g) {
+  const medieval = buildMedievalMarket();
+  const industrial = buildIndustrialMarket();
+  industrial.visible = false;
+
+  g.add(medieval, industrial);
+  g.userData.eraModels = {
+    medieval,
+    industrial,
+    modern: industrial,
+  };
 
   return 0.62;
 }

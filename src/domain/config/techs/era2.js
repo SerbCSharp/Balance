@@ -170,6 +170,7 @@ export const ERA2_TECHS = {
     effects: [
       {
         type: "FLEET_UPGRADE",
+        shipTier: "carrack",
         shipAwayDuration: 35,
         tradeVolumeMultiplier: 2,
       },

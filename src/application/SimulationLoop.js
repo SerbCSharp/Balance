@@ -84,6 +84,7 @@ export class SimulationLoop {
         const shouldAutoTrade = b.updateTradingPier(
           dt,
           this.state.shipAwayDurationOverride,
+          this.state.shipDockDurationOverride,
         );
         if (shouldAutoTrade) {
           TradeCommand.executeAutoTrades(this.state, b);

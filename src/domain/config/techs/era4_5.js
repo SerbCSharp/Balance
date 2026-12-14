@@ -33,6 +33,12 @@ export const ROADMAP_TECHS = {
       { type: "UNLOCK_BUILDING", target: "oil_well" },
       { type: "UNLOCK_BUILDING", target: "oil_refinery" },
       { type: "UNLOCK_BUILDING", target: "truck_depot" },
+      {
+        type: "FLEET_UPGRADE",
+        shipTier: "cargo_ship",
+        shipAwayDuration: 12,
+        tradeVolumeMultiplier: 8,
+      },
     ],
   },
   mass_production: {
@@ -112,6 +118,13 @@ export const ROADMAP_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "robotics_factory" },
       { type: "UNLOCK_BUILDING", target: "composites_plant" },
+      {
+        type: "FLEET_UPGRADE",
+        shipTier: "container_ship",
+        shipAwayDuration: 8,
+        shipDockDuration: 25,
+        tradeVolumeMultiplier: 15,
+      },
     ],
   },
   green_energy_and_drones: {

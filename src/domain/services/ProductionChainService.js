@@ -55,7 +55,10 @@ export class ProductionChainService {
           continue;
         }
 
-        const dockDuration = b.config.shipDockDuration || 60;
+        const dockDuration =
+          gameState.shipDockDurationOverride ??
+          b.config.shipDockDuration ??
+          60;
         const awayDuration =
           gameState.shipAwayDurationOverride ??
           b.config.shipAwayDuration ??

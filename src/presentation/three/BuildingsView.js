@@ -9,6 +9,17 @@ const WARNING_DOT_COLORS = {
   OUTPUT_FULL: 0xc084fc,
 };
 
+function resolvePierEraModel(shipTier) {
+  if (
+    shipTier === "steamer" ||
+    shipTier === "cargo_ship" ||
+    shipTier === "container_ship"
+  ) {
+    return "industrial";
+  }
+  return "medieval";
+}
+
 export class BuildingsView {
   constructor(scene, worldGrid) {
     this.scene = scene;
@@ -18,7 +29,11 @@ export class BuildingsView {
     this._waveTime = 0;
   }
 
-  sync(buildings, dt = 0.016, { useCarrack = false } = {}) {
+  sync(
+    buildings,
+    dt = 0.016,
+    { shipTier = "cog", visualEra = "medieval" } = {},
+  ) {
     this._waveTime += dt;
     const activeIds = new Set();
 
@@ -32,19 +47,49 @@ export class BuildingsView {
         this.meshes.set(b.id, group);
       }
 
+      if (group.userData.eraModels) {
+        const models = group.userData.eraModels;
+        const activeModel = models[visualEra] || models.medieval;
+        for (const model of Object.values(models)) {
+          model.visible = model === activeModel;
+        }
+        if (group.userData.eraChimneys) {
+          group.userData.chimneys =
+            group.userData.eraChimneys[visualEra] ||
+            group.userData.eraChimneys.medieval ||
+            [];
+        }
+      }
+
       if (group.userData.rotor && b.status === "WORKING") {
         const axis = group.userData.rotorAxis || "z";
         group.userData.rotor.rotation[axis] +=
           dt * 1.8 * Math.max(0.3, b.efficiency);
       }
 
+      if (group.userData.pierModels) {
+        const pierStyle = resolvePierEraModel(shipTier);
+        const activePier =
+          group.userData.pierModels[pierStyle] ||
+          group.userData.pierModels.medieval;
+        for (const model of Object.values(group.userData.pierModels)) {
+          model.visible = model === activePier;
+        }
+      }
+
       if (group.userData.shipGroup) {
         const ship = group.userData.shipGroup;
         ship.visible = Boolean(b.shipPresent);
-        if (group.userData.cogGroup && group.userData.carrackGroup) {
-          group.userData.cogGroup.visible = !useCarrack;
-          group.userData.carrackGroup.visible = useCarrack;
+
+        if (group.userData.shipModels) {
+          const activeModel =
+            group.userData.shipModels[shipTier] ||
+            group.userData.shipModels.cog;
+          for (const model of Object.values(group.userData.shipModels)) {
+            model.visible = model === activeModel;
+          }
         }
+
         if (ship.visible) {
           ship.position.y = -0.18 + Math.sin(this._waveTime * 2.0) * 0.012;
           ship.rotation.z = Math.sin(this._waveTime * 1.6) * 0.028;

@@ -46,6 +46,12 @@ export const ERA3_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "steelworks" },
       { type: "UNLOCK_BUILDING", target: "tenement_house" },
+      {
+        type: "FLEET_UPGRADE",
+        shipTier: "steamer",
+        shipAwayDuration: 18,
+        tradeVolumeMultiplier: 4,
+      },
     ],
   },
   industrial_chemistry: {

@@ -1,0 +1,145 @@
+import * as THREE from "three";
+import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+
+export function buildMedievalPierModel() {
+  const pier = new THREE.Group();
+  const darkWood = 0x451a03;
+  const oakWood = 0x78350f;
+  const deckWood = 0xb45309;
+  const stoneGray = 0x64748b;
+  const lightWall = 0xf8fafc;
+  const roofBlue = 0x1d4ed8;
+
+  // 1. Береговая таможенная площадка
+  pier.add(box(0.86, 0.04, 0.46, stoneGray, 0, 0.02, -0.22));
+
+  // 2. Таможенный фахверковый склад на берегу
+  pier.add(box(0.46, 0.3, 0.36, lightWall, -0.16, 0.19, -0.24));
+  pier.add(box(0.48, 0.03, 0.38, darkWood, -0.16, 0.2, -0.24));
+  pier.add(box(0.48, 0.03, 0.38, darkWood, -0.16, 0.33, -0.24));
+  for (const dx of [-0.38, -0.16, 0.06]) {
+    for (const dz of [-0.41, -0.07]) {
+      pier.add(box(0.03, 0.3, 0.03, darkWood, dx, 0.19, dz));
+    }
+  }
+
+  pier.add(pitchedRoof(0.54, 0.22, 0.42, roofBlue, -0.16, 0.34, -0.24));
+  pier.add(box(0.03, 0.03, 0.44, darkWood, -0.16, 0.56, -0.24));
+
+  pier.add(box(0.11, 0.2, 0.025, oakWood, -0.16, 0.14, -0.425));
+  pier.add(box(0.09, 0.09, 0.025, 0xfef08a, 0.08, 0.22, -0.24, 0xf59e0b));
+
+  // 3. Свайный деревянный пирс
+  for (const dx of [-0.15, 0.15]) {
+    for (const dz of [0.08, 0.47, 0.86, 1.25, 1.64]) {
+      pier.add(cyl(0.03, 0.036, 0.38, 8, darkWood, dx, -0.11, dz));
+    }
+  }
+
+  pier.add(box(0.4, 0.04, 1.72, deckWood, 0, 0.065, 0.81));
+  pier.add(box(0.028, 0.03, 1.72, darkWood, -0.19, 0.095, 0.81));
+  pier.add(box(0.028, 0.03, 1.72, darkWood, 0.19, 0.095, 0.81));
+
+  for (const dz of [0.85, 1.22, 1.56]) {
+    pier.add(cyl(0.026, 0.03, 0.09, 8, darkWood, -0.16, 0.13, dz));
+    pier.add(cyl(0.026, 0.03, 0.09, 8, darkWood, 0.16, 0.13, dz));
+  }
+
+  // 4. Деревянный поворотный кран
+  pier.add(box(0.22, 0.08, 0.22, oakWood, 0.24, 0.08, -0.16));
+  pier.add(box(0.05, 0.52, 0.05, darkWood, 0.24, 0.34, -0.16));
+
+  const boom = box(0.04, 0.04, 0.44, oakWood, 0.24, 0.54, 0.02);
+  boom.rotation.x = -0.32;
+  pier.add(boom);
+
+  pier.add(box(0.012, 0.24, 0.012, 0x334155, 0.24, 0.46, 0.21));
+  pier.add(box(0.11, 0.1, 0.11, 0xf59e0b, 0.24, 0.3, 0.21));
+
+  pier.add(cyl(0.042, 0.042, 0.11, 8, oakWood, -0.09, 0.14, 0.22));
+  pier.add(cyl(0.042, 0.042, 0.11, 8, 0x92400e, -0.09, 0.14, 0.34));
+
+  return pier;
+}
+
+export function buildIndustrialPierModel() {
+  const pier = new THREE.Group();
+  const stoneQuay = 0x475569;
+  const stoneTrim = 0x94a3b8;
+  const brick = 0x991b1b;
+  const darkBrick = 0x7f1d1d;
+  const iron = 0x1e293b;
+  const steel = 0x334155;
+  const brass = 0xd97706;
+  const timber = 0x78350f;
+
+  // 1. Гранитная набережная на берегу
+  pier.add(box(0.9, 0.07, 0.52, stoneQuay, 0, 0.035, -0.2));
+  pier.add(box(0.92, 0.025, 0.54, stoneTrim, 0, 0.075, -0.2));
+
+  // 2. Кирпичный портовый пакгауз с контрфорсами и стальной крышей
+  pier.add(box(0.54, 0.34, 0.4, brick, -0.15, 0.25, -0.22));
+  for (const dx of [-0.4, -0.15, 0.1]) {
+    pier.add(box(0.045, 0.35, 0.43, darkBrick, dx, 0.25, -0.22));
+  }
+  pier.add(pitchedRoof(0.6, 0.2, 0.46, steel, -0.15, 0.42, -0.22));
+  pier.add(box(0.28, 0.06, 0.12, iron, -0.15, 0.62, -0.22));
+
+  // Широкие грузовые ворота пакгауза и световое окно
+  pier.add(box(0.18, 0.22, 0.025, iron, -0.15, 0.19, -0.425));
+  pier.add(box(0.16, 0.02, 0.03, brass, -0.15, 0.28, -0.425));
+  pier.add(box(0.1, 0.11, 0.025, 0xfef08a, 0.125, 0.27, -0.22, 0xf59e0b));
+
+  // 3. Каменный мол на массивных быках, уходящий в акваторию (+Z)
+  for (const dz of [0.18, 0.68, 1.18, 1.66]) {
+    pier.add(box(0.46, 0.38, 0.18, stoneQuay, 0, -0.11, dz));
+  }
+  pier.add(box(0.5, 0.07, 1.76, stoneQuay, 0, 0.075, 0.84));
+  pier.add(box(0.52, 0.022, 1.78, stoneTrim, 0, 0.115, 0.84));
+
+  // Деревянные отбойные брусья по правому борту швартовки и чугунные кнехты
+  for (const dz of [0.35, 0.85, 1.35, 1.65]) {
+    pier.add(box(0.035, 0.24, 0.06, timber, 0.265, 0.02, dz));
+    pier.add(cyl(0.024, 0.03, 0.08, 8, iron, 0.21, 0.16, dz));
+    pier.add(cyl(0.032, 0.032, 0.015, 8, iron, 0.21, 0.2, dz));
+  }
+
+  // Рельсовый путь вдоль мола для портального крана
+  for (const rx of [-0.14, 0.14]) {
+    pier.add(box(0.018, 0.018, 1.64, iron, rx, 0.132, 0.86));
+  }
+
+  // 4. Стальной портальный паровой кран на молу
+  const craneZ = 0.78;
+  // Четыре ноги портала на рельсах (позволяют грузам проходить снизу)
+  for (const lx of [-0.14, 0.14]) {
+    for (const lz of [craneZ - 0.13, craneZ + 0.13]) {
+      pier.add(box(0.032, 0.26, 0.032, steel, lx, 0.26, lz));
+    }
+  }
+  // Платформа и машинная будка крана
+  pier.add(box(0.34, 0.035, 0.32, iron, 0, 0.4, craneZ));
+  pier.add(box(0.22, 0.16, 0.22, brick, -0.02, 0.495, craneZ - 0.02));
+  pier.add(box(0.24, 0.02, 0.24, steel, -0.02, 0.58, craneZ - 0.02));
+  // Маленькая труба парового котла крана
+  pier.add(cyl(0.016, 0.02, 0.18, 8, iron, -0.08, 0.66, craneZ - 0.08));
+
+  // Длинная решетчатая стрела, вынесенная над бортом парохода
+  const boom = box(0.045, 0.045, 0.56, brass, 0.11, 0.64, craneZ + 0.18);
+  boom.rotation.x = -0.52;
+  boom.rotation.y = 0.42;
+  pier.add(boom);
+
+  // Трос и грузовой контейнер/ящик на крюке
+  pier.add(box(0.012, 0.26, 0.012, iron, 0.23, 0.62, craneZ + 0.38));
+  pier.add(box(0.13, 0.11, 0.13, timber, 0.23, 0.45, craneZ + 0.38));
+
+  // 5. Штабель стальных балок и угольная бункеровка на набережной
+  pier.add(box(0.22, 0.07, 0.18, stoneTrim, 0.27, 0.12, -0.18));
+  pier.add(box(0.18, 0.06, 0.14, 0x18181b, 0.27, 0.17, -0.18));
+
+  pier.add(box(0.16, 0.06, 0.24, stoneTrim, -0.14, 0.16, 0.24));
+  pier.add(box(0.14, 0.05, 0.2, timber, -0.14, 0.21, 0.24));
+
+  return pier;
+}
