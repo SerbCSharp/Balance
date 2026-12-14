@@ -15,9 +15,16 @@ export class TopBarView extends BaseView {
       (s, b) => s + (b.isPaused ? 0 : b.workersRequired),
       0,
     );
+    const power = EconomyService.getPowerStats(buildings);
+
+    const powerPill =
+      power.produced > 0 || power.required > 0
+        ? `<div class="stat-pill" style="border-color:${power.ratio < 1 ? "#ef4444" : "#facc15"}">⚡ Энергия: <b>${power.produced}</b> / ${power.required} МВт</div>`
+        : "";
 
     const html = `
       <div class="stat-pill pop-pill">Жители: <b>${pop}</b> (Занято: ${reqWorkers})</div>
+      ${powerPill}
     `;
 
     this.patchContent(this.el, html);

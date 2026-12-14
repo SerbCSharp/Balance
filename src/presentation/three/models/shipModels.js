@@ -244,3 +244,68 @@ export function buildSteamerModel(deckWood) {
 
   return steamer;
 }
+
+export function buildCargoShipModel() {
+  const ship = new THREE.Group();
+  const hullBlue = 0x1e3a8a;
+  const hullTrim = 0x334155;
+  const keelRed = 0x991b1b;
+  const deckSteel = 0x64748b;
+  const cabinWhite = 0xf8fafc;
+  const funnelBlue = 0x0284c7;
+  const hatchRed = 0xb91c1c;
+  const craneYellow = 0xeab308;
+
+  // 1. Длинный океанский корпус сухогруза
+  const lowerHull = createShipHullMesh(1.64, 0.4, 0.11, keelRed);
+  lowerHull.position.set(0, -0.02, 0);
+  ship.add(lowerHull);
+
+  const upperHull = createShipHullMesh(1.72, 0.44, 0.15, hullBlue);
+  upperHull.position.set(0, 0.08, 0);
+  ship.add(upperHull);
+
+  const deck = createShipHullMesh(1.6, 0.37, 0.02, deckSteel);
+  deck.position.set(0, 0.225, 0);
+  ship.add(deck);
+
+  // Носовой полубак
+  ship.add(box(0.28, 0.07, 0.3, hullTrim, 0, 0.26, 0.62));
+
+  // 2. Три больших грузовых трюма с герметичными крышками на палубе
+  for (const hz of [0.35, 0.08, -0.19]) {
+    ship.add(box(0.26, 0.055, 0.21, hatchRed, 0, 0.255, hz));
+    ship.add(box(0.27, 0.015, 0.22, hullTrim, 0, 0.285, hz));
+  }
+
+  // 3. Два судовых поворотных электрогидравлических крана между трюмами
+  for (const cz of [0.215, -0.055]) {
+    ship.add(cyl(0.032, 0.038, 0.22, 10, craneYellow, 0, 0.34, cz));
+    const jib = box(0.026, 0.026, 0.32, craneYellow, 0, 0.48, cz + 0.12);
+    jib.rotation.x = -0.35;
+    ship.add(jib);
+  }
+
+  // 4. Высокая многоярусная кормовая надстройка (ходовой мостик и каюты)
+  ship.add(box(0.34, 0.14, 0.34, cabinWhite, 0, 0.3, -0.52));
+  ship.add(box(0.3, 0.11, 0.26, cabinWhite, 0, 0.425, -0.52));
+  // Широкие крылья капитанского мостика
+  ship.add(box(0.42, 0.075, 0.14, cabinWhite, 0, 0.515, -0.46));
+  ship.add(box(0.38, 0.03, 0.016, 0x38bdf8, 0, 0.52, -0.388, 0x0284c7));
+  ship.add(box(0.44, 0.018, 0.16, hullTrim, 0, 0.56, -0.46));
+
+  // Радарная мачта на крыше мостика
+  ship.add(cyl(0.01, 0.015, 0.16, 6, hullTrim, 0, 0.64, -0.46));
+  ship.add(box(0.11, 0.014, 0.018, cabinWhite, 0, 0.71, -0.46));
+
+  // 5. Кормовая дизельная дымовая труба
+  ship.add(box(0.09, 0.22, 0.14, funnelBlue, 0, 0.58, -0.62));
+  ship.add(box(0.095, 0.045, 0.145, 0x0f172a, 0, 0.68, -0.62));
+
+  // Спасательные шлюпки на корме
+  for (const sx of [-0.19, 0.19]) {
+    ship.add(box(0.045, 0.035, 0.14, 0xf97316, sx, 0.38, -0.56));
+  }
+
+  return ship;
+}

@@ -2,10 +2,13 @@ import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 import { ServiceRadiusOverlay } from "./ServiceRadiusOverlay.js";
 import { RoadLinePreview, applyGhostMaterial } from "./RoadLinePreview.js";
+import { resolveBuildingEra } from "./BuildingsView.js";
 import {
   checkBuildingTilePlacement,
   resolveBuildingRotation,
 } from "../../domain/services/buildingPlacementRules.js";
+
+const ROAD_TIERS = ["dirt_road", "cobblestone_road", "asphalt_road"];
 
 export class PlacementPreviewView {
   constructor(scene, worldGrid, roadBuilder, balanceConfig = null) {
@@ -58,7 +61,7 @@ export class PlacementPreviewView {
     selectedTool = { mode: "NONE", id: null },
     canAfford = true,
     rotation = 0,
-    { visualEra = "medieval", shipTier = "cog" } = {},
+    { visualEra = "medieval", shipTier = "cog", unlockedTechs = null } = {},
   ) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
@@ -93,11 +96,13 @@ export class PlacementPreviewView {
       );
     } else if (selectedTool.mode === "ROAD") {
       const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
+      const curRank = tile.roadType ? ROAD_TIERS.indexOf(tile.roadType) : -1;
+      const targetRank = ROAD_TIERS.indexOf(selectedTool.id);
       const isRoadUpgrade =
-        selectedTool.id === "cobblestone_road" &&
         tile.isLand &&
         !tile.buildingId &&
-        tile.roadType === "dirt_road";
+        tile.roadType !== null &&
+        targetRank > curRank;
       isTileValid = isTileFree || isRoadUpgrade;
     }
 
@@ -108,7 +113,15 @@ export class PlacementPreviewView {
     this.hoverMat.color.setHex(isValid ? 0x4ade80 : 0xef4444);
     this.hoverMat.opacity = 0.38;
 
-    this.#syncGhostMesh(x, y, selectedTool, isValid, visualEra, shipTier);
+    this.#syncGhostMesh(
+      x,
+      y,
+      selectedTool,
+      isValid,
+      visualEra,
+      shipTier,
+      unlockedTechs,
+    );
     this.ghostGroup.position.set(x + 0.5, groundY, y + 0.5);
     this.ghostGroup.rotation.y =
       selectedTool.mode === "BUILDING"
@@ -117,8 +130,19 @@ export class PlacementPreviewView {
     this.ghostGroup.visible = true;
   }
 
-  #syncGhostMesh(x, y, selectedTool, isValid, visualEra, shipTier) {
-    let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}:${visualEra}:${shipTier}`;
+  #syncGhostMesh(
+    x,
+    y,
+    selectedTool,
+    isValid,
+    visualEra,
+    shipTier,
+    unlockedTechs,
+  ) {
+    const techKey = unlockedTechs
+      ? `${unlockedTechs.has("electrification") ? 1 : 0}${unlockedTechs.has("petrochemistry") ? 1 : 0}`
+      : "00";
+    let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}:${visualEra}:${shipTier}:${techKey}`;
     const neighbors = this.#getRoadNeighbors(x, y);
 
     if (selectedTool.mode === "BUILDING") {
@@ -150,7 +174,12 @@ export class PlacementPreviewView {
 
       if (previewObj.userData.eraModels) {
         const models = previewObj.userData.eraModels;
-        const activeModel = models[visualEra] || models.medieval;
+        const effectiveEra = resolveBuildingEra(
+          previewObj,
+          visualEra,
+          unlockedTechs,
+        );
+        const activeModel = models[effectiveEra] || models.medieval;
         for (const model of Object.values(models)) {
           model.visible = model === activeModel;
         }

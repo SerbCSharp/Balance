@@ -14,23 +14,41 @@ export class RoadMeshBuilder {
       color: 0x788292, // Каменный бордюр
       roughness: 0.85,
     });
+    this.asphaltMat = new THREE.MeshStandardMaterial({
+      color: 0x334155, // Темный асфальт
+      roughness: 0.75,
+    });
+    this.asphaltCurbMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8, // Бетонный поребрик
+      roughness: 0.85,
+    });
+    this.stripeMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc, // Дорожная разметка
+      roughness: 0.6,
+    });
   }
 
   createSegment(roadType, { hasN, hasS, hasW, hasE }) {
     const group = new THREE.Group();
-    const isStone = roadType === "cobblestone_road";
-    const mainMat = isStone ? this.stoneMat : this.dirtMat;
+    const isAsphalt = roadType === "asphalt_road";
+    const isCurbed = roadType === "cobblestone_road" || isAsphalt;
+    const mainMat = isAsphalt
+      ? this.asphaltMat
+      : isCurbed
+        ? this.stoneMat
+        : this.dirtMat;
+    const curbMat = isAsphalt ? this.asphaltCurbMat : this.stoneCurbMat;
     const width = 0.56;
     const height = 0.035;
 
-    const addPart = (w, d, ox, oz, mat = mainMat, h = height) => {
+    const addPart = (w, d, ox, oz, mat = mainMat, h = height, oy = 0) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      mesh.position.set(ox, 0, oz);
+      mesh.position.set(ox, oy, oz);
       mesh.receiveShadow = true;
       group.add(mesh);
     };
 
-    // 1. Полотно дороги (от -0.28 до +0.28 по ширине)
+    // 1. Полотно дороги
     addPart(width, width, 0, 0);
 
     const armLen = (1 - width) / 2; // 0.22
@@ -41,44 +59,50 @@ export class RoadMeshBuilder {
     if (hasW) addPart(armLen, width, -armOffset, 0);
     if (hasE) addPart(armLen, width, armOffset, 0);
 
-    if (isStone) {
+    if (isCurbed) {
       const curbW = 0.055;
       const curbH = height + 0.014;
-      // Бордюр примыкает к краю полотна (0.28) снаружи: от 0.28 до 0.335 — боковые грани не совпадают
       const edge = width / 2 + curbW / 2;
-      const innerSpan = width; // 0.56 (ровно между угловыми тумбами)
-      const sideLen = armLen - curbW; // 0.165 (от внешней грани угловой тумбы 0.335 до края тайла 0.50)
+      const innerSpan = width;
+      const sideLen = armLen - curbW;
       const sideOffset = width / 2 + curbW + sideLen / 2;
 
-      // 2. Четыре внешние угловые бордюрные тумбы
       for (const sx of [-edge, edge]) {
         for (const sz of [-edge, edge]) {
-          addPart(curbW, curbW, sx, sz, this.stoneCurbMat, curbH);
+          addPart(curbW, curbW, sx, sz, curbMat, curbH);
         }
       }
 
-      // 3. Прямые пролёты между угловыми тумбами (где нет примыкающей дороги)
-      if (!hasN) addPart(innerSpan, curbW, 0, -edge, this.stoneCurbMat, curbH);
-      if (!hasS) addPart(innerSpan, curbW, 0, edge, this.stoneCurbMat, curbH);
-      if (!hasW) addPart(curbW, innerSpan, -edge, 0, this.stoneCurbMat, curbH);
-      if (!hasE) addPart(curbW, innerSpan, edge, 0, this.stoneCurbMat, curbH);
+      if (!hasN) addPart(innerSpan, curbW, 0, -edge, curbMat, curbH);
+      if (!hasS) addPart(innerSpan, curbW, 0, edge, curbMat, curbH);
+      if (!hasW) addPart(curbW, innerSpan, -edge, 0, curbMat, curbH);
+      if (!hasE) addPart(curbW, innerSpan, edge, 0, curbMat, curbH);
 
-      // 4. Продольные бордюры вдоль каждого выходящего рукава
       if (hasN) {
-        addPart(curbW, sideLen, -edge, -sideOffset, this.stoneCurbMat, curbH);
-        addPart(curbW, sideLen, edge, -sideOffset, this.stoneCurbMat, curbH);
+        addPart(curbW, sideLen, -edge, -sideOffset, curbMat, curbH);
+        addPart(curbW, sideLen, edge, -sideOffset, curbMat, curbH);
       }
       if (hasS) {
-        addPart(curbW, sideLen, -edge, sideOffset, this.stoneCurbMat, curbH);
-        addPart(curbW, sideLen, edge, sideOffset, this.stoneCurbMat, curbH);
+        addPart(curbW, sideLen, -edge, sideOffset, curbMat, curbH);
+        addPart(curbW, sideLen, edge, sideOffset, curbMat, curbH);
       }
       if (hasW) {
-        addPart(sideLen, curbW, -sideOffset, -edge, this.stoneCurbMat, curbH);
-        addPart(sideLen, curbW, -sideOffset, edge, this.stoneCurbMat, curbH);
+        addPart(sideLen, curbW, -sideOffset, -edge, curbMat, curbH);
+        addPart(sideLen, curbW, -sideOffset, edge, curbMat, curbH);
       }
       if (hasE) {
-        addPart(sideLen, curbW, sideOffset, -edge, this.stoneCurbMat, curbH);
-        addPart(sideLen, curbW, sideOffset, edge, this.stoneCurbMat, curbH);
+        addPart(sideLen, curbW, sideOffset, -edge, curbMat, curbH);
+        addPart(sideLen, curbW, sideOffset, edge, curbMat, curbH);
+      }
+    }
+
+    // 5. Белая осевая разметка на асфальтовом шоссе
+    if (isAsphalt) {
+      const stripeY = height / 2 + 0.003;
+      if ((hasN || hasS) && !hasW && !hasE) {
+        addPart(0.032, 0.34, 0, 0, this.stripeMat, 0.005, stripeY);
+      } else if ((hasW || hasE) && !hasN && !hasS) {
+        addPart(0.34, 0.032, 0, 0, this.stripeMat, 0.005, stripeY);
       }
     }
 

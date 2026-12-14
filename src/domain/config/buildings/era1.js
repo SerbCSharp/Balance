@@ -240,6 +240,18 @@ export const ERA1_BUILDINGS = {
         receive: { cotton: 16 },
         requiredTech: "industrial_chemistry",
       },
+      {
+        id: "polymers_to_cotton",
+        give: { polymers: 3 },
+        receive: { cotton: 18 },
+        requiredTech: "petrochemistry",
+      },
+      {
+        id: "motors_to_bread",
+        give: { electric_motors: 2 },
+        receive: { bread: 22 },
+        requiredTech: "electrification",
+      },
     ],
     wearRate: 0.002,
     repairResource: "planks",

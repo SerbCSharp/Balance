@@ -8,6 +8,7 @@ const DEPOSIT_LABELS = {
   iron: "Железная жила",
   sulfur: "Серная жила",
   coal: "Угольная жила",
+  oil: "Нефтяная жила",
 };
 
 export class TileHintBadgeView extends BaseView {
@@ -101,7 +102,8 @@ export class TileHintBadgeView extends BaseView {
     if (
       tile.deposit === "iron" ||
       tile.deposit === "sulfur" ||
-      tile.deposit === "coal"
+      tile.deposit === "coal" ||
+      tile.deposit === "oil"
     ) {
       return { text: DEPOSIT_LABELS[tile.deposit] };
     }

@@ -2,6 +2,7 @@ import { BASE_BUILDINGS } from "./buildings/base.js";
 import { ERA1_BUILDINGS } from "./buildings/era1.js";
 import { ERA2_BUILDINGS } from "./buildings/era2.js";
 import { ERA3_BUILDINGS } from "./buildings/era3.js";
+import { ERA4_BUILDINGS } from "./buildings/era4.js";
 
 export const BALANCE_CONFIG = {
   gridSize: { width: 54, height: 54 },
@@ -32,6 +33,14 @@ export const BALANCE_CONFIG = {
       wearRate: 0.0008,
       repairResource: "stone",
     },
+    asphalt_road: {
+      name: "Асфальтовое шоссе",
+      buildCost: { stone: 2, oil: 1 },
+      demolishRefund: { stone: 1 },
+      speedMultiplier: 2.0,
+      wearRate: 0.0006,
+      repairResource: "oil",
+    },
   },
 
   startingResources: {
@@ -57,5 +66,6 @@ export const BALANCE_CONFIG = {
     ...ERA1_BUILDINGS,
     ...ERA2_BUILDINGS,
     ...ERA3_BUILDINGS,
+    ...ERA4_BUILDINGS,
   },
 };

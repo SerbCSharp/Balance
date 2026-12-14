@@ -137,6 +137,7 @@ export class ThreeRenderer {
         {
           visualEra: this.#resolveVisualEra(),
           shipTier: this.state.shipTier,
+          unlockedTechs: this.state.unlockedTechs,
         },
       );
     }
@@ -205,6 +206,9 @@ export class ThreeRenderer {
   }
 
   #resolveTransportTier() {
+    if (this.state.unlockedTechs.has("petrochemistry")) {
+      return "diesel_truck";
+    }
     if (this.state.unlockedTechs.has("steam_power")) {
       return "steam_truck";
     }
@@ -215,9 +219,6 @@ export class ThreeRenderer {
   }
 
   #resolveVisualEra() {
-    if (this.state.unlockedTechs.has("electrification")) {
-      return "modern";
-    }
     if (this.state.unlockedTechs.has("steam_power")) {
       return "industrial";
     }
@@ -236,6 +237,7 @@ export class ThreeRenderer {
     this.buildingsView.sync(buildings, dt, {
       shipTier: this.state.shipTier,
       visualEra,
+      unlockedTechs: this.state.unlockedTechs,
     });
     this.cartsView.sync(this.state.deliveries, buildings, { transportTier });
     this.smokeView.update(buildings, dt);

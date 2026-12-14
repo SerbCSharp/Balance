@@ -38,4 +38,10 @@ export const RESOURCE_NAMES = {
   steel: "Сталь",
   chemicals: "Химикаты",
   fertilizer: "Удобрения",
+  // Эпоха IV
+  oil: "Нефть",
+  polymers: "Полимеры",
+  electric_motors: "Электромоторы",
+  silicon: "Кремний",
+  microchips: "Микрочипы",
 };

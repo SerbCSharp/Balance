@@ -46,6 +46,17 @@ export class CartMeshBuilder {
     this.truckRearWheelGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.028, 10);
     this.truckRearWheelGeo.rotateZ(Math.PI / 2);
 
+    // 4. Дизельный грузовик (после petrochemistry)
+    this.dieselChassisGeo = new THREE.BoxGeometry(0.165, 0.036, 0.35);
+    this.dieselCabGeo = new THREE.BoxGeometry(0.165, 0.105, 0.095);
+    this.dieselWindshieldGeo = new THREE.BoxGeometry(0.145, 0.045, 0.012);
+    this.dieselHeadlightGeo = new THREE.BoxGeometry(0.024, 0.016, 0.012);
+    this.dieselBoxGeo = new THREE.BoxGeometry(0.175, 0.125, 0.22);
+    this.dieselTireGeo = new THREE.CylinderGeometry(0.046, 0.046, 0.028, 12);
+    this.dieselTireGeo.rotateZ(Math.PI / 2);
+    this.dieselRimGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.03, 10);
+    this.dieselRimGeo.rotateZ(Math.PI / 2);
+
     // Общие материалы
     this.bodyMat = new THREE.MeshStandardMaterial({
       color: 0x6b4423,
@@ -78,9 +89,44 @@ export class CartMeshBuilder {
       color: 0x991b1b,
       roughness: 0.82,
     });
+    this.dieselCabMat = new THREE.MeshStandardMaterial({
+      color: 0x1d4ed8,
+      roughness: 0.55,
+      metalness: 0.25,
+    });
+    this.dieselBoxLoadedMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.65,
+    });
+    this.dieselBoxEmptyMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      roughness: 0.75,
+    });
+    this.glassMat = new THREE.MeshStandardMaterial({
+      color: 0xbae6fd,
+      roughness: 0.25,
+      metalness: 0.3,
+    });
+    this.lightMat = new THREE.MeshStandardMaterial({
+      color: 0xfef08a,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.5,
+    });
+    this.tireMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      roughness: 0.88,
+    });
+    this.rimMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      roughness: 0.45,
+      metalness: 0.6,
+    });
   }
 
   createCart(transportTier, direction) {
+    if (transportTier === "diesel_truck") {
+      return this.#buildDieselTruck(direction);
+    }
     if (transportTier === "steam_truck") {
       return this.#buildSteamTruck(direction);
     }
@@ -213,6 +259,54 @@ export class CartMeshBuilder {
         maxAge: 1.1,
       },
     ];
+
+    return group;
+  }
+
+  #buildDieselTruck(direction) {
+    const group = new THREE.Group();
+
+    const chassis = new THREE.Mesh(this.dieselChassisGeo, this.ironMat);
+    chassis.position.set(0, 0.058, 0);
+    chassis.castShadow = true;
+    group.add(chassis);
+
+    const cab = new THREE.Mesh(this.dieselCabGeo, this.dieselCabMat);
+    cab.position.set(0, 0.125, 0.115);
+    cab.castShadow = true;
+    group.add(cab);
+
+    const windshield = new THREE.Mesh(this.dieselWindshieldGeo, this.glassMat);
+    windshield.position.set(0, 0.14, 0.162);
+    group.add(windshield);
+
+    for (const sx of [-0.055, 0.055]) {
+      const light = new THREE.Mesh(this.dieselHeadlightGeo, this.lightMat);
+      light.position.set(sx, 0.088, 0.163);
+      group.add(light);
+    }
+
+    const boxMat =
+      direction === "TO_STORAGE"
+        ? this.dieselBoxLoadedMat
+        : this.dieselBoxEmptyMat;
+    const cargoBox = new THREE.Mesh(this.dieselBoxGeo, boxMat);
+    cargoBox.position.set(0, 0.138, -0.055);
+    cargoBox.castShadow = true;
+    group.add(cargoBox);
+
+    for (const sx of [-0.092, 0.092]) {
+      for (const sz of [0.115, -0.095]) {
+        const tire = new THREE.Mesh(this.dieselTireGeo, this.tireMat);
+        tire.position.set(sx, 0.046, sz);
+        tire.castShadow = true;
+        group.add(tire);
+
+        const rim = new THREE.Mesh(this.dieselRimGeo, this.rimMat);
+        rim.position.set(sx, 0.046, sz);
+        group.add(rim);
+      }
+    }
 
     return group;
   }

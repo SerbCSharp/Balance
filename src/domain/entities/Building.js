@@ -39,6 +39,7 @@ export class Building {
     }
 
     this.assignedWorkers = 0;
+    this.powerSupplyRatio = 1.0;
     this.efficiency = 1.0;
     this.hasRoadAccess = false;
     this.cachedDeliveryTime = null;
@@ -52,6 +53,14 @@ export class Building {
 
   get workersRequired() {
     return this.config.workersRequired || 0;
+  }
+
+  get powerRequired() {
+    return this.config.powerRequired || 0;
+  }
+
+  get powerOutput() {
+    return this.config.powerOutput || 0;
   }
 
   get isProduction() {
@@ -176,14 +185,16 @@ export class Building {
     return ready;
   }
 
-  recalculateEfficiency(assignedWorkers) {
+  recalculateEfficiency(assignedWorkers, powerSupplyRatio = 1.0) {
     if (this.isPaused) {
       this.assignedWorkers = 0;
+      this.powerSupplyRatio = 0;
       this.efficiency = 0;
       return;
     }
 
     this.assignedWorkers = assignedWorkers;
+    this.powerSupplyRatio = this.powerRequired > 0 ? powerSupplyRatio : 1.0;
 
     if (this.condition < this.maintenanceConfig.shutdownThreshold) {
       this.efficiency = 0;
@@ -195,13 +206,16 @@ export class Building {
         ? Math.min(1, assignedWorkers / this.workersRequired)
         : 1;
 
+    const powerFactor =
+      this.powerRequired > 0 ? Math.max(0, Math.min(1, powerSupplyRatio)) : 1;
+
     let conditionFactor = this.condition / 100;
 
     if (this.condition < this.maintenanceConfig.criticalThreshold) {
       conditionFactor *= this.maintenanceConfig.criticalPenaltyMultiplier;
     }
 
-    this.efficiency = workerFactor * conditionFactor;
+    this.efficiency = workerFactor * powerFactor * conditionFactor;
   }
 
   updateMaintenance(dt, storagePool) {
@@ -248,6 +262,11 @@ export class Building {
     const inputs = this.getActiveInputs(unlockedTechs);
     if (!this.#hasEnoughInputs(inputs)) {
       this.status = "NO_INPUTS";
+      return null;
+    }
+
+    if (this.powerRequired > 0 && this.powerSupplyRatio <= 0) {
+      this.status = "NO_POWER";
       return null;
     }
 

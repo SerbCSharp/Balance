@@ -67,10 +67,8 @@ function buildIndustrialBlacksmith() {
   const steel = 0x475569;
   const brightSteel = 0x94a3b8;
 
-  // 1. Бетонно-шлаковый двор механической мастерской
   m.add(box(0.88, 0.03, 0.88, 0x475569, 0, 0.015, 0));
 
-  // 2. Кирпичный кузнечно-слесарный цех
   m.add(box(0.62, 0.4, 0.52, brick, -0.11, 0.22, -0.12));
   for (const dx of [-0.4, -0.11, 0.18]) {
     m.add(box(0.045, 0.42, 0.55, darkBrick, dx, 0.22, -0.12));
@@ -78,23 +76,19 @@ function buildIndustrialBlacksmith() {
   m.add(pitchedRoof(0.68, 0.24, 0.58, steel, -0.11, 0.42, -0.12));
   m.add(box(0.035, 0.035, 0.6, iron, -0.11, 0.66, -0.12));
 
-  // Широкие ворота и жар горна внутри
   m.add(box(0.18, 0.24, 0.028, iron, -0.24, 0.15, 0.145));
   m.add(box(0.11, 0.1, 0.032, 0xf97316, -0.24, 0.13, 0.148, 0xef4444));
   m.add(box(0.14, 0.13, 0.028, 0xfef08a, 0.03, 0.27, 0.145, 0xf59e0b));
 
-  // 3. Высокая кирпичная дымовая труба кузнечного горна (справа-сзади)
   m.add(box(0.22, 0.28, 0.22, darkBrick, 0.31, 0.16, -0.18));
   m.add(cyl(0.055, 0.075, 0.66, 12, brick, 0.31, 0.62, -0.18));
   m.add(cyl(0.075, 0.075, 0.03, 12, iron, 0.31, 0.95, -0.18));
 
-  // 4. Механический приводной молот / пресс на чугунной станине (справа спереди)
   m.add(box(0.26, 0.06, 0.22, iron, 0.24, 0.05, 0.25));
   m.add(box(0.08, 0.28, 0.1, steel, 0.28, 0.2, 0.25));
   m.add(box(0.14, 0.06, 0.08, iron, 0.21, 0.31, 0.25));
   m.add(box(0.09, 0.07, 0.08, brightSteel, 0.19, 0.11, 0.25));
 
-  // 5. Угольный бункер (каменный уголь) и стеллаж со стальными инструментами (слева спереди)
   m.add(box(0.24, 0.09, 0.18, steel, -0.26, 0.065, 0.3));
   m.add(box(0.2, 0.06, 0.14, 0x18181b, -0.26, 0.12, 0.3));
 
@@ -105,23 +99,71 @@ function buildIndustrialBlacksmith() {
   return m;
 }
 
+function buildModernBlacksmith() {
+  const m = new THREE.Group();
+  const concrete = 0x64748b;
+  const wallLight = 0xf1f5f9;
+  const accentBlue = 0x1d4ed8;
+  const steel = 0x334155;
+  const iron = 0x1e293b;
+  const brightSteel = 0xcbd5e1;
+
+  // 1. Бетонная площадка инструментального цеха
+  m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
+
+  // 2. Бетонно-панельный корпус цеха с индукционной печью и ленточными окнами
+  m.add(box(0.62, 0.42, 0.52, wallLight, -0.11, 0.23, -0.12));
+  m.add(box(0.64, 0.04, 0.54, accentBlue, -0.11, 0.42, -0.12));
+  m.add(pitchedRoof(0.68, 0.16, 0.58, steel, -0.11, 0.44, -0.12));
+
+  // Окна с голубым светом электродуги/освещения
+  for (const dx of [-0.25, 0.04]) {
+    m.add(box(0.18, 0.14, 0.025, 0xbae6fd, dx, 0.3, 0.145, 0x38bdf8));
+  }
+  m.add(box(0.18, 0.22, 0.025, steel, -0.25, 0.14, 0.145));
+
+  // 3. Трансформаторная подстанция и опора ЛЭП (справа-сзади, вместо трубы)
+  m.add(box(0.2, 0.24, 0.22, steel, 0.31, 0.14, -0.16));
+  for (const dz of [-0.21, -0.11]) {
+    m.add(cyl(0.016, 0.02, 0.08, 8, 0xd97706, 0.31, 0.3, dz));
+  }
+  m.add(box(0.028, 0.56, 0.028, iron, 0.34, 0.3, -0.32));
+  m.add(box(0.16, 0.02, 0.02, iron, 0.34, 0.56, -0.32));
+
+  // 4. Гидравлический штамповочный пресс и паллеты с инструментом (спереди)
+  m.add(box(0.24, 0.05, 0.2, iron, 0.24, 0.045, 0.25));
+  m.add(box(0.1, 0.3, 0.12, accentBlue, 0.26, 0.2, 0.25));
+  m.add(box(0.14, 0.05, 0.1, brightSteel, 0.22, 0.12, 0.25));
+
+  // Ящики и стеллаж со стальными заготовками и инструментом
+  m.add(box(0.28, 0.025, 0.18, 0x78350f, -0.18, 0.04, 0.31));
+  m.add(box(0.11, 0.08, 0.14, brightSteel, -0.25, 0.09, 0.31));
+  m.add(box(0.11, 0.08, 0.14, 0x0284c7, -0.11, 0.09, 0.31));
+
+  return m;
+}
+
 export function buildBlacksmith(g) {
   const medieval = buildMedievalBlacksmith();
   const industrial = buildIndustrialBlacksmith();
+  const modern = buildModernBlacksmith();
   industrial.visible = false;
+  modern.visible = false;
 
-  g.add(medieval, industrial);
+  g.add(medieval, industrial, modern);
+  g.userData.modernAfterTech = "electrification";
   g.userData.eraModels = {
     medieval,
     industrial,
-    modern: industrial,
+    modern,
   };
   g.userData.eraChimneys = {
     medieval: [{ x: 0.26, y: 0.91, z: -0.14, color: "dark" }],
     industrial: [{ x: 0.31, y: 0.99, z: -0.18, color: "dark" }],
-    modern: [{ x: 0.31, y: 0.99, z: -0.18, color: "dark" }],
+    modern: [],
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
 
   return 0.96;
 }
+

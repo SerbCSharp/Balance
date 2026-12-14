@@ -63,6 +63,17 @@ function renderProductionRows(gameState, b) {
     `<div class="insp-row"><span>Эффективность (КПД):</span> <b>${Math.round(b.efficiency * 100)}%</b></div>`,
   );
 
+  if (b.powerOutput > 0) {
+    rows.push(
+      `<div class="insp-row"><span>Выработка энергии:</span> <b style="color:#facc15">⚡ ${b.powerOutput} МВт</b></div>`,
+    );
+  }
+  if (b.powerRequired > 0) {
+    const supplyPct = Math.round((b.powerSupplyRatio ?? 1) * 100);
+    rows.push(
+      `<div class="insp-row"><span>Электроэнергия:</span> <b style="color:${supplyPct < 100 ? "#f87171" : "#facc15"}">⚡ ${b.powerRequired} МВт (${supplyPct}%)</b></div>`,
+    );
+  }
   if (b.config.serviceRadius) {
     rows.push(
       `<div class="insp-row"><span>Радиус удобрения полей:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,

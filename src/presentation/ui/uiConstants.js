@@ -9,6 +9,7 @@ export const STATUS_LABELS = {
   NO_ROAD: { text: "Нет подъезда (нужна дорога)", color: "#f87171" },
   NO_INPUTS: { text: "Не хватает сырья / товаров", color: "#fbbf24" },
   OUTPUT_FULL: { text: "Склад переполнен (буфер забит)", color: "#c084fc" },
+  NO_POWER: { text: "Нет электроэнергии (постройте ТЭС)", color: "#f87171" },
   NO_WORKERS: { text: "Нет рабочих", color: "#f87171" },
   SHUTDOWN: { text: "Аварийная остановка (нужен ремонт)", color: "#ef4444" },
   IDLE: { text: "Ожидание / Обслуживание", color: "#94a3b8" },
@@ -43,6 +44,10 @@ export function formatBuildingThroughput(
     ([res, qty]) =>
       `${formatRateNumber(qty * cyclesPerMin)} ${(RESOURCE_NAMES[res] || res).toLowerCase()}/мин`,
   );
+
+  if (cfg.powerOutput) {
+    outputsList.push(`⚡ ${cfg.powerOutput} МВт`);
+  }
 
   if (inputsList.length > 0 && outputsList.length > 0) {
     return `${inputsList.join(" + ")} → ${outputsList.join(" + ")}`;

@@ -1,3 +1,5 @@
+const ROAD_TIERS = ["dirt_road", "cobblestone_road", "asphalt_road"];
+
 export function checkRoadPlacement(
   grid,
   roadsConfig,
@@ -19,8 +21,9 @@ export function checkRoadPlacement(
     return { ok: false, error: "Клетка уже занята" };
   }
 
-  const isUpgrade =
-    tile.roadType === "dirt_road" && roadType === "cobblestone_road";
+  const currentRank = tile.roadType ? ROAD_TIERS.indexOf(tile.roadType) : -1;
+  const targetRank = ROAD_TIERS.indexOf(roadType);
+  const isUpgrade = tile.roadType !== null && targetRank > currentRank;
 
   if (tile.roadType !== null && !isUpgrade) {
     return {

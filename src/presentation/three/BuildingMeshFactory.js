@@ -4,12 +4,14 @@ import { BASE_MODEL_BUILDERS } from "./registries/base.js";
 import { ERA1_MODEL_BUILDERS } from "./registries/era1.js";
 import { ERA2_MODEL_BUILDERS } from "./registries/era2.js";
 import { ERA3_MODEL_BUILDERS } from "./registries/era3.js";
+import { ERA4_MODEL_BUILDERS } from "./registries/era4.js";
 
 const MODEL_BUILDERS = {
   ...BASE_MODEL_BUILDERS,
   ...ERA1_MODEL_BUILDERS,
   ...ERA2_MODEL_BUILDERS,
   ...ERA3_MODEL_BUILDERS,
+  ...ERA4_MODEL_BUILDERS,
 };
 
 export class BuildingMeshFactory {
@@ -28,3 +30,4 @@ export class BuildingMeshFactory {
     return { group, topHeight };
   }
 }
+

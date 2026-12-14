@@ -2,8 +2,8 @@ export const BUILD_CATEGORIES = [
   {
     id: "logistics",
     label: "Логистика",
-    roads: ["dirt_road", "cobblestone_road"],
-    buildings: ["warehouse", "market", "trading_pier"],
+    roads: ["dirt_road", "cobblestone_road", "asphalt_road"],
+    buildings: ["warehouse", "truck_depot", "market", "trading_pier"],
   },
   {
     id: "population",
@@ -43,7 +43,7 @@ export const BUILD_CATEGORIES = [
   },
   {
     id: "metal",
-    label: "Металл",
+    label: "Металл и Машины",
     roads: [],
     buildings: [
       "charcoal_burners",
@@ -58,17 +58,25 @@ export const BUILD_CATEGORIES = [
       "foundry",
       "steam_engine_works",
       "steelworks",
+      "coal_power_plant",
+      "electric_motor_plant",
     ],
   },
   {
     id: "glass",
-    label: "Стекло",
+    label: "Стекло и Электроника",
     roads: [],
-    buildings: ["sand_quarry", "glassworks", "optician"],
+    buildings: [
+      "sand_quarry",
+      "glassworks",
+      "optician",
+      "silicon_plant",
+      "microchip_fab",
+    ],
   },
   {
     id: "gunpowder",
-    label: "Порох и Химия",
+    label: "Порох и Нефтехимия",
     roads: [],
     buildings: [
       "saltpeter_works",
@@ -76,6 +84,8 @@ export const BUILD_CATEGORIES = [
       "powder_mill",
       "chemical_plant",
       "fertilizer_factory",
+      "oil_well",
+      "oil_refinery",
     ],
   },
   {
@@ -95,7 +105,7 @@ export const BUILD_CATEGORIES = [
 export function isBuildingObsolete(gameState, cfg) {
   return Boolean(
     cfg?.obsoleteAfterTech &&
-    gameState.unlockedTechs.has(cfg.obsoleteAfterTech),
+      gameState.unlockedTechs.has(cfg.obsoleteAfterTech),
   );
 }
 

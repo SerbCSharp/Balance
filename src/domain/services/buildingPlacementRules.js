@@ -9,6 +9,7 @@ const DEPOSIT_REQUIREMENT_LABELS = {
   iron: "железной жиле",
   sulfur: "серной жиле",
   coal: "угольной жиле",
+  oil: "нефтяной жиле",
 };
 
 export function isValidPierOrientation(grid, x, y, rot) {

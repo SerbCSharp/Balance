@@ -9,6 +9,18 @@ const WARNING_DOT_COLORS = {
   OUTPUT_FULL: 0xc084fc,
 };
 
+export function resolveBuildingEra(group, visualEra, unlockedTechs) {
+  const modernTech = group?.userData?.modernAfterTech;
+  if (
+    modernTech &&
+    unlockedTechs?.has(modernTech) &&
+    group.userData.eraModels?.modern
+  ) {
+    return "modern";
+  }
+  return visualEra;
+}
+
 export class BuildingsView {
   constructor(scene, worldGrid) {
     this.scene = scene;
@@ -21,7 +33,7 @@ export class BuildingsView {
   sync(
     buildings,
     dt = 0.016,
-    { shipTier = "cog", visualEra = "medieval" } = {},
+    { shipTier = "cog", visualEra = "medieval", unlockedTechs = null } = {},
   ) {
     this._waveTime += dt;
     const activeIds = new Set();
@@ -38,13 +50,14 @@ export class BuildingsView {
 
       if (group.userData.eraModels) {
         const models = group.userData.eraModels;
-        const activeModel = models[visualEra] || models.medieval;
+        const effectiveEra = resolveBuildingEra(group, visualEra, unlockedTechs);
+        const activeModel = models[effectiveEra] || models.medieval;
         for (const model of Object.values(models)) {
           model.visible = model === activeModel;
         }
         if (group.userData.eraChimneys) {
           group.userData.chimneys =
-            group.userData.eraChimneys[visualEra] ||
+            group.userData.eraChimneys[effectiveEra] ||
             group.userData.eraChimneys.medieval ||
             [];
         }

@@ -250,4 +250,9 @@ export function generateIslandZones(grid, mapSeed = 1) {
     const len = 4 + Math.floor(rand(mapSeed * 79 + i * 23) * 2);
     paintOreVein(grid, mapSeed, "coal", p.x, p.y, len, 300 + i);
   }
+  for (let i = 0; i < 3; i++) {
+    const p = pickInlandSpot(grid, mapSeed, i + 40, maxR * 0.42, maxR * 0.84);
+    const len = 3 + Math.floor(rand(mapSeed * 97 + i * 29) * 2);
+    paintOreVein(grid, mapSeed, "oil", p.x, p.y, len, 400 + i);
+  }
 }

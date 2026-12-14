@@ -240,6 +240,9 @@ export function buildNaturalZones(scene, grid) {
   });
 
   const rockGeo = new THREE.BoxGeometry(0.24, 0.1, 0.2);
+  const oilPuddleGeo = new THREE.CylinderGeometry(0.18, 0.2, 0.014, 14);
+  const oilRimGeo = new THREE.CylinderGeometry(0.22, 0.24, 0.01, 14);
+
   const depositMaterials = {
     iron: new THREE.MeshStandardMaterial({
       color: 0x8c5338,
@@ -250,8 +253,19 @@ export function buildNaturalZones(scene, grid) {
       roughness: 0.9,
     }),
     coal: new THREE.MeshStandardMaterial({
-      color: 0x2d333b,
-      roughness: 0.85,
+      color: 0x3f4756,
+      roughness: 0.88,
+    }),
+    oil: new THREE.MeshStandardMaterial({
+      color: 0x09090b,
+      roughness: 0.12,
+      metalness: 0.55,
+      emissive: 0x0f172a,
+      emissiveIntensity: 0.35,
+    }),
+    oilRim: new THREE.MeshStandardMaterial({
+      color: 0x3f3a34,
+      roughness: 0.95,
     }),
   };
 
@@ -273,6 +287,38 @@ export function buildNaturalZones(scene, grid) {
       if (!mat) continue;
 
       const cluster = new THREE.Group();
+
+      if (tile.deposit === "oil") {
+        const puddleCount = tileHash(x * 13 + y * 29) > 0.45 ? 3 : 2;
+        for (let i = 0; i < puddleCount; i++) {
+          const h1 = tileHash(x * 37 + y * 71 + i * 17);
+          const h2 = tileHash(x * 53 + y * 19 + i * 31);
+          const h3 = tileHash(x * 89 + y * 43 + i * 11);
+
+          const ox = 0.28 + h1 * 0.44;
+          const oz = 0.28 + h2 * 0.44;
+          const scale = 0.72 + h3 * 0.55;
+
+          const rim = new THREE.Mesh(oilRimGeo, depositMaterials.oilRim);
+          rim.position.set(x + ox, 0.255, y + oz);
+          rim.scale.set(scale, 1, scale * (0.82 + h1 * 0.28));
+          rim.rotation.y = h3 * Math.PI * 2;
+          rim.receiveShadow = true;
+          cluster.add(rim);
+
+          const puddle = new THREE.Mesh(oilPuddleGeo, mat);
+          puddle.position.set(x + ox, 0.258, y + oz);
+          puddle.scale.set(scale, 1, scale * (0.82 + h1 * 0.28));
+          puddle.rotation.y = h3 * Math.PI * 2;
+          puddle.receiveShadow = true;
+          cluster.add(puddle);
+        }
+
+        scene.add(cluster);
+        depositGroups.set(`${x},${y}`, cluster);
+        continue;
+      }
+
       const count = tileHash(x * 13 + y * 29) > 0.45 ? 3 : 2;
 
       for (let i = 0; i < count; i++) {
