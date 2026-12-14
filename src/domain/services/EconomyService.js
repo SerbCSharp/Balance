@@ -180,10 +180,6 @@ export class EconomyService {
     }
   }
 
-  getTotalPopulation(buildings) {
-    return EconomyService.getTotalPopulation(buildings);
-  }
-
   getMarketRestockNeeds(market, inTransitGoods = {}) {
     if (market.kind !== "market") return {};
     const maxCapacity = market.config.storageCapacity;

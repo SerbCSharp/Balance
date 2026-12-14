@@ -108,7 +108,6 @@ export class SaveLoadService {
         unlockedTechs: Array.from(gameState.unlockedTechs),
         unlockedBuildings: Array.from(gameState.unlockedBuildings),
         unlockedRoads: Array.from(gameState.unlockedRoads),
-        globalProductionMultiplier: gameState.globalProductionMultiplier,
         activeResearch: gameState.activeResearch
           ? { ...gameState.activeResearch }
           : null,

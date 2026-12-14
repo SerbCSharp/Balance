@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
 function buildMedievalSheepFarm() {
   const m = new THREE.Group();
@@ -148,6 +148,82 @@ function buildIndustrialSheepFarm() {
   return m;
 }
 
+function buildModernSheepFarm() {
+  const m = new THREE.Group();
+  const concrete = 0x94a3b8;
+  const wallWhite = 0xf8fafc;
+  const accentBlue = 0x0284c7;
+  const zinc = 0xcbd5e1;
+  const steel = 0x334155;
+  const hayGold = 0xfacc15;
+  const woolWhite = 0xf8fafc;
+  const meadowGreen = 0x65a30d;
+
+  // 1. Луговой выгон
+  m.add(box(0.88, 0.03, 0.88, meadowGreen, 0, 0.015, 0));
+
+  // 2. Современный бетонно-панельный овцеводческий комплекс (слева-сзади)
+  m.add(box(0.48, 0.05, 0.44, concrete, -0.18, 0.045, -0.19));
+  m.add(box(0.44, 0.3, 0.4, wallWhite, -0.18, 0.22, -0.19));
+  m.add(box(0.46, 0.04, 0.42, accentBlue, -0.18, 0.36, -0.19));
+  m.add(pitchedRoof(0.5, 0.14, 0.46, steel, -0.18, 0.38, -0.19));
+
+  // Вентиляционные окна электростригального цеха и роллетные ворота
+  m.add(box(0.16, 0.08, 0.025, 0xbae6fd, -0.18, 0.28, 0.015, 0x38bdf8));
+  m.add(box(0.16, 0.18, 0.028, steel, -0.18, 0.14, 0.015));
+
+  // 3. Оцинкованный кормовой бункер-силос и кипы шерсти на поддоне (справа-сзади)
+  m.add(cyl(0.065, 0.065, 0.42, 12, zinc, 0.12, 0.24, -0.28));
+  m.add(cone(0.075, 0.09, 12, accentBlue, 0.12, 0.495, -0.28));
+
+  m.add(box(0.22, 0.025, 0.22, steel, 0.28, 0.04, -0.24));
+  for (const [bx, by, bz, col] of [
+    [0.23, 0.09, -0.28, woolWhite],
+    [0.33, 0.09, -0.28, woolWhite],
+    [0.23, 0.09, -0.19, 0xe0f2fe],
+    [0.33, 0.09, -0.19, woolWhite],
+    [0.28, 0.16, -0.24, woolWhite],
+  ]) {
+    m.add(box(0.085, 0.075, 0.075, col, bx, by, bz));
+    m.add(box(0.09, 0.012, 0.08, accentBlue, bx, by, bz));
+  }
+
+  // 4. Оцинкованное ограждение загона
+  const posts = [
+    [-0.4, 0.08],
+    [-0.4, 0.4],
+    [-0.12, 0.4],
+    [0.16, 0.4],
+    [0.4, 0.4],
+    [0.4, 0.12],
+    [0.4, -0.16],
+    [0.4, -0.4],
+    [0.14, -0.4],
+  ];
+  for (const [px, pz] of posts) {
+    m.add(box(0.024, 0.14, 0.024, steel, px, 0.09, pz));
+  }
+  for (const ry of [0.065, 0.125]) {
+    m.add(box(0.82, 0.015, 0.015, zinc, 0, ry, 0.4));
+    m.add(box(0.015, 0.015, 0.82, zinc, 0.4, ry, 0));
+    m.add(box(0.015, 0.015, 0.34, zinc, -0.4, ry, 0.24));
+    m.add(box(0.3, 0.015, 0.015, zinc, 0.26, ry, -0.4));
+  }
+
+  // 5. Автоматическая поилка и кормушка из нержавейки
+  m.add(cyl(0.055, 0.055, 0.16, 12, zinc, 0.31, 0.11, -0.02));
+  m.add(box(0.15, 0.055, 0.08, zinc, 0.21, 0.048, -0.02));
+  m.add(box(0.12, 0.01, 0.055, 0x38bdf8, 0.21, 0.075, -0.02));
+
+  m.add(box(0.18, 0.06, 0.08, steel, -0.24, 0.05, 0.26));
+  m.add(box(0.15, 0.04, 0.06, hayGold, -0.24, 0.09, 0.26));
+
+  // 6. Отара овец
+  addFlock(m, woolWhite);
+
+  return m;
+}
+
 function addFlock(m, woolWhite) {
   const flock = [
     { x: 0.12, z: 0.16, rot: 0.4, scale: 1.0 },
@@ -182,13 +258,16 @@ function addFlock(m, woolWhite) {
 export function buildSheepFarm(g) {
   const medieval = buildMedievalSheepFarm();
   const industrial = buildIndustrialSheepFarm();
+  const modern = buildModernSheepFarm();
   industrial.visible = false;
+  modern.visible = false;
 
-  g.add(medieval, industrial);
+  g.add(medieval, industrial, modern);
+  g.userData.modernAfterTech = "electrification";
   g.userData.eraModels = {
     medieval,
     industrial,
-    modern: industrial,
+    modern,
   };
 
   return 0.72;

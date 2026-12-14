@@ -12,11 +12,16 @@ export class TopBarView extends BaseView {
     const buildings = this.state.getBuildingsList();
     const pop = EconomyService.getTotalPopulation(buildings);
     const reqWorkers = buildings.reduce(
-      (s, b) =>
-        s +
-        (b.canOperate(this.state.unlockedTechs) ? b.workersRequired : 0),
+      (s, b) => s + (b.isPaused ? 0 : b.workersRequired),
       0,
     );
+    const employedWorkers = Math.round(
+      buildings.reduce(
+        (s, b) => s + (b.isPaused ? 0 : b.assignedWorkers || 0),
+        0,
+      ),
+    );
+    const isShortage = employedWorkers < reqWorkers;
     const power = EconomyService.getPowerStats(
       buildings,
       this.state.unlockedTechs,
@@ -27,8 +32,9 @@ export class TopBarView extends BaseView {
         ? `<div class="stat-pill" style="border-color:${power.ratio < 1 ? "#ef4444" : "#facc15"}">⚡ Энергия: <b>${power.produced}</b> / ${power.required} МВт</div>`
         : "";
 
+    const workersStyle = isShortage ? ' style="color:#fbbf24"' : "";
     const html = `
-      <div class="stat-pill pop-pill">Жители: <b>${pop}</b> (Занято: ${reqWorkers})</div>
+      <div class="stat-pill pop-pill">Жители: <b>${pop}</b> (<span${workersStyle}>Занято: <b>${employedWorkers}</b> / ${reqWorkers}</span>)</div>
       ${powerPill}
     `;
 
