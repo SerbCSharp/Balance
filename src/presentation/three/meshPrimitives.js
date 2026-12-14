@@ -24,6 +24,25 @@ function getStandardMaterial(color, roughness = 0.9, emissive = 0x000000) {
   return mat;
 }
 
+export function getGlassDomeMaterial(color = 0xbae6fd, emissive = 0x0284c7) {
+  const key = `glass_dome_${color}_${emissive}`;
+  let mat = materialCache.get(key);
+  if (!mat) {
+    mat = new THREE.MeshStandardMaterial({
+      color,
+      emissive,
+      emissiveIntensity: 0.28,
+      roughness: 0.15,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    });
+    materialCache.set(key, mat);
+  }
+  return mat;
+}
+
 export function box(w, h, d, color, x = 0, y = 0, z = 0, emissive = 0x000000) {
   const mat = getStandardMaterial(color, 0.9, emissive);
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);

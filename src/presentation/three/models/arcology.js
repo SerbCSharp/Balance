@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, cyl, cone } from "../meshPrimitives.js";
+import { box, cyl, cone, getGlassDomeMaterial } from "../meshPrimitives.js";
 
 export function buildArcology(g) {
   const concrete = 0x94a3b8;
@@ -66,8 +66,9 @@ export function buildArcology(g) {
   stage2.add(cyl(0.26, 0.26, 0.02, 24, carbonBlack, 0, 0.54, 0));
   g.add(stage2);
 
-  // 4. Этап 3+: Светопрозрачный бирюзовый геодезический купол
+  // 4. Этап 3+: Светопрозрачный бирюзовый геодезический купол (с кэшированным материалом)
   const stage3 = new THREE.Group();
+  const domeMat = getGlassDomeMaterial(0xbae6fd, 0x0284c7);
   const domeGeo = new THREE.SphereGeometry(
     0.36,
     24,
@@ -77,16 +78,6 @@ export function buildArcology(g) {
     0,
     Math.PI * 0.48,
   );
-  const domeMat = new THREE.MeshStandardMaterial({
-    color: 0xbae6fd,
-    emissive: 0x0284c7,
-    emissiveIntensity: 0.28,
-    roughness: 0.15,
-    metalness: 0.2,
-    transparent: true,
-    opacity: 0.42,
-    depthWrite: false,
-  });
   const domeMesh = new THREE.Mesh(domeGeo, domeMat);
   domeMesh.position.set(0, 0.44, 0);
   stage3.add(domeMesh);

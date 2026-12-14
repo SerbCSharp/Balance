@@ -41,38 +41,24 @@ export class SmokeSystemView {
     this.scene.add(this.mesh);
   }
 
-  #resolvePierShipChimneys(b, meshGroup) {
-    if (b.kind !== "pier" || !b.shipPresent) return null;
-    const models = meshGroup?.userData?.shipModels;
-    if (!models) return null;
-
-    if (models.steamer?.visible) {
-      return [
-        {
-          x: 0.42,
-          y: 0.52,
-          z: 1.59,
-          color: "dark",
-          scale: 0.55,
-          maxAge: 1.8,
-        },
-      ];
+  reset() {
+    this.particles.length = 0;
+    this.spawnTimers.clear();
+    this.cartSpawnTimers.clear();
+    if (this.mesh) {
+      this.mesh.count = 0;
+      this.mesh.instanceMatrix.needsUpdate = true;
     }
+  }
 
-    if (models.cargo_ship?.visible || models.container_ship?.visible) {
-      return [
-        {
-          x: 0.42,
-          y: 0.54,
-          z: 1.1,
-          color: "dark",
-          scale: 0.48,
-          maxAge: 1.5,
-        },
-      ];
+  dispose() {
+    this.reset();
+    if (this.mesh) {
+      this.scene.remove(this.mesh);
+      this.mesh.geometry.dispose();
+      this.mesh.material.dispose();
+      this.mesh = null;
     }
-
-    return null;
   }
 
   update(buildings, dt = 0.016) {
@@ -80,9 +66,23 @@ export class SmokeSystemView {
 
     for (const b of buildings) {
       const meshGroup = this.buildingsView.meshes.get(b.id);
-      const chimneys =
-        this.#resolvePierShipChimneys(b, meshGroup) ??
-        meshGroup?.userData?.chimneys;
+      const isSteamerDocked =
+        b.kind === "pier" &&
+        b.shipPresent &&
+        meshGroup?.userData?.shipModels?.steamer?.visible;
+
+      const chimneys = isSteamerDocked
+        ? [
+            {
+              x: 0.42,
+              y: 0.52,
+              z: 1.59,
+              color: "dark",
+              scale: 0.55,
+              maxAge: 1.8,
+            },
+          ]
+        : meshGroup?.userData?.chimneys;
 
       if (!chimneys || chimneys.length === 0) continue;
 
