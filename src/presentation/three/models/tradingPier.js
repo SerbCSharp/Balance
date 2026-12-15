@@ -26,7 +26,6 @@ export function buildTradingPier(g) {
   modernPier.visible = false;
 
   g.add(medievalPier, industrialPier, modernPier);
-  g.userData.modernAfterTech = "petrochemistry";
   g.userData.eraModels = {
     medieval: medievalPier,
     industrial: industrialPier,

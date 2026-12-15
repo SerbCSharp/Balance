@@ -27,7 +27,7 @@ export class ControlsModalView extends BaseView {
     header.appendChild(this.titleEl);
 
     const closeBtn = document.createElement("button");
-    closeBtn.id = "close-controls-modal";
+    closeBtn.className = "modal-close-btn";
     closeBtn.textContent = "✕";
     closeBtn.addEventListener("click", () => this.toggle(false));
     header.appendChild(closeBtn);

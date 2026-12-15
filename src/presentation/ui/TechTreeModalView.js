@@ -26,7 +26,7 @@ export class TechTreeModalView extends BaseView {
     this.tabsEl.className = "era-tabs";
 
     const closeBtn = document.createElement("button");
-    closeBtn.id = "close-tech-modal";
+    closeBtn.className = "modal-close-btn";
     closeBtn.textContent = "✕";
     closeBtn.addEventListener("click", () => this.toggle(false));
 

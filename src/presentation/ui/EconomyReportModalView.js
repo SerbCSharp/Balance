@@ -42,7 +42,7 @@ export class EconomyReportModalView extends BaseView {
     header.appendChild(this.headerTitleEl);
 
     const closeBtn = document.createElement("button");
-    closeBtn.id = "close-economy-modal";
+    closeBtn.className = "modal-close-btn";
     closeBtn.textContent = "✕";
     closeBtn.addEventListener("click", () => this.toggle(false));
     header.appendChild(closeBtn);

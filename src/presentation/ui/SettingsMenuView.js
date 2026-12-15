@@ -11,7 +11,6 @@ export class SettingsMenuView extends BaseView {
     onImportFile,
     onReset,
     onNotify,
-    onOpenMenu,
   } = {}) {
     super("div", "", "settings-wrap");
     this.settings = { offlineProgress: false, ...(settings || {}) };
@@ -22,7 +21,6 @@ export class SettingsMenuView extends BaseView {
     this.onImportFile = onImportFile;
     this.onReset = onReset;
     this.onNotify = onNotify;
-    this.onOpenMenu = onOpenMenu;
     this.isOpen = false;
 
     this.#buildScaffold();
@@ -30,11 +28,7 @@ export class SettingsMenuView extends BaseView {
   }
 
   toggle(forceState) {
-    const next = forceState !== undefined ? forceState : !this.isOpen;
-    if (next && !this.isOpen && this.onOpenMenu) {
-      this.onOpenMenu();
-    }
-    this.isOpen = next;
+    this.isOpen = forceState !== undefined ? forceState : !this.isOpen;
     this.popoverEl.classList.toggle("hidden", !this.isOpen);
     this.btnEl.classList.toggle("active", this.isOpen);
   }
@@ -82,8 +76,7 @@ export class SettingsMenuView extends BaseView {
       () => this.onExportFile?.(),
     );
 
-    const { importBtn, fileInput } = this.#createImportControl();
-    this.importBtn = importBtn;
+    this.importBtn = this.#createImportButton();
 
     this.resetBtn = this.#createActionButton(
       "btn-reset-game",
@@ -98,7 +91,6 @@ export class SettingsMenuView extends BaseView {
       this.controlsBtn,
       this.exportBtn,
       this.importBtn,
-      fileInput,
       this.#createDivider(),
       this.resetBtn,
     );
@@ -144,11 +136,10 @@ export class SettingsMenuView extends BaseView {
     return row;
   }
 
-  #createImportControl() {
+  #createImportButton() {
     const fileInput = document.createElement("input");
     fileInput.type = "file";
     fileInput.accept = ".json,application/json";
-    fileInput.className = "hidden";
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files?.[0];
       fileInput.value = "";
@@ -157,13 +148,11 @@ export class SettingsMenuView extends BaseView {
       }
     });
 
-    const importBtn = this.#createActionButton(
+    return this.#createActionButton(
       "btn-import-save",
       "settings-file-btn",
       () => fileInput.click(),
     );
-
-    return { importBtn, fileInput };
   }
 
   #createActionButton(id, className, onClick) {

@@ -227,7 +227,6 @@ export function buildGrainFarm(g) {
   modern.visible = false;
 
   g.add(medieval, industrial, modern);
-  g.userData.modernAfterTech = "petrochemistry";
   g.userData.eraModels = {
     medieval,
     industrial,

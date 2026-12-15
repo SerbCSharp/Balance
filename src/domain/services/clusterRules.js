@@ -3,7 +3,7 @@ import { isProductionConfig, resolveBuildingInputs } from "./buildingKind.js";
 export const CLUSTER_RADIUS = 2;
 export const CLUSTER_BONUS = 1.2;
 
-export const FERTILIZER_RADIUS = 4;
+const DEFAULT_FERTILIZER_RADIUS = 4;
 export const FERTILIZER_BONUS = 1.5;
 
 export function findNearbySupplier(
@@ -56,7 +56,7 @@ export function findNearbyFertilizerFactory(
     if (other.type !== "fertilizer_factory" || other.isPaused) continue;
     if (requireWorking && other.status !== "WORKING") continue;
 
-    const radius = other.config?.serviceRadius ?? FERTILIZER_RADIUS;
+    const radius = other.config?.serviceRadius ?? DEFAULT_FERTILIZER_RADIUS;
     const dist = Math.hypot(other.x - x, other.y - y);
     if (dist <= radius && dist < bestDist) {
       best = other;

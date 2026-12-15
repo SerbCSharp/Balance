@@ -51,16 +51,6 @@ export class SmokeSystemView {
     }
   }
 
-  dispose() {
-    this.reset();
-    if (this.mesh) {
-      this.scene.remove(this.mesh);
-      this.mesh.geometry.dispose();
-      this.mesh.material.dispose();
-      this.mesh = null;
-    }
-  }
-
   update(buildings, dt = 0.016) {
     const activeIds = new Set();
 

@@ -151,7 +151,6 @@ export function buildBlacksmith(g) {
   modern.visible = false;
 
   g.add(medieval, industrial, modern);
-  g.userData.modernAfterTech = "electrification";
   g.userData.eraModels = {
     medieval,
     industrial,
@@ -166,4 +165,3 @@ export function buildBlacksmith(g) {
 
   return 0.96;
 }
-

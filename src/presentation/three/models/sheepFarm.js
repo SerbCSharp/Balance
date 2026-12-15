@@ -263,7 +263,6 @@ export function buildSheepFarm(g) {
   modern.visible = false;
 
   g.add(medieval, industrial, modern);
-  g.userData.modernAfterTech = "electrification";
   g.userData.eraModels = {
     medieval,
     industrial,
