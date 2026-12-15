@@ -24,9 +24,10 @@ function buildMedievalLumberjack() {
   m.add(box(0.09, 0.26, 0.09, 0x64748b, -0.26, 0.62, -0.2));
   m.add(box(0.11, 0.03, 0.11, 0x475569, -0.26, 0.75, -0.2));
 
-  m.add(box(0.12, 0.23, 0.03, darkWood, -0.22, 0.19, 0.095));
+  // Дверь поставлена ровно на верхнюю грань фундамента (y = 0.09) и вынесена чуть вперёд (z = 0.098), без Z-fighting
+  m.add(box(0.12, 0.22, 0.03, darkWood, -0.22, 0.2, 0.098));
   m.add(box(0.18, 0.03, 0.1, darkWood, -0.22, 0.32, 0.13));
-  m.add(box(0.09, 0.09, 0.03, 0xfef08a, -0.04, 0.28, 0.095, 0xf59e0b));
+  m.add(box(0.09, 0.09, 0.03, 0xfef08a, -0.04, 0.28, 0.098, 0xf59e0b));
 
   for (const dx of [0.14, 0.4]) {
     for (const dz of [-0.28, 0.24]) {
@@ -232,4 +233,3 @@ export function buildLumberjack(g) {
 
   return 0.85;
 }
-

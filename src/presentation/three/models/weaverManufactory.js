@@ -32,7 +32,7 @@ export function buildWeaverManufactory(g) {
   g.add(box(0.18, 0.07, 0.02, 0xfef08a, 0, 0.585, 0.122, 0xf59e0b));
 
   // Дверь и окна с переплётом
-  g.add(box(0.13, 0.22, 0.026, oak, -0.24, 0.21, 0.115));
+  g.add(box(0.13, 0.21, 0.026, oak, -0.24, 0.22, 0.122));
   for (const dx of [0.0, 0.24]) {
     g.add(box(0.12, 0.12, 0.024, 0xfef08a, dx, 0.35, 0.115, 0xf59e0b));
     g.add(box(0.125, 0.014, 0.028, beam, dx, 0.35, 0.115));

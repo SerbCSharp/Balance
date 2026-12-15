@@ -29,7 +29,7 @@ function buildMedievalIronMine() {
   rightStrut.rotation.z = 0.22;
   m.add(rightStrut);
 
-  m.add(box(0.05, 0.06, 0.05, 0xfef08a, 0.06, 0.31, 0.15, 0xf59e0b));
+  m.add(box(0.05, 0.055, 0.05, 0xfef08a, 0.06, 0.305, 0.15, 0xf59e0b));
 
   for (let z = 0.16; z <= 0.42; z += 0.065) {
     m.add(box(0.24, 0.015, 0.025, 0x451a03, 0.06, 0.032, z));
@@ -151,27 +151,22 @@ function buildModernIronMine() {
   for (const dz of [0.06, 0.18]) {
     m.add(cyl(0.015, 0.02, 0.08, 8, copper, 0.35, 0.34, dz));
   }
-
   // 5. Конвейерная галерея выдачи руды и накопительный бункер (спереди)
   const conveyor = box(0.12, 0.05, 0.34, steel, 0.07, 0.1, 0.26);
   conveyor.rotation.x = 0.24;
   m.add(conveyor);
   m.add(box(0.16, 0.05, 0.18, 0xb45309, 0.07, 0.15, 0.31));
-
   m.add(box(0.24, 0.12, 0.2, steel, -0.27, 0.08, 0.29));
   m.add(box(0.2, 0.07, 0.16, 0x9a3412, -0.27, 0.15, 0.29));
   m.add(box(0.14, 0.05, 0.11, 0xc2410c, -0.27, 0.195, 0.29));
-
   return m;
 }
-
 export function buildIronMine(g) {
   const medieval = buildMedievalIronMine();
   const industrial = buildIndustrialIronMine();
   const modern = buildModernIronMine();
   industrial.visible = false;
   modern.visible = false;
-
   g.add(medieval, industrial, modern);
   g.userData.modernAfterTech = "electrification";
   g.userData.eraModels = {
@@ -185,6 +180,5 @@ export function buildIronMine(g) {
     modern: [],
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
-
   return 0.96;
 }

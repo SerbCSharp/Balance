@@ -5,12 +5,16 @@ import {
 } from "./buildingKind.js";
 import { getAvailableTradeOffers } from "./tradeOfferRules.js";
 
+const FULL_STOCK_RATIO = 0.9;
+
 export class ProductionChainService {
   static buildSnapshot(gameState) {
     const buildings = gameState.getBuildingsList();
     const rates = {};
     const producersByRes = {};
     const stalledByRes = {};
+    const maxCap = gameState.storage.getMaxCapacityPerResource();
+    const fullThreshold = maxCap * FULL_STOCK_RATIO;
 
     const ensureRate = (res) => {
       if (!rates[res]) rates[res] = { produced: 0, consumed: 0, net: 0 };
@@ -29,11 +33,32 @@ export class ProductionChainService {
         const mult =
           gameState.getBuildingProductionMultiplier(b.type) *
           gameState.getLocalProductionMultiplier(b);
-        const factor = Math.max(0, b.efficiency ?? 0);
+        const outputs = Object.entries(b.config.outputs || {});
+        const isAllOutputsFullStock =
+          b.status === "OUTPUT_FULL" &&
+          outputs.length > 0 &&
+          outputs.every(([res]) => gameState.storage.getAmount(res) >= fullThreshold);
+
+        let factor = Math.max(0, b.efficiency ?? 0);
+        if (isAllOutputsFullStock) {
+          factor = b.condition / 100;
+          if (b.condition < (gameState.balanceConfig.maintenance?.criticalThreshold ?? 60)) {
+            factor *= gameState.balanceConfig.maintenance?.criticalPenaltyMultiplier ?? 0.5;
+          }
+        }
+
         const cyclesPerMin = (60 / (b.config.cycleTime || 10)) * factor * mult;
 
-        for (const [res, qty] of Object.entries(b.config.outputs || {})) {
-          ensureRate(res).produced += qty * cyclesPerMin;
+        for (const [res, qty] of outputs) {
+          const isByproductFull =
+            b.status === "WORKING" &&
+            outputs.length > 1 &&
+            (b.outputBuffer[res] || 0) >= b.getMaxOutputBuffer(res) &&
+            gameState.storage.getAmount(res) >= fullThreshold;
+
+          if (!isByproductFull) {
+            ensureRate(res).produced += qty * cyclesPerMin;
+          }
           if (!producersByRes[res]) producersByRes[res] = new Set();
           producersByRes[res].add(b.type);
           if (b.status !== "WORKING" && b.status !== "OUTPUT_FULL") {
@@ -41,9 +66,11 @@ export class ProductionChainService {
           }
         }
 
-        const inputs = b.getActiveInputs(gameState.unlockedTechs);
-        for (const [res, qty] of Object.entries(inputs)) {
-          ensureRate(res).consumed += qty * cyclesPerMin;
+        if (!isAllOutputsFullStock) {
+          const inputs = b.getActiveInputs(gameState.unlockedTechs);
+          for (const [res, qty] of Object.entries(inputs)) {
+            ensureRate(res).consumed += qty * cyclesPerMin;
+          }
         }
       } else if (kind === "pier") {
         if (
@@ -156,9 +183,20 @@ export class ProductionChainService {
     return { resourceId, stock, rate, stalled, recipe, children };
   }
 
-  static findBottlenecks(snapshot) {
+  static findBottlenecks(snapshot, gameState = null) {
+    const maxCap = gameState
+      ? gameState.storage.getMaxCapacityPerResource()
+      : Infinity;
+    const fullThreshold = maxCap * FULL_STOCK_RATIO;
+
     return Object.entries(snapshot.rates)
-      .filter(([, r]) => r.net < -0.05)
+      .filter(([resourceId, r]) => {
+        if (r.net >= -0.05) return false;
+        if (gameState && gameState.storage.getAmount(resourceId) >= fullThreshold) {
+          return false;
+        }
+        return true;
+      })
       .sort((a, b) => a[1].net - b[1].net)
       .map(([resourceId, rate]) => ({ resourceId, rate }));
   }

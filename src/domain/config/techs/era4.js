@@ -13,6 +13,23 @@ export const ERA4_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "coal_power_plant" },
       { type: "UNLOCK_BUILDING", target: "electric_motor_plant" },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: [
+          "lumberjack",
+          "quarry",
+          "iron_mine",
+          "blacksmith",
+          "bakery",
+          "sheep_farm",
+        ],
+        value: 1.25,
+      },
+      {
+        type: "BUILDING_RADIUS_BONUS",
+        targets: ["warehouse", "market"],
+        value: 1,
+      },
     ],
   },
   petrochemistry: {
@@ -31,6 +48,11 @@ export const ERA4_TECHS = {
       { type: "UNLOCK_BUILDING", target: "oil_well" },
       { type: "UNLOCK_BUILDING", target: "oil_refinery" },
       { type: "UNLOCK_BUILDING", target: "truck_depot" },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["grain_farm"],
+        value: 1.3,
+      },
       {
         type: "FLEET_UPGRADE",
         shipTier: "cargo_ship",

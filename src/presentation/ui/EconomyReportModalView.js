@@ -191,7 +191,10 @@ export class EconomyReportModalView extends BaseView {
       return;
     }
 
-    const bottlenecks = ProductionChainService.findBottlenecks(snapshot);
+    const bottlenecks = ProductionChainService.findBottlenecks(
+      snapshot,
+      this.state,
+    );
     const adviceHtml =
       bottlenecks.length > 0
         ? `<div class="econ-advice">Узкие места: ${bottlenecks

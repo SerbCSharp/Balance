@@ -27,7 +27,7 @@ function buildMedievalBakery() {
   m.add(pitchedRoof(0.6, 0.3, 0.58, roofColor, -0.13, 0.45, -0.1));
   m.add(box(0.04, 0.04, 0.6, beamColor, -0.13, 0.75, -0.1));
 
-  m.add(box(0.12, 0.23, 0.03, 0x78350f, -0.24, 0.21, 0.155));
+  m.add(box(0.12, 0.22, 0.03, 0x78350f, -0.24, 0.22, 0.162));
   m.add(box(0.11, 0.11, 0.03, 0xfef08a, -0.02, 0.32, 0.155, 0xf59e0b));
 
   m.add(box(0.28, 0.32, 0.34, brickColor, 0.27, 0.18, -0.06));
@@ -96,7 +96,7 @@ function buildIndustrialBakery() {
   m.add(cyl(0.052, 0.072, 0.68, 12, brick, 0.32, 0.64, -0.18));
   m.add(cyl(0.072, 0.072, 0.03, 12, trim, 0.32, 0.98, -0.18));
 
-  m.add(box(0.14, 0.22, 0.028, iron, -0.23, 0.2, 0.155));
+  m.add(box(0.14, 0.21, 0.028, iron, -0.23, 0.205, 0.162));
   const canopy = box(0.46, 0.025, 0.18, steel, -0.14, 0.33, 0.23);
   canopy.rotation.x = 0.16;
   m.add(canopy);
@@ -193,4 +193,3 @@ export function buildBakery(g) {
 
   return 0.96;
 }
-

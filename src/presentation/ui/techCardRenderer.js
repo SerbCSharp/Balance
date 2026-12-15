@@ -60,6 +60,13 @@ function formatEffectBadge(gameState, effect) {
     return `<span class="tech-unlock-tag bonus-tag">⚡ +${bonusPct}%: ${names}</span>`;
   }
 
+  if (effect.type === "BUILDING_RADIUS_BONUS") {
+    const names = (effect.targets || [])
+      .map((id) => gameState.balanceConfig.buildings[id]?.name || id)
+      .join(", ");
+    return `<span class="tech-unlock-tag bonus-tag">📡 +${effect.value} к радиусу: ${names}</span>`;
+  }
+
   if (effect.type === "FLEET_UPGRADE") {
     const label = FLEET_UPGRADE_LABELS[effect.shipTier] || "Улучшение флота";
     const parts = [`рейс ${effect.shipAwayDuration}с`];

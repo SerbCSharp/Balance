@@ -50,11 +50,7 @@ export class SimulationLoop {
     }
 
     if (this.state.networkDirty) {
-      this.logistics.rebuildRoadNetworkCache(
-        this.state,
-        buildings,
-        warehouses,
-      );
+      this.logistics.rebuildRoadNetworkCache(this.state, buildings, warehouses);
       this.state.networkDirty = false;
       this.wearDirty = false;
       this.wearRebuildTimer = 0;
@@ -62,7 +58,11 @@ export class SimulationLoop {
 
     this.logistics.updateDeliveries(this.state, dt);
 
-    this.economy.updateResidential(buildings, dt);
+    this.economy.updateResidential(
+      buildings,
+      dt,
+      this.state.buildingRadiusBonuses,
+    );
 
     const totalPopulation = EconomyService.getTotalPopulation(buildings);
     this.economy.distributeWorkers(
@@ -100,7 +100,10 @@ export class SimulationLoop {
         dt *
         this.state.getBuildingProductionMultiplier(b.type) *
         this.state.getLocalProductionMultiplier(b);
-      const produced = b.updateProduction(effectiveDt, this.state.unlockedTechs);
+      const produced = b.updateProduction(
+        effectiveDt,
+        this.state.unlockedTechs,
+      );
       if (produced) {
         for (const [res, qty] of Object.entries(produced)) {
           this.state.recordProduction(res, qty);

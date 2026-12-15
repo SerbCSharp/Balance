@@ -53,7 +53,7 @@ export class TechTreeModalView extends BaseView {
       if (!tab) return;
       this.selectedEra = Number(tab.dataset.era) || 1;
       this.gridEl._lastHtml = "";
-      this.render();
+      this.render(true);
     });
 
     this.gridEl.addEventListener("pointerdown", (e) => {
@@ -66,7 +66,7 @@ export class TechTreeModalView extends BaseView {
       else this.onNotify("Исследование начато!", false);
 
       this.gridEl._lastHtml = "";
-      this.render();
+      this.render(true);
     });
   }
 
@@ -75,11 +75,11 @@ export class TechTreeModalView extends BaseView {
     this.el.classList.toggle("hidden", !this.isOpen);
     if (this.isOpen) {
       this.gridEl._lastHtml = "";
-      this.render();
+      this.render(true);
     }
   }
 
-  render() {
+  render(force = false) {
     if (!this.isOpen) return;
 
     const allTechs = Object.values(this.state.techTreeConfig);
@@ -99,6 +99,10 @@ export class TechTreeModalView extends BaseView {
       })
       .join("");
     this.patchContent(this.tabsEl, tabsHtml);
+
+    if (!force && this.gridEl.querySelector(".research-start-btn:hover")) {
+      return;
+    }
 
     const cardsHtml = allTechs
       .filter((t) => t.era === this.selectedEra)

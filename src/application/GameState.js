@@ -46,6 +46,7 @@ export class GameState {
     this.unlockedRoads = new Set();
     this.globalProductionMultiplier = 1.0;
     this.buildingSpeedMultipliers = {};
+    this.buildingRadiusBonuses = {};
     this.shipTier = "cog";
     this.shipAwayDurationOverride = null;
     this.shipDockDurationOverride = null;
@@ -92,6 +93,7 @@ export class GameState {
   syncTechModifiers() {
     this.globalProductionMultiplier = 1.0;
     this.buildingSpeedMultipliers = {};
+    this.buildingRadiusBonuses = {};
     this.shipTier = "cog";
     this.shipAwayDurationOverride = null;
     this.shipDockDurationOverride = null;
@@ -106,6 +108,11 @@ export class GameState {
           for (const target of effect.targets || []) {
             this.buildingSpeedMultipliers[target] =
               (this.buildingSpeedMultipliers[target] || 1.0) * effect.value;
+          }
+        } else if (effect.type === "BUILDING_RADIUS_BONUS") {
+          for (const target of effect.targets || []) {
+            this.buildingRadiusBonuses[target] =
+              (this.buildingRadiusBonuses[target] || 0) + (effect.value || 0);
           }
         } else if (effect.type === "FLEET_UPGRADE") {
           if (effect.shipTier) {
@@ -158,6 +165,21 @@ export class GameState {
       dc.productionMultiplier *
       (this.buildingSpeedMultipliers[buildingType] || 1.0)
     );
+  }
+
+  getBuildingServiceRadius(buildingOrType, cfgOverride = null) {
+    const type =
+      typeof buildingOrType === "string"
+        ? buildingOrType
+        : buildingOrType?.type;
+    const cfg =
+      cfgOverride ||
+      (typeof buildingOrType === "string"
+        ? this.balanceConfig.buildings[type]
+        : buildingOrType?.config);
+    const base = cfg?.serviceRadius ?? 0;
+    if (!base) return 0;
+    return base + (this.buildingRadiusBonuses[type] || 0);
   }
 
   findNearbySupplier(buildingCfg, x, y, excludeId = null) {

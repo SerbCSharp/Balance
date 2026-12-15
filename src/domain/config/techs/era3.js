@@ -30,6 +30,11 @@ export const ERA3_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "steam_engine_works" },
       { type: "UNLOCK_BUILDING", target: "steam_sawmill" },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["lumberjack", "iron_mine", "blacksmith", "sheep_farm"],
+        value: 1.25,
+      },
     ],
   },
   bessemer_steel: {

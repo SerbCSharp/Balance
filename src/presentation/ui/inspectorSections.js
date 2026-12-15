@@ -87,7 +87,7 @@ function renderProductionRows(gameState, b) {
   }
   if (b.config.serviceRadius) {
     rows.push(
-      `<div class="insp-row"><span>Радиус удобрения полей:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
+      `<div class="insp-row"><span>Радиус удобрения полей:</span> <b>${gameState.getBuildingServiceRadius(b)} тайлов</b></div>`,
     );
   }
   if (siteMult !== 1) {
@@ -246,7 +246,7 @@ export function renderInspectorBody(gameState, b) {
       )
       .join("<br>");
     rows.push(
-      `<div class="insp-row"><span>Радиус торговли:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
+      `<div class="insp-row"><span>Радиус торговли:</span> <b>${gameState.getBuildingServiceRadius(b)} тайлов</b></div>`,
       `<div class="insp-section"><b>Прилавки рынка:</b><br>${stalls}</div>`,
     );
   } else if (b.kind === "storage") {
@@ -255,7 +255,7 @@ export function renderInspectorBody(gameState, b) {
       : "Наземный транспорт по дорогам";
     rows.push(
       `<div class="insp-row"><span>Режим доставки:</span> <b>${mode}</b></div>`,
-      `<div class="insp-row"><span>Радиус логистики:</span> <b>${b.config.serviceRadius} тайлов</b></div>`,
+      `<div class="insp-row"><span>Радиус логистики:</span> <b>${gameState.getBuildingServiceRadius(b)} тайлов</b></div>`,
       `<div class="insp-row"><span>Вместимость:</span> <b>+${gameState.storage.baseCapacityPerWarehouse}</b> к лимиту каждого товара</div>`,
     );
   }

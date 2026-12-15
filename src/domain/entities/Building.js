@@ -297,8 +297,13 @@ export class Building {
 
     const produced = {};
     for (const [res, qty] of Object.entries(this.config.outputs || {})) {
-      this.outputBuffer[res] = (this.outputBuffer[res] || 0) + qty;
-      produced[res] = qty;
+      const maxBuf = this.getMaxOutputBuffer(res);
+      const curBuf = this.outputBuffer[res] || 0;
+      const added = Math.max(0, Math.min(qty, maxBuf - curBuf));
+      if (added > 0) {
+        this.outputBuffer[res] = curBuf + added;
+        produced[res] = added;
+      }
     }
     return produced;
   }
@@ -316,7 +321,9 @@ export class Building {
   }
 
   #isOutputBufferFull() {
-    return Object.keys(this.config.outputs || {}).some(
+    const outputs = Object.keys(this.config.outputs || {});
+    if (outputs.length === 0) return false;
+    return outputs.every(
       (res) => (this.outputBuffer[res] || 0) >= this.getMaxOutputBuffer(res),
     );
   }

@@ -117,6 +117,12 @@ export class ThreeRenderer {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
+  reset() {
+    this.smokeView.reset();
+    this.previewView.updateServiceRadius(null, null);
+    this.previewView.updateRoadLinePreview(null);
+  }
+
   setCameraRotateEnabled(enabled) {
     this.controls.enableRotate = enabled;
   }
@@ -130,7 +136,7 @@ export class ThreeRenderer {
 
     for (const w of this.state.getWarehouses()) {
       if (!w.config?.isDroneHub || w.condition < shutdownThreshold) continue;
-      const radius = w.config.serviceRadius ?? 0;
+      const radius = this.state.getBuildingServiceRadius(w);
       const dist = Math.hypot(x - w.x, y - w.y);
       if (dist <= radius && dist < bestDist) {
         best = w;
@@ -179,7 +185,7 @@ export class ThreeRenderer {
         this.previewView.updateServiceRadius(
           hoverX,
           hoverY,
-          cfg.serviceRadius ?? 0,
+          this.state.getBuildingServiceRadius(currentTool.id, cfg),
           resolveRadiusHighlightColor(cfg),
         );
         return;
@@ -203,7 +209,7 @@ export class ThreeRenderer {
             this.previewView.updateServiceRadius(
               droneHub.x,
               droneHub.y,
-              droneHub.config.serviceRadius ?? 0,
+              this.state.getBuildingServiceRadius(droneHub),
               0x06b6d4,
             );
             return;
@@ -223,7 +229,7 @@ export class ThreeRenderer {
         this.previewView.updateServiceRadius(
           inspected.x,
           inspected.y,
-          inspected.config.serviceRadius ?? 0,
+          this.state.getBuildingServiceRadius(inspected),
           resolveRadiusHighlightColor(inspected.config),
         );
         return;

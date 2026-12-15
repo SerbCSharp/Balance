@@ -96,7 +96,7 @@ export class EconomyService {
     }
   }
 
-  updateResidential(buildings, dt) {
+  updateResidential(buildings, dt, radiusBonuses = {}) {
     const houses = buildings.filter((b) => b.kind === "residential");
     const monuments = buildings.filter((b) => b.kind === "monument");
     const markets = buildings.filter(
@@ -163,7 +163,7 @@ export class EconomyService {
         continue;
       }
 
-      const market = this.#findNearestMarket(house, markets);
+      const market = this.#findNearestMarket(house, markets, radiusBonuses);
       const fed = market ? this.#tryBuyGoodsFromMarket(house, market) : false;
 
       if (fed) {
@@ -197,12 +197,13 @@ export class EconomyService {
     return needed;
   }
 
-  #findNearestMarket(house, markets) {
+  #findNearestMarket(house, markets, radiusBonuses = {}) {
     let best = null;
     let bestDist = Infinity;
 
     for (const market of markets) {
-      const radius = market.config.serviceRadius ?? 0;
+      const radius =
+        (market.config.serviceRadius ?? 0) + (radiusBonuses[market.type] || 0);
       const dist = Math.hypot(house.x - market.x, house.y - market.y);
       if (dist <= radius && dist < bestDist) {
         best = market;

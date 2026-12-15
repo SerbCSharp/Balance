@@ -36,7 +36,7 @@ export class LogisticsService {
       let bestDroneDist = Infinity;
       for (const hub of droneHubs) {
         if (hub.id === b.id) continue;
-        const radius = hub.config.serviceRadius ?? 0;
+        const radius = gameState.getBuildingServiceRadius(hub);
         const dist = Math.hypot(b.x - hub.x, b.y - hub.y);
         if (dist <= radius && dist < bestDroneDist) {
           bestDroneHub = hub;
@@ -48,7 +48,7 @@ export class LogisticsService {
       let roadRoute = null;
       if (b.hasRoadAccess) {
         const warehousesInRange = warehouses.filter((w) => {
-          const radius = w.config.serviceRadius ?? 0;
+          const radius = gameState.getBuildingServiceRadius(w);
           return Math.hypot(b.x - w.x, b.y - w.y) <= radius;
         });
 
