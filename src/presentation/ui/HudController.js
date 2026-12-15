@@ -3,24 +3,31 @@ import { BuildMenuView } from "./BuildMenuView.js";
 import { BuildingInspectorView } from "./BuildingInspectorView.js";
 import { TechTreeModalView } from "./TechTreeModalView.js";
 import { EconomyReportModalView } from "./EconomyReportModalView.js";
+import { ControlsModalView } from "./ControlsModalView.js";
+import { SettingsMenuView } from "./SettingsMenuView.js";
+import { HotkeysController } from "./HotkeysController.js";
 import { RoadCostBadgeView } from "./RoadCostBadgeView.js";
 import { TileHintBadgeView } from "./TileHintBadgeView.js";
 import { isBuildingObsolete } from "./buildCategories.js";
+import { t } from "../../infrastructure/i18n.js";
 
 export class HudController {
   constructor(
     gameState,
     onSelectTool,
-    { settings, onUpdateSettings, onReset, onBuildingChanged } = {},
+    {
+      settings,
+      onUpdateSettings,
+      onReset,
+      onExportFile,
+      onImportFile,
+      onBuildingChanged,
+    } = {},
     rootContainer = document.body,
   ) {
     this.state = gameState;
     this.onSelectTool = onSelectTool;
-    this.settings = { offlineProgress: false, ...(settings || {}) };
-    this.onUpdateSettings = onUpdateSettings;
-    this.onReset = onReset;
     this.selectedTool = { mode: "NONE", id: null };
-    this.settingsMenuOpen = false;
 
     this.topBar = new TopBarView(gameState, rootContainer);
     this.inspector = new BuildingInspectorView(gameState, rootContainer, {
@@ -37,168 +44,115 @@ export class HudController {
       rootContainer,
       (buildingId) => this.selectTool("BUILDING", buildingId),
     );
+    this.controlsModal = new ControlsModalView(rootContainer);
     this.buildMenu = new BuildMenuView(gameState, rootContainer, (mode, id) =>
       this.selectTool(mode, id),
     );
     this.roadCostBadge = new RoadCostBadgeView(rootContainer);
     this.tileHintBadge = new TileHintBadgeView(rootContainer);
 
-    this.#createControlsAndToast(rootContainer);
-    this.#bindGlobalHotkeys();
+    this.settingsMenu = new SettingsMenuView({
+      settings,
+      onUpdateSettings,
+      onLanguageChanged: () => this.refreshAllLabels(),
+      onExportFile,
+      onImportFile,
+      onReset,
+      onOpenControls: () => this.openModal(this.controlsModal),
+      onNotify: (msg, err) => this.showToast(msg, err),
+    });
+
+    this.#createTopRightControls(rootContainer);
+    this.hotkeys = new HotkeysController(gameState, this);
   }
 
   get inspectedBuildingId() {
     return this.inspector.inspectedBuildingId;
   }
 
-  #toggleSettingsMenu(forceState) {
-    this.settingsMenuOpen =
-      forceState !== undefined ? forceState : !this.settingsMenuOpen;
-    this.settingsPopoverEl.classList.toggle("hidden", !this.settingsMenuOpen);
-    this.settingsBtnEl.classList.toggle("active", this.settingsMenuOpen);
+  refreshAllLabels() {
+    this.economyBtn.textContent = t("btnEconomy");
+    this.techBtn.textContent = t("btnTech");
+    this.settingsMenu.render();
+    this.controlsModal.render();
+    this.techModal.render(true);
+    this.economyModal.render();
+    this.update();
   }
 
-  #bindGlobalHotkeys() {
-    window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
-        return;
+  openModal(targetModal, toggle = false) {
+    this.settingsMenu.toggle(false);
+    const modals = [this.economyModal, this.techModal, this.controlsModal];
+    for (const modal of modals) {
+      if (modal === targetModal) {
+        modal.toggle(toggle ? undefined : true);
+      } else {
+        modal.toggle(false);
       }
-
-      if (e.code === "Escape") {
-        if (this.settingsMenuOpen) {
-          this.#toggleSettingsMenu(false);
-          return;
-        }
-        if (this.techModal.isOpen) {
-          this.techModal.toggle(false);
-          return;
-        }
-        if (this.economyModal.isOpen) {
-          this.economyModal.toggle(false);
-          return;
-        }
-        if (this.inspectedBuildingId) {
-          this.inspectBuilding(null);
-          return;
-        }
-        if (
-          this.selectedTool.mode !== "NONE" ||
-          this.buildMenu.openCategoryId
-        ) {
-          this.buildMenu.collapse();
-        }
-        return;
-      }
-
-      if (e.code.startsWith("Digit")) {
-        if (this.techModal.isOpen || this.economyModal.isOpen) {
-          return;
-        }
-        const index = Number(e.code.slice(5)) - 1;
-        if (index < 0 || index > 8) return;
-
-        this.#toggleSettingsMenu(false);
-        if (this.buildMenu.toggleCategoryByIndex(index)) {
-          this.inspectBuilding(null);
-        }
-      }
-    });
+    }
   }
 
-  #createControlsAndToast(rootContainer) {
+  handleEscape() {
+    if (this.settingsMenu.isOpen) {
+      this.settingsMenu.toggle(false);
+      return;
+    }
+    if (this.controlsModal.isOpen) {
+      this.controlsModal.toggle(false);
+      return;
+    }
+    if (this.techModal.isOpen) {
+      this.techModal.toggle(false);
+      return;
+    }
+    if (this.economyModal.isOpen) {
+      this.economyModal.toggle(false);
+      return;
+    }
+    if (this.inspectedBuildingId) {
+      this.inspectBuilding(null);
+      return;
+    }
+    if (this.selectedTool.mode !== "NONE" || this.buildMenu.openCategoryId) {
+      this.buildMenu.collapse();
+    }
+  }
+
+  handleCategoryHotkey(index) {
+    if (
+      this.techModal.isOpen ||
+      this.economyModal.isOpen ||
+      this.controlsModal.isOpen
+    ) {
+      return;
+    }
+    this.settingsMenu.toggle(false);
+    if (this.buildMenu.toggleCategoryByIndex(index)) {
+      this.inspectBuilding(null);
+    }
+  }
+
+  #createTopRightControls(rootContainer) {
     const topRightEl = document.createElement("div");
     topRightEl.className = "top-right-controls";
 
-    const economyBtn = document.createElement("button");
-    economyBtn.id = "btn-toggle-economy";
-    economyBtn.className = "action-btn";
-    economyBtn.textContent = "📊 Экономика";
-    economyBtn.addEventListener("click", () => {
-      this.#toggleSettingsMenu(false);
-      this.techModal.toggle(false);
-      this.economyModal.toggle();
-    });
-
-    const techBtn = document.createElement("button");
-    techBtn.id = "btn-toggle-tech";
-    techBtn.className = "action-btn";
-    techBtn.textContent = "📜 Технологии";
-    techBtn.addEventListener("click", () => {
-      this.#toggleSettingsMenu(false);
-      this.economyModal.toggle(false);
-      this.techModal.toggle();
-    });
-
-    const settingsWrap = document.createElement("div");
-    settingsWrap.className = "settings-wrap";
-
-    this.settingsBtnEl = document.createElement("button");
-    this.settingsBtnEl.id = "btn-toggle-settings";
-    this.settingsBtnEl.className = "action-btn settings-btn";
-    this.settingsBtnEl.title = "Настройки";
-    this.settingsBtnEl.textContent = "⚙️";
-    this.settingsBtnEl.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.#toggleSettingsMenu();
-    });
-
-    this.settingsPopoverEl = document.createElement("div");
-    this.settingsPopoverEl.id = "settings-popover";
-    this.settingsPopoverEl.className = "settings-popover hidden";
-    this.settingsPopoverEl.addEventListener("click", (e) =>
-      e.stopPropagation(),
+    this.economyBtn = document.createElement("button");
+    this.economyBtn.id = "btn-toggle-economy";
+    this.economyBtn.className = "action-btn";
+    this.economyBtn.textContent = t("btnEconomy");
+    this.economyBtn.addEventListener("click", () =>
+      this.openModal(this.economyModal, true),
     );
 
-    const offlineRow = document.createElement("label");
-    offlineRow.className = "settings-option";
+    this.techBtn = document.createElement("button");
+    this.techBtn.id = "btn-toggle-tech";
+    this.techBtn.className = "action-btn";
+    this.techBtn.textContent = t("btnTech");
+    this.techBtn.addEventListener("click", () =>
+      this.openModal(this.techModal, true),
+    );
 
-    const offlineTextWrap = document.createElement("div");
-    offlineTextWrap.className = "settings-option-text";
-    offlineTextWrap.innerHTML = `
-      <b>Оффлайн-прогресс</b>
-      <span>Жизнь города при закрытой игре (до 24ч)</span>
-    `;
-
-    const offlineCheckbox = document.createElement("input");
-    offlineCheckbox.type = "checkbox";
-    offlineCheckbox.checked = Boolean(this.settings.offlineProgress);
-    offlineCheckbox.addEventListener("change", () => {
-      const nextValue = offlineCheckbox.checked;
-      if (this.onUpdateSettings) {
-        this.settings = this.onUpdateSettings({ offlineProgress: nextValue });
-      } else {
-        this.settings.offlineProgress = nextValue;
-      }
-      this.showToast(
-        nextValue ? "Оффлайн-прогресс включён" : "Оффлайн-прогресс выключен",
-        false,
-      );
-    });
-
-    offlineRow.append(offlineTextWrap, offlineCheckbox);
-
-    const divider = document.createElement("div");
-    divider.className = "settings-divider";
-
-    const resetBtn = document.createElement("button");
-    resetBtn.id = "btn-reset-game";
-    resetBtn.className = "settings-reset-btn";
-    resetBtn.textContent = "🔄 Новая игра";
-    resetBtn.addEventListener("click", () => {
-      this.#toggleSettingsMenu(false);
-      if (this.onReset) this.onReset();
-    });
-
-    this.settingsPopoverEl.append(offlineRow, divider, resetBtn);
-    settingsWrap.append(this.settingsBtnEl, this.settingsPopoverEl);
-
-    document.addEventListener("pointerdown", (e) => {
-      if (this.settingsMenuOpen && !settingsWrap.contains(e.target)) {
-        this.#toggleSettingsMenu(false);
-      }
-    });
-
-    topRightEl.append(economyBtn, techBtn, settingsWrap);
+    topRightEl.append(this.economyBtn, this.techBtn, this.settingsMenu.el);
 
     this.toastEl = document.createElement("div");
     this.toastEl.id = "toast";

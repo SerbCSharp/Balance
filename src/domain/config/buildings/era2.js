@@ -28,8 +28,8 @@ export const ERA2_BUILDINGS = {
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { pig_iron: 2, charcoal: 2 },
     modernInputs: {
-      afterTech: "petrochemistry",
-      inputs: { pig_iron: 2, coal: 2 },
+      afterTech: "steam_power",
+      inputs: { pig_iron: 2, coke: 2 },
     },
     outputs: { iron: 3 },
     workersRequired: 2,
@@ -42,8 +42,8 @@ export const ERA2_BUILDINGS = {
     buildCost: { bricks: 18, planks: 12, iron_tools: 6 },
     inputs: { pig_iron: 2, charcoal: 2 },
     modernInputs: {
-      afterTech: "petrochemistry",
-      inputs: { pig_iron: 2, coal: 2 },
+      afterTech: "steam_power",
+      inputs: { pig_iron: 2, coke: 2 },
     },
     outputs: { cast_iron_goods: 3 },
     workersRequired: 3,
@@ -132,7 +132,7 @@ export const ERA2_BUILDINGS = {
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { sand: 3, charcoal: 2 },
     modernInputs: {
-      afterTech: "petrochemistry",
+      afterTech: "coal_and_coking",
       inputs: { sand: 3, coal: 2 },
     },
     outputs: { glass: 2 },
@@ -179,7 +179,7 @@ export const ERA2_BUILDINGS = {
     buildCost: { stone: 20, planks: 14, cast_iron_goods: 5 },
     inputs: { saltpeter: 3, charcoal: 1, sulfur: 1 },
     modernInputs: {
-      afterTech: "petrochemistry",
+      afterTech: "coal_and_coking",
       inputs: { saltpeter: 3, coal: 1, sulfur: 1 },
     },
     outputs: { gunpowder: 3 },

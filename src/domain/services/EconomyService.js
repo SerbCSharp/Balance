@@ -180,11 +180,16 @@ export class EconomyService {
     }
   }
 
-  getMarketRestockNeeds(market, inTransitGoods = {}) {
+  getMarketRestockNeeds(
+    market,
+    inTransitGoods = {},
+    marketCapacityMultiplier = 1.0,
+  ) {
     if (market.kind !== "market") return {};
-    const maxCapacity = market.config.storageCapacity;
+    const mult = marketCapacityMultiplier || 1.0;
+    const maxCapacity = Math.round(market.config.storageCapacity * mult);
     const thresholdRatio = market.config.restockThresholdRatio;
-    const batchSize = market.config.restockBatchSize;
+    const batchSize = Math.round(market.config.restockBatchSize * mult);
     const needed = {};
 
     for (const good of this.consumerGoods) {

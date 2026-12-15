@@ -1,6 +1,7 @@
 import { BuildCommand } from "../application/commands/BuildCommand.js";
 import { DemolishCommand } from "../application/commands/DemolishCommand.js";
 import { RoadPlannerService } from "../domain/services/RoadPlannerService.js";
+import { t } from "../infrastructure/i18n.js";
 
 export class ToolController {
   constructor(gameState, { onStateChanged } = {}) {
@@ -126,10 +127,7 @@ export class ToolController {
 
     if (tilesToBuild.length === 0) {
       if (plan.items.length > 0) {
-        this.hud?.showToast(
-          "Невозможно проложить дорогу на выбранном участке",
-          true,
-        );
+        this.hud?.showToast(t("errNoRoadLine"), true);
       }
       return;
     }
@@ -195,10 +193,7 @@ export class ToolController {
       const refundPct = Math.round(
         this.state.balanceConfig.demolishRefundRatio * 100,
       );
-      this.hud?.showToast(
-        `Постройка снесена (возврат ${refundPct}% и остатков)`,
-        false,
-      );
+      this.hud?.showToast(t("toastDemolished", { pct: refundPct }), false);
     }
   }
 }

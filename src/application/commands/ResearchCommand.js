@@ -1,13 +1,13 @@
 import { EconomyService } from "../../domain/services/EconomyService.js";
-import { RESOURCE_NAMES } from "../../domain/config/resources.js";
+import { t, getTechName, getResourceName } from "../../infrastructure/i18n.js";
 
 export class ResearchCommand {
   static getStatus(gameState, techId) {
     const tech = gameState.techTreeConfig[techId];
-    if (!tech) return { canResearch: false, reason: "Технология не найдена" };
+    if (!tech) return { canResearch: false, reason: t("errTechNotFound") };
 
     if (gameState.unlockedTechs.has(techId)) {
-      return { canResearch: false, reason: "Уже изучено" };
+      return { canResearch: false, reason: t("errAlreadyUnlocked") };
     }
 
     if (gameState.activeResearch) {
@@ -15,17 +15,21 @@ export class ResearchCommand {
         return {
           canResearch: false,
           isResearching: true,
-          reason: "Изучается в данный момент",
+          reason: t("errResearchingNow"),
         };
       }
-      return { canResearch: false, reason: "Уже идет другое исследование" };
+      return { canResearch: false, reason: t("errOtherResearch") };
     }
 
     // 1. Проверка пререквизитов
     for (const reqTechId of tech.prerequisites || []) {
       if (!gameState.unlockedTechs.has(reqTechId)) {
-        const reqName = gameState.techTreeConfig[reqTechId]?.name || reqTechId;
-        return { canResearch: false, reason: `Требуется: ${reqName}` };
+        const reqCfg = gameState.techTreeConfig[reqTechId];
+        const reqName = getTechName(reqTechId, reqCfg?.name || reqTechId);
+        return {
+          canResearch: false,
+          reason: t("errPrereq", { name: reqName }),
+        };
       }
     }
 
@@ -36,7 +40,7 @@ export class ResearchCommand {
     if (req.minPopulation && pop < req.minPopulation) {
       return {
         canResearch: false,
-        reason: `Нужно населения: ${pop}/${req.minPopulation}`,
+        reason: t("errMinPop", { cur: pop, req: req.minPopulation }),
       };
     }
 
@@ -44,17 +48,21 @@ export class ResearchCommand {
     for (const [res, targetQty] of Object.entries(req.producedStats || {})) {
       const currentQty = gameState.totalProduced[res] || 0;
       if (currentQty < targetQty) {
-        const resName = RESOURCE_NAMES[res] || res;
+        const resName = getResourceName(res);
         return {
           canResearch: false,
-          reason: `Опыт производства (${resName}): ${currentQty}/${targetQty}`,
+          reason: t("errProdExp", {
+            res: resName,
+            cur: currentQty,
+            req: targetQty,
+          }),
         };
       }
     }
 
     // 4. Проверка ресурсов для внедрения (researchCost)
     if (req.researchCost && !gameState.storage.has(req.researchCost)) {
-      return { canResearch: false, reason: "Недостаточно ресурсов на складе" };
+      return { canResearch: false, reason: t("errNoStorageRes") };
     }
 
     return { canResearch: true };

@@ -3,16 +3,25 @@ export class StoragePool {
     this.resources = { ...initialResources };
     this.baseCapacityPerWarehouse = baseCapacityPerWarehouse;
     this.warehouseCount = 0;
+    this.capacityMultiplier = 1.0;
   }
 
   setWarehouseCount(count) {
     this.warehouseCount = Math.max(0, count);
   }
 
+  setCapacityMultiplier(multiplier) {
+    this.capacityMultiplier = Math.max(0.1, multiplier || 1.0);
+  }
+
   /** Максимальная вместимость каждого отдельного вида товара */
   getMaxCapacityPerResource() {
     const effectiveWarehouses = Math.max(1, this.warehouseCount);
-    return Math.floor(effectiveWarehouses * this.baseCapacityPerWarehouse);
+    return Math.floor(
+      effectiveWarehouses *
+        this.baseCapacityPerWarehouse *
+        this.capacityMultiplier,
+    );
   }
 
   getAmount(resourceId) {

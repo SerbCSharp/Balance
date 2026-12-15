@@ -12,6 +12,10 @@ export const ERA1_BUILDINGS = {
     offForestFactor: 0.65,
     wearRate: 0.002,
     repairResource: "wood",
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   saw_pit: {
     name: "Пильная яма",
@@ -33,6 +37,10 @@ export const ERA1_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.003,
     repairResource: "iron_tools",
+    visualStages: [
+      { afterTech: "improved_kilns_and_guilds", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
 
   // --- 2. ТРЕХПОЛЬЕ И ХЛЕБОПЕЧЕНИЕ ---
@@ -48,6 +56,10 @@ export const ERA1_BUILDINGS = {
     offDepositFactor: 0.7,
     wearRate: 0.0012,
     repairResource: "wood",
+    visualStages: [
+      { afterTech: "agronomy_and_windmills", model: "industrial" },
+      { afterTech: "petrochemistry", model: "modern" },
+    ],
   },
   water_mill: {
     name: "Водяная мельница",
@@ -69,6 +81,10 @@ export const ERA1_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.002,
     repairResource: "stone",
+    visualStages: [
+      { afterTech: "agronomy_and_windmills", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
 
   // --- 3. ГОНЧАРНОЕ ДЕЛО И КИРПИЧ ---
@@ -91,6 +107,9 @@ export const ERA1_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.0025,
     repairResource: "bricks",
+    visualStages: [
+      { afterTech: "improved_kilns_and_guilds", model: "industrial" },
+    ],
   },
 
   // --- 4. СЫРОДУТНАЯ МЕТАЛЛУРГИЯ И КУЗНЕЧНОЕ ДЕЛО ---
@@ -103,7 +122,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 8,
     wearRate: 0.002,
     repairResource: "wood",
-    obsoleteAfterTech: "petrochemistry",
+    obsoleteAfterTech: "steam_power",
   },
   iron_mine: {
     name: "Железный рудник",
@@ -115,6 +134,10 @@ export const ERA1_BUILDINGS = {
     requiresDeposit: "iron",
     wearRate: 0.0035,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   bloomery: {
     name: "Сыродутная печь (Домница)",
@@ -131,12 +154,16 @@ export const ERA1_BUILDINGS = {
     name: "Кузница",
     buildCost: { bricks: 10, stone: 8 },
     inputs: { iron: 1, charcoal: 1 },
-    modernInputs: { afterTech: "petrochemistry", inputs: { iron: 1, coal: 1 } },
+    modernInputs: { afterTech: "steam_power", inputs: { iron: 1, coke: 1 } },
     outputs: { iron_tools: 2 },
     workersRequired: 2,
     cycleTime: 16,
     wearRate: 0.0025,
     repairResource: "iron",
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
 
   // --- 5. МОНАСТЫРСКАЯ ГРАМОТНОСТЬ И СКРИПТОРИИ ---
@@ -149,6 +176,10 @@ export const ERA1_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.0015,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   parchment_maker: {
     name: "Мастерская пергамента",
@@ -181,6 +212,10 @@ export const ERA1_BUILDINGS = {
     buildCost: { planks: 24, stone: 12, iron_tools: 3 },
     shipDockDuration: 60,
     shipAwayDuration: 75,
+    visualStages: [
+      { afterTech: "bessemer_steel", model: "industrial" },
+      { afterTech: "petrochemistry", model: "modern" },
+    ],
     tradeOffers: [
       { id: "planks_to_bread", give: { planks: 15 }, receive: { bread: 4 } },
       { id: "stone_to_tools", give: { stone: 12 }, receive: { iron_tools: 2 } },

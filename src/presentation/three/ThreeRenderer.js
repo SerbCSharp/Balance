@@ -168,7 +168,6 @@ export class ThreeRenderer {
         canAfford,
         rotation,
         {
-          visualEra: this.#resolveVisualEra(),
           shipTier: this.state.shipTier,
           unlockedTechs: this.state.unlockedTechs,
         },
@@ -239,30 +238,8 @@ export class ThreeRenderer {
     this.previewView.updateServiceRadius(null, null);
   }
 
-  #resolveTransportTier() {
-    if (this.state.unlockedTechs.has("petrochemistry")) {
-      return "diesel_truck";
-    }
-    if (this.state.unlockedTechs.has("steam_power")) {
-      return "steam_truck";
-    }
-    if (this.state.unlockedTechs.has("stone_roads")) {
-      return "wagon";
-    }
-    return "handcart";
-  }
-
-  #resolveVisualEra() {
-    if (this.state.unlockedTechs.has("steam_power")) {
-      return "industrial";
-    }
-    return "medieval";
-  }
-
   render(dt = 0.016) {
     const buildings = this.state.getBuildingsList();
-    const transportTier = this.#resolveTransportTier();
-    const visualEra = this.#resolveVisualEra();
 
     this.controls.update();
     this.gridView.syncRoads();
@@ -270,10 +247,11 @@ export class ThreeRenderer {
     this.natureView.sync();
     this.buildingsView.sync(buildings, dt, {
       shipTier: this.state.shipTier,
-      visualEra,
       unlockedTechs: this.state.unlockedTechs,
     });
-    this.cartsView.sync(this.state.deliveries, buildings, { transportTier });
+    this.cartsView.sync(this.state.deliveries, buildings, {
+      transportTier: this.state.transportTier,
+    });
     this.smokeView.update(buildings, dt);
     this.renderer.render(this.scene, this.camera);
   }

@@ -6,6 +6,10 @@ export const BASE_BUILDINGS = {
     serviceRadius: 6,
     wearRate: 0.001,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   market: {
     name: "Рыночная площадь",
@@ -17,6 +21,10 @@ export const BASE_BUILDINGS = {
     restockBatchSize: 20,
     wearRate: 0.0015,
     repairResource: "wood",
+    visualStages: [
+      { afterTech: "bessemer_steel", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   peasant_house: {
     name: "Крестьянский двор",

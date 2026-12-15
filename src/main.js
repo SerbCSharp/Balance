@@ -6,8 +6,10 @@ import { SaveLoadService } from "./infrastructure/SaveLoadService.js";
 import { ThreeRenderer } from "./presentation/three/ThreeRenderer.js";
 import { HudController } from "./presentation/ui/HudController.js";
 import { ToolController } from "./presentation/ToolController.js";
+import { t } from "./infrastructure/i18n.js";
 
-// 1. Инициализация состояния, загрузка сейва и оффлайн-симуляции
+// 1. Инициализация настроек, состояния и загрузка сейва
+const initialSettings = SaveLoadService.getSettings();
 const gameState = new GameState(BALANCE_CONFIG, TECH_TREE_CONFIG);
 const loadResult = SaveLoadService.hasSave()
   ? SaveLoadService.load(gameState)
@@ -16,7 +18,7 @@ const simulation = new SimulationLoop(gameState);
 
 if (
   loadResult.ok &&
-  SaveLoadService.getSettings().offlineProgress &&
+  initialSettings.offlineProgress &&
   simulation.fastForward(loadResult.offlineSeconds)
 ) {
   SaveLoadService.save(gameState);
@@ -33,37 +35,56 @@ const tools = new ToolController(gameState, {
   onStateChanged: () => SaveLoadService.save(gameState),
 });
 
-const hud = new HudController(
-  gameState,
-  (tool) => tools.selectTool(tool),
-  {
-    settings: SaveLoadService.getSettings(),
-    onUpdateSettings: (patch) => {
-      const updated = SaveLoadService.updateSettings(patch);
-      SaveLoadService.save(gameState);
-      return updated;
-    },
-    onReset: () => {
-      SaveLoadService.clearSave();
-      window.location.reload();
-    },
-    onBuildingChanged: () => {
-      SaveLoadService.save(gameState);
-      hud.update();
-    },
-  },
-);
+let renderer = null;
 
-const renderer = new ThreeRenderer(
-  canvas,
-  gameState,
-  tools.getInputHandlers(),
-);
+const hud = new HudController(gameState, (tool) => tools.selectTool(tool), {
+  settings: initialSettings,
+  onUpdateSettings: (patch) => {
+    const updated = SaveLoadService.updateSettings(patch);
+    SaveLoadService.save(gameState);
+    return updated;
+  },
+  onExportFile: () => {
+    const res = SaveLoadService.exportToFile(gameState);
+    if (res.ok) {
+      hud.showToast(t("toastFileSaved"), false);
+    } else if (res.errorKey) {
+      hud.showToast(t(res.errorKey, res.errorParams), true);
+    }
+  },
+  onImportFile: async (file) => {
+    const prevSeed = gameState.grid.mapSeed;
+    const res = await SaveLoadService.importFromFile(gameState, file);
+    if (res.ok) {
+      if (gameState.grid.mapSeed !== prevSeed) {
+        window.location.reload();
+        return;
+      }
+      hud.selectTool("NONE", null);
+      hud.inspectBuilding(null);
+      renderer?.reset();
+      hud.update();
+      hud.showToast(t("toastFileLoaded"), false);
+    } else if (res.errorKey) {
+      hud.showToast(t(res.errorKey, res.errorParams), true);
+    }
+  },
+  onReset: () => {
+    SaveLoadService.clearSave();
+    window.location.reload();
+  },
+  onBuildingChanged: () => {
+    SaveLoadService.save(gameState);
+    hud.update();
+  },
+});
+
+renderer = new ThreeRenderer(canvas, gameState, tools.getInputHandlers());
 
 tools.attach(hud, renderer);
 
 if (loadResult.ok) {
-  hud.showToast("Прогресс восстановлен", false);
+  hud.showToast(t("toastRestored"), false);
 }
 
 hud.update();
@@ -74,23 +95,35 @@ let uiUpdateTimer = 0;
 let autoSaveTimer = 0;
 
 function gameLoop(now) {
-  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  const rawDt = Math.min(0.1, (now - lastTime) / 1000);
   lastTime = now;
 
-  simulation.update(dt);
-  tools.syncView();
-  renderer.render(dt);
+  const simDt = gameState.isPaused ? 0 : rawDt * gameState.gameSpeed;
 
-  uiUpdateTimer += dt;
+  if (simDt > 0) {
+    let remaining = simDt;
+    while (remaining > 0) {
+      const step = Math.min(0.05, remaining);
+      simulation.update(step);
+      remaining -= step;
+    }
+  }
+
+  tools.syncView();
+  renderer.render(simDt);
+
+  uiUpdateTimer += rawDt;
   if (uiUpdateTimer >= 0.25) {
     uiUpdateTimer = 0;
     hud.update();
   }
 
-  autoSaveTimer += dt;
-  if (autoSaveTimer >= 15) {
-    autoSaveTimer = 0;
-    SaveLoadService.save(gameState);
+  if (!gameState.isPaused) {
+    autoSaveTimer += rawDt;
+    if (autoSaveTimer >= 15) {
+      autoSaveTimer = 0;
+      SaveLoadService.save(gameState);
+    }
   }
 
   requestAnimationFrame(gameLoop);

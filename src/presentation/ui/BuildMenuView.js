@@ -2,7 +2,13 @@ import { BaseView } from "./BaseView.js";
 import { BuildCommand } from "../../application/commands/BuildCommand.js";
 import { getBuildingKind } from "../../domain/services/buildingKind.js";
 import { getGroupedBuildEntries } from "./buildCategories.js";
-import { RESOURCE_NAMES, formatCost, formatRateNumber } from "./uiConstants.js";
+import { formatCost, formatRateNumber } from "./uiConstants.js";
+import {
+  t,
+  getResourceName,
+  getBuildingName,
+  getRoadName,
+} from "../../infrastructure/i18n.js";
 
 export class BuildMenuView extends BaseView {
   constructor(gameState, rootContainer, onSelectTool) {
@@ -82,21 +88,27 @@ export class BuildMenuView extends BaseView {
 
   #formatEntryOutput(mode, id, cfg) {
     if (mode === "ROAD") {
-      return `Скорость: ${Math.round((cfg.speedMultiplier || 1) * 100)}%`;
+      return t("roadSpeed", {
+        pct: Math.round((cfg.speedMultiplier || 1) * 100),
+      });
     }
 
     const kind = getBuildingKind(cfg);
     if (kind === "residential" || kind === "monument") {
-      return `Вместимость: ${cfg.populationCapacity || 0} жит.`;
+      return t("buildCap", { cap: cfg.populationCapacity || 0 });
     }
     if (kind === "storage") {
-      return `Склад: +${this.state.storage.baseCapacityPerWarehouse} к лимиту`;
+      const cap = Math.floor(
+        this.state.storage.baseCapacityPerWarehouse *
+          (this.state.warehouseCapacityMultiplier || 1),
+      );
+      return t("buildWarehouse", { cap });
     }
     if (kind === "market") {
-      return "Торговля товарами";
+      return t("buildMarket");
     }
     if (kind === "pier") {
-      return "Морской бартер";
+      return t("buildPier");
     }
 
     const outputs = Object.entries(cfg.outputs || {});
@@ -105,15 +117,16 @@ export class BuildMenuView extends BaseView {
     const cycleTime = cfg.cycleTime || 10;
     const mult = this.state.getBuildingProductionMultiplier(id);
     const cyclesPerMin = (60 / cycleTime) * mult;
+    const unit = t("minShort");
 
     const list = outputs
       .map(
         ([res, qty]) =>
-          `${RESOURCE_NAMES[res] || res} (${formatRateNumber(qty * cyclesPerMin)}/мин)`,
+          `${getResourceName(res)} (${formatRateNumber(qty * cyclesPerMin)}/${unit})`,
       )
       .join(", ");
 
-    return `Выпуск: ${list}`;
+    return t("buildOutput", { list });
   }
 
   render(selectedTool) {
@@ -160,10 +173,14 @@ export class BuildMenuView extends BaseView {
         const unaffordable = canAfford ? "" : "unaffordable";
         const outputText = this.#formatEntryOutput(mode, id, cfg);
         const costText = formatCost(cfg.buildCost);
+        const entryName =
+          mode === "ROAD"
+            ? getRoadName(id, cfg.name)
+            : getBuildingName(id, cfg.name);
 
         return `
           <button class="build-btn ${active} ${unaffordable}" data-mode="${mode}" data-id="${id}">
-            <span class="build-btn-name">${cfg.name}</span>
+            <span class="build-btn-name">${entryName}</span>
             ${outputText ? `<span class="build-btn-output">${outputText}</span>` : ""}
             <span class="build-btn-cost">${costText}</span>
           </button>

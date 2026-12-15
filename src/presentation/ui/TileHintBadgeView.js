@@ -3,15 +3,7 @@ import {
   CLUSTER_BONUS,
   FERTILIZER_BONUS,
 } from "../../domain/services/clusterRules.js";
-
-const DEPOSIT_LABELS = {
-  iron: "Железная жила",
-  sulfur: "Серная жила",
-  coal: "Угольная жила",
-  oil: "Нефтяная жила",
-  uranium: "Урановая жила",
-  lithium: "Литиевая жила",
-};
+import { t, getDepositName } from "../../infrastructure/i18n.js";
 
 export class TileHintBadgeView extends BaseView {
   constructor(rootContainer = document.body) {
@@ -62,11 +54,13 @@ export class TileHintBadgeView extends BaseView {
 
       if (cfg.requiresDeposit) {
         if (tile.deposit === cfg.requiresDeposit) {
-          parts.push(DEPOSIT_LABELS[cfg.requiresDeposit]);
+          parts.push(getDepositName(cfg.requiresDeposit));
           good = true;
         } else {
           parts.push(
-            `Нужна: ${(DEPOSIT_LABELS[cfg.requiresDeposit] || cfg.requiresDeposit).toLowerCase()}`,
+            t("hintNeedDeposit", {
+              name: getDepositName(cfg.requiresDeposit).toLowerCase(),
+            }),
           );
           warn = true;
         }
@@ -74,18 +68,18 @@ export class TileHintBadgeView extends BaseView {
         const mult = gameState.grid.getSiteMultiplier(cfg, tile.x, tile.y);
         const zone =
           tile.deposit === "fertile"
-            ? "Пойма"
+            ? t("hintFertile")
             : tile.isForest
-              ? "Бор"
-              : "Обычная земля";
-        parts.push(`${zone} • темп ×${mult.toFixed(2)}`);
+              ? t("hintForest")
+              : t("hintPlain");
+        parts.push(t("hintSiteRate", { zone, mult: mult.toFixed(2) }));
         good = mult > 1;
         warn = mult < 1;
       }
 
       if (!warn && gameState.findNearbySupplier(cfg, tile.x, tile.y)) {
         parts.push(
-          `+${Math.round((CLUSTER_BONUS - 1) * 100)}% рядом поставщик`,
+          t("hintSupplier", { pct: Math.round((CLUSTER_BONUS - 1) * 100) }),
         );
         good = true;
       }
@@ -94,7 +88,11 @@ export class TileHintBadgeView extends BaseView {
         !warn &&
         gameState.findNearbyFertilizerFactory(tool.id, tile.x, tile.y, false)
       ) {
-        parts.push(`+${Math.round((FERTILIZER_BONUS - 1) * 100)}% удобрения`);
+        parts.push(
+          t("hintFertilizer", {
+            pct: Math.round((FERTILIZER_BONUS - 1) * 100),
+          }),
+        );
         good = true;
       }
 
@@ -109,15 +107,14 @@ export class TileHintBadgeView extends BaseView {
       tile.deposit === "uranium" ||
       tile.deposit === "lithium"
     ) {
-      return { text: DEPOSIT_LABELS[tile.deposit] };
+      return { text: getDepositName(tile.deposit) };
     }
     if (tile.deposit === "fertile") {
-      return { text: "Пойма • пашня ×1.35", good: true };
+      return { text: t("hintFertileDefault"), good: true };
     }
     if (tile.isForest) {
-      return { text: "Бор • дровосек ×1.30", good: true };
+      return { text: t("hintForestDefault"), good: true };
     }
     return null;
   }
 }
-

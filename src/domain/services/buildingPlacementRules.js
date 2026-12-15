@@ -1,18 +1,11 @@
+import { t, getDepositName } from "../../infrastructure/i18n.js";
+
 const PIER_DIRS = [
   { dx: 0, dy: 1, rot: 0 }, // Юг (+Z)
   { dx: -1, dy: 0, rot: 1 }, // Запад (-X)
   { dx: 0, dy: -1, rot: 2 }, // Север (-Z)
   { dx: 1, dy: 0, rot: 3 }, // Восток (+X)
 ];
-
-const DEPOSIT_REQUIREMENT_LABELS = {
-  iron: "железной жиле",
-  sulfur: "серной жиле",
-  coal: "угольной жиле",
-  oil: "нефтяной жиле",
-  uranium: "урановой жиле",
-  lithium: "литиевой жиле",
-};
 
 export function isValidPierOrientation(grid, x, y, rot) {
   const dir = PIER_DIRS[((rot % 4) + 4) % 4];
@@ -77,25 +70,25 @@ export function hasOpenWaterForPier(grid, x, y) {
 
 export function checkBuildingTilePlacement(grid, buildingCfg, x, y) {
   if (!buildingCfg) {
-    return { ok: false, error: "Неизвестный тип здания" };
+    return { ok: false, error: t("errUnknownBuilding") };
   }
 
   const tile = grid.getTile(x, y);
   if (!tile || !grid.isTileEmpty(x, y)) {
-    return { ok: false, error: "Клетка уже занята" };
+    return { ok: false, error: t("errTileOccupied") };
   }
 
   if (buildingCfg.requiresBeach && !tile.isBeach) {
     return {
       ok: false,
-      error: "Это здание можно построить только на песчаном берегу (пляже)",
+      error: t("errNeedBeach"),
     };
   }
 
   if (buildingCfg.requiresBeach && !hasOpenWaterForPier(grid, x, y)) {
     return {
       ok: false,
-      error: "Неровный берег — выберите более прямой пляж с чистой водой",
+      error: t("errBadCoast"),
     };
   }
 
@@ -103,12 +96,12 @@ export function checkBuildingTilePlacement(grid, buildingCfg, x, y) {
     buildingCfg.requiresDeposit &&
     tile.deposit !== buildingCfg.requiresDeposit
   ) {
-    const label =
-      DEPOSIT_REQUIREMENT_LABELS[buildingCfg.requiresDeposit] ||
-      buildingCfg.requiresDeposit;
-    return { ok: false, error: `Строится только на ${label}` };
+    const label = getDepositName(buildingCfg.requiresDeposit, true);
+    return {
+      ok: false,
+      error: t("errNeedDepositPlace", { name: label.toLowerCase() }),
+    };
   }
 
   return { ok: true, buildingCfg, tile };
 }
-

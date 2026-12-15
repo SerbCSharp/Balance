@@ -279,7 +279,11 @@ export class LogisticsService {
   }
 
   #dispatchMarketLogistics(gameState, market, travelTime, inTransit) {
-    const restockNeeds = this.economy.getMarketRestockNeeds(market, inTransit);
+    const restockNeeds = this.economy.getMarketRestockNeeds(
+      market,
+      inTransit,
+      gameState.marketCapacityMultiplier,
+    );
     for (const [good, neededQty] of Object.entries(restockNeeds)) {
       const available = gameState.storage.getAmount(good);
       const toTake = Math.min(neededQty, available);

@@ -35,6 +35,8 @@ export const ERA3_TECHS = {
         targets: ["lumberjack", "iron_mine", "blacksmith", "sheep_farm"],
         value: 1.25,
       },
+      { type: "WAREHOUSE_CAPACITY_MULTIPLIER", value: 1.5 },
+      { type: "TRANSPORT_UPGRADE", tier: "steam_truck", speedMultiplier: 1.5 },
     ],
   },
   bessemer_steel: {
@@ -51,6 +53,12 @@ export const ERA3_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "steelworks" },
       { type: "UNLOCK_BUILDING", target: "tenement_house" },
+      {
+        type: "BUILDING_RADIUS_BONUS",
+        targets: ["market"],
+        value: 1,
+      },
+      { type: "MARKET_CAPACITY_MULTIPLIER", value: 1.5 },
       {
         type: "FLEET_UPGRADE",
         shipTier: "steamer",

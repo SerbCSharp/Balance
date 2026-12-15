@@ -3,6 +3,7 @@ import { TradeCommand } from "../../application/commands/TradeCommand.js";
 import { formatCost } from "./uiConstants.js";
 import { renderInspectorBody } from "./inspectorSections.js";
 import { makeModalDraggable } from "./modalDrag.js";
+import { t, getBuildingName } from "../../infrastructure/i18n.js";
 
 export class BuildingInspectorView extends BaseView {
   constructor(gameState, rootContainer, { onBuildingChanged, onNotify } = {}) {
@@ -69,7 +70,7 @@ export class BuildingInspectorView extends BaseView {
         if (res.ok) {
           if (this.onNotify) {
             this.onNotify(
-              `Обмен выполнен: +${formatCost(res.offer.receive)}`,
+              t("toastTradeDone", { items: formatCost(res.offer.receive) }),
               false,
             );
           }
@@ -101,7 +102,7 @@ export class BuildingInspectorView extends BaseView {
       return;
     }
 
-    this.titleEl.textContent = b.config.name;
+    this.titleEl.textContent = getBuildingName(b.type, b.config.name);
     this.patchContent(this.bodyEl, renderInspectorBody(this.state, b));
   }
 }

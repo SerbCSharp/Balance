@@ -54,6 +54,11 @@ export const ERA4_TECHS = {
         value: 1.3,
       },
       {
+        type: "TRANSPORT_UPGRADE",
+        tier: "diesel_truck",
+        speedMultiplier: 1.75,
+      },
+      {
         type: "FLEET_UPGRADE",
         shipTier: "cargo_ship",
         shipAwayDuration: 12,

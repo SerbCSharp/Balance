@@ -1,17 +1,15 @@
 import { ResearchCommand } from "../../application/commands/ResearchCommand.js";
 import { getBuildingKind } from "../../domain/services/buildingKind.js";
+import { formatCost, formatBuildingThroughput } from "./uiConstants.js";
 import {
-  RESOURCE_NAMES,
-  formatCost,
-  formatBuildingThroughput,
-} from "./uiConstants.js";
-
-const FLEET_UPGRADE_LABELS = {
-  carrack: "Каракки",
-  steamer: "Стальные пароходы",
-  cargo_ship: "Дизельные сухогрузы",
-  container_ship: "Контейнеровозы",
-};
+  t,
+  getResourceName,
+  getBuildingName,
+  getRoadName,
+  getTechName,
+  getShipTierName,
+  getTransportTierName,
+} from "../../infrastructure/i18n.js";
 
 function escapeAttr(text) {
   return text.replace(/"/g, "&quot;");
@@ -22,59 +20,82 @@ function formatEffectBadge(gameState, effect) {
     const bCfg = gameState.balanceConfig.buildings[effect.target];
     if (!bCfg) return null;
 
+    const bName = getBuildingName(effect.target, bCfg.name);
     const details = [];
     if (bCfg.buildCost) {
-      details.push(`Постройка: ${formatCost(bCfg.buildCost)}`);
+      details.push(t("techTipBuildCost", { cost: formatCost(bCfg.buildCost) }));
     }
     const throughput = formatBuildingThroughput(bCfg, 1.0);
     if (throughput) {
       details.push(throughput);
     } else if (bCfg.serviceRadius) {
-      details.push(`Радиус действия: ${bCfg.serviceRadius} тайлов`);
+      details.push(t("techTipRadius", { n: bCfg.serviceRadius }));
     } else if (getBuildingKind(bCfg) === "pier") {
-      details.push("Строится на песчаном берегу (пляже)");
+      details.push(t("techTipBeach"));
     }
 
-    return `<span class="tech-unlock-tag" title="${escapeAttr(details.join(" • "))}">🏛 ${bCfg.name}</span>`;
+    return `<span class="tech-unlock-tag" title="${escapeAttr(details.join(" • "))}">🏛 ${bName}</span>`;
   }
 
   if (effect.type === "UNLOCK_ROAD") {
     const rCfg = gameState.balanceConfig.roads[effect.target];
     if (!rCfg) return null;
 
+    const rName = getRoadName(effect.target, rCfg.name);
     const speedPct = Math.round((rCfg.speedMultiplier || 1) * 100);
-    const title = `Стоимость: ${formatCost(rCfg.buildCost)} • Скорость тележек: ${speedPct}%`;
-    return `<span class="tech-unlock-tag road-tag" title="${escapeAttr(title)}">🛣 ${rCfg.name}</span>`;
+    const title = t("techTipRoad", {
+      cost: formatCost(rCfg.buildCost),
+      pct: speedPct,
+    });
+    return `<span class="tech-unlock-tag road-tag" title="${escapeAttr(title)}">🛣 ${rName}</span>`;
   }
 
   if (effect.type === "GLOBAL_PRODUCTION_SPEED") {
     const bonusPct = Math.round((effect.value - 1) * 100);
-    return `<span class="tech-unlock-tag bonus-tag">⚡ +${bonusPct}% к скорости производства</span>`;
+    return `<span class="tech-unlock-tag bonus-tag">${t("techBadgeGlobalSpeed", { pct: bonusPct })}</span>`;
   }
 
   if (effect.type === "BUILDING_SPEED_MULTIPLIER") {
     const bonusPct = Math.round((effect.value - 1) * 100);
     const names = (effect.targets || [])
-      .map((id) => gameState.balanceConfig.buildings[id]?.name || id)
+      .map((id) =>
+        getBuildingName(id, gameState.balanceConfig.buildings[id]?.name || id),
+      )
       .join(", ");
     return `<span class="tech-unlock-tag bonus-tag">⚡ +${bonusPct}%: ${names}</span>`;
   }
 
   if (effect.type === "BUILDING_RADIUS_BONUS") {
     const names = (effect.targets || [])
-      .map((id) => gameState.balanceConfig.buildings[id]?.name || id)
+      .map((id) =>
+        getBuildingName(id, gameState.balanceConfig.buildings[id]?.name || id),
+      )
       .join(", ");
-    return `<span class="tech-unlock-tag bonus-tag">📡 +${effect.value} к радиусу: ${names}</span>`;
+    return `<span class="tech-unlock-tag bonus-tag">📡 +${effect.value}: ${names}</span>`;
+  }
+
+  if (effect.type === "WAREHOUSE_CAPACITY_MULTIPLIER") {
+    return `<span class="tech-unlock-tag bonus-tag">${t("techBadgeWarehouseCap", { mult: effect.value })}</span>`;
+  }
+
+  if (effect.type === "MARKET_CAPACITY_MULTIPLIER") {
+    return `<span class="tech-unlock-tag bonus-tag">${t("techBadgeMarketCap", { mult: effect.value })}</span>`;
+  }
+
+  if (effect.type === "TRANSPORT_UPGRADE") {
+    const label = getTransportTierName(effect.tier);
+    const speedPct = Math.round((effect.speedMultiplier || 1) * 100);
+    return `<span class="tech-unlock-tag road-tag">${t("techBadgeTransport", { label, pct: speedPct })}</span>`;
   }
 
   if (effect.type === "FLEET_UPGRADE") {
-    const label = FLEET_UPGRADE_LABELS[effect.shipTier] || "Улучшение флота";
-    const parts = [`рейс ${effect.shipAwayDuration}с`];
+    const label = getShipTierName(effect.shipTier);
+    const parts = [t("techFleetVoyage", { sec: effect.shipAwayDuration })];
     if (effect.shipDockDuration !== undefined) {
-      parts.push(`порт ${effect.shipDockDuration}с`);
+      parts.push(t("techFleetDock", { sec: effect.shipDockDuration }));
     }
-    parts.push(`сделки ×${effect.tradeVolumeMultiplier}`);
-    return `<span class="tech-unlock-tag road-tag">⛵ ${label}: ${parts.join(", ")}</span>`;
+    parts.push(t("techFleetVol", { mult: effect.tradeVolumeMultiplier }));
+    return `<span class="tech-unlock-tag road-tag">${t("techBadgeFleet", { label, parts: parts.join(", ") })}</span>`;
   }
 
   return null;
@@ -89,29 +110,62 @@ function renderEffectsHtml(gameState, tech) {
 
   return `
     <div class="tech-unlocks">
-      <div class="tech-unlocks-label">Открывает:</div>
+      <div class="tech-unlocks-label">${t("techOpens")}</div>
       <div class="tech-unlocks-list">${badges.join("")}</div>
     </div>
   `;
 }
 
+function renderModernizationHtml(gameState, tech) {
+  const entries = Object.entries(gameState.balanceConfig.buildings || {});
+  const tags = [];
+
+  for (const [bId, bCfg] of entries) {
+    const bName = getBuildingName(bId, bCfg.name);
+    if (bCfg?.modernInputs?.afterTech === tech.id) {
+      const newInputs = formatCost(bCfg.modernInputs.inputs);
+      tags.push(
+        `<span class="tech-unlock-tag bonus-tag" title="${escapeAttr(newInputs)}">🔄 ${bName} (${newInputs})</span>`,
+      );
+    }
+
+    const hasVisualUpgrade = bCfg?.visualStages?.some(
+      (s) => s.afterTech === tech.id,
+    );
+    if (hasVisualUpgrade) {
+      tags.push(
+        `<span class="tech-unlock-tag" title="${escapeAttr(t("techTipVisual"))}">${t("techBadgeVisual", { name: bName })}</span>`,
+      );
+    }
+  }
+
+  if (tags.length === 0) return "";
+
+  return `
+    <div class="tech-unlocks">
+      <div class="tech-unlocks-label">${t("techModernizes")}</div>
+      <div class="tech-unlocks-list">${tags.join("")}</div>
+    </div>
+  `;
+}
+
 function renderObsoleteHtml(gameState, tech) {
-  const obsoleteBuildings = Object.values(
+  const obsoleteBuildings = Object.entries(
     gameState.balanceConfig.buildings || {},
-  ).filter((bCfg) => bCfg?.obsoleteAfterTech === tech.id);
+  ).filter(([, bCfg]) => bCfg?.obsoleteAfterTech === tech.id);
 
   if (obsoleteBuildings.length === 0) return "";
 
   const tags = obsoleteBuildings
     .map(
-      (bCfg) =>
-        `<span class="tech-unlock-tag obsolete-tag" title="Станет недоступно для новой постройки (уже построенные продолжат работу)">♻ ${bCfg.name}</span>`,
+      ([bId, bCfg]) =>
+        `<span class="tech-unlock-tag obsolete-tag" title="${escapeAttr(t("techTipObsolete"))}">♻ ${getBuildingName(bId, bCfg.name)}</span>`,
     )
     .join("");
 
   return `
     <div class="tech-unlocks">
-      <div class="tech-unlocks-label">Заменяет (уберёт из стройки):</div>
+      <div class="tech-unlocks-label">${t("techReplaces")}</div>
       <div class="tech-unlocks-list">${tags}</div>
     </div>
   `;
@@ -123,11 +177,12 @@ export function renderTechCard(gameState, tech) {
   const isResearching = activeResearch?.techId === tech.id;
   const status = ResearchCommand.getStatus(gameState, tech.id);
   const req = tech.requirements || {};
+  const techTitle = getTechName(tech.id, tech.name);
 
   const statsText = Object.entries(req.producedStats || {})
     .map(
       ([r, q]) =>
-        `${RESOURCE_NAMES[r] || r}: ${gameState.totalProduced[r] || 0}/${q}`,
+        `${getResourceName(r)}: ${gameState.totalProduced[r] || 0}/${q}`,
     )
     .join(", ");
 
@@ -136,7 +191,7 @@ export function renderTechCard(gameState, tech) {
 
   if (unlocked) {
     cardClass = "unlocked";
-    footerHtml = `<div class="tech-status">Изучено</div>`;
+    footerHtml = `<div class="tech-status">${t("techUnlocked")}</div>`;
   } else if (isResearching) {
     cardClass = "researching";
     const pct = Math.min(
@@ -154,8 +209,8 @@ export function renderTechCard(gameState, tech) {
     footerHtml = `
       <div class="research-progress-wrap">
         <div class="research-progress-label">
-          <span>Изучается...</span>
-          <b>${pct}% (${secLeft}с)</b>
+          <span>${t("techResearching")}</span>
+          <b>${pct}% (${secLeft}s)</b>
         </div>
         <div class="research-progress-bar">
           <div class="research-progress-fill" style="width: ${pct}%"></div>
@@ -164,16 +219,17 @@ export function renderTechCard(gameState, tech) {
     `;
   } else if (status.canResearch) {
     cardClass = "available";
-    footerHtml = `<button class="research-start-btn" data-tech="${tech.id}">Изучить (${req.researchTime}с)</button>`;
+    footerHtml = `<button class="research-start-btn" data-tech="${tech.id}">${t("techStartBtn", { sec: req.researchTime })}</button>`;
   }
 
   return `
     <div class="tech-card ${cardClass}">
-      <div class="tech-title">${tech.name} ${unlocked ? "✅" : ""}</div>
-      <div class="tech-req">Население: от ${req.minPopulation || 0}</div>
-      ${statsText ? `<div class="tech-req">Опыт: ${statsText}</div>` : ""}
-      ${Object.keys(req.researchCost || {}).length ? `<div class="tech-req">Затраты: ${formatCost(req.researchCost)}</div>` : ""}
+      <div class="tech-title">${techTitle} ${unlocked ? "✅" : ""}</div>
+      <div class="tech-req">${t("techPopReq", { pop: req.minPopulation || 0 })}</div>
+      ${statsText ? `<div class="tech-req">${t("techExpReq", { stats: statsText })}</div>` : ""}
+      ${Object.keys(req.researchCost || {}).length ? `<div class="tech-req">${t("techCostReq", { cost: formatCost(req.researchCost) })}</div>` : ""}
       ${renderEffectsHtml(gameState, tech)}
+      ${renderModernizationHtml(gameState, tech)}
       ${renderObsoleteHtml(gameState, tech)}
       ${footerHtml}
     </div>

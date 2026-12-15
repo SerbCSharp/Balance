@@ -1,13 +1,16 @@
 import { BaseView } from "./BaseView.js";
 import { ProductionChainService } from "../../domain/services/ProductionChainService.js";
-import { RESOURCE_NAMES, formatRateNumber } from "./uiConstants.js";
+import { RESOURCE_NAMES } from "../../domain/config/resources.js";
+import { formatRateNumber } from "./uiConstants.js";
 import { makeModalDraggable } from "./modalDrag.js";
+import { t, getResourceName, getBuildingName } from "../../infrastructure/i18n.js";
 
 function formatSignedRate(val) {
+  const unit = t("minShort")[0] || "m";
   const rounded = Math.round(val * 10) / 10;
-  if (rounded > 0) return `+${formatRateNumber(rounded)}/м`;
-  if (rounded < 0) return `−${formatRateNumber(Math.abs(rounded))}/м`;
-  return "0/м";
+  if (rounded > 0) return `+${formatRateNumber(rounded)}/${unit}`;
+  if (rounded < 0) return `−${formatRateNumber(Math.abs(rounded))}/${unit}`;
+  return `0/${unit}`;
 }
 
 function getBalanceTone(net) {
@@ -33,7 +36,10 @@ export class EconomyReportModalView extends BaseView {
   #buildScaffold() {
     const header = document.createElement("div");
     header.className = "modal-header";
-    header.innerHTML = `<h3>Сводка производства и цепочек</h3>`;
+
+    this.headerTitleEl = document.createElement("h3");
+    this.headerTitleEl.textContent = t("econTitle");
+    header.appendChild(this.headerTitleEl);
 
     const closeBtn = document.createElement("button");
     closeBtn.id = "close-economy-modal";
@@ -104,7 +110,7 @@ export class EconomyReportModalView extends BaseView {
   }
 
   #renderNode(node, maxCap) {
-    const name = RESOURCE_NAMES[node.resourceId] || node.resourceId;
+    const name = getResourceName(node.resourceId);
     const tone = getBalanceTone(node.rate.net);
     const rec = node.recipe;
     const canBuild =
@@ -117,12 +123,12 @@ export class EconomyReportModalView extends BaseView {
 
     const stalledNote =
       node.stalled > 0
-        ? `<span class="econ-stalled">простой: ${node.stalled}</span>`
+        ? `<span class="econ-stalled">${t("econStalled", { n: node.stalled })}</span>`
         : "";
 
     const actionHtml =
       Math.round(node.rate.net * 10) / 10 < 0 && canBuild
-        ? `<button class="econ-build-btn" data-building="${rec.buildingType}">+ ${rec.cfg.name}</button>`
+        ? `<button class="econ-build-btn" data-building="${rec.buildingType}">+ ${getBuildingName(rec.buildingType, rec.cfg.name)}</button>`
         : "";
 
     const childrenHtml =
@@ -135,7 +141,7 @@ export class EconomyReportModalView extends BaseView {
         <div class="econ-node ${tone}" data-res="${node.resourceId}">
           <div class="econ-node-top">
             <b>${name}</b>
-            <span>склад ${node.stock}/${maxCap}</span>
+            <span>${t("econStock", { cur: node.stock, max: maxCap })}</span>
           </div>
           <div class="econ-node-net">${formatSignedRate(node.rate.net)}</div>
           <div class="econ-node-meta">
@@ -151,6 +157,8 @@ export class EconomyReportModalView extends BaseView {
 
   render() {
     if (!this.isOpen) return;
+
+    this.headerTitleEl.textContent = t("econTitle");
 
     const maxCap = this.state.storage.getMaxCapacityPerResource();
     const snapshot = ProductionChainService.buildSnapshot(this.state);
@@ -177,7 +185,7 @@ export class EconomyReportModalView extends BaseView {
         const active = id === this.selectedRes ? "active" : "";
         return `
           <button class="econ-res-row ${tone} ${active}" data-res="${id}">
-            <span>${RESOURCE_NAMES[id] || id}</span>
+            <span>${getResourceName(id)}</span>
             <span>${this.state.storage.getAmount(id)}/${maxCap}</span>
             <b>${formatSignedRate(r.net)}</b>
           </button>
@@ -197,24 +205,26 @@ export class EconomyReportModalView extends BaseView {
     );
     const adviceHtml =
       bottlenecks.length > 0
-        ? `<div class="econ-advice">Узкие места: ${bottlenecks
-            .slice(0, 4)
-            .map(
-              (b) =>
-                `<b>${RESOURCE_NAMES[b.resourceId] || b.resourceId}</b> (${formatSignedRate(b.rate.net)})`,
-            )
-            .join(", ")}</div>`
-        : `<div class="econ-advice ok">Текущая выработка перекрывает спрос — проверь простои по дорогам и складам.</div>`;
+        ? `<div class="econ-advice">${t("econBottlenecks", {
+            list: bottlenecks
+              .slice(0, 4)
+              .map(
+                (b) =>
+                  `<b>${getResourceName(b.resourceId)}</b> (${formatSignedRate(b.rate.net)})`,
+              )
+              .join(", "),
+          })}</div>`
+        : `<div class="econ-advice ok">${t("econHealthy")}</div>`;
 
     const tree = ProductionChainService.buildTree(
       this.state,
       snapshot,
       this.selectedRes,
     );
-    const title = RESOURCE_NAMES[this.selectedRes] || this.selectedRes;
+    const title = getResourceName(this.selectedRes);
     const treeHtml = `
       ${adviceHtml}
-      <div class="econ-chain-title">${title} — от итога к сырью</div>
+      <div class="econ-chain-title">${t("econChainTitle", { name: title })}</div>
       <div class="econ-tree">${this.#renderNode(tree, maxCap)}</div>
     `;
     this.patchContent(this.treeEl, treeHtml);

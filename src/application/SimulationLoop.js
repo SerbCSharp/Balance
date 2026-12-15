@@ -38,6 +38,10 @@ export class SimulationLoop {
     const buildings = this.state.getBuildingsList();
     const warehouses = this.state.getWarehouses();
 
+    this.logistics.pathfinder.setCartSpeedMultiplier(
+      this.state.cartSpeedMultiplier,
+    );
+
     this.#updateRoadMaintenance(dt);
 
     if (this.wearDirty) {

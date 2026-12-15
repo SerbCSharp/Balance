@@ -84,6 +84,11 @@ export class PathfindingService {
     this.roadsConfig = roadsConfig;
     this.baseCartSpeed = baseCartSpeed;
     this.minConditionSpeedFactor = minConditionSpeedFactor;
+    this.cartSpeedMultiplier = 1.0;
+  }
+
+  setCartSpeedMultiplier(multiplier) {
+    this.cartSpeedMultiplier = Math.max(0.1, multiplier || 1.0);
   }
 
   buildWarehouseField(warehouses) {
@@ -103,7 +108,7 @@ export class PathfindingService {
     }
 
     const heap = new MinHeap();
-    const exitStepTime = 1 / this.baseCartSpeed;
+    const exitStepTime = 1 / (this.baseCartSpeed * this.cartSpeedMultiplier);
 
     for (let wIdx = 0; wIdx < warehouses.length; wIdx++) {
       const w = warehouses[wIdx];
@@ -213,7 +218,11 @@ export class PathfindingService {
     const minFactor = this.minConditionSpeedFactor;
     const conditionFactor =
       minFactor + (1 - minFactor) * ((roadTile.roadCondition ?? 100) / 100);
-    const speed = this.baseCartSpeed * baseMultiplier * conditionFactor;
+    const speed =
+      this.baseCartSpeed *
+      this.cartSpeedMultiplier *
+      baseMultiplier *
+      conditionFactor;
     return 1 / speed;
   }
 }

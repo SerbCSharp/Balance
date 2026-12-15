@@ -1,3 +1,5 @@
+import { getCategoryName } from "../../infrastructure/i18n.js";
+
 export const BUILD_CATEGORIES = [
   {
     id: "logistics",
@@ -146,7 +148,10 @@ export function getGroupedBuildEntries(gameState) {
       }
     }
 
-    return { cat, entries };
+    return {
+      cat: { ...cat, label: getCategoryName(cat.id, cat.label) },
+      entries,
+    };
   }).filter((group) => group.entries.length > 0);
 
   const listedBuildings = new Set(BUILD_CATEGORIES.flatMap((c) => c.buildings));
@@ -161,7 +166,13 @@ export function getGroupedBuildEntries(gameState) {
     let fallbackGroup = groups.find((g) => g.cat.id === "science");
     if (!fallbackGroup) {
       const fallbackCat = BUILD_CATEGORIES.find((c) => c.id === "science");
-      fallbackGroup = { cat: fallbackCat, entries: [] };
+      fallbackGroup = {
+        cat: {
+          ...fallbackCat,
+          label: getCategoryName(fallbackCat.id, fallbackCat.label),
+        },
+        entries: [],
+      };
       groups.push(fallbackGroup);
     }
     fallbackGroup.entries.push({ mode: "BUILDING", id: bId, cfg });

@@ -16,6 +16,15 @@ const SHIP_TIER_ORDER = [
   "container_ship",
 ];
 
+const TRANSPORT_TIER_ORDER = [
+  "handcart",
+  "wagon",
+  "steam_truck",
+  "diesel_truck",
+];
+
+const SPEED_LEVELS = [0.5, 1, 2, 4];
+
 function createRandomMapSeed() {
   return Math.floor(Math.random() * 999999) + 1;
 }
@@ -51,10 +60,34 @@ export class GameState {
     this.shipAwayDurationOverride = null;
     this.shipDockDurationOverride = null;
     this.tradeVolumeMultiplier = 1;
+    this.transportTier = "handcart";
+    this.cartSpeedMultiplier = 1.0;
+    this.warehouseCapacityMultiplier = 1.0;
+    this.marketCapacityMultiplier = 1.0;
 
     this.activeResearch = null;
 
+    this.isPaused = false;
+    this.gameSpeed = 1;
+
     this.#unlockInitialTechs();
+  }
+
+  togglePause() {
+    this.isPaused = !this.isPaused;
+    return this.isPaused;
+  }
+
+  changeGameSpeed(delta) {
+    const curIdx = SPEED_LEVELS.indexOf(this.gameSpeed);
+    const baseIdx = curIdx === -1 ? 1 : curIdx;
+    const nextIdx = Math.max(
+      0,
+      Math.min(SPEED_LEVELS.length - 1, baseIdx + delta),
+    );
+    this.gameSpeed = SPEED_LEVELS[nextIdx];
+    this.isPaused = false;
+    return this.gameSpeed;
   }
 
   markNetworkDirty() {
@@ -98,6 +131,10 @@ export class GameState {
     this.shipAwayDurationOverride = null;
     this.shipDockDurationOverride = null;
     this.tradeVolumeMultiplier = 1;
+    this.transportTier = "handcart";
+    this.cartSpeedMultiplier = 1.0;
+    this.warehouseCapacityMultiplier = 1.0;
+    this.marketCapacityMultiplier = 1.0;
 
     for (const techId of this.unlockedTechs) {
       const tech = this.techTreeConfig[techId];
@@ -113,6 +150,30 @@ export class GameState {
           for (const target of effect.targets || []) {
             this.buildingRadiusBonuses[target] =
               (this.buildingRadiusBonuses[target] || 0) + (effect.value || 0);
+          }
+        } else if (effect.type === "WAREHOUSE_CAPACITY_MULTIPLIER") {
+          this.warehouseCapacityMultiplier = Math.max(
+            this.warehouseCapacityMultiplier,
+            effect.value || 1.0,
+          );
+        } else if (effect.type === "MARKET_CAPACITY_MULTIPLIER") {
+          this.marketCapacityMultiplier = Math.max(
+            this.marketCapacityMultiplier,
+            effect.value || 1.0,
+          );
+        } else if (effect.type === "TRANSPORT_UPGRADE") {
+          if (effect.tier) {
+            const curRank = TRANSPORT_TIER_ORDER.indexOf(this.transportTier);
+            const nextRank = TRANSPORT_TIER_ORDER.indexOf(effect.tier);
+            if (nextRank > curRank) {
+              this.transportTier = effect.tier;
+            }
+          }
+          if (effect.speedMultiplier) {
+            this.cartSpeedMultiplier = Math.max(
+              this.cartSpeedMultiplier,
+              effect.speedMultiplier,
+            );
           }
         } else if (effect.type === "FLEET_UPGRADE") {
           if (effect.shipTier) {
@@ -149,6 +210,8 @@ export class GameState {
         }
       }
     }
+
+    this.storage.setCapacityMultiplier(this.warehouseCapacityMultiplier);
   }
 
   getDataCenterBonuses() {
@@ -189,6 +252,7 @@ export class GameState {
       x,
       y,
       excludeId,
+      this.unlockedTechs,
     );
   }
 
@@ -203,7 +267,11 @@ export class GameState {
   }
 
   getClusterMultiplier(building) {
-    return getClusterMultiplier(this.buildings.values(), building);
+    return getClusterMultiplier(
+      this.buildings.values(),
+      building,
+      this.unlockedTechs,
+    );
   }
 
   getFertilizerMultiplier(building) {

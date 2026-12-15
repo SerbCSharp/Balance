@@ -3,14 +3,7 @@ import { ResearchCommand } from "../../application/commands/ResearchCommand.js";
 import { MAX_ACTIVE_ERA } from "../../domain/config/techTree.js";
 import { renderTechCard } from "./techCardRenderer.js";
 import { makeModalDraggable } from "./modalDrag.js";
-
-const ERA_TITLES = {
-  1: "Эпоха I: Средневековье",
-  2: "Эпоха II: Ренессанс",
-  3: "Эпоха III: Промышленная революция",
-  4: "Эпоха IV: Электричество и Нефть",
-  5: "Эпоха V: Современность",
-};
+import { t, getEraTitle } from "../../infrastructure/i18n.js";
 
 export class TechTreeModalView extends BaseView {
   constructor(gameState, rootContainer, onNotify) {
@@ -63,7 +56,7 @@ export class TechTreeModalView extends BaseView {
 
       const res = ResearchCommand.start(this.state, btn.dataset.tech);
       if (!res.ok) this.onNotify(res.error, true);
-      else this.onNotify("Исследование начато!", false);
+      else this.onNotify(t("toastResearchStarted"), false);
 
       this.gridEl._lastHtml = "";
       this.render(true);
@@ -90,12 +83,12 @@ export class TechTreeModalView extends BaseView {
 
     const tabsHtml = activeEras
       .map((era) => {
-        const eraTechs = allTechs.filter((t) => t.era === era);
-        const doneCount = eraTechs.filter((t) =>
-          this.state.unlockedTechs.has(t.id),
+        const eraTechs = allTechs.filter((tItem) => tItem.era === era);
+        const doneCount = eraTechs.filter((tItem) =>
+          this.state.unlockedTechs.has(tItem.id),
         ).length;
         const active = this.selectedEra === era ? "active" : "";
-        return `<button class="era-tab-btn ${active}" data-era="${era}" title="Изучено: ${doneCount} из ${eraTechs.length}">${ERA_TITLES[era]}</button>`;
+        return `<button class="era-tab-btn ${active}" data-era="${era}" title="${doneCount} / ${eraTechs.length}">${getEraTitle(era)}</button>`;
       })
       .join("");
     this.patchContent(this.tabsEl, tabsHtml);
@@ -105,7 +98,7 @@ export class TechTreeModalView extends BaseView {
     }
 
     const cardsHtml = allTechs
-      .filter((t) => t.era === this.selectedEra)
+      .filter((tItem) => tItem.era === this.selectedEra)
       .map((tech) => renderTechCard(this.state, tech))
       .join("");
 

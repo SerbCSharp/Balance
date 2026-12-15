@@ -1,5 +1,6 @@
 import { BaseView } from "./BaseView.js";
 import { EconomyService } from "../../domain/services/EconomyService.js";
+import { t } from "../../infrastructure/i18n.js";
 
 export class TopBarView extends BaseView {
   constructor(gameState, rootContainer) {
@@ -29,12 +30,12 @@ export class TopBarView extends BaseView {
 
     const powerPill =
       power.produced > 0 || power.required > 0
-        ? `<div class="stat-pill" style="border-color:${power.ratio < 1 ? "#ef4444" : "#facc15"}">⚡ Энергия: <b>${power.produced}</b> / ${power.required} МВт</div>`
+        ? `<div class="stat-pill" style="border-color:${power.ratio < 1 ? "#ef4444" : "#facc15"}">⚡ ${t("power")}: <b>${power.produced}</b> / ${power.required} MW</div>`
         : "";
 
     const workersStyle = isShortage ? ' style="color:#fbbf24"' : "";
     const html = `
-      <div class="stat-pill pop-pill">Жители: <b>${pop}</b> (<span${workersStyle}>Занято: <b>${employedWorkers}</b> / ${reqWorkers}</span>)</div>
+      <div class="stat-pill pop-pill">${t("population")}: <b>${pop}</b> (<span${workersStyle}>${t("employed")}: <b>${employedWorkers}</b> / ${reqWorkers}</span>)</div>
       ${powerPill}
     `;
 

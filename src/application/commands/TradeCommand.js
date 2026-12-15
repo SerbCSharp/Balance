@@ -1,4 +1,5 @@
 import { getAvailableTradeOffers } from "../../domain/services/tradeOfferRules.js";
+import { t } from "../../infrastructure/i18n.js";
 
 export class TradeCommand {
   static getAvailableOffers(gameState, pier) {
@@ -12,36 +13,36 @@ export class TradeCommand {
   static executeBarter(gameState, pierId, offerId) {
     const pier = gameState.buildings.get(pierId);
     if (!pier || pier.kind !== "pier") {
-      return { ok: false, error: "Причал не найден" };
+      return { ok: false, error: t("errPierNotFound") };
     }
 
     if (!pier.shipPresent) {
-      return { ok: false, error: "Корабль сейчас в плавании" };
+      return { ok: false, error: t("errShipAway") };
     }
 
     if (!pier.hasRoadAccess || pier.cachedDeliveryTime === null) {
-      return { ok: false, error: "Причал не соединён дорогой со складом" };
+      return { ok: false, error: t("errPierNoRoad") };
     }
 
     const { shutdownThreshold } = gameState.balanceConfig.maintenance;
     if (pier.condition < shutdownThreshold) {
-      return { ok: false, error: "Причал остановлен из-за износа" };
+      return { ok: false, error: t("errPierShutdown") };
     }
 
     const offer = this.getAvailableOffers(gameState, pier).find(
       (o) => o.id === offerId,
     );
     if (!offer) {
-      return { ok: false, error: "Торговое предложение не найдено" };
+      return { ok: false, error: t("errOfferNotFound") };
     }
 
     if (!gameState.storage.has(offer.give)) {
-      return { ok: false, error: "Недостаточно товара на складе" };
+      return { ok: false, error: t("errNoTradeGoods") };
     }
 
     for (const [res, qty] of Object.entries(offer.receive)) {
       if (gameState.storage.getFreeSpace(res) < qty) {
-        return { ok: false, error: "На складе нет места для товара" };
+        return { ok: false, error: t("errNoStorageSpace") };
       }
     }
 
@@ -75,4 +76,3 @@ export class TradeCommand {
     }
   }
 }
-

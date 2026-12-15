@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 import { ServiceRadiusOverlay } from "./ServiceRadiusOverlay.js";
 import { RoadLinePreview, applyGhostMaterial } from "./RoadLinePreview.js";
-import { resolveBuildingEra } from "./BuildingsView.js";
+import { resolveBuildingModelStage } from "./BuildingsView.js";
 import {
   checkBuildingTilePlacement,
   resolveBuildingRotation,
@@ -61,7 +61,7 @@ export class PlacementPreviewView {
     selectedTool = { mode: "NONE", id: null },
     canAfford = true,
     rotation = 0,
-    { visualEra = "medieval", shipTier = "cog", unlockedTechs = null } = {},
+    { shipTier = "cog", unlockedTechs = null } = {},
   ) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
@@ -118,7 +118,6 @@ export class PlacementPreviewView {
       y,
       selectedTool,
       isValid,
-      visualEra,
       shipTier,
       unlockedTechs,
     );
@@ -130,19 +129,14 @@ export class PlacementPreviewView {
     this.ghostGroup.visible = true;
   }
 
-  #syncGhostMesh(
-    x,
-    y,
-    selectedTool,
-    isValid,
-    visualEra,
-    shipTier,
-    unlockedTechs,
-  ) {
-    const techKey = unlockedTechs
-      ? `${unlockedTechs.has("electrification") ? 1 : 0}${unlockedTechs.has("petrochemistry") ? 1 : 0}`
-      : "00";
-    let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}:${visualEra}:${shipTier}:${techKey}`;
+  #syncGhostMesh(x, y, selectedTool, isValid, shipTier, unlockedTechs) {
+    const bCfg =
+      selectedTool.mode === "BUILDING"
+        ? this.balanceConfig?.buildings?.[selectedTool.id]
+        : null;
+    const modelStage = resolveBuildingModelStage(bCfg, unlockedTechs);
+
+    let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}:${modelStage}:${shipTier}`;
     const neighbors = this.#getRoadNeighbors(x, y);
 
     if (selectedTool.mode === "BUILDING") {
@@ -183,12 +177,7 @@ export class PlacementPreviewView {
 
       if (previewObj.userData.eraModels) {
         const models = previewObj.userData.eraModels;
-        const effectiveEra = resolveBuildingEra(
-          previewObj,
-          visualEra,
-          unlockedTechs,
-        );
-        const activeModel = models[effectiveEra] || models.medieval;
+        const activeModel = models[modelStage] || models.medieval;
         for (const model of Object.values(models)) {
           model.visible = model === activeModel;
         }
