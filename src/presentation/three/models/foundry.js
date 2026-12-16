@@ -53,7 +53,7 @@ function buildMedievalFoundry() {
   m.add(cyl(0.082, 0.068, 0.13, 12, castIron, 0.2, 0.095, 0.28));
   m.add(cyl(0.088, 0.088, 0.018, 12, ironLight, 0.2, 0.155, 0.28));
 
-  g.add(box(0.13, 0.04, 0.18, ironLight, 0.35, 0.05, 0.26));
+  m.add(box(0.13, 0.04, 0.18, ironLight, 0.35, 0.05, 0.26));
   m.add(box(0.11, 0.04, 0.16, castIron, 0.35, 0.09, 0.26));
 
   const barrel = cyl(0.028, 0.042, 0.28, 10, castIron, 0.26, 0.075, 0.39);
