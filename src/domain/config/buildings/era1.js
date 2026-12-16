@@ -220,7 +220,12 @@ export const ERA1_BUILDINGS = {
       { id: "planks_to_bread", give: { planks: 15 }, receive: { bread: 4 } },
       { id: "stone_to_tools", give: { stone: 12 }, receive: { iron_tools: 2 } },
       { id: "bricks_to_iron", give: { bricks: 10 }, receive: { iron: 2 } },
-      { id: "wool_to_parchment", give: { wool: 8 }, receive: { parchment: 3 } },
+      {
+        id: "wool_to_parchment",
+        give: { wool: 8 },
+        receive: { parchment: 3 },
+        obsoleteAfterTech: "papermaking_and_printing",
+      },
       { id: "hides_to_bread", give: { hides: 8 }, receive: { bread: 3 } },
       {
         id: "bricks_to_cotton",

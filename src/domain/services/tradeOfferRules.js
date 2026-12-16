@@ -12,7 +12,10 @@ export function getAvailableTradeOffers(
 
   return baseOffers
     .filter(
-      (offer) => !offer.requiredTech || unlockedTechs.has(offer.requiredTech),
+      (offer) =>
+        (!offer.requiredTech || unlockedTechs.has(offer.requiredTech)) &&
+        (!offer.obsoleteAfterTech ||
+          !unlockedTechs.has(offer.obsoleteAfterTech)),
     )
     .map((offer) => ({
       ...offer,
