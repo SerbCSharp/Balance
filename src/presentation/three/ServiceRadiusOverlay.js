@@ -15,6 +15,9 @@ export class ServiceRadiusOverlay {
       transparent: true,
       opacity: 0.32,
       depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
     });
 
     this.mesh = new THREE.InstancedMesh(tileGeo, this.material, maxTiles);
@@ -56,7 +59,7 @@ export class ServiceRadiusOverlay {
         if (dx * dx + dy * dy <= radiusSq) {
           const tile = this.grid.getTile(x, y);
           if (!tile.isLand) continue;
-          const topY = tile.isBeach ? 0.228 : 0.258;
+          const topY = tile.isBeach ? 0.234 : 0.264;
           dummy.position.set(x + 0.5, topY, y + 0.5);
           dummy.updateMatrix();
           this.mesh.setMatrixAt(idx++, dummy.matrix);
