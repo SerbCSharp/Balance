@@ -1,7 +1,11 @@
 import { BaseView } from "./BaseView.js";
 import { TradeCommand } from "../../application/commands/TradeCommand.js";
 import { formatCost } from "./uiConstants.js";
-import { renderInspectorBody } from "./inspectorSections.js";
+import {
+  renderInspectorBody,
+  renderPierTopSection,
+} from "./inspectorSections.js";
+import { renderTradingPierOffers } from "./pierInspector.js";
 import { makeModalDraggable } from "./modalDrag.js";
 import { t, getBuildingName } from "../../infrastructure/i18n.js";
 
@@ -90,6 +94,7 @@ export class BuildingInspectorView extends BaseView {
       return;
     }
     this.el.classList.remove("hidden");
+    this.bodyEl._lastHtml = "";
     this.render();
   }
 
@@ -103,6 +108,22 @@ export class BuildingInspectorView extends BaseView {
     }
 
     this.titleEl.textContent = getBuildingName(b.type, b.config.name);
+
+    if (b.kind === "pier") {
+      const statusBox = this.bodyEl.querySelector("#pier-status-box");
+      const offersBox = this.bodyEl.querySelector("#pier-offers-box");
+
+      if (statusBox && offersBox) {
+        const { shutdownThreshold } = this.state.balanceConfig.maintenance;
+        this.patchContent(statusBox, renderPierTopSection(this.state, b));
+        this.patchContent(
+          offersBox,
+          renderTradingPierOffers(this.state, b, shutdownThreshold),
+        );
+        return;
+      }
+    }
+
     this.patchContent(this.bodyEl, renderInspectorBody(this.state, b));
   }
 }

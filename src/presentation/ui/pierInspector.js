@@ -2,7 +2,7 @@ import { getAvailableTradeOffers } from "../../domain/services/tradeOfferRules.j
 import { formatCost } from "./uiConstants.js";
 import { t, getShipTierName } from "../../infrastructure/i18n.js";
 
-export function renderTradingPierRows(gameState, b, shutdownThreshold) {
+export function renderTradingPierHeader(gameState, b) {
   const shipType = getShipTierName(gameState.shipTier);
   const volumeMult = gameState.tradeVolumeMultiplier || 1;
   const dockDur =
@@ -15,6 +15,21 @@ export function renderTradingPierRows(gameState, b, shutdownThreshold) {
     ? `<b style="color:#4ade80">${t("inspShipDocked", { sec: secLeft })}</b>`
     : `<b style="color:#fbbf24">${t("inspShipAway", { sec: secLeft })}</b>`;
 
+  const meta = t("inspShipMeta", {
+    type: shipType,
+    mult: volumeMult,
+    dock: dockDur,
+    away: awayDur,
+  }).replace(`${shipType} `, "");
+
+  return `
+    <div class="insp-row"><span>${t("inspShip")}</span> <b>${shipType}</b> ${meta}</div>
+    <div class="insp-row"><span>${t("inspVoyageStatus")}</span> ${shipText}</div>
+  `;
+}
+
+export function renderTradingPierOffers(gameState, b, shutdownThreshold) {
+  const volumeMult = gameState.tradeVolumeMultiplier || 1;
   const canTrade =
     b.shipPresent &&
     b.hasRoadAccess &&
@@ -44,16 +59,5 @@ export function renderTradingPierRows(gameState, b, shutdownThreshold) {
     })
     .join("");
 
-  const meta = t("inspShipMeta", {
-    type: shipType,
-    mult: volumeMult,
-    dock: dockDur,
-    away: awayDur,
-  }).replace(`${shipType} `, "");
-
-  return [
-    `<div class="insp-row"><span>${t("inspShip")}</span> <b>${shipType}</b> ${meta}</div>`,
-    `<div class="insp-row"><span>${t("inspVoyageStatus")}</span> ${shipText}</div>`,
-    `<div class="insp-section"><b>${t("inspBarterTitle")}</b><div class="trade-offers-list">${offersHtml}</div></div>`,
-  ];
+  return `<b>${t("inspBarterTitle")}</b><div class="trade-offers-list">${offersHtml}</div>`;
 }

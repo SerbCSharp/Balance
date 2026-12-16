@@ -1,5 +1,8 @@
 import { renderMonumentRows } from "./monumentInspector.js";
-import { renderTradingPierRows } from "./pierInspector.js";
+import {
+  renderTradingPierHeader,
+  renderTradingPierOffers,
+} from "./pierInspector.js";
 import {
   getStatusInfo,
   formatCost,
@@ -134,7 +137,7 @@ function renderProductionRows(gameState, b) {
   return rows;
 }
 
-export function renderInspectorBody(gameState, b) {
+export function renderInspectorBaseRows(gameState, b) {
   const statusInfo = resolveStatusInfo(b);
   const { criticalThreshold, shutdownThreshold } =
     gameState.balanceConfig.maintenance;
@@ -151,17 +154,35 @@ export function renderInspectorBody(gameState, b) {
     ? getResourceName(b.config.repairResource)
     : "—";
 
-  const rows = [
+  return [
     `<div class="insp-row"><span>${t("inspStatus")}</span> <b style="color:${statusInfo.color}">${statusInfo.text}</b></div>`,
     `<div class="insp-row"><span>${t("inspCondition")}</span> <b>${condPct}%</b>${condWarn} (${t("inspRepair", { res: repairLabel })})</div>`,
   ];
+}
+
+export function renderPierTopSection(gameState, b) {
+  return [
+    ...renderInspectorBaseRows(gameState, b),
+    renderTradingPierHeader(gameState, b),
+  ].join("");
+}
+
+export function renderInspectorBody(gameState, b) {
+  const { shutdownThreshold } = gameState.balanceConfig.maintenance;
+
+  if (b.kind === "pier") {
+    return [
+      `<div id="pier-status-box" class="insp-body">${renderPierTopSection(gameState, b)}</div>`,
+      `<div id="pier-offers-box" class="insp-section">${renderTradingPierOffers(gameState, b, shutdownThreshold)}</div>`,
+    ].join("");
+  }
+
+  const rows = renderInspectorBaseRows(gameState, b);
 
   if (b.kind === "production") {
     rows.push(...renderProductionRows(gameState, b));
   } else if (b.kind === "monument") {
     rows.push(...renderMonumentRows(b));
-  } else if (b.kind === "pier") {
-    rows.push(...renderTradingPierRows(gameState, b, shutdownThreshold));
   } else if (b.kind === "residential") {
     const rate = formatBuildingThroughput(
       b.config,

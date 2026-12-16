@@ -36,6 +36,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "bricks",
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+    ],
   },
   foundry: {
     name: "Литейный двор",
@@ -50,6 +53,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "pig_iron",
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+    ],
   },
 
   // --- 2. СУКОННЫЕ И ХЛОПКОВЫЕ МАНУФАКТУРЫ ---
@@ -140,6 +146,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
+    visualStages: [
+      { afterTech: "coal_and_coking", model: "industrial" },
+    ],
   },
   optician: {
     name: "Оптическая мастерская",
@@ -187,5 +196,8 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0035,
     repairResource: "stone",
+    visualStages: [
+      { afterTech: "coal_and_coking", model: "industrial" },
+    ],
   },
 };
