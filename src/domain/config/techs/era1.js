@@ -134,7 +134,12 @@ export const ERA1_TECHS = {
     },
     effects: [
       { type: "UNLOCK_ROAD", target: "cobblestone_road" },
-      { type: "TRANSPORT_UPGRADE", tier: "wagon", speedMultiplier: 1.25 },
+      {
+        type: "TRANSPORT_UPGRADE",
+        tier: "wagon",
+        speedMultiplier: 1.15,
+        capacityMultiplier: 1.5,
+      },
     ],
   },
   shipbuilding_and_trade: {

@@ -15,6 +15,7 @@ export class ProductionChainService {
     const stalledByRes = {};
     const maxCap = gameState.storage.getMaxCapacityPerResource();
     const fullThreshold = maxCap * FULL_STOCK_RATIO;
+    const capMult = gameState.cartCapacityMultiplier || 1.0;
 
     const ensureRate = (res) => {
       if (!rates[res]) rates[res] = { produced: 0, consumed: 0, net: 0 };
@@ -53,7 +54,7 @@ export class ProductionChainService {
           const isByproductFull =
             b.status === "WORKING" &&
             outputs.length > 1 &&
-            (b.outputBuffer[res] || 0) >= b.getMaxOutputBuffer(res) &&
+            (b.outputBuffer[res] || 0) >= b.getMaxOutputBuffer(res, capMult) &&
             gameState.storage.getAmount(res) >= fullThreshold;
 
           if (!isByproductFull) {

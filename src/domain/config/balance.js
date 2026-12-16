@@ -7,12 +7,12 @@ import { ERA5_BUILDINGS } from "./buildings/era5.js";
 
 export const BALANCE_CONFIG = {
   gridSize: { width: 54, height: 54 },
-  baseCartSpeed: 1.5,
+  baseCartSpeed: 1.4,
   storageCapacityPerResource: 100,
   demolishRefundRatio: 0.5,
 
   logistics: {
-    bufferCycles: 3, // Вместимость входного/выходного буфера завода в циклах
+    bufferCycles: 3, // Базовая вместимость буфера завода в циклах (масштабируется кузовом транспорта)
     restockThresholdCycles: 2, // Порог заказа сырья со склада в циклах
     minConditionSpeedFactor: 0.5, // Минимальная скорость на полностью разбитой дороге (50%)
   },
@@ -30,7 +30,7 @@ export const BALANCE_CONFIG = {
       name: "Мощеный тракт",
       buildCost: { stone: 2 },
       demolishRefund: { stone: 1 },
-      speedMultiplier: 1.5,
+      speedMultiplier: 1.35,
       wearRate: 0.0008,
       repairResource: "stone",
     },
@@ -38,7 +38,7 @@ export const BALANCE_CONFIG = {
       name: "Асфальтовое шоссе",
       buildCost: { stone: 2, oil: 1 },
       demolishRefund: { stone: 1 },
-      speedMultiplier: 2.0,
+      speedMultiplier: 1.65,
       wearRate: 0.0006,
       repairResource: "oil",
     },

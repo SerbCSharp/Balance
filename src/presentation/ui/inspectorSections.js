@@ -30,6 +30,7 @@ function renderProductionRows(gameState, b) {
   const siteMult = gameState.grid.getSiteMultiplier(b.config, b.x, b.y);
   const clusterMult = gameState.getClusterMultiplier(b);
   const fertilizerMult = gameState.getFertilizerMultiplier(b);
+  const capMult = gameState.cartCapacityMultiplier || 1.0;
   const bMult =
     gameState.getBuildingProductionMultiplier(b.type) *
     siteMult *
@@ -105,7 +106,7 @@ function renderProductionRows(gameState, b) {
     const inText = Object.entries(activeInputs)
       .map(
         ([res, req]) =>
-          `${getResourceName(res)}: <b>${b.inputBuffer[res] || 0}</b>/${b.getMaxInputBuffer(res, gameState.unlockedTechs)} ${t("inspNeedPerCycle", { req })}`,
+          `${getResourceName(res)}: <b>${b.inputBuffer[res] || 0}</b>/${b.getMaxInputBuffer(res, gameState.unlockedTechs, capMult)} ${t("inspNeedPerCycle", { req })}`,
       )
       .join("<br>");
     rows.push(
@@ -117,7 +118,7 @@ function renderProductionRows(gameState, b) {
     const outText = Object.entries(b.config.outputs)
       .map(
         ([res]) =>
-          `${getResourceName(res)}: <b>${b.outputBuffer[res] || 0}</b>/${b.getMaxOutputBuffer(res)}`,
+          `${getResourceName(res)}: <b>${b.outputBuffer[res] || 0}</b>/${b.getMaxOutputBuffer(res, capMult)}`,
       )
       .join("<br>");
     rows.push(

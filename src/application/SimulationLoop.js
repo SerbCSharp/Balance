@@ -85,6 +85,8 @@ export class SimulationLoop {
   }
 
   #updateBuildings(buildings, dt) {
+    const capMult = this.state.cartCapacityMultiplier || 1.0;
+
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
 
@@ -107,6 +109,7 @@ export class SimulationLoop {
       const produced = b.updateProduction(
         effectiveDt,
         this.state.unlockedTechs,
+        capMult,
       );
       if (produced) {
         for (const [res, qty] of Object.entries(produced)) {

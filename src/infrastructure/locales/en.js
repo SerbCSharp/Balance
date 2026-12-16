@@ -337,7 +337,7 @@ export const EN_LOCALE = {
     techBadgeGlobalSpeed: "⚡ +{pct}% production speed",
     techBadgeWarehouseCap: "📦 Warehouse capacity ×{mult}",
     techBadgeMarketCap: "🏪 Market stall capacity ×{mult}",
-    techBadgeTransport: "🚚 {label}: speed {pct}%",
+    techBadgeTransport: "🚚 {label}: speed {pct}%, cargo ×{cap}",
     techBadgeFleet: "⛵ {label}: {parts}",
     techFleetVoyage: "voyage {sec}s",
     techFleetDock: "dock {sec}s",

@@ -177,7 +177,7 @@ export const RU_LOCALE = {
     techBadgeGlobalSpeed: "⚡ +{pct}% к скорости производства",
     techBadgeWarehouseCap: "📦 Вместимость складов ×{mult}",
     techBadgeMarketCap: "🏪 Запас прилавков рынка ×{mult}",
-    techBadgeTransport: "🚚 {label}: скорость {pct}%",
+    techBadgeTransport: "🚚 {label}: скорость {pct}%, кузов ×{cap}",
     techBadgeFleet: "⛵ {label}: {parts}",
     techFleetVoyage: "рейс {sec}с",
     techFleetDock: "порт {sec}с",

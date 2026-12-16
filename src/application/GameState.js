@@ -62,6 +62,7 @@ export class GameState {
     this.tradeVolumeMultiplier = 1;
     this.transportTier = "handcart";
     this.cartSpeedMultiplier = 1.0;
+    this.cartCapacityMultiplier = 1.0;
     this.warehouseCapacityMultiplier = 1.0;
     this.marketCapacityMultiplier = 1.0;
 
@@ -133,6 +134,7 @@ export class GameState {
     this.tradeVolumeMultiplier = 1;
     this.transportTier = "handcart";
     this.cartSpeedMultiplier = 1.0;
+    this.cartCapacityMultiplier = 1.0;
     this.warehouseCapacityMultiplier = 1.0;
     this.marketCapacityMultiplier = 1.0;
 
@@ -173,6 +175,12 @@ export class GameState {
             this.cartSpeedMultiplier = Math.max(
               this.cartSpeedMultiplier,
               effect.speedMultiplier,
+            );
+          }
+          if (effect.capacityMultiplier) {
+            this.cartCapacityMultiplier = Math.max(
+              this.cartCapacityMultiplier,
+              effect.capacityMultiplier,
             );
           }
         } else if (effect.type === "FLEET_UPGRADE") {

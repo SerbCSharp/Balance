@@ -85,7 +85,8 @@ function formatEffectBadge(gameState, effect) {
   if (effect.type === "TRANSPORT_UPGRADE") {
     const label = getTransportTierName(effect.tier);
     const speedPct = Math.round((effect.speedMultiplier || 1) * 100);
-    return `<span class="tech-unlock-tag road-tag">${t("techBadgeTransport", { label, pct: speedPct })}</span>`;
+    const capMult = effect.capacityMultiplier || 1;
+    return `<span class="tech-unlock-tag road-tag">${t("techBadgeTransport", { label, pct: speedPct, cap: capMult })}</span>`;
   }
 
   if (effect.type === "FLEET_UPGRADE") {

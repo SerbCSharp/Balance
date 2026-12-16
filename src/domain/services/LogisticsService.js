@@ -10,7 +10,7 @@ export class LogisticsService {
     const droneHubs = warehouses.filter(
       (w) => w.config.isDroneHub && w.condition >= shutdownThreshold,
     );
-    const droneSpeed = (gameState.balanceConfig.baseCartSpeed || 1.5) * 2.0;
+    const droneSpeed = (gameState.balanceConfig.baseCartSpeed || 1.4) * 2.1;
 
     const globalField =
       warehouses.length > 0
@@ -194,10 +194,12 @@ export class LogisticsService {
 
   #dispatchMonumentLogistics(gameState, monument, travelTime, inTransit) {
     if (monument.isMonumentComplete) return;
+    const capMult = gameState.cartCapacityMultiplier || 1.0;
+    const maxBatch = Math.round(20 * capMult);
     const needed = monument.getMonumentNeededInputs(inTransit);
     for (const [res, neededQty] of Object.entries(needed)) {
       const available = gameState.storage.getAmount(res);
-      const batch = Math.min(20, neededQty, available);
+      const batch = Math.min(maxBatch, neededQty, available);
       if (batch > 0) {
         gameState.storage.consume({ [res]: batch });
         gameState.enqueueDelivery({
@@ -214,11 +216,15 @@ export class LogisticsService {
   }
 
   #dispatchFactoryLogistics(gameState, building, travelTime, inTransit) {
+    const capMult = gameState.cartCapacityMultiplier || 1.0;
     const readyOutputs = building.getReadyOutputs();
     for (const [res, amount] of Object.entries(readyOutputs)) {
       const freeSpace = gameState.storage.getFreeSpace(res);
       const perCycle = building.config.outputs?.[res] || 1;
-      const minBatch = perCycle * 2;
+      const minBatch = Math.max(
+        perCycle * 2,
+        Math.round(perCycle * 2 * capMult),
+      );
       if (amount < minBatch && freeSpace >= minBatch) continue;
 
       const toSend = Math.min(amount, freeSpace);
@@ -239,6 +245,7 @@ export class LogisticsService {
     const neededInputs = building.getNeededInputs(
       inTransit,
       gameState.unlockedTechs,
+      capMult,
     );
     for (const [res, neededQty] of Object.entries(neededInputs)) {
       const available = gameState.storage.getAmount(res);
@@ -279,6 +286,7 @@ export class LogisticsService {
   }
 
   #dispatchMarketLogistics(gameState, market, travelTime, inTransit) {
+    const capMult = gameState.cartCapacityMultiplier || 1.0;
     const restockNeeds = this.economy.getMarketRestockNeeds(
       market,
       inTransit,
@@ -286,7 +294,12 @@ export class LogisticsService {
     );
     for (const [good, neededQty] of Object.entries(restockNeeds)) {
       const available = gameState.storage.getAmount(good);
-      const toTake = Math.min(neededQty, available);
+      const maxLoad = Math.round(
+        (market.config.restockBatchSize || 20) *
+          (gameState.marketCapacityMultiplier || 1.0) *
+          capMult,
+      );
+      const toTake = Math.min(neededQty, available, maxLoad);
       if (toTake > 0) {
         gameState.storage.consume({ [good]: toTake });
         gameState.enqueueDelivery({

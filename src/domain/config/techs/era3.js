@@ -36,7 +36,12 @@ export const ERA3_TECHS = {
         value: 1.25,
       },
       { type: "WAREHOUSE_CAPACITY_MULTIPLIER", value: 1.5 },
-      { type: "TRANSPORT_UPGRADE", tier: "steam_truck", speedMultiplier: 1.5 },
+      {
+        type: "TRANSPORT_UPGRADE",
+        tier: "steam_truck",
+        speedMultiplier: 1.25,
+        capacityMultiplier: 2.5,
+      },
     ],
   },
   bessemer_steel: {

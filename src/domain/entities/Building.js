@@ -175,27 +175,41 @@ export class Building {
     return false;
   }
 
-  getMaxInputBuffer(res, unlockedTechs = null) {
-    return (
-      (this.getActiveInputs(unlockedTechs)[res] || 0) *
-      this.logisticsConfig.bufferCycles
+  getMaxInputBuffer(res, unlockedTechs = null, capacityMult = 1.0) {
+    const perCycle = this.getActiveInputs(unlockedTechs)[res] || 0;
+    if (perCycle <= 0) return 0;
+    const cycles = Math.max(
+      this.logisticsConfig.bufferCycles,
+      Math.round(this.logisticsConfig.bufferCycles * (capacityMult || 1.0)),
     );
+    return perCycle * cycles;
   }
 
-  getMaxOutputBuffer(res) {
-    return (
-      (this.config.outputs?.[res] || 0) * this.logisticsConfig.bufferCycles
+  getMaxOutputBuffer(res, capacityMult = 1.0) {
+    const perCycle = this.config.outputs?.[res] || 0;
+    if (perCycle <= 0) return 0;
+    const cycles = Math.max(
+      this.logisticsConfig.bufferCycles,
+      Math.round(this.logisticsConfig.bufferCycles * (capacityMult || 1.0)),
     );
+    return perCycle * cycles;
   }
 
-  getNeededInputs(inTransit = {}, unlockedTechs = null) {
+  getNeededInputs(inTransit = {}, unlockedTechs = null, capacityMult = 1.0) {
     if (!this.isProduction || this.isPaused) return {};
     const inputs = this.getActiveInputs(unlockedTechs);
     const needed = {};
+    const restockCycles = Math.max(
+      this.logisticsConfig.restockThresholdCycles,
+      Math.round(
+        this.logisticsConfig.restockThresholdCycles * (capacityMult || 1.0),
+      ),
+    );
     for (const [res, perCycle] of Object.entries(inputs)) {
       const cur = (this.inputBuffer[res] || 0) + (inTransit[res] || 0);
-      if (cur < perCycle * this.logisticsConfig.restockThresholdCycles) {
-        needed[res] = this.getMaxInputBuffer(res, unlockedTechs) - cur;
+      if (cur < perCycle * restockCycles) {
+        needed[res] =
+          this.getMaxInputBuffer(res, unlockedTechs, capacityMult) - cur;
       }
     }
     return needed;
@@ -255,7 +269,7 @@ export class Building {
     }
   }
 
-  updateProduction(dt, unlockedTechs = null) {
+  updateProduction(dt, unlockedTechs = null, capacityMult = 1.0) {
     if (!this.isProduction) return null;
     if (this.isPaused) {
       this.status = "PAUSED";
@@ -269,7 +283,7 @@ export class Building {
       this.status = "NO_ROAD";
       return null;
     }
-    if (this.#isOutputBufferFull()) {
+    if (this.#isOutputBufferFull(capacityMult)) {
       this.status = "OUTPUT_FULL";
       return null;
     }
@@ -297,7 +311,7 @@ export class Building {
 
     const produced = {};
     for (const [res, qty] of Object.entries(this.config.outputs || {})) {
-      const maxBuf = this.getMaxOutputBuffer(res);
+      const maxBuf = this.getMaxOutputBuffer(res, capacityMult);
       const curBuf = this.outputBuffer[res] || 0;
       const added = Math.max(0, Math.min(qty, maxBuf - curBuf));
       if (added > 0) {
@@ -320,11 +334,13 @@ export class Building {
     }
   }
 
-  #isOutputBufferFull() {
+  #isOutputBufferFull(capacityMult = 1.0) {
     const outputs = Object.keys(this.config.outputs || {});
     if (outputs.length === 0) return false;
     return outputs.every(
-      (res) => (this.outputBuffer[res] || 0) >= this.getMaxOutputBuffer(res),
+      (res) =>
+        (this.outputBuffer[res] || 0) >=
+        this.getMaxOutputBuffer(res, capacityMult),
     );
   }
 }
