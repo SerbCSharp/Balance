@@ -130,7 +130,7 @@ export class BuildingMeshFactory {
 
     mergeStaticSubtree(group, protectedSet);
     for (const subRoot of dynamicRoots) {
-      mergeStaticSubtree(subRoot, new Set());
+      mergeStaticSubtree(subRoot, protectedSet);
     }
 
     group.traverse((child) => {
