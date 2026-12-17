@@ -12,6 +12,7 @@ export class ProductionChainService {
     const buildings = gameState.getBuildingsList();
     const rates = {};
     const producersByRes = {};
+    const consumersByRes = {};
     const stalledByRes = {};
     const maxCap = gameState.storage.getMaxCapacityPerResource();
     const fullThreshold = maxCap * FULL_STOCK_RATIO;
@@ -20,6 +21,29 @@ export class ProductionChainService {
     const ensureRate = (res) => {
       if (!rates[res]) rates[res] = { produced: 0, consumed: 0, net: 0 };
       return rates[res];
+    };
+
+    const addConsumer = (
+      res,
+      { key, kind, buildingType = null, targetRes = null, rate = 0, full = false },
+    ) => {
+      if (!consumersByRes[res]) consumersByRes[res] = new Map();
+      const map = consumersByRes[res];
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          kind,
+          buildingType,
+          targetRes,
+          count: 0,
+          rate: 0,
+          fullCount: 0,
+        });
+      }
+      const entry = map.get(key);
+      entry.count += 1;
+      entry.rate += rate;
+      if (full) entry.fullCount += 1;
     };
 
     const shutdownThreshold =
@@ -67,11 +91,21 @@ export class ProductionChainService {
           }
         }
 
-        if (!isAllOutputsFullStock) {
-          const inputs = b.getActiveInputs(gameState.unlockedTechs);
-          for (const [res, qty] of Object.entries(inputs)) {
-            ensureRate(res).consumed += qty * cyclesPerMin;
+        const inputs = b.getActiveInputs(gameState.unlockedTechs);
+        const primaryOutput = outputs[0]?.[0] || null;
+        for (const [res, qty] of Object.entries(inputs)) {
+          const consumedRate = isAllOutputsFullStock ? 0 : qty * cyclesPerMin;
+          if (!isAllOutputsFullStock) {
+            ensureRate(res).consumed += consumedRate;
           }
+          addConsumer(res, {
+            key: `bld:${b.type}`,
+            kind: "building",
+            buildingType: b.type,
+            targetRes: primaryOutput,
+            rate: consumedRate,
+            full: isAllOutputsFullStock,
+          });
         }
       } else if (kind === "pier") {
         if (
@@ -101,8 +135,17 @@ export class ProductionChainService {
         for (const offer of offers) {
           if (!b.autoTradeOffers.has(offer.id)) continue;
 
+          const receiveRes = Object.keys(offer.receive || {})[0] || null;
           for (const [res, qty] of Object.entries(offer.give || {})) {
-            ensureRate(res).consumed += qty * visitsPerMin;
+            const consumedRate = qty * visitsPerMin;
+            ensureRate(res).consumed += consumedRate;
+            addConsumer(res, {
+              key: "pier:auto",
+              kind: "pier",
+              buildingType: b.type,
+              targetRes: receiveRes,
+              rate: consumedRate,
+            });
           }
           for (const [res, qty] of Object.entries(offer.receive || {})) {
             ensureRate(res).produced += qty * visitsPerMin;
@@ -112,13 +155,26 @@ export class ProductionChainService {
         if ((b.residents ?? 0) <= 0) continue;
         const cyclesPerMin = 60 / (b.config.cycleTime || 24);
         for (const [res, qty] of Object.entries(b.config.inputs || {})) {
-          ensureRate(res).consumed += qty * cyclesPerMin;
+          const consumedRate = qty * cyclesPerMin;
+          ensureRate(res).consumed += consumedRate;
+          addConsumer(res, {
+            key: "res:population",
+            kind: "residential",
+            rate: consumedRate,
+          });
         }
       }
     }
 
     for (const entry of Object.values(rates)) {
       entry.net = entry.produced - entry.consumed;
+    }
+
+    const normalizedConsumers = {};
+    for (const [res, map] of Object.entries(consumersByRes)) {
+      normalizedConsumers[res] = Array.from(map.values()).sort(
+        (a, b) => b.rate - a.rate || b.count - a.count,
+      );
     }
 
     const recipeByOutput = {};
@@ -132,7 +188,13 @@ export class ProductionChainService {
       }
     }
 
-    return { rates, producersByRes, stalledByRes, recipeByOutput };
+    return {
+      rates,
+      producersByRes,
+      consumersByRes: normalizedConsumers,
+      stalledByRes,
+      recipeByOutput,
+    };
   }
 
   static pickProducerRecipe(gameState, snapshot, resourceId) {

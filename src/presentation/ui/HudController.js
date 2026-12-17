@@ -118,20 +118,6 @@ export class HudController {
     }
   }
 
-  handleCategoryHotkey(index) {
-    if (
-      this.techModal.isOpen ||
-      this.economyModal.isOpen ||
-      this.controlsModal.isOpen
-    ) {
-      return;
-    }
-    this.settingsMenu.toggle(false);
-    if (this.buildMenu.toggleCategoryByIndex(index)) {
-      this.inspectBuilding(null);
-    }
-  }
-
   #createTopRightControls(rootContainer) {
     const topRightEl = document.createElement("div");
     topRightEl.className = "top-right-controls";

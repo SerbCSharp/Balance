@@ -38,15 +38,6 @@ export class HotkeysController {
 
       if (e.code === "Escape") {
         this.hud.handleEscape();
-        return;
-      }
-
-      if (e.code.startsWith("Digit")) {
-        const digit = Number(e.code.slice(5));
-        const index = digit === 0 ? 9 : digit - 1;
-        if (index >= 0 && index <= 9) {
-          this.hud.handleCategoryHotkey(index);
-        }
       }
     });
   }

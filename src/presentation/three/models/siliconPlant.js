@@ -14,8 +14,9 @@ export function buildSiliconPlant(g) {
 
   // 2. Высокий плавильный цех с электродуговой печью (слева-сзади)
   g.add(box(0.56, 0.46, 0.5, wallLight, -0.14, 0.25, -0.12));
+  // Пилястры шириной 0.05 выступают за боковые грани стен (-0.42 и +0.14) на 0.005
   for (const dx of [-0.4, -0.14, 0.12]) {
-    g.add(box(0.04, 0.48, 0.53, steel, dx, 0.25, -0.12));
+    g.add(box(0.05, 0.48, 0.53, steel, dx, 0.25, -0.12));
   }
   g.add(pitchedRoof(0.62, 0.2, 0.56, steel, -0.14, 0.48, -0.12));
 
@@ -54,8 +55,9 @@ export function buildSiliconPlant(g) {
   g.add(box(0.1, 0.06, 0.14, 0xfef9c3, 0.18, 0.12, 0.28));
   g.add(box(0.1, 0.06, 0.14, 0x27272a, 0.3, 0.12, 0.28));
 
-  g.userData.chimneys = [{ x: 0.34, y: 0.74, z: -0.04, color: "light", scale: 0.75 }];
+  g.userData.chimneys = [
+    { x: 0.34, y: 0.74, z: -0.04, color: "light", scale: 0.75 },
+  ];
 
   return 0.84;
 }
-

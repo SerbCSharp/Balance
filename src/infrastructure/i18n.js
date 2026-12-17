@@ -49,6 +49,12 @@ export function getBuildingName(buildingId, fallbackName = "") {
   return fallbackName || buildingId;
 }
 
+export function getBuildingDesc(buildingId) {
+  const dict =
+    currentLanguage === "en" ? EN_LOCALE.buildingDescs : RU_LOCALE.buildingDescs;
+  return dict?.[buildingId] || RU_LOCALE.buildingDescs?.[buildingId] || "";
+}
+
 export function getRoadName(roadId, fallbackName = "") {
   if (currentLanguage === "en") {
     return EN_LOCALE.roads[roadId] || fallbackName || roadId;
@@ -56,11 +62,23 @@ export function getRoadName(roadId, fallbackName = "") {
   return fallbackName || roadId;
 }
 
+export function getRoadDesc(roadId) {
+  const dict =
+    currentLanguage === "en" ? EN_LOCALE.roadDescs : RU_LOCALE.roadDescs;
+  return dict?.[roadId] || RU_LOCALE.roadDescs?.[roadId] || "";
+}
+
 export function getTechName(techId, fallbackName = "") {
   if (currentLanguage === "en") {
     return EN_LOCALE.techs[techId] || fallbackName || techId;
   }
   return fallbackName || techId;
+}
+
+export function getTechDesc(techId) {
+  const dict =
+    currentLanguage === "en" ? EN_LOCALE.techDescs : RU_LOCALE.techDescs;
+  return dict?.[techId] || RU_LOCALE.techDescs?.[techId] || "";
 }
 
 export function getCategoryName(catId, fallbackName = "") {

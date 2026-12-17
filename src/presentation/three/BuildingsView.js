@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 
 const WARNING_DOT_COLORS = {
+  PAUSED: 0x38bdf8,
   NO_ROAD: 0xef4444,
   NO_WORKERS: 0xef4444,
   SHUTDOWN: 0xef4444,
@@ -32,11 +33,7 @@ export class BuildingsView {
     this._waveTime = 0;
   }
 
-  sync(
-    buildings,
-    dt = 0.016,
-    { shipTier = "cog", unlockedTechs = null } = {},
-  ) {
+  sync(buildings, dt = 0.016, { shipTier = "cog", unlockedTechs = null } = {}) {
     this._waveTime += dt;
     const activeIds = new Set();
 
@@ -79,9 +76,28 @@ export class BuildingsView {
       }
 
       if (group.userData.rotor && b.status === "WORKING") {
-        const axis = group.userData.rotorAxis || "z";
-        group.userData.rotor.rotation[axis] +=
-          dt * 1.8 * Math.max(0.3, b.efficiency);
+        let rotorVisible = true;
+        let p = group.userData.rotor;
+        while (p && p !== group) {
+          if (!p.visible) {
+            rotorVisible = false;
+            break;
+          }
+          p = p.parent;
+        }
+        if (rotorVisible) {
+          const axis = group.userData.rotorAxis || "z";
+          const spin = dt * 1.8 * Math.max(0.3, b.efficiency);
+          const subRotors = group.userData.rotor.userData?.subRotors;
+          if (Array.isArray(subRotors) && subRotors.length > 0) {
+            for (const sub of subRotors) {
+              sub.rotation[axis] += spin;
+              sub.updateMatrix();
+            }
+          } else {
+            group.userData.rotor.rotation[axis] += spin;
+          }
+        }
       }
 
       if (group.userData.shipGroup) {
@@ -135,7 +151,8 @@ export class BuildingsView {
   }
 
   #getWarningDotColor(building) {
-    if (building.isPaused || building.status === "WORKING") return null;
+    if (building.isPaused) return WARNING_DOT_COLORS.PAUSED;
+    if (building.status === "WORKING") return null;
 
     const needsRoad =
       building.isProduction ||

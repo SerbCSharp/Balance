@@ -1,14 +1,28 @@
 import { BaseView } from "./BaseView.js";
 import { BuildCommand } from "../../application/commands/BuildCommand.js";
-import { getBuildingKind } from "../../domain/services/buildingKind.js";
+import {
+  getBuildingKind,
+  resolveBuildingInputs,
+} from "../../domain/services/buildingKind.js";
 import { getGroupedBuildEntries } from "./buildCategories.js";
-import { formatCost, formatRateNumber } from "./uiConstants.js";
+import {
+  formatCost,
+  formatRateNumber,
+  formatBuildingThroughput,
+} from "./uiConstants.js";
 import {
   t,
   getResourceName,
   getBuildingName,
+  getBuildingDesc,
   getRoadName,
+  getRoadDesc,
+  getDepositName,
 } from "../../infrastructure/i18n.js";
+
+function escapeAttr(text) {
+  return String(text).replace(/"/g, "&quot;").replace(/\n/g, "&#10;");
+}
 
 export class BuildMenuView extends BaseView {
   constructor(gameState, rootContainer, onSelectTool) {
@@ -44,13 +58,6 @@ export class BuildMenuView extends BaseView {
     }
 
     this.render(this.currentTool);
-  }
-
-  toggleCategoryByIndex(index) {
-    const group = this.availableCategories[index];
-    if (!group) return false;
-    this.toggleCategory(group.cat.id);
-    return true;
   }
 
   #bindEvents() {
@@ -102,13 +109,23 @@ export class BuildMenuView extends BaseView {
         this.state.storage.baseCapacityPerWarehouse *
           (this.state.warehouseCapacityMultiplier || 1),
       );
-      return t("buildWarehouse", { cap });
+      return cfg.isDroneHub
+        ? t("buildDroneHub", { cap })
+        : t("buildWarehouse", { cap });
     }
     if (kind === "market") {
       return t("buildMarket");
     }
     if (kind === "pier") {
       return t("buildPier");
+    }
+    if (cfg.powerOutput > 0) {
+      return t("buildPowerOut", { mw: cfg.powerOutput });
+    }
+    if (cfg.researchSpeedBonus || cfg.productionSpeedBonus) {
+      const resPct = Math.round((cfg.researchSpeedBonus || 0) * 100);
+      const prodPct = Math.round((cfg.productionSpeedBonus || 0) * 100);
+      return t("inspDataCenterVal", { res: resPct, prod: prodPct });
     }
 
     const outputs = Object.entries(cfg.outputs || {});
@@ -129,6 +146,65 @@ export class BuildMenuView extends BaseView {
     return t("buildOutput", { list });
   }
 
+  #buildEntryTooltip(mode, id, cfg) {
+    const lines = [];
+
+    if (mode === "ROAD") {
+      const desc = getRoadDesc(id);
+      if (desc) lines.push(desc);
+      lines.push(
+        t("techTipRoad", {
+          cost: formatCost(cfg.buildCost),
+          pct: Math.round((cfg.speedMultiplier || 1) * 100),
+        }),
+      );
+      return escapeAttr(lines.join("\n"));
+    }
+
+    const desc = getBuildingDesc(id);
+    if (desc) lines.push(desc);
+
+    const mult = this.state.getBuildingProductionMultiplier(id);
+    const throughput = formatBuildingThroughput(
+      cfg,
+      mult,
+      this.state.unlockedTechs,
+    );
+    if (throughput) lines.push(throughput);
+
+    const meta = [];
+    if (cfg.workersRequired > 0) {
+      meta.push(t("buildTipWorkers", { n: cfg.workersRequired }));
+    }
+    if (cfg.powerRequired > 0) {
+      meta.push(`⚡ ${cfg.powerRequired} MW`);
+    }
+    if (cfg.serviceRadius) {
+      const r = this.state.getBuildingServiceRadius(id, cfg);
+      meta.push(t("techTipRadius", { n: r }));
+    }
+    if (meta.length > 0) lines.push(meta.join(" • "));
+
+    if (cfg.requiresDeposit) {
+      lines.push(
+        t("hintNeedDeposit", { name: getDepositName(cfg.requiresDeposit) }),
+      );
+    } else if (cfg.requiresBeach) {
+      lines.push(t("techTipBeach"));
+    } else if (cfg.preferDeposit === "fertile") {
+      lines.push(t("hintFertileDefault"));
+    } else if (cfg.preferForest) {
+      lines.push(t("hintForestDefault"));
+    } else if (
+      Object.keys(resolveBuildingInputs(cfg, this.state.unlockedTechs)).length >
+      0
+    ) {
+      lines.push(t("buildTipCluster"));
+    }
+
+    return escapeAttr(lines.join("\n"));
+  }
+
   render(selectedTool) {
     const hadTool = this.currentTool.mode !== "NONE";
     this.currentTool = selectedTool;
@@ -146,13 +222,9 @@ export class BuildMenuView extends BaseView {
     }
 
     const tabsHtml = this.availableCategories
-      .map(({ cat }, idx) => {
+      .map(({ cat }) => {
         const isOpen = cat.id === this.openCategoryId;
-        const keyLabel = idx < 9 ? `${idx + 1}` : idx === 9 ? "0" : "";
-        const hotkey = keyLabel
-          ? `<span class="cat-key">${keyLabel}</span>`
-          : "";
-        return `<button class="build-cat-tab ${isOpen ? "active" : ""}" data-cat="${cat.id}">${hotkey}${cat.label}</button>`;
+        return `<button class="build-cat-tab ${isOpen ? "active" : ""}" data-cat="${cat.id}">${cat.label}</button>`;
       })
       .join("");
     this.patchContent(this.tabsEl, tabsHtml);
@@ -176,13 +248,14 @@ export class BuildMenuView extends BaseView {
         const unaffordable = canAfford ? "" : "unaffordable";
         const outputText = this.#formatEntryOutput(mode, id, cfg);
         const costText = formatCost(cfg.buildCost);
+        const tooltip = this.#buildEntryTooltip(mode, id, cfg);
         const entryName =
           mode === "ROAD"
             ? getRoadName(id, cfg.name)
             : getBuildingName(id, cfg.name);
 
         return `
-          <button class="build-btn ${active} ${unaffordable}" data-mode="${mode}" data-id="${id}">
+          <button class="build-btn ${active} ${unaffordable}" data-mode="${mode}" data-id="${id}" data-tooltip="${tooltip}">
             <span class="build-btn-name">${entryName}</span>
             ${outputText ? `<span class="build-btn-output">${outputText}</span>` : ""}
             <span class="build-btn-cost">${costText}</span>

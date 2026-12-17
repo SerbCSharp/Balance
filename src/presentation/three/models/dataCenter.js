@@ -23,12 +23,20 @@ export function buildDataCenter(g) {
   // 3. Крышные чиллеры системы жидкостного охлаждения с анимированными вентиляторами
   g.add(box(0.48, 0.08, 0.38, steel, -0.1, 0.52, -0.1));
   const rotor = new THREE.Group();
-  rotor.position.set(-0.1, 0.57, -0.1);
+  // Кожух стоит на y = 0.565 (верх на 0.580), лопасти поднимаем на y = 0.588
+  rotor.position.set(-0.1, 0.588, -0.1);
+  const subRotors = [];
+
   for (const dx of [-0.12, 0.12]) {
     g.add(cyl(0.075, 0.075, 0.03, 12, darkHull, -0.1 + dx, 0.565, -0.1));
-    rotor.add(box(0.12, 0.012, 0.018, wallWhite, dx, 0, 0));
-    rotor.add(box(0.018, 0.012, 0.12, wallWhite, dx, 0, 0));
+    const fan = new THREE.Group();
+    fan.position.set(dx, 0, 0);
+    fan.add(box(0.11, 0.012, 0.018, wallWhite, 0, 0, 0));
+    fan.add(box(0.018, 0.012, 0.11, wallWhite, 0, 0, 0));
+    rotor.add(fan);
+    subRotors.push(fan);
   }
+  rotor.userData.subRotors = subRotors;
   g.add(rotor);
   g.userData.rotor = rotor;
   g.userData.rotorAxis = "y";

@@ -93,7 +93,12 @@ export class TechTreeModalView extends BaseView {
       .join("");
     this.patchContent(this.tabsEl, tabsHtml);
 
-    if (!force && this.gridEl.querySelector(".research-start-btn:hover")) {
+    if (
+      !force &&
+      this.gridEl.querySelector(
+        ".research-start-btn:hover, [data-tooltip]:hover",
+      )
+    ) {
       return;
     }
 

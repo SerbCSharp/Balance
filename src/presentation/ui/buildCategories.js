@@ -73,17 +73,24 @@ export const BUILD_CATEGORIES = [
     ],
   },
   {
-    id: "energy_machines",
-    label: "Энергия и Машины",
+    id: "energy",
+    label: "Энергетика",
     roads: [],
     buildings: [
-      "steam_engine_works",
       "coal_power_plant",
-      "electric_motor_plant",
       "uranium_mine",
       "enrichment_plant",
       "nuclear_power_plant",
       "solar_plant",
+    ],
+  },
+  {
+    id: "machines",
+    label: "Машины",
+    roads: [],
+    buildings: [
+      "steam_engine_works",
+      "electric_motor_plant",
       "robotics_factory",
     ],
   },
@@ -103,7 +110,7 @@ export const BUILD_CATEGORIES = [
   },
   {
     id: "gunpowder",
-    label: "Порох и Нефтехимия",
+    label: "Порох и Химия",
     roads: [],
     buildings: [
       "saltpeter_works",
@@ -111,10 +118,13 @@ export const BUILD_CATEGORIES = [
       "powder_mill",
       "chemical_plant",
       "fertilizer_factory",
-      "oil_well",
-      "oil_refinery",
-      "composites_plant",
     ],
+  },
+  {
+    id: "petrochemistry",
+    label: "Нефтехимия",
+    roads: [],
+    buildings: ["oil_well", "oil_refinery", "composites_plant"],
   },
   {
     id: "science",

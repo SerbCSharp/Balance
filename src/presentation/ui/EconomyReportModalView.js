@@ -84,7 +84,7 @@ export class EconomyReportModalView extends BaseView {
       }
 
       const node = e.target.closest("[data-res]");
-      if (node) {
+      if (node && node.dataset.res) {
         this.selectedRes = node.dataset.res;
         this.render();
       }
@@ -107,6 +107,53 @@ export class EconomyReportModalView extends BaseView {
       this.treeEl._lastHtml = "";
       this.render();
     }
+  }
+
+  #renderConsumersHtml(snapshot, resId) {
+    const consumers = snapshot.consumersByRes?.[resId] || [];
+    if (consumers.length === 0) return "";
+
+    const unit = t("minShort")[0] || "m";
+    const chipsHtml = consumers
+      .map((c) => {
+        let label = "";
+        if (c.kind === "residential") {
+          label = t("econConsumerPop", { n: c.count });
+        } else if (c.kind === "pier") {
+          label = t("econConsumerPier");
+        } else {
+          const bCfg = this.state.balanceConfig.buildings[c.buildingType];
+          const bName = getBuildingName(
+            c.buildingType,
+            bCfg?.name || c.buildingType,
+          );
+          label = `${bName} (×${c.count})`;
+        }
+
+        const rateRounded = Math.round(c.rate * 10) / 10;
+        const rateStr =
+          rateRounded > 0
+            ? `−${formatRateNumber(rateRounded)}/${unit}`
+            : c.fullCount > 0
+              ? t("econConsumerFull")
+              : `0/${unit}`;
+
+        const clickableAttr = c.targetRes ? `data-res="${c.targetRes}"` : "";
+        const clickableCls = c.targetRes ? "is-clickable" : "";
+        const targetHint = c.targetRes
+          ? ` → ${getResourceName(c.targetRes)}`
+          : "";
+
+        return `<button class="econ-consumer-chip ${clickableCls}" ${clickableAttr}><span>${label}${targetHint}</span> <b>${rateStr}</b></button>`;
+      })
+      .join("");
+
+    return `
+      <div class="econ-consumers-box">
+        <div class="econ-consumers-title">${t("econConsumersTitle")}</div>
+        <div class="econ-consumers-list">${chipsHtml}</div>
+      </div>
+    `;
   }
 
   #renderNode(node, maxCap) {
@@ -216,6 +263,7 @@ export class EconomyReportModalView extends BaseView {
           })}</div>`
         : `<div class="econ-advice ok">${t("econHealthy")}</div>`;
 
+    const consumersHtml = this.#renderConsumersHtml(snapshot, this.selectedRes);
     const tree = ProductionChainService.buildTree(
       this.state,
       snapshot,
@@ -224,6 +272,7 @@ export class EconomyReportModalView extends BaseView {
     const title = getResourceName(this.selectedRes);
     const treeHtml = `
       ${adviceHtml}
+      ${consumersHtml}
       <div class="econ-chain-title">${t("econChainTitle", { name: title })}</div>
       <div class="econ-tree">${this.#renderNode(tree, maxCap)}</div>
     `;

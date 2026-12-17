@@ -1,4 +1,151 @@
 export const EN_LOCALE = {
+  roadDescs: {
+    dirt_road: "Basic road connecting buildings to warehouses and markets.",
+    cobblestone_road: "Increases transport speed and road throughput.",
+    asphalt_road: "High-speed highway for trucks; requires oil to pave.",
+  },
+
+  buildingDescs: {
+    warehouse:
+      "Serves nearby buildings and increases global storage capacity for all goods.",
+    truck_depot: "Large logistics hub with an extended road service radius.",
+    drone_hub:
+      "Delivers cargo directly by air without needing roads within range.",
+    market: "Supplies nearby houses with bread and clothes.",
+    trading_pier:
+      "Maritime port for manual and automated barter with visiting ships.",
+    peasant_house:
+      "Basic housing for 4 residents; consumes bread from a nearby market.",
+    burgher_house:
+      "Townhouse for 10 residents; requires bread and clothes from a market.",
+    tenement_house:
+      "Multi-story apartment building for 25 residents; consumes bread and clothes.",
+    eco_arcology:
+      "4-stage megaproject for 150 residents with a closed biosphere needing no markets.",
+    lumberjack: "Harvests timber; operates 30% faster when placed in a forest.",
+    saw_pit: "Saws logs into wooden planks for construction.",
+    steam_sawmill: "High-output steam-powered sawmill.",
+    quarry: "Quarries building stone from bedrock.",
+    clay_pit: "Extracts clay for brickmaking.",
+    brick_kiln: "Fires clay using wood into sturdy building bricks.",
+    grain_farm:
+      "Grows grain; +35% faster on fertile plains and +50% near a fertilizer factory.",
+    water_mill: "Mills grain into flour for bakeries.",
+    windmill: "Improved mill with higher flour output.",
+    bakery: "Bakes bread from flour and wood to feed residents.",
+    charcoal_burners: "Burns wood into charcoal for early metallurgy.",
+    iron_mine: "Extracts iron ore from an iron vein.",
+    bloomery: "Early furnace smelting iron ore into wrought iron.",
+    blacksmith: "Forges iron tools for construction and mine maintenance.",
+    sheep_farm: "Raises sheep for wool and hides.",
+    parchment_maker: "Cures hides into parchment for monastic scribes.",
+    monastery_scriptorium: "Copies books into manuscripts for early research.",
+    blast_furnace:
+      "Smelts iron ore and charcoal into pig iron in large batches.",
+    finery_forge: "Refines pig iron into malleable iron.",
+    foundry: "Casts pig iron into heavy metal goods and machine parts.",
+    fulling_mill: "Fulls wool into dense broadcloth.",
+    weaver_manufactory: "Tailors broadcloth into clothes for townsfolk.",
+    cotton_mill: "Weaves imported cotton into clothes.",
+    paper_mill: "Produces paper from wood and wool.",
+    printing_press: "Prints books from paper and pig iron.",
+    university:
+      "Produces scientific blueprints required for Era II–V technologies.",
+    sand_quarry: "Extracts quartz sand for glass and silicon production.",
+    glassworks: "Melts sand and coal into glass.",
+    optician: "Grinds precision optical lenses from glass and cast iron.",
+    saltpeter_works: "Boils wood ash to extract saltpeter.",
+    sulfur_mine: "Mines native sulfur on a sulfur vein.",
+    powder_mill: "Mixes saltpeter, sulfur, and coal into gunpowder.",
+    coal_mine: "Mines coal from a coal seam.",
+    coking_plant: "Bakes coal into high-grade metallurgical coke.",
+    coke_blast_furnace: "High-output coke-fired blast furnace for pig iron.",
+    steam_engine_works:
+      "Assembles steam engines for steelworks and power plants.",
+    steelworks: "Smelts Bessemer steel from pig iron and coke.",
+    chemical_plant:
+      "Synthesizes industrial chemicals from sulfur, saltpeter, and coal.",
+    fertilizer_factory:
+      "Produces fertilizer and boosts all grain farms within range by 50%.",
+    coal_power_plant: "Burns coal to generate 100 MW of electricity.",
+    electric_motor_plant: "Manufactures electric motors from steel and iron.",
+    oil_well: "Pumps crude oil from an oil deposit.",
+    oil_refinery: "Refines oil and chemicals into modern polymers.",
+    silicon_plant: "Smelts purified silicon from sand and coke.",
+    microchip_fab:
+      "Fabricates microchips from silicon, polymers, and chemicals.",
+    data_center:
+      "Boosts research (+20%) and global output (+15%); extra centers add 50% each.",
+    uranium_mine: "Mines uranium ore from a uranium vein.",
+    enrichment_plant: "Enriches uranium ore into nuclear fuel.",
+    nuclear_power_plant: "Generates 500 MW of electricity from nuclear fuel.",
+    composites_plant:
+      "Autoclaves high-strength composites from polymers, coke, and chemicals.",
+    robotics_factory:
+      "Assembles industrial robots from motors, chips, and composites.",
+    lithium_mine: "Extracts lithium for batteries, solar plants, and drones.",
+    solar_plant: "Generates 60 MW of clean power without fuel.",
+  },
+
+  techDescs: {
+    forestry_and_masonry:
+      "Basic carpentry, logging, stone quarrying, and local trade.",
+    three_field_system:
+      "Crop rotation and water mills unlock grain farming and bread baking.",
+    brickmaking:
+      "Clay extraction and brick kilns for sturdy urban and industrial buildings.",
+    bloomery_and_guilds:
+      "Early iron smelting and blacksmithing to forge iron tools.",
+    monastic_scriptoria:
+      "Sheep herding, parchment making, and copying manuscripts for research.",
+    stone_roads:
+      "Cobblestone roads and covered wagons speed up logistics and increase cargo loads.",
+    shipbuilding_and_trade:
+      "Beachside trading pier to barter goods with visiting merchant vessels.",
+    blast_furnace_cast_iron:
+      "Liquid pig iron smelting unlocks iron foundries and finery forges.",
+    textile_manufactories:
+      "Processing wool and imported cotton into clothes for citizens.",
+    agronomy_and_windmills:
+      "Windmills and improved agronomy speed up grain and bread output.",
+    improved_kilns_and_guilds:
+      "Improved kilns and builder guilds accelerate stone and brick output.",
+    papermaking_and_printing:
+      "Paper mills, printing presses, and universities producing blueprints.",
+    glass_and_optics:
+      "Glassmaking, optical lenses, and burgher houses for 10 residents.",
+    ocean_navigation_carracks:
+      "Ocean-going carracks halve voyage time and double trade volumes.",
+    gunpowder_and_alchemy:
+      "Sulfur mining, saltpeter boiling, and gunpowder production.",
+    coal_and_coking:
+      "Transition to coal and coke unlocks Era III heavy industry.",
+    steam_power:
+      "Steam engines, sawmills, steam trucks, and larger warehouse storage.",
+    bessemer_steel:
+      "Mass steelmaking, 25-resident tenement houses, and steel steamers.",
+    industrial_chemistry:
+      "Chemical plants and fertilizer factories that boost farm yields.",
+    electrification:
+      "Coal power plants, electric motors, and electrification of key industries.",
+    petrochemistry:
+      "Oil extraction, polymers, asphalt highways, and diesel trucks.",
+    mass_production:
+      "Assembly-line production boosts speed across all factories by 25%.",
+    electronics:
+      "Silicon smelting and microchip fabrication for industrial automation.",
+    computing_and_ai:
+      "Data centers accelerating research and factory output island-wide.",
+    nuclear_energy:
+      "Uranium mining, fuel enrichment, and 500 MW nuclear power plants.",
+    robotics_and_composites:
+      "Composite materials, industrial robots, and giant container ships.",
+    green_energy_and_drones:
+      "Lithium mines, solar plants, and roadless aerial drone logistics.",
+    eco_arcology:
+      "Final megaproject: a self-sustaining domed city with a closed biosphere.",
+  },
+
   resources: {
     wood: "Wood",
     planks: "Planks",
@@ -118,14 +265,12 @@ export const EN_LOCALE = {
     drone_hub: "Drone Logistics Hub",
     eco_arcology: "Eco-Arcology",
   },
-
   monumentStages: {
     "1. Геотермальный фундамент": "1. Geothermal Foundation",
     "2. Композитный каркас": "2. Composite Frame",
     "3. Светопрозрачный купол": "3. Translucent Dome",
     "4. Замкнутая биосфера": "4. Closed Biosphere",
   },
-
   techs: {
     forestry_and_masonry: "Carpentry & Masonry",
     three_field_system: "Three-Field System & Mills",
@@ -156,7 +301,6 @@ export const EN_LOCALE = {
     green_energy_and_drones: "Renewables & Autonomous Logistics",
     eco_arcology: "Bio-Architecture & Eco-Arcology",
   },
-
   categories: {
     logistics: "Logistics",
     population: "Population",
@@ -164,12 +308,13 @@ export const EN_LOCALE = {
     materials: "Materials",
     textiles: "Textiles",
     metallurgy: "Metallurgy",
-    energy_machines: "Energy & Machines",
+    energy: "Energy",
+    machines: "Machines",
     glass: "Glass & Electronics",
-    gunpowder: "Powder & Chemicals",
+    gunpowder: "Powder & Chemistry",
+    petrochemistry: "Petrochemistry",
     science: "Science",
   },
-
   eras: {
     1: "Era I: Middle Ages",
     2: "Era II: Renaissance",
@@ -177,7 +322,6 @@ export const EN_LOCALE = {
     4: "Era IV: Electricity & Oil",
     5: "Era V: Modern Age",
   },
-
   ships: {
     cog: "Cog",
     carrack: "Carrack",
@@ -185,13 +329,11 @@ export const EN_LOCALE = {
     cargo_ship: "Diesel Freighter",
     container_ship: "Container Ship",
   },
-
   transports: {
     wagon: "Covered Wagons",
     steam_truck: "Steam Trucks",
     diesel_truck: "Diesel Trucks",
   },
-
   deposits: {
     iron: "Iron Vein",
     sulfur: "Sulfur Vein",
@@ -200,16 +342,22 @@ export const EN_LOCALE = {
     uranium: "Uranium Vein",
     lithium: "Lithium Deposit",
   },
-
   ui: {
     // Top bar & buttons
     population: "Population",
     employed: "Employed",
     power: "Power",
+    popTip:
+      "Population: {pop} / {cap} (housing capacity)\nEmployed in factories: {emp} of {req} workers\n{balance}",
+    popTipFree: "Available workers: {n}",
+    popTipShortage: "Worker shortage: {n} (build more housing)",
+    powerTip:
+      "Power generation: {prod} MW\nFactory demand: {req} MW (supply: {pct}%)\n{balance}",
+    powerTipReserve: "Power reserve: +{n} MW",
+    powerTipDeficit: "Power deficit: −{n} MW (factories run slower)",
     btnEconomy: "📊 Economy",
     btnTech: "📜 Tech Tree",
     settingsTitle: "Settings",
-
     // Settings menu
     offlineTitle: "Offline Progress",
     offlineDesc: "Simulate city while closed (up to 24h)",
@@ -221,7 +369,6 @@ export const EN_LOCALE = {
     btnExport: "💾 Save to File",
     btnImport: "📂 Load from File",
     btnReset: "🔄 New Game",
-
     // Hotkeys modal
     hotkeysTitle: "Hotkeys",
     hkPause: "Pause / resume game",
@@ -229,7 +376,6 @@ export const EN_LOCALE = {
     hkBuildCat: "Open or close build category (1 — 9, 0)",
     hkRotate: "Rotate building before placing",
     hkEsc: "Cancel tool or close window",
-
     // Toasts & speed
     toastPaused: "⏸ Game paused",
     toastSpeed: "▶ Speed: {speed}×",
@@ -241,21 +387,22 @@ export const EN_LOCALE = {
     toastResearchStarted: "Research started!",
     toastDemolished: "Demolished ({pct}% refund + stored goods)",
     toastTradeDone: "Trade completed: +{items}",
-
     // Build menu
     roadSpeed: "Speed: {pct}%",
     buildCap: "Capacity: {cap} res.",
     buildWarehouse: "Storage: +{cap} per item",
+    buildDroneHub: "Drones + storage (+{cap})",
     buildMarket: "Consumer goods trade",
     buildPier: "Maritime barter",
+    buildPowerOut: "Output: ⚡ {mw} MW",
     buildOutput: "Output: {list}",
+    buildTipWorkers: "Workers: {n}",
+    buildTipCluster: "+20% near raw material supplier (R: 2)",
     minShort: "min",
-
     // Throughput
     tpBoth: "{in} → {out}",
     tpOut: "Output: {out}",
     tpIn: "Consumes: {in}",
-
     // Statuses
     stWorking: "Operating normally",
     stPaused: "Paused by player",
@@ -267,7 +414,6 @@ export const EN_LOCALE = {
     stShutdown: "Emergency shutdown (needs repair)",
     stIdle: "Idle / Maintenance",
     stOutOfRange: "Out of warehouse range (build barn closer)",
-
     // Inspector
     inspStatus: "Status:",
     inspCondition: "Condition:",
@@ -354,6 +500,10 @@ export const EN_LOCALE = {
     econBottlenecks: "Bottlenecks: {list}",
     econHealthy:
       "Current output covers demand — check road or warehouse bottlenecks.",
+    econConsumersTitle: "Used by (consumers):",
+    econConsumerPop: "Housing (×{n})",
+    econConsumerPier: "Trading Pier (auto-barter)",
+    econConsumerFull: "0 (stock full)",
     econChainTitle: "{name} — from product to raw materials",
     // Road badge & Tile hints
     roadBadge: "Tiles: {aff}/{total} • {cost}",

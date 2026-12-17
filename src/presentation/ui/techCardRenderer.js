@@ -5,14 +5,17 @@ import {
   t,
   getResourceName,
   getBuildingName,
+  getBuildingDesc,
   getRoadName,
+  getRoadDesc,
   getTechName,
+  getTechDesc,
   getShipTierName,
   getTransportTierName,
 } from "../../infrastructure/i18n.js";
 
 function escapeAttr(text) {
-  return text.replace(/"/g, "&quot;");
+  return String(text).replace(/"/g, "&quot;").replace(/\n/g, "&#10;");
 }
 
 function formatEffectBadge(gameState, effect) {
@@ -21,20 +24,22 @@ function formatEffectBadge(gameState, effect) {
     if (!bCfg) return null;
 
     const bName = getBuildingName(effect.target, bCfg.name);
-    const details = [];
+    const lines = [];
+    const desc = getBuildingDesc(effect.target);
+    if (desc) lines.push(desc);
     if (bCfg.buildCost) {
-      details.push(t("techTipBuildCost", { cost: formatCost(bCfg.buildCost) }));
+      lines.push(t("techTipBuildCost", { cost: formatCost(bCfg.buildCost) }));
     }
     const throughput = formatBuildingThroughput(bCfg, 1.0);
     if (throughput) {
-      details.push(throughput);
+      lines.push(throughput);
     } else if (bCfg.serviceRadius) {
-      details.push(t("techTipRadius", { n: bCfg.serviceRadius }));
+      lines.push(t("techTipRadius", { n: bCfg.serviceRadius }));
     } else if (getBuildingKind(bCfg) === "pier") {
-      details.push(t("techTipBeach"));
+      lines.push(t("techTipBeach"));
     }
 
-    return `<span class="tech-unlock-tag" title="${escapeAttr(details.join(" • "))}">🏛 ${bName}</span>`;
+    return `<span class="tech-unlock-tag" data-tooltip="${escapeAttr(lines.join("\n"))}">🏛 ${bName}</span>`;
   }
 
   if (effect.type === "UNLOCK_ROAD") {
@@ -43,11 +48,16 @@ function formatEffectBadge(gameState, effect) {
 
     const rName = getRoadName(effect.target, rCfg.name);
     const speedPct = Math.round((rCfg.speedMultiplier || 1) * 100);
-    const title = t("techTipRoad", {
-      cost: formatCost(rCfg.buildCost),
-      pct: speedPct,
-    });
-    return `<span class="tech-unlock-tag road-tag" title="${escapeAttr(title)}">🛣 ${rName}</span>`;
+    const lines = [];
+    const desc = getRoadDesc(effect.target);
+    if (desc) lines.push(desc);
+    lines.push(
+      t("techTipRoad", {
+        cost: formatCost(rCfg.buildCost),
+        pct: speedPct,
+      }),
+    );
+    return `<span class="tech-unlock-tag road-tag" data-tooltip="${escapeAttr(lines.join("\n"))}">🛣 ${rName}</span>`;
   }
 
   if (effect.type === "GLOBAL_PRODUCTION_SPEED") {
@@ -126,7 +136,7 @@ function renderModernizationHtml(gameState, tech) {
     if (bCfg?.modernInputs?.afterTech === tech.id) {
       const newInputs = formatCost(bCfg.modernInputs.inputs);
       tags.push(
-        `<span class="tech-unlock-tag bonus-tag" title="${escapeAttr(newInputs)}">🔄 ${bName} (${newInputs})</span>`,
+        `<span class="tech-unlock-tag bonus-tag" data-tooltip="${escapeAttr(newInputs)}">🔄 ${bName} (${newInputs})</span>`,
       );
     }
 
@@ -135,7 +145,7 @@ function renderModernizationHtml(gameState, tech) {
     );
     if (hasVisualUpgrade) {
       tags.push(
-        `<span class="tech-unlock-tag" title="${escapeAttr(t("techTipVisual"))}">${t("techBadgeVisual", { name: bName })}</span>`,
+        `<span class="tech-unlock-tag" data-tooltip="${escapeAttr(t("techTipVisual"))}">${t("techBadgeVisual", { name: bName })}</span>`,
       );
     }
   }
@@ -160,7 +170,7 @@ function renderObsoleteHtml(gameState, tech) {
   const tags = obsoleteBuildings
     .map(
       ([bId, bCfg]) =>
-        `<span class="tech-unlock-tag obsolete-tag" title="${escapeAttr(t("techTipObsolete"))}">♻ ${getBuildingName(bId, bCfg.name)}</span>`,
+        `<span class="tech-unlock-tag obsolete-tag" data-tooltip="${escapeAttr(t("techTipObsolete"))}">♻ ${getBuildingName(bId, bCfg.name)}</span>`,
     )
     .join("");
 
@@ -179,6 +189,7 @@ export function renderTechCard(gameState, tech) {
   const status = ResearchCommand.getStatus(gameState, tech.id);
   const req = tech.requirements || {};
   const techTitle = getTechName(tech.id, tech.name);
+  const techDesc = getTechDesc(tech.id);
 
   const statsText = Object.entries(req.producedStats || {})
     .map(
@@ -226,6 +237,7 @@ export function renderTechCard(gameState, tech) {
   return `
     <div class="tech-card ${cardClass}">
       <div class="tech-title">${techTitle} ${unlocked ? "✅" : ""}</div>
+      ${techDesc ? `<div class="tech-desc">${techDesc}</div>` : ""}
       <div class="tech-req">${t("techPopReq", { pop: req.minPopulation || 0 })}</div>
       ${statsText ? `<div class="tech-req">${t("techExpReq", { stats: statsText })}</div>` : ""}
       ${Object.keys(req.researchCost || {}).length ? `<div class="tech-req">${t("techCostReq", { cost: formatCost(req.researchCost) })}</div>` : ""}

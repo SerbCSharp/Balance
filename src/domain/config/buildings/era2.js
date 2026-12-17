@@ -9,6 +9,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.002,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
 
   // --- 1. ДОМЕННЫЙ ПРОЦЕСС, ПЕРЕДЕЛ И ЛИТЬЕ ЧУГУНА ---
@@ -68,6 +71,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   weaver_manufactory: {
     name: "Ткацкая мануфактура",
@@ -100,6 +106,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.002,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   printing_press: {
     name: "Печатный двор",

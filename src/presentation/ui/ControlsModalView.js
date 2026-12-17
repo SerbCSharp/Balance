@@ -5,7 +5,6 @@ import { t } from "../../infrastructure/i18n.js";
 const CONTROLS_KEYS = [
   { key: "P", descKey: "hkPause" },
   { key: "+ / −", descKey: "hkSpeed" },
-  { key: "1 — 9", descKey: "hkBuildCat" },
   { key: "R", descKey: "hkRotate" },
   { key: "Esc", descKey: "hkEsc" },
 ];
