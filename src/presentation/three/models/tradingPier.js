@@ -34,7 +34,7 @@ export function buildTradingPier(g) {
 
   // 2. Корабль у края пирса: когг -> каракка -> пароход -> сухогруз -> контейнеровоз
   const shipGroup = new THREE.Group();
-  shipGroup.position.set(0.42, -0.18, 1.72);
+  shipGroup.position.set(0.52, -0.18, 2.05);
 
   const cogGroup = buildCogModel(darkWood, oakWood, deckWood, sailCream);
   const carrackGroup = buildCarrackModel(

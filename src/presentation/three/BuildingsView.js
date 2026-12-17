@@ -28,6 +28,7 @@ export class BuildingsView {
     this.grid = worldGrid;
     this.meshes = new Map();
     this.statusDotGeo = new THREE.SphereGeometry(0.09, 8, 8);
+    this.statusDotGeo.userData.shared = true;
     this._waveTime = 0;
   }
 
@@ -123,7 +124,7 @@ export class BuildingsView {
         }
 
         group.traverse((child) => {
-          if (child.geometry && child.geometry !== this.statusDotGeo) {
+          if (child.geometry && !child.geometry.userData?.shared) {
             child.geometry.dispose();
           }
         });
@@ -164,6 +165,8 @@ export class BuildingsView {
     );
     group.position.set(building.x + 0.5, groundY, building.y + 0.5);
     group.rotation.y = -(building.rotation ?? 0) * (Math.PI / 2);
+    group.matrixAutoUpdate = false;
+    group.updateMatrix();
     group.userData.tileCoords = { x: building.x, y: building.y };
 
     const dot = new THREE.Mesh(
@@ -171,6 +174,8 @@ export class BuildingsView {
       new THREE.MeshBasicMaterial({ color: 0xef4444 }),
     );
     dot.position.y = topHeight + 0.16;
+    dot.matrixAutoUpdate = false;
+    dot.updateMatrix();
     dot.visible = false;
     group.add(dot);
     group.userData.statusDot = dot;

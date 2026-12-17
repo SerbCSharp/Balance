@@ -35,9 +35,13 @@ export class ThreeRenderer {
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 320);
     this.camera.position.set(centerX + 24, 17.5, centerZ + 32);
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -96,9 +100,9 @@ export class ThreeRenderer {
     dirLight.position.set(centerX + 28, 52, centerZ + 22);
     dirLight.target.position.set(centerX, 0, centerZ);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.mapSize.set(1024, 1024);
     dirLight.shadow.bias = -0.0005;
-    dirLight.shadow.radius = 3;
+    dirLight.shadow.radius = 2;
 
     const d = Math.max(this.state.grid.width, this.state.grid.height) * 0.72;
     dirLight.shadow.camera.left = -d;

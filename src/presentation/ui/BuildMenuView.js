@@ -148,7 +148,10 @@ export class BuildMenuView extends BaseView {
     const tabsHtml = this.availableCategories
       .map(({ cat }, idx) => {
         const isOpen = cat.id === this.openCategoryId;
-        const hotkey = idx < 9 ? `<span class="cat-key">${idx + 1}</span>` : "";
+        const keyLabel = idx < 9 ? `${idx + 1}` : idx === 9 ? "0" : "";
+        const hotkey = keyLabel
+          ? `<span class="cat-key">${keyLabel}</span>`
+          : "";
         return `<button class="build-cat-tab ${isOpen ? "active" : ""}" data-cat="${cat.id}">${hotkey}${cat.label}</button>`;
       })
       .join("");

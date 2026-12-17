@@ -33,7 +33,7 @@ function buildMedievalBakery() {
   m.add(box(0.28, 0.32, 0.34, brickColor, 0.27, 0.18, -0.06));
   m.add(box(0.3, 0.04, 0.36, 0x64748b, 0.27, 0.35, -0.06));
   m.add(box(0.15, 0.12, 0.04, 0xf97316, 0.27, 0.18, 0.115, 0xef4444));
-  m.add(box(0.09, 0.07, 0.045, 0xfef08a, 0.27, 0.16, 0.12, 0xf59e0b));
+  m.add(box(0.09, 0.07, 0.045, 0xfef08a, 0.27, 0.16, 0.125, 0xf59e0b));
 
   m.add(box(0.18, 0.32, 0.18, darkBrick, 0.27, 0.52, -0.12));
   m.add(box(0.14, 0.22, 0.14, brickColor, 0.27, 0.78, -0.12));
@@ -48,15 +48,15 @@ function buildMedievalBakery() {
 
   for (const bx of [-0.2, -0.12, -0.04]) {
     m.add(box(0.055, 0.035, 0.08, breadGold, bx, 0.17, 0.26));
-    m.add(box(0.045, 0.025, 0.06, breadCrust, bx, 0.185, 0.26));
+    m.add(box(0.045, 0.025, 0.06, breadCrust, bx, 0.19, 0.26));
   }
-  m.add(box(0.18, 0.03, 0.045, breadCrust, -0.12, 0.165, 0.32));
+  m.add(box(0.18, 0.03, 0.045, breadCrust, -0.12, 0.17, 0.32));
 
   m.add(cyl(0.055, 0.065, 0.13, 8, 0xf8fafc, -0.34, 0.085, 0.24));
   m.add(cyl(0.055, 0.065, 0.12, 8, 0xfef3c7, -0.33, 0.08, 0.35));
 
   m.add(box(0.22, 0.13, 0.14, 0x78350f, 0.24, 0.085, 0.3));
-  m.add(box(0.2, 0.02, 0.15, beamColor, 0.24, 0.155, 0.3));
+  m.add(box(0.2, 0.02, 0.15, beamColor, 0.24, 0.158, 0.3));
 
   return m;
 }
@@ -84,8 +84,8 @@ function buildIndustrialBakery() {
 
   for (const dx of [-0.23, 0.07]) {
     m.add(box(0.13, 0.14, 0.025, 0xfef08a, dx, 0.41, 0.155, 0xf59e0b));
-    m.add(box(0.14, 0.018, 0.03, trim, dx, 0.485, 0.155));
-    m.add(box(0.014, 0.145, 0.03, iron, dx, 0.41, 0.155));
+    m.add(box(0.14, 0.018, 0.036, trim, dx, 0.485, 0.162));
+    m.add(box(0.014, 0.145, 0.036, iron, dx, 0.41, 0.162));
   }
 
   m.add(pitchedRoof(0.72, 0.22, 0.56, steel, -0.08, 0.55, -0.1));
@@ -108,8 +108,8 @@ function buildIndustrialBakery() {
     [-0.17, 0.185],
   ]) {
     m.add(box(0.14, 0.045, 0.12, 0x92400e, lx, ly, 0.3));
-    m.add(box(0.11, 0.025, 0.09, breadGold, lx, ly + 0.03, 0.3));
-    m.add(box(0.09, 0.015, 0.07, breadCrust, lx, ly + 0.042, 0.3));
+    m.add(box(0.11, 0.025, 0.09, breadGold, lx, ly + 0.034, 0.3));
+    m.add(box(0.09, 0.015, 0.07, breadCrust, lx, ly + 0.05, 0.3));
   }
 
   m.add(cyl(0.055, 0.062, 0.12, 8, 0xf8fafc, 0.15, 0.09, 0.31));
@@ -163,8 +163,8 @@ function buildModernBakery() {
     [0.12, 0.125],
   ]) {
     m.add(box(0.13, 0.042, 0.11, 0x0284c7, lx, ly, 0.29));
-    m.add(box(0.1, 0.022, 0.08, breadGold, lx, ly + 0.028, 0.29));
-    m.add(box(0.08, 0.014, 0.06, breadCrust, lx, ly + 0.04, 0.29));
+    m.add(box(0.1, 0.022, 0.08, breadGold, lx, ly + 0.032, 0.29));
+    m.add(box(0.08, 0.014, 0.06, breadCrust, lx, ly + 0.048, 0.29));
   }
 
   return m;

@@ -163,7 +163,8 @@ export const EN_LOCALE = {
     food: "Food",
     materials: "Materials",
     textiles: "Textiles",
-    metal: "Metal & Machines",
+    metallurgy: "Metallurgy",
+    energy_machines: "Energy & Machines",
     glass: "Glass & Electronics",
     gunpowder: "Powder & Chemicals",
     science: "Science",
@@ -225,7 +226,7 @@ export const EN_LOCALE = {
     hotkeysTitle: "Hotkeys",
     hkPause: "Pause / resume game",
     hkSpeed: "Speed up or slow down (0.5× — 4×)",
-    hkBuildCat: "Open or close build category",
+    hkBuildCat: "Open or close build category (1 — 9, 0)",
     hkRotate: "Rotate building before placing",
     hkEsc: "Cancel tool or close window",
 

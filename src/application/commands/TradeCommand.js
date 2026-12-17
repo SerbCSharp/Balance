@@ -71,8 +71,27 @@ export class TradeCommand {
   static executeAutoTrades(gameState, pier) {
     if (!pier?.autoTradeOffers?.size) return;
 
-    for (const offerId of pier.autoTradeOffers) {
-      this.executeBarter(gameState, pier.id, offerId);
+    const validOfferIds = new Set(
+      this.getAvailableOffers(gameState, pier).map((o) => o.id),
+    );
+
+    for (const offerId of Array.from(pier.autoTradeOffers)) {
+      if (!validOfferIds.has(offerId)) {
+        pier.autoTradeOffers.delete(offerId);
+        pier.autoTradedOffersThisVisit?.delete(offerId);
+        continue;
+      }
+
+      if (pier.autoTradedOffersThisVisit?.has(offerId)) continue;
+
+      const res = this.executeBarter(gameState, pier.id, offerId);
+      if (res.ok) {
+        pier.autoTradedOffersThisVisit?.add(offerId);
+      }
     }
+
+    pier.autoTradedThisVisit = Array.from(pier.autoTradeOffers).every((id) =>
+      pier.autoTradedOffersThisVisit?.has(id),
+    );
   }
 }

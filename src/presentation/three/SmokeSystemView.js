@@ -64,9 +64,9 @@ export class SmokeSystemView {
       const chimneys = isSteamerDocked
         ? [
             {
-              x: 0.42,
+              x: 0.52,
               y: 0.52,
-              z: 1.59,
+              z: 1.92,
               color: "dark",
               scale: 0.55,
               maxAge: 1.8,
@@ -78,7 +78,6 @@ export class SmokeSystemView {
 
       activeIds.add(b.id);
 
-      // Дым идёт только когда здание активно работает
       if (b.status !== "WORKING") continue;
 
       const prevTimer = this.spawnTimers.get(b.id) || 0;
@@ -111,7 +110,6 @@ export class SmokeSystemView {
       }
     }
 
-    // Дымок из труб паровых тележек (локомобилей)
     const activeCartIds = new Set();
     if (this.cartsView?.meshes) {
       for (const [id, cartGroup] of this.cartsView.meshes.entries()) {

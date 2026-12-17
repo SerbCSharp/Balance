@@ -39,6 +39,9 @@ export class RoadLinePreview {
       transparent: true,
       opacity: 0.42,
       depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     });
 
     this.tilesMesh = new THREE.InstancedMesh(tileGeo, tileMat, maxTiles);
@@ -87,7 +90,7 @@ export class RoadLinePreview {
       const child = this.ghostsGroup.children[0];
       this.ghostsGroup.remove(child);
       child.traverse((c) => {
-        if (c.geometry) c.geometry.dispose();
+        if (c.geometry && !c.geometry.userData?.shared) c.geometry.dispose();
         if (c.material) c.material.dispose();
       });
     }
@@ -106,7 +109,7 @@ export class RoadLinePreview {
       const tile = this.grid.getTile(item.x, item.y);
       const groundY = tile && tile.isBeach ? 0.22 : 0.25;
 
-      dummy.position.set(item.x + 0.5, groundY + 0.006, item.y + 0.5);
+      dummy.position.set(item.x + 0.5, groundY + 0.015, item.y + 0.5);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
@@ -123,7 +126,7 @@ export class RoadLinePreview {
       };
 
       const seg = this.roadBuilder.createSegment(item.roadType, neighbors);
-      seg.position.set(item.x + 0.5, groundY + 0.02, item.y + 0.5);
+      seg.position.set(item.x + 0.5, groundY + 0.024, item.y + 0.5);
       applyGhostMaterial(seg, item.valid);
       this.ghostsGroup.add(seg);
     });

@@ -18,8 +18,14 @@ export function isValidPierOrientation(grid, x, y, rot) {
   if (!isLand(x - dx, y - dy)) return false;
   if (!isLand(x + rx, y + ry) || !isLand(x - rx, y - ry)) return false;
 
-  for (let step = 1; step <= 2; step++) {
-    for (const side of [-1, 0, 1]) {
+  // Запрещаем выступающие мысы на линии берега в 2 тайлах вбок от пирса
+  if (isLand(x + rx * 2, y + ry * 2) || isLand(x - rx * 2, y - ry * 2)) {
+    return false;
+  }
+
+  // Проверяем акваторию 5×4 тайла перед пирсом
+  for (let step = 1; step <= 4; step++) {
+    for (let side = -2; side <= 2; side++) {
       if (isLand(x + dx * step + rx * side, y + dy * step + ry * side)) {
         return false;
       }

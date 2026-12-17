@@ -79,7 +79,9 @@ export class GridView {
           if (existing) {
             this.scene.remove(existing);
             existing.traverse((c) => {
-              if (c.geometry) c.geometry.dispose();
+              if (c.geometry && !c.geometry.userData?.shared) {
+                c.geometry.dispose();
+              }
             });
           }
 
@@ -89,6 +91,8 @@ export class GridView {
           );
           const roadY = tile.isBeach ? 0.235 : 0.265;
           roadGroup.position.set(tile.x + 0.5, roadY, tile.y + 0.5);
+          roadGroup.matrixAutoUpdate = false;
+          roadGroup.updateMatrix();
           roadGroup.userData.mask = mask;
           this.scene.add(roadGroup);
           this.roadMeshes.set(key, roadGroup);
@@ -100,7 +104,9 @@ export class GridView {
       if (!activeKeys.has(key)) {
         this.scene.remove(group);
         group.traverse((c) => {
-          if (c.geometry) c.geometry.dispose();
+          if (c.geometry && !c.geometry.userData?.shared) {
+            c.geometry.dispose();
+          }
         });
         this.roadMeshes.delete(key);
       }

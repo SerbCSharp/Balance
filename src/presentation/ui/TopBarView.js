@@ -26,6 +26,7 @@ export class TopBarView extends BaseView {
     const power = EconomyService.getPowerStats(
       buildings,
       this.state.unlockedTechs,
+      this.state.cartCapacityMultiplier,
     );
 
     const powerPill =

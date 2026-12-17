@@ -55,8 +55,8 @@ export const BUILD_CATEGORIES = [
     ],
   },
   {
-    id: "metal",
-    label: "Металл и Машины",
+    id: "metallurgy",
+    label: "Металлургия",
     roads: [],
     buildings: [
       "charcoal_burners",
@@ -69,8 +69,15 @@ export const BUILD_CATEGORIES = [
       "finery_forge",
       "blacksmith",
       "foundry",
-      "steam_engine_works",
       "steelworks",
+    ],
+  },
+  {
+    id: "energy_machines",
+    label: "Энергия и Машины",
+    roads: [],
+    buildings: [
+      "steam_engine_works",
       "coal_power_plant",
       "electric_motor_plant",
       "uranium_mine",

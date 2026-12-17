@@ -31,9 +31,12 @@ export class PlacementPreviewView {
       transparent: true,
       opacity: 0.35,
       depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
     });
     this.hoverMesh = new THREE.Mesh(hoverGeo, this.hoverMat);
-    this.hoverMesh.position.y = 0.26;
+    this.hoverMesh.position.y = 0.268;
     this.hoverMesh.visible = false;
     this.scene.add(this.hoverMesh);
 
@@ -74,8 +77,12 @@ export class PlacementPreviewView {
 
     if (!selectedTool || selectedTool.mode === "NONE" || !selectedTool.id) {
       this.ghostGroup.visible = false;
+      if (!tile.isLand) {
+        this.hoverMesh.visible = false;
+        return;
+      }
       this.hoverMesh.visible = true;
-      this.hoverMesh.position.set(x + 0.5, groundY + 0.008, y + 0.5);
+      this.hoverMesh.position.set(x + 0.5, groundY + 0.018, y + 0.5);
       this.hoverMat.color.setHex(0xffffff);
       this.hoverMat.opacity = 0.22;
       return;
@@ -109,7 +116,7 @@ export class PlacementPreviewView {
     const isValid = isTileValid && canAfford;
 
     this.hoverMesh.visible = true;
-    this.hoverMesh.position.set(x + 0.5, groundY + 0.006, y + 0.5);
+    this.hoverMesh.position.set(x + 0.5, groundY + 0.018, y + 0.5);
     this.hoverMat.color.setHex(isValid ? 0x4ade80 : 0xef4444);
     this.hoverMat.opacity = 0.38;
 
@@ -155,7 +162,7 @@ export class PlacementPreviewView {
       const child = this.ghostGroup.children[0];
       this.ghostGroup.remove(child);
       child.traverse((c) => {
-        if (c.geometry) c.geometry.dispose();
+        if (c.geometry && !c.geometry.userData?.shared) c.geometry.dispose();
         if (c.material) c.material.dispose();
       });
     }
@@ -198,7 +205,7 @@ export class PlacementPreviewView {
         selectedTool.id,
         neighbors,
       );
-      roadMesh.position.set(0, 0.02, 0);
+      roadMesh.position.set(0, 0.024, 0);
       previewObj = roadMesh;
     }
 
