@@ -59,7 +59,8 @@ export function getGlassDomeMaterial(color = 0xbae6fd, emissive = 0x0284c7) {
 export function box(w, h, d, color, x = 0, y = 0, z = 0, emissive = 0x000000) {
   const geo = getCachedGeometry(`box_${w}_${h}_${d}`, () => {
     const g = new THREE.BoxGeometry(w, h, d);
-    g.userData.isSmallDetail = Math.max(w, h, d) < 0.14 || Math.min(w, h, d) < 0.032;
+    g.userData.isSmallDetail =
+      Math.max(w, h, d) < 0.14 || Math.min(w, h, d) < 0.032;
     return g;
   });
   const mat = getStandardMaterial(color, 0.9, emissive);

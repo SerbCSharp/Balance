@@ -4,6 +4,7 @@ const MAX_VISIBLE_CARTS = 24;
 const LANE_OFFSET = 0.1;
 const MIN_SPAWN_SPACING = 0.85;
 const YARD_ENTRY_DEPTH = 0.42;
+const DRONE_ROTOR_SPEED = 38;
 
 export class CartsView {
   constructor(scene, worldGrid) {
@@ -14,7 +15,11 @@ export class CartsView {
     this.hiddenDeliveryIds = new Set();
   }
 
-  sync(deliveries, buildings = [], { transportTier = "handcart" } = {}) {
+  sync(
+    deliveries,
+    buildings = [],
+    { transportTier = "handcart", dt = 0.016 } = {},
+  ) {
     const activeIds = new Set();
     const visiblePoses = [];
     const byId = new Map();
@@ -92,11 +97,18 @@ export class CartsView {
 
       if (!isDrone) {
         visiblePoses.push(pose);
+      } else if (dt > 0 && Array.isArray(cart.userData.rotors)) {
+        for (const blade of cart.userData.rotors) {
+          blade.rotation.y +=
+            dt * DRONE_ROTOR_SPEED * (blade.userData.spinDir || 1);
+        }
       }
 
       const tile = this.grid.getTile(Math.floor(pose.x), Math.floor(pose.z));
       const baseY = tile?.isBeach ? 0.255 : 0.285;
-      const flightArc = isDrone ? 0.38 + Math.sin(rawProgress * Math.PI) * 1.15 : 0;
+      const flightArc = isDrone
+        ? 0.38 + Math.sin(rawProgress * Math.PI) * 1.15
+        : 0;
 
       cart.position.set(pose.x, baseY + flightArc, pose.z);
       cart.rotation.y = pose.yaw;

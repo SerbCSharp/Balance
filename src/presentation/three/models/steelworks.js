@@ -55,5 +55,9 @@ export function buildSteelworks(g) {
   }
 
   g.userData.chimneys = [{ x: 0.28, y: 1.14, z: -0.12, color: "dark" }];
+  g.userData.sparks = [
+    { x: 0.28, y: 0.58, z: -0.12, scale: 0.3 },
+    { x: 0.28, y: 1.13, z: -0.12, scale: 0.24 },
+  ];
   return 1.2;
 }

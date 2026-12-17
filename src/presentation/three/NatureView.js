@@ -7,6 +7,7 @@ export class NatureView {
 
     this.decorations = [];
     this._lastOccupiedHash = "";
+    this.windUniforms = [];
 
     this.#generateDecorations();
     this.#buildInstancedMeshes();
@@ -16,6 +17,40 @@ export class NatureView {
   #pseudoRandom(seed) {
     const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
     return x - Math.floor(x);
+  }
+
+  #applyWindShader(material, amplitude = 0.045, baseHeight = 0.22) {
+    const windTime = { value: 0 };
+    this.windUniforms.push(windTime);
+
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uWindTime = windTime;
+
+      shader.vertexShader =
+        `
+        uniform float uWindTime;
+        ` + shader.vertexShader;
+
+      shader.vertexShader = shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+        #include <begin_vertex>
+        float swayFactor = clamp((position.y - ${baseHeight.toFixed(2)}) * 1.4, 0.0, 1.0);
+        float phase = instanceMatrix[3][0] * 0.85 + instanceMatrix[3][2] * 0.65;
+        float gust = sin(uWindTime * 1.7 + phase) * 0.7 + cos(uWindTime * 2.9 + phase * 1.4) * 0.3;
+        transformed.x += gust * ${amplitude.toFixed(3)} * swayFactor;
+        transformed.z += cos(uWindTime * 1.45 + phase * 1.1) * ${(amplitude * 0.65).toFixed(3)} * swayFactor;
+        `,
+      );
+    };
+    material.customProgramCacheKey = () => `wind_${amplitude}_${baseHeight}`;
+  }
+
+  update(dt = 0.016) {
+    if (dt <= 0) return;
+    for (const u of this.windUniforms) {
+      u.value += dt;
+    }
   }
 
   #generateDecorations() {
@@ -87,6 +122,7 @@ export class NatureView {
       color: 0x4b6e52,
       roughness: 0.92,
     });
+    this.#applyWindShader(pineMat, 0.048, 0.22);
     this.pineMesh = new THREE.InstancedMesh(pineGeo, pineMat, count);
     this.pineMesh.castShadow = true;
     this.pineMesh.receiveShadow = true;
@@ -98,6 +134,7 @@ export class NatureView {
       color: 0x628056,
       roughness: 0.9,
     });
+    this.#applyWindShader(oakMat, 0.042, 0.24);
     this.oakMesh = new THREE.InstancedMesh(oakGeo, oakMat, count);
     this.oakMesh.castShadow = true;
     this.oakMesh.receiveShadow = true;
@@ -109,6 +146,7 @@ export class NatureView {
       color: 0x6f8d5b,
       roughness: 0.92,
     });
+    this.#applyWindShader(bushMat, 0.025, 0.02);
     this.bushMesh = new THREE.InstancedMesh(bushGeo, bushMat, count);
     this.bushMesh.castShadow = true;
     this.bushMesh.receiveShadow = true;

@@ -148,6 +148,7 @@ export function buildFoundry(g) {
     modern: [{ x: 0.29, y: 1.14, z: -0.16, color: "dark", scale: 1.15 }],
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
+  g.userData.sparks = [{ x: 0.28, y: 1.08, z: -0.19, scale: 0.24 }];
 
   return 1.18;
 }

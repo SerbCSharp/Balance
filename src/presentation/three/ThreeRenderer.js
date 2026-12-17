@@ -7,6 +7,7 @@ import { BuildingsView } from "./BuildingsView.js";
 import { CartsView } from "./CartsView.js";
 import { NatureView } from "./NatureView.js";
 import { SmokeSystemView } from "./SmokeSystemView.js";
+import { AtmosphereView } from "./AtmosphereView.js";
 import { InputController } from "./InputController.js";
 import { CLUSTER_RADIUS } from "../../domain/services/clusterRules.js";
 import { getBuildingKind } from "../../domain/services/buildingKind.js";
@@ -69,6 +70,7 @@ export class ThreeRenderer {
       gameState.balanceConfig,
     );
     this.natureView = new NatureView(this.scene, gameState.grid);
+    this.atmosphereView = new AtmosphereView(this.scene, gameState.grid);
     this.buildingsView = new BuildingsView(this.scene, gameState.grid);
     this.cartsView = new CartsView(this.scene, gameState.grid);
     this.smokeView = new SmokeSystemView(
@@ -249,12 +251,15 @@ export class ThreeRenderer {
     this.gridView.syncRoads();
     this.gridView.syncDeposits();
     this.natureView.sync();
+    this.natureView.update(dt);
+    this.atmosphereView.update(dt, buildings);
     this.buildingsView.sync(buildings, dt, {
       shipTier: this.state.shipTier,
       unlockedTechs: this.state.unlockedTechs,
     });
     this.cartsView.sync(this.state.deliveries, buildings, {
       transportTier: this.state.transportTier,
+      dt,
     });
     this.smokeView.update(buildings, dt);
     this.renderer.render(this.scene, this.camera);

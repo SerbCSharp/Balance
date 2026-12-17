@@ -60,7 +60,8 @@ export class CartMeshBuilder {
     // 5. Грузовой дрон-квадрокоптер (после green_energy_and_drones)
     this.droneBodyGeo = new THREE.BoxGeometry(0.11, 0.035, 0.13);
     this.droneArmGeo = new THREE.BoxGeometry(0.24, 0.014, 0.016);
-    this.droneRotorGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.006, 12);
+    this.droneBladeGeo = new THREE.BoxGeometry(0.088, 0.005, 0.014);
+    this.droneHubGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.01, 8);
     this.dronePodGeo = new THREE.BoxGeometry(0.085, 0.055, 0.095);
 
     // Общие материалы
@@ -130,9 +131,7 @@ export class CartMeshBuilder {
     this.droneRotorMat = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       emissive: 0x0284c7,
-      emissiveIntensity: 0.6,
-      transparent: true,
-      opacity: 0.78,
+      emissiveIntensity: 0.65,
     });
     this.dronePodMat = new THREE.MeshStandardMaterial({
       color: 0xf97316,
@@ -171,16 +170,28 @@ export class CartMeshBuilder {
       group.add(arm);
     }
 
-    for (const [rx, rz] of [
-      [-0.085, -0.085],
-      [0.085, -0.085],
-      [-0.085, 0.085],
-      [0.085, 0.085],
-    ]) {
-      const rotor = new THREE.Mesh(this.droneRotorGeo, this.droneRotorMat);
-      rotor.position.set(rx, 0.056, rz);
-      group.add(rotor);
+    const rotors = [];
+    const motorMounts = [
+      [-0.085, -0.085, 1],
+      [0.085, -0.085, -1],
+      [-0.085, 0.085, -1],
+      [0.085, 0.085, 1],
+    ];
+
+    for (let i = 0; i < motorMounts.length; i++) {
+      const [rx, rz, dir] = motorMounts[i];
+      const hub = new THREE.Mesh(this.droneHubGeo, this.ironMat);
+      hub.position.set(rx, 0.052, rz);
+      group.add(hub);
+
+      const blade = new THREE.Mesh(this.droneBladeGeo, this.droneRotorMat);
+      blade.position.set(rx, 0.058, rz);
+      blade.rotation.y = i * 0.7;
+      blade.userData.spinDir = dir;
+      group.add(blade);
+      rotors.push(blade);
     }
+    group.userData.rotors = rotors;
 
     const pod = new THREE.Mesh(
       this.dronePodGeo,
@@ -299,24 +310,21 @@ export class CartMeshBuilder {
       frontWheel.position.set(sx, 0.044, 0.095);
       frontWheel.castShadow = true;
       group.add(frontWheel);
-
       const rearWheel = new THREE.Mesh(this.truckRearWheelGeo, this.ironMat);
       rearWheel.position.set(sx, 0.06, -0.085);
       rearWheel.castShadow = true;
       group.add(rearWheel);
     }
-
     group.userData.chimneys = [
       {
         x: 0,
         y: 0.27,
         z: 0.125,
-        color: "dark",
-        scale: 0.38,
-        maxAge: 1.1,
+        color: "steam",
+        scale: 0.42,
+        maxAge: 1.05,
       },
     ];
-
     return group;
   }
   #buildDieselTruck(direction) {

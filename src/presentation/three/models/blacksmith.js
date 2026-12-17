@@ -162,6 +162,7 @@ export function buildBlacksmith(g) {
     modern: [],
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
+  g.userData.sparks = [{ x: 0.24, y: 0.22, z: 0.2, scale: 0.2 }];
 
   return 0.96;
 }
