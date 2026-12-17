@@ -220,9 +220,11 @@ export function renderInspectorBody(gameState, b) {
     );
   } else if (b.kind === "storage") {
     const mode = b.config.isDroneHub ? t("inspModeDrone") : t("inspModeRoad");
+    const weight = b.config.storageSlotWeight || 1;
     const capPerWarehouse = Math.floor(
       gameState.storage.baseCapacityPerWarehouse *
-        (gameState.warehouseCapacityMultiplier || 1),
+        (gameState.warehouseCapacityMultiplier || 1) *
+        weight,
     );
     rows.push(
       `<div class="insp-row"><span>${t("inspDeliveryMode")}</span> <b>${mode}</b></div>`,

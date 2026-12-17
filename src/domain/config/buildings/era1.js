@@ -97,6 +97,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.002,
     repairResource: "planks",
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
   },
   brick_kiln: {
     name: "Кирпичная печь",

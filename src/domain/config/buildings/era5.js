@@ -141,6 +141,7 @@ export const ERA5_BUILDINGS = {
   drone_hub: {
     name: "Логистический хаб дронов",
     kind: "storage",
+    storageSlotWeight: 3,
     isDroneHub: true,
     buildCost: {
       steel: 50,

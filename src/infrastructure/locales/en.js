@@ -8,9 +8,10 @@ export const EN_LOCALE = {
   buildingDescs: {
     warehouse:
       "Serves nearby buildings and increases global storage capacity for all goods.",
-    truck_depot: "Large logistics hub with an extended road service radius.",
+    truck_depot:
+      "Large distribution warehouse with double storage capacity (×2) and extended road range.",
     drone_hub:
-      "Delivers cargo directly by air without needing roads within range.",
+      "Aerial logistics warehouse (×3 storage) delivering cargo directly by drone without roads.",
     market: "Supplies nearby houses with bread and clothes.",
     trading_pier:
       "Maritime port for manual and automated barter with visiting ships.",
@@ -251,7 +252,7 @@ export const EN_LOCALE = {
     electric_motor_plant: "Electric Motor Plant",
     oil_well: "Oil Well",
     oil_refinery: "Petrochemical Refinery",
-    truck_depot: "Truck Depot",
+    truck_depot: "Logistics Terminal",
     silicon_plant: "Silicon Smelter",
     microchip_fab: "Microchip Fab",
     data_center: "Data Center",
@@ -373,7 +374,7 @@ export const EN_LOCALE = {
     hotkeysTitle: "Hotkeys",
     hkPause: "Pause / resume game",
     hkSpeed: "Speed up or slow down (0.5× — 4×)",
-    hkBuildCat: "Open or close build category (1 — 9, 0)",
+    hkBuildCat: "Open or close build category",
     hkRotate: "Rotate building before placing",
     hkEsc: "Cancel tool or close window",
     // Toasts & speed

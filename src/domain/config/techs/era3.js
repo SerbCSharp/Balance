@@ -86,6 +86,11 @@ export const ERA3_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "chemical_plant" },
       { type: "UNLOCK_BUILDING", target: "fertilizer_factory" },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["saltpeter_works"],
+        value: 1.25,
+      },
     ],
   },
 };

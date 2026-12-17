@@ -105,9 +105,11 @@ export class BuildMenuView extends BaseView {
       return t("buildCap", { cap: cfg.populationCapacity || 0 });
     }
     if (kind === "storage") {
+      const weight = cfg.storageSlotWeight || 1;
       const cap = Math.floor(
         this.state.storage.baseCapacityPerWarehouse *
-          (this.state.warehouseCapacityMultiplier || 1),
+          (this.state.warehouseCapacityMultiplier || 1) *
+          weight,
       );
       return cfg.isDroneHub
         ? t("buildDroneHub", { cap })

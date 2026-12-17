@@ -84,6 +84,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   cotton_mill: {
     name: "Хлопковая мануфактура",
@@ -94,6 +97,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
 
   // --- 3. БУМАЖНЫЕ МЕЛЬНИЦЫ И КНИГОПЕЧАТАНИЕ ---
@@ -119,6 +125,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "cast_iron_goods",
+    visualStages: [
+      { afterTech: "electrification", model: "modern" },
+    ],
   },
   university: {
     name: "Университет",
@@ -168,6 +177,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "glass",
+    visualStages: [
+      { afterTech: "electronics", model: "modern" },
+    ],
   },
 
   // --- 5. ПОРОХОВЫЕ МЕЛЬНИЦЫ И АЛХИМИЯ ---
@@ -180,6 +192,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "planks",
+    visualStages: [
+      { afterTech: "industrial_chemistry", model: "modern" },
+    ],
   },
   sulfur_mine: {
     name: "Серный рудник",

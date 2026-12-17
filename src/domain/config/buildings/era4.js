@@ -48,8 +48,9 @@ export const ERA4_BUILDINGS = {
     repairResource: "steel",
   },
   truck_depot: {
-    name: "Автотранспортная база",
+    name: "Логистический терминал",
     kind: "storage",
+    storageSlotWeight: 2,
     buildCost: { bricks: 35, steel: 20, glass: 12 },
     serviceRadius: 8,
     wearRate: 0.0015,

@@ -18,13 +18,17 @@ export const ERA4_TECHS = {
         targets: [
           "lumberjack",
           "quarry",
+          "clay_pit",
           "iron_mine",
           "blacksmith",
           "bakery",
           "sheep_farm",
           "windmill",
           "fulling_mill",
+          "weaver_manufactory",
+          "cotton_mill",
           "paper_mill",
+          "printing_press",
         ],
         value: 1.25,
       },
@@ -97,6 +101,11 @@ export const ERA4_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "silicon_plant" },
       { type: "UNLOCK_BUILDING", target: "microchip_fab" },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["optician"],
+        value: 1.25,
+      },
     ],
   },
 };

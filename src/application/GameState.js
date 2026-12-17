@@ -328,7 +328,11 @@ export class GameState {
   }
 
   syncWarehouseCount() {
-    this.storage.setWarehouseCount(this.getWarehouses().length);
+    const totalSlots = this.getWarehouses().reduce(
+      (sum, w) => sum + (w.config?.storageSlotWeight || 1),
+      0,
+    );
+    this.storage.setWarehouseCount(totalSlots);
   }
 
   recordProduction(resourceId, amount) {
