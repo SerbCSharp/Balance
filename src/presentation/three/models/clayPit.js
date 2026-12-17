@@ -35,7 +35,7 @@ function buildMedievalClayPit() {
   ramp.rotation.x = 0.12;
   m.add(ramp);
 
-  g.add(box(0.045, 0.07, 0.015, 0x94a3b8, -0.15, 0.07, 0.12));
+  m.add(box(0.045, 0.07, 0.015, 0x94a3b8, -0.15, 0.07, 0.12));
   const shovelHandle = box(0.018, 0.22, 0.018, plankWood, -0.15, 0.18, 0.14);
   shovelHandle.rotation.x = 0.25;
   m.add(shovelHandle);

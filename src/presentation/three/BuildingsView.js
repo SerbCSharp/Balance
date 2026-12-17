@@ -4,6 +4,7 @@ import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 const WARNING_DOT_COLORS = {
   PAUSED: 0x38bdf8,
   NO_ROAD: 0xef4444,
+  NO_POWER: 0xef4444,
   NO_WORKERS: 0xef4444,
   SHUTDOWN: 0xef4444,
   NO_INPUTS: 0xf59e0b,

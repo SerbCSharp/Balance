@@ -120,14 +120,7 @@ export class PlacementPreviewView {
     this.hoverMat.color.setHex(isValid ? 0x4ade80 : 0xef4444);
     this.hoverMat.opacity = 0.38;
 
-    this.#syncGhostMesh(
-      x,
-      y,
-      selectedTool,
-      isValid,
-      shipTier,
-      unlockedTechs,
-    );
+    this.#syncGhostMesh(x, y, selectedTool, isValid, shipTier, unlockedTechs);
     this.ghostGroup.position.set(x + 0.5, groundY, y + 0.5);
     this.ghostGroup.rotation.y =
       selectedTool.mode === "BUILDING"
@@ -146,11 +139,7 @@ export class PlacementPreviewView {
     let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}:${modelStage}:${shipTier}`;
     const neighbors = this.#getRoadNeighbors(x, y);
 
-    if (selectedTool.mode === "BUILDING") {
-      const seed = x * 7 + y * 13;
-      const variant = selectedTool.id === "peasant_house" ? seed % 3 : 0;
-      cacheKey += `:v${variant}`;
-    } else if (selectedTool.mode === "ROAD") {
+    if (selectedTool.mode === "ROAD") {
       const { hasN, hasS, hasW, hasE } = neighbors;
       cacheKey += `:${hasN ? 1 : 0}${hasS ? 1 : 0}${hasW ? 1 : 0}${hasE ? 1 : 0}`;
     }
@@ -170,8 +159,7 @@ export class PlacementPreviewView {
     let previewObj = null;
 
     if (selectedTool.mode === "BUILDING") {
-      const seed = x * 7 + y * 13;
-      previewObj = BuildingMeshFactory.create(selectedTool.id, seed).group;
+      previewObj = BuildingMeshFactory.create(selectedTool.id, 0).group;
 
       if (previewObj.userData.monumentStages) {
         for (const stageMesh of previewObj.userData.monumentStages) {

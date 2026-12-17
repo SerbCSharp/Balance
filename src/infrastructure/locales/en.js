@@ -374,7 +374,6 @@ export const EN_LOCALE = {
     hotkeysTitle: "Hotkeys",
     hkPause: "Pause / resume game",
     hkSpeed: "Speed up or slow down (0.5× — 4×)",
-    hkBuildCat: "Open or close build category",
     hkRotate: "Rotate building before placing",
     hkEsc: "Cancel tool or close window",
     // Toasts & speed

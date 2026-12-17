@@ -53,18 +53,9 @@ const hud = new HudController(gameState, (tool) => tools.selectTool(tool), {
     }
   },
   onImportFile: async (file) => {
-    const prevSeed = gameState.grid.mapSeed;
     const res = await SaveLoadService.importFromFile(gameState, file);
     if (res.ok) {
-      if (gameState.grid.mapSeed !== prevSeed) {
-        window.location.reload();
-        return;
-      }
-      hud.selectTool("NONE", null);
-      hud.inspectBuilding(null);
-      renderer?.reset();
-      hud.update();
-      hud.showToast(t("toastFileLoaded"), false);
+      window.location.reload();
     } else if (res.errorKey) {
       hud.showToast(t(res.errorKey, res.errorParams), true);
     }

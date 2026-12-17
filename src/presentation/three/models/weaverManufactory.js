@@ -62,7 +62,7 @@ function buildMedievalWeaverManufactory() {
       m.add(box(0.022, 0.22, 0.022, beam, dx, 0.14, dz));
     }
   }
-  g.add(box(0.22, 0.02, 0.18, oak, 0.02, 0.24, 0.29));
+  m.add(box(0.22, 0.02, 0.18, oak, 0.02, 0.24, 0.29));
   const clothBeam = cyl(0.022, 0.022, 0.18, 8, plank, 0.02, 0.12, 0.36);
   clothBeam.rotation.z = Math.PI / 2;
   m.add(clothBeam);

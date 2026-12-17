@@ -67,7 +67,7 @@ function buildMedievalOptician() {
   m.add(box(0.32, 0.11, 0.18, oak, 0.18, 0.085, 0.3));
   m.add(box(0.34, 0.02, 0.2, plank, 0.18, 0.148, 0.3));
   for (const lx of [0.11, 0.21]) {
-    g.add(cyl(0.034, 0.034, 0.012, 12, brass, lx, 0.164, 0.3));
+    m.add(cyl(0.034, 0.034, 0.012, 12, brass, lx, 0.164, 0.3));
     m.add(cyl(0.026, 0.026, 0.015, 12, 0xbae6fd, lx, 0.165, 0.3));
   }
   m.add(box(0.06, 0.04, 0.08, 0x334155, 0.29, 0.178, 0.3));
