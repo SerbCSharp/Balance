@@ -73,6 +73,7 @@ export class SimulationLoop {
       buildings,
       totalPopulation,
       this.state.unlockedTechs,
+      this.state.cartCapacityMultiplier,
     );
 
     this.#updateBuildings(buildings, dt);

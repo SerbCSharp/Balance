@@ -9,18 +9,18 @@ export class EconomyService {
       .reduce((sum, h) => sum + (h.residents ?? 0), 0);
   }
 
-  static getPowerStats(buildings, unlockedTechs = null) {
+  static getPowerStats(buildings, unlockedTechs = null, capacityMult = 1.0) {
     let produced = 0;
     let required = 0;
 
     for (const b of buildings) {
       if (!b.isProduction || b.isPaused) continue;
 
-      if (b.powerOutput > 0 && b.canOperate(unlockedTechs)) {
+      if (b.powerOutput > 0 && b.canOperate(unlockedTechs, capacityMult)) {
         produced += b.powerOutput * Math.max(0, b.efficiency ?? 1);
       }
 
-      if (b.powerRequired > 0 && b.canOperate(unlockedTechs)) {
+      if (b.powerRequired > 0 && b.canOperate(unlockedTechs, capacityMult)) {
         required += b.powerRequired;
       }
     }
@@ -60,12 +60,20 @@ export class EconomyService {
     };
   }
 
-  distributeWorkers(buildings, totalPopulation, unlockedTechs = null) {
+  distributeWorkers(
+    buildings,
+    totalPopulation,
+    unlockedTechs = null,
+    capacityMult = 1.0,
+  ) {
     const operableFactories = [];
 
     for (const b of buildings) {
       if (!b.isProduction) continue;
-      if (!b.canOperate(unlockedTechs) || b.workersRequired <= 0) {
+      if (
+        !b.canOperate(unlockedTechs, capacityMult) ||
+        b.workersRequired <= 0
+      ) {
         b.recalculateEfficiency(0, 1.0);
         continue;
       }
@@ -88,7 +96,11 @@ export class EconomyService {
       }
     }
 
-    const powerStats = EconomyService.getPowerStats(buildings, unlockedTechs);
+    const powerStats = EconomyService.getPowerStats(
+      buildings,
+      unlockedTechs,
+      capacityMult,
+    );
     for (const factory of operableFactories) {
       if (factory.powerOutput > 0) continue;
       const assigned = factory.workersRequired * staffingRatio;

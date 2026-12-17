@@ -113,10 +113,12 @@ export class Building {
     return resolveBuildingInputs(this.config, unlockedTechs);
   }
 
-  canOperate(unlockedTechs = null) {
+  canOperate(unlockedTechs = null, capacityMult = 1.0) {
     if (!this.isProduction || this.isPaused) return false;
     if (this.condition < this.maintenanceConfig.shutdownThreshold) return false;
-    if (!this.hasRoadAccess || this.#isOutputBufferFull()) return false;
+    if (!this.hasRoadAccess || this.#isOutputBufferFull(capacityMult)) {
+      return false;
+    }
     return this.#hasEnoughInputs(this.getActiveInputs(unlockedTechs));
   }
 
