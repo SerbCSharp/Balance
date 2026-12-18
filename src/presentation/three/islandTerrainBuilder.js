@@ -7,6 +7,55 @@ import {
 
 export { buildNaturalZones } from "./naturalZonesBuilder.js";
 
+function applyCloudShadowShader(material, cloudTimeUniform) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uCloudTime = cloudTimeUniform;
+
+    shader.vertexShader =
+      `
+      varying vec3 vCloudWorldPos;
+      ` + shader.vertexShader;
+
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      `
+      #include <begin_vertex>
+      vCloudWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+      `,
+    );
+
+    shader.fragmentShader =
+      `
+      uniform float uCloudTime;
+      varying vec3 vCloudWorldPos;
+      ` + shader.fragmentShader;
+
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `
+      #include <map_fragment>
+      // Единый вектор ветра, вдоль которого плывут облака
+      vec2 windOffset = vec2(0.72, 0.42) * uCloudTime;
+      vec2 p = vCloudWorldPos.xz - windOffset;
+
+      // Повёрнутые октавы под некратными углами и частотами (крупные рваные облака)
+      vec2 p1 = vec2(p.x * 0.866 - p.y * 0.500, p.x * 0.500 + p.y * 0.866);
+      vec2 p2 = vec2(p.x * 0.540 + p.y * 0.841, -p.x * 0.841 + p.y * 0.540);
+      vec2 p3 = vec2(p.x * 0.961 - p.y * 0.276, p.x * 0.276 + p.y * 0.961);
+
+      float n1 = sin(p1.x * 0.105 + sin(p1.y * 0.085) * 1.15);
+      float n2 = cos(p2.y * 0.18 + sin(p2.x * 0.145) * 1.1);
+      float n3 = sin(p3.x * 0.30 + p3.y * 0.26);
+
+      float cloudField = n1 * 0.52 + n2 * 0.34 + n3 * 0.14;
+      float cloudShadow = smoothstep(0.12, 0.60, cloudField);
+      diffuseColor.rgb *= (1.0 - cloudShadow * 0.19);
+      `,
+    );
+  };
+  material.customProgramCacheKey = () => "island_cloud_shadows_v4";
+}
+
 function buildLayerMesh(grid, predicate, height, color, roughness, y) {
   const loops = extractContourLoops(grid, predicate).map((loop) =>
     smoothLoopChaikin(loop, 2),
@@ -51,6 +100,8 @@ function buildLayerMesh(grid, predicate, height, color, roughness, y) {
 }
 
 export function buildIslandTerrain(scene, grid) {
+  const cloudTimeUniform = { value: 0 };
+
   const rockMesh = buildLayerMesh(
     grid,
     (t) => t.isLand,
@@ -74,6 +125,7 @@ export function buildIslandTerrain(scene, grid) {
     0.04,
   );
   if (beachMesh) {
+    applyCloudShadowShader(beachMesh.material, cloudTimeUniform);
     beachMesh.receiveShadow = true;
     beachMesh.castShadow = true;
   }
@@ -87,6 +139,7 @@ export function buildIslandTerrain(scene, grid) {
     0.05,
   );
   if (grassMesh) {
+    applyCloudShadowShader(grassMesh.material, cloudTimeUniform);
     grassMesh.receiveShadow = true;
     grassMesh.castShadow = true;
   }
@@ -94,4 +147,6 @@ export function buildIslandTerrain(scene, grid) {
   for (const mesh of [rockMesh, beachMesh, grassMesh]) {
     if (mesh) scene.add(mesh);
   }
+
+  return { cloudTimeUniform };
 }

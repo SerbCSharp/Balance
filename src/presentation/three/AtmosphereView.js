@@ -1,6 +1,54 @@
 import * as THREE from "three";
 
 const SEAGULL_COUNT = 8;
+const DAY_CYCLE_SECONDS = 240; // 4 минуты на полный цикл
+
+const LIGHTING_KEYFRAMES = [
+  {
+    // 0.0: Свежее прохладное утро
+    t: 0.0,
+    sky: new THREE.Color(0xc2e2f7),
+    sun: new THREE.Color(0xcdecfe),
+    sunIntensity: 0.75,
+    hemiSky: new THREE.Color(0xe6f4fe),
+    hemiIntensity: 0.885,
+    sunAngleOffset: -0.5,
+    sunY: 39,
+  },
+  {
+    // 0.35: Яркий тёплый полдень
+    t: 0.35,
+    sky: new THREE.Color(0xc8e1f5),
+    sun: new THREE.Color(0xfff1d6),
+    sunIntensity: 0.87,
+    hemiSky: new THREE.Color(0xf8fafc),
+    hemiIntensity: 0.98,
+    sunAngleOffset: 0.0,
+    sunY: 53,
+  },
+  {
+    // 0.72: Мягкий золотистый предзакатный свет
+    t: 0.72,
+    sky: new THREE.Color(0xece0c2),
+    sun: new THREE.Color(0xfcb573),
+    sunIntensity: 0.82,
+    hemiSky: new THREE.Color(0xfee2c5),
+    hemiIntensity: 0.86,
+    sunAngleOffset: 0.55,
+    sunY: 38,
+  },
+  {
+    // 1.0: Плавный переход к новому утру
+    t: 1.0,
+    sky: new THREE.Color(0xc2e2f7),
+    sun: new THREE.Color(0xcdecfe),
+    sunIntensity: 0.75,
+    hemiSky: new THREE.Color(0xe6f4fe),
+    hemiIntensity: 0.885,
+    sunAngleOffset: -0.5,
+    sunY: 39,
+  },
+];
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
@@ -8,15 +56,23 @@ function pseudoRandom(seed) {
 }
 
 export class AtmosphereView {
-  constructor(scene, worldGrid) {
+  constructor(scene, worldGrid, { dirLight = null, hemiLight = null } = {}) {
     this.scene = scene;
     this.grid = worldGrid;
+    this.dirLight = dirLight;
+    this.hemiLight = hemiLight;
     this.time = 0;
+
+    // Старт с середины дня
+    this.dayTime = DAY_CYCLE_SECONDS * 0.3;
+    this.centerX = worldGrid.width / 2;
+    this.centerZ = worldGrid.height / 2;
 
     this.seagulls = [];
     this.wingGeo = null;
 
     this.#buildSeagulls();
+    this.#updateDaylight(0);
   }
 
   #collectCoastPoints() {
@@ -94,9 +150,64 @@ export class AtmosphereView {
     }
   }
 
+  #updateDaylight(dt) {
+    this.dayTime = (this.dayTime + dt) % DAY_CYCLE_SECONDS;
+    const phase = this.dayTime / DAY_CYCLE_SECONDS;
+
+    let k0 = LIGHTING_KEYFRAMES[0];
+    let k1 = LIGHTING_KEYFRAMES[1];
+    for (let i = 0; i < LIGHTING_KEYFRAMES.length - 1; i++) {
+      if (
+        phase >= LIGHTING_KEYFRAMES[i].t &&
+        phase <= LIGHTING_KEYFRAMES[i + 1].t
+      ) {
+        k0 = LIGHTING_KEYFRAMES[i];
+        k1 = LIGHTING_KEYFRAMES[i + 1];
+        break;
+      }
+    }
+
+    const span = Math.max(0.0001, k1.t - k0.t);
+    const rawAlpha = (phase - k0.t) / span;
+    const alpha = rawAlpha * rawAlpha * (3 - 2 * rawAlpha);
+
+    if (this.scene.background instanceof THREE.Color) {
+      this.scene.background.lerpColors(k0.sky, k1.sky, alpha);
+      if (this.scene.fog) {
+        this.scene.fog.color.copy(this.scene.background);
+      }
+    }
+
+    if (this.dirLight) {
+      this.dirLight.color.lerpColors(k0.sun, k1.sun, alpha);
+      this.dirLight.intensity =
+        k0.sunIntensity + (k1.sunIntensity - k0.sunIntensity) * alpha;
+
+      const baseAngle = Math.atan2(22, 28);
+      const angleOffset =
+        k0.sunAngleOffset + (k1.sunAngleOffset - k0.sunAngleOffset) * alpha;
+      const sunY = k0.sunY + (k1.sunY - k0.sunY) * alpha;
+      const dist = Math.hypot(28, 22);
+      const angle = baseAngle + angleOffset;
+
+      this.dirLight.position.set(
+        this.centerX + Math.cos(angle) * dist,
+        sunY,
+        this.centerZ + Math.sin(angle) * dist,
+      );
+    }
+
+    if (this.hemiLight) {
+      this.hemiLight.color.lerpColors(k0.hemiSky, k1.hemiSky, alpha);
+      this.hemiLight.intensity =
+        k0.hemiIntensity + (k1.hemiIntensity - k0.hemiIntensity) * alpha;
+    }
+  }
+
   update(dt = 0.016, buildings = []) {
     if (dt <= 0) return;
     this.time += dt;
+    this.#updateDaylight(dt);
 
     const piers = buildings.filter((b) => b.kind === "pier");
 
@@ -118,7 +229,6 @@ export class AtmosphereView {
       g.bird.rotation.y = Math.atan2(vx, vz);
       g.bird.rotation.z = g.angularSpeed > 0 ? -0.22 : 0.22;
 
-      // Чайки чередуют взмахи крыльями и плавное парение
       const glideCycle = Math.sin(this.time * 0.9 + g.phase);
       const flapAmp = glideCycle > -0.25 ? 0.55 : 0.08;
       const wingAngle = Math.sin(this.time * g.flapSpeed + g.phase) * flapAmp;

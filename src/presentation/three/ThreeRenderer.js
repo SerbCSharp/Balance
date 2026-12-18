@@ -50,7 +50,7 @@ export class ThreeRenderer {
     this.controls.minPolarAngle = 0.2;
     this.controls.update();
 
-    this.#setupLights(centerX, centerZ);
+    const lights = this.#setupLights(centerX, centerZ);
 
     const roadBuilder = new RoadMeshBuilder();
     this.gridView = new GridView(this.scene, gameState.grid, roadBuilder);
@@ -61,7 +61,11 @@ export class ThreeRenderer {
       gameState.balanceConfig,
     );
     this.natureView = new NatureView(this.scene, gameState.grid);
-    this.atmosphereView = new AtmosphereView(this.scene, gameState.grid);
+    this.atmosphereView = new AtmosphereView(
+      this.scene,
+      gameState.grid,
+      lights,
+    );
     this.buildingsView = new BuildingsView(this.scene, gameState.grid);
     this.cartsView = new CartsView(this.scene, gameState.grid);
     this.smokeView = new SmokeSystemView(
@@ -106,6 +110,7 @@ export class ThreeRenderer {
     dirLight.shadow.camera.far = 130;
 
     this.scene.add(dirLight, dirLight.target);
+    return { dirLight, hemiLight };
   }
 
   #onResize() {
@@ -177,6 +182,7 @@ export class ThreeRenderer {
     const buildings = this.state.getBuildingsList();
 
     this.controls.update();
+    this.gridView.update(dt);
     this.gridView.syncRoads();
     this.gridView.syncDeposits();
     this.natureView.sync();

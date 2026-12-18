@@ -3,6 +3,7 @@ import {
   buildIslandTerrain,
   buildNaturalZones,
 } from "./islandTerrainBuilder.js";
+import { buildStyledOcean } from "./oceanBuilder.js";
 
 export class GridView {
   constructor(scene, worldGrid, roadBuilder) {
@@ -23,23 +24,22 @@ export class GridView {
     );
     this.scene.add(this.groundPlane);
 
-    buildIslandTerrain(this.scene, this.grid);
+    const terrain = buildIslandTerrain(this.scene, this.grid);
+    this.cloudTimeUniform = terrain?.cloudTimeUniform || null;
     this.depositGroups = buildNaturalZones(this.scene, this.grid);
-    this.#buildOcean();
+
+    const ocean = buildStyledOcean(this.scene, this.grid);
+    this.waterTimeUniform = ocean?.waterTimeUniform || null;
   }
 
-  #buildOcean() {
-    const waterGeo = new THREE.PlaneGeometry(400, 400);
-    waterGeo.rotateX(-Math.PI / 2);
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x5ea9cf,
-      roughness: 0.35,
-      metalness: 0.04,
-    });
-    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterMesh.position.set(this.grid.width / 2, 0.0, this.grid.height / 2);
-    waterMesh.receiveShadow = true;
-    this.scene.add(waterMesh);
+  update(dt = 0.016) {
+    if (dt <= 0) return;
+    if (this.cloudTimeUniform) {
+      this.cloudTimeUniform.value += dt;
+    }
+    if (this.waterTimeUniform) {
+      this.waterTimeUniform.value += dt;
+    }
   }
 
   syncDeposits() {
