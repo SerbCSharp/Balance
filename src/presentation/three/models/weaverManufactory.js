@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
 
 function buildMedievalWeaverManufactory() {

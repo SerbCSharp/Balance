@@ -86,6 +86,8 @@ let uiUpdateTimer = 0;
 let autoSaveTimer = 0;
 
 function gameLoop(now) {
+  requestAnimationFrame(gameLoop);
+
   const rawDt = Math.min(0.1, (now - lastTime) / 1000);
   lastTime = now;
 
@@ -108,7 +110,6 @@ function gameLoop(now) {
     uiUpdateTimer = 0;
     hud.update();
   }
-
   if (!gameState.isPaused) {
     autoSaveTimer += rawDt;
     if (autoSaveTimer >= 15) {
@@ -116,8 +117,5 @@ function gameLoop(now) {
       SaveLoadService.save(gameState);
     }
   }
-
-  requestAnimationFrame(gameLoop);
 }
-
 requestAnimationFrame(gameLoop);
