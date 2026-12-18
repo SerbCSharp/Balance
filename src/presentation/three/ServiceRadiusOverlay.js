@@ -41,7 +41,7 @@ export class ServiceRadiusOverlay {
 
     this.material.color.setHex(colorHex);
 
-    const key = `${centerX},${centerY},${radius},${colorHex}`;
+    const key = `circle:${centerX},${centerY},${radius},${colorHex}`;
     if (this._lastOverlayKey === key) {
       this.mesh.visible = true;
       return;
@@ -70,5 +70,38 @@ export class ServiceRadiusOverlay {
     this.mesh.count = idx;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.mesh.visible = true;
+  }
+
+  updateTiles(tiles, colorHex = 0x38bdf8) {
+    if (!Array.isArray(tiles) || tiles.length === 0) {
+      this.mesh.visible = false;
+      this._lastOverlayKey = "";
+      return;
+    }
+
+    this.material.color.setHex(colorHex);
+
+    const key = `tiles:${colorHex}:${tiles.map((t) => `${t.x},${t.y}`).join(";")}`;
+    if (this._lastOverlayKey === key) {
+      this.mesh.visible = true;
+      return;
+    }
+    this._lastOverlayKey = key;
+
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+
+    for (const pt of tiles) {
+      const tile = this.grid.getTile(pt.x, pt.y);
+      if (!tile || !tile.isLand) continue;
+      const topY = tile.roadType ? 0.286 : tile.isBeach ? 0.232 : 0.262;
+      dummy.position.set(pt.x + 0.5, topY, pt.y + 0.5);
+      dummy.updateMatrix();
+      this.mesh.setMatrixAt(idx++, dummy.matrix);
+    }
+
+    this.mesh.count = idx;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.visible = idx > 0;
   }
 }

@@ -1,27 +1,13 @@
 import { WorldGrid } from "../domain/entities/WorldGrid.js";
 import { StoragePool } from "../domain/entities/StoragePool.js";
 import { EconomyService } from "../domain/services/EconomyService.js";
+import { computeTechModifiers } from "./techModifiers.js";
 import {
   findNearbySupplier,
   findNearbyFertilizerFactory,
   getClusterMultiplier,
   getFertilizerMultiplier,
 } from "../domain/services/clusterRules.js";
-
-const SHIP_TIER_ORDER = [
-  "cog",
-  "carrack",
-  "steamer",
-  "cargo_ship",
-  "container_ship",
-];
-
-const TRANSPORT_TIER_ORDER = [
-  "handcart",
-  "wagon",
-  "steam_truck",
-  "diesel_truck",
-];
 
 const SPEED_LEVELS = [0.5, 1, 2, 4];
 
@@ -53,24 +39,12 @@ export class GameState {
     this.unlockedTechs = new Set();
     this.unlockedBuildings = new Set();
     this.unlockedRoads = new Set();
-    this.globalProductionMultiplier = 1.0;
-    this.buildingSpeedMultipliers = {};
-    this.buildingRadiusBonuses = {};
-    this.shipTier = "cog";
-    this.shipAwayDurationOverride = null;
-    this.shipDockDurationOverride = null;
-    this.tradeVolumeMultiplier = 1;
-    this.transportTier = "handcart";
-    this.cartSpeedMultiplier = 1.0;
-    this.cartCapacityMultiplier = 1.0;
-    this.warehouseCapacityMultiplier = 1.0;
-    this.marketCapacityMultiplier = 1.0;
 
     this.activeResearch = null;
-
     this.isPaused = false;
     this.gameSpeed = 1;
 
+    this.syncTechModifiers();
     this.#unlockInitialTechs();
   }
 
@@ -125,100 +99,10 @@ export class GameState {
   }
 
   syncTechModifiers() {
-    this.globalProductionMultiplier = 1.0;
-    this.buildingSpeedMultipliers = {};
-    this.buildingRadiusBonuses = {};
-    this.shipTier = "cog";
-    this.shipAwayDurationOverride = null;
-    this.shipDockDurationOverride = null;
-    this.tradeVolumeMultiplier = 1;
-    this.transportTier = "handcart";
-    this.cartSpeedMultiplier = 1.0;
-    this.cartCapacityMultiplier = 1.0;
-    this.warehouseCapacityMultiplier = 1.0;
-    this.marketCapacityMultiplier = 1.0;
-
-    for (const techId of this.unlockedTechs) {
-      const tech = this.techTreeConfig[techId];
-      for (const effect of tech?.effects || []) {
-        if (effect.type === "GLOBAL_PRODUCTION_SPEED") {
-          this.globalProductionMultiplier *= effect.value;
-        } else if (effect.type === "BUILDING_SPEED_MULTIPLIER") {
-          for (const target of effect.targets || []) {
-            this.buildingSpeedMultipliers[target] =
-              (this.buildingSpeedMultipliers[target] || 1.0) * effect.value;
-          }
-        } else if (effect.type === "BUILDING_RADIUS_BONUS") {
-          for (const target of effect.targets || []) {
-            this.buildingRadiusBonuses[target] =
-              (this.buildingRadiusBonuses[target] || 0) + (effect.value || 0);
-          }
-        } else if (effect.type === "WAREHOUSE_CAPACITY_MULTIPLIER") {
-          this.warehouseCapacityMultiplier = Math.max(
-            this.warehouseCapacityMultiplier,
-            effect.value || 1.0,
-          );
-        } else if (effect.type === "MARKET_CAPACITY_MULTIPLIER") {
-          this.marketCapacityMultiplier = Math.max(
-            this.marketCapacityMultiplier,
-            effect.value || 1.0,
-          );
-        } else if (effect.type === "TRANSPORT_UPGRADE") {
-          if (effect.tier) {
-            const curRank = TRANSPORT_TIER_ORDER.indexOf(this.transportTier);
-            const nextRank = TRANSPORT_TIER_ORDER.indexOf(effect.tier);
-            if (nextRank > curRank) {
-              this.transportTier = effect.tier;
-            }
-          }
-          if (effect.speedMultiplier) {
-            this.cartSpeedMultiplier = Math.max(
-              this.cartSpeedMultiplier,
-              effect.speedMultiplier,
-            );
-          }
-          if (effect.capacityMultiplier) {
-            this.cartCapacityMultiplier = Math.max(
-              this.cartCapacityMultiplier,
-              effect.capacityMultiplier,
-            );
-          }
-        } else if (effect.type === "FLEET_UPGRADE") {
-          if (effect.shipTier) {
-            const curRank = SHIP_TIER_ORDER.indexOf(this.shipTier);
-            const nextRank = SHIP_TIER_ORDER.indexOf(effect.shipTier);
-            if (nextRank > curRank) {
-              this.shipTier = effect.shipTier;
-            }
-          }
-          if (effect.shipAwayDuration !== undefined) {
-            this.shipAwayDurationOverride =
-              this.shipAwayDurationOverride === null
-                ? effect.shipAwayDuration
-                : Math.min(
-                    this.shipAwayDurationOverride,
-                    effect.shipAwayDuration,
-                  );
-          }
-          if (effect.shipDockDuration !== undefined) {
-            this.shipDockDurationOverride =
-              this.shipDockDurationOverride === null
-                ? effect.shipDockDuration
-                : Math.min(
-                    this.shipDockDurationOverride,
-                    effect.shipDockDuration,
-                  );
-          }
-          if (effect.tradeVolumeMultiplier) {
-            this.tradeVolumeMultiplier = Math.max(
-              this.tradeVolumeMultiplier,
-              effect.tradeVolumeMultiplier,
-            );
-          }
-        }
-      }
-    }
-
+    Object.assign(
+      this,
+      computeTechModifiers(this.unlockedTechs, this.techTreeConfig),
+    );
     this.storage.setCapacityMultiplier(this.warehouseCapacityMultiplier);
   }
 

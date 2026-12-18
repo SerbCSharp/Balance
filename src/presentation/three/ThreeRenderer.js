@@ -9,16 +9,7 @@ import { NatureView } from "./NatureView.js";
 import { SmokeSystemView } from "./SmokeSystemView.js";
 import { AtmosphereView } from "./AtmosphereView.js";
 import { InputController } from "./InputController.js";
-import { CLUSTER_RADIUS } from "../../domain/services/clusterRules.js";
-import { getBuildingKind } from "../../domain/services/buildingKind.js";
-
-function resolveRadiusHighlightColor(cfg) {
-  const kind = getBuildingKind(cfg);
-  if (cfg?.isDroneHub) return 0x06b6d4;
-  if (kind === "market") return 0x38bdf8;
-  if (kind === "storage") return 0xf59e0b;
-  return 0x4ade80;
-}
+import { resolveHighlightOverlay } from "./overlayResolver.js";
 
 export class ThreeRenderer {
   constructor(canvas, gameState, inputHandlers) {
@@ -133,25 +124,6 @@ export class ThreeRenderer {
     this.controls.enableRotate = enabled;
   }
 
-  #findCoveringDroneHub(x, y) {
-    if (x === null || y === null) return null;
-    const shutdownThreshold =
-      this.state.balanceConfig.maintenance?.shutdownThreshold ?? 25;
-    let best = null;
-    let bestDist = Infinity;
-
-    for (const w of this.state.getWarehouses()) {
-      if (!w.config?.isDroneHub || w.condition < shutdownThreshold) continue;
-      const radius = this.state.getBuildingServiceRadius(w);
-      const dist = Math.hypot(x - w.x, y - w.y);
-      if (dist <= radius && dist < bestDist) {
-        best = w;
-        bestDist = dist;
-      }
-    }
-    return best;
-  }
-
   updateOverlays({
     currentTool,
     canAfford,
@@ -180,68 +152,25 @@ export class ThreeRenderer {
       );
     }
 
-    if (currentTool?.mode === "BUILDING") {
-      const cfg = this.state.balanceConfig.buildings[currentTool.id];
-      const kind = getBuildingKind(cfg);
-      if (
-        cfg &&
-        (kind === "market" || kind === "storage" || cfg.serviceRadius)
-      ) {
-        this.previewView.updateServiceRadius(
-          hoverX,
-          hoverY,
-          this.state.getBuildingServiceRadius(currentTool.id, cfg),
-          resolveRadiusHighlightColor(cfg),
-        );
-        return;
-      }
+    const highlight = resolveHighlightOverlay(this.state, {
+      currentTool,
+      hoverX,
+      hoverY,
+      inspectedBuildingId,
+    });
 
-      if (cfg && hoverX !== null && hoverY !== null) {
-        const supplier = this.state.findNearbySupplier(cfg, hoverX, hoverY);
-        if (supplier) {
-          this.previewView.updateServiceRadius(
-            supplier.x,
-            supplier.y,
-            CLUSTER_RADIUS,
-            0x4ade80,
-          );
-          return;
-        }
-
-        if (kind !== "residential") {
-          const droneHub = this.#findCoveringDroneHub(hoverX, hoverY);
-          if (droneHub) {
-            this.previewView.updateServiceRadius(
-              droneHub.x,
-              droneHub.y,
-              this.state.getBuildingServiceRadius(droneHub),
-              0x06b6d4,
-            );
-            return;
-          }
-        }
-      }
+    if (highlight?.type === "tiles") {
+      this.previewView.updateHighlightedTiles(highlight.tiles, highlight.color);
+    } else if (highlight?.type === "circle") {
+      this.previewView.updateServiceRadius(
+        highlight.x,
+        highlight.y,
+        highlight.radius,
+        highlight.color,
+      );
+    } else {
+      this.previewView.updateServiceRadius(null, null);
     }
-
-    if (inspectedBuildingId) {
-      const inspected = this.state.buildings.get(inspectedBuildingId);
-      if (
-        inspected &&
-        (inspected.kind === "market" ||
-          inspected.kind === "storage" ||
-          inspected.config?.serviceRadius)
-      ) {
-        this.previewView.updateServiceRadius(
-          inspected.x,
-          inspected.y,
-          this.state.getBuildingServiceRadius(inspected),
-          resolveRadiusHighlightColor(inspected.config),
-        );
-        return;
-      }
-    }
-
-    this.previewView.updateServiceRadius(null, null);
   }
 
   render(dt = 0.016) {

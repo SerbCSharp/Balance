@@ -10,22 +10,25 @@ const PIER_DIRS = [
 export function isValidPierOrientation(grid, x, y, rot) {
   const dir = PIER_DIRS[((rot % 4) + 4) % 4];
   const { dx, dy } = dir;
-  const rx = -dy;
-  const ry = dx;
+  // Локальная ось +X пирса (сторона швартовки корабля) в мировых координатах сетки
+  const rx = dy;
+  const ry = -dx;
 
   const isLand = (tx, ty) => Boolean(grid.getTile(tx, ty)?.isLand);
 
+  // Позади пирса должна быть суша
   if (!isLand(x - dx, y - dy)) return false;
-  if (!isLand(x + rx, y + ry) || !isLand(x - rx, y - ry)) return false;
 
-  // Запрещаем выступающие мысы на линии берега в 2 тайлах вбок от пирса
-  if (isLand(x + rx * 2, y + ry * 2) || isLand(x - rx * 2, y - ry * 2)) {
-    return false;
+  // Сам свайный пирс занимает 2 тайла воды прямо перед берегом (side = 0, step = 1..2)
+  for (let step = 1; step <= 2; step++) {
+    if (isLand(x + dx * step, y + dy * step)) {
+      return false;
+    }
   }
 
-  // Проверяем акваторию 5×4 тайла перед пирсом
+  // Акватория справа от пирса (side = 1..2, step = 1..4): запас под корпус корабля и сглаженный откос пляжа
   for (let step = 1; step <= 4; step++) {
-    for (let side = -2; side <= 2; side++) {
+    for (let side = 1; side <= 2; side++) {
       if (isLand(x + dx * step + rx * side, y + dy * step + ry * side)) {
         return false;
       }
@@ -43,15 +46,17 @@ export function getBeachSeaRotation(grid, x, y) {
     const t1 = grid.getTile(x + dx, y + dy);
     if (t1?.isLand) continue;
 
+    const rx = dy;
+    const ry = -dx;
     const t2 = grid.getTile(x + dx * 2, y + dy * 2);
-    const right = grid.getTile(x + dx - dy, y + dy + dx);
-    const left = grid.getTile(x + dx + dy, y + dy - dx);
+    const shipSide = grid.getTile(x + dx + rx, y + dy + ry);
+    const otherSide = grid.getTile(x + dx - rx, y + dy - ry);
 
     let score = 2;
     if (isValidPierOrientation(grid, x, y, rot)) score += 10;
     if (!t2?.isLand) score += 3;
-    if (!right?.isLand) score += 1;
-    if (!left?.isLand) score += 1;
+    if (!shipSide?.isLand) score += 2;
+    if (!otherSide?.isLand) score += 1;
 
     if (score > bestScore) {
       bestScore = score;

@@ -129,9 +129,3 @@ export function loopArea(points) {
   }
   return sum / 2;
 }
-
-export function getSmoothedCoastLoops(grid) {
-  return extractContourLoops(grid, (t) => t.isLand).map((loop) =>
-    smoothLoopChaikin(loop, 2),
-  );
-}

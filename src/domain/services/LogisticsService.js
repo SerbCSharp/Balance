@@ -10,7 +10,9 @@ export class LogisticsService {
     const droneHubs = warehouses.filter(
       (w) => w.config.isDroneHub && w.condition >= shutdownThreshold,
     );
-    const droneSpeed = (gameState.balanceConfig.baseCartSpeed || 1.4) * 2.1;
+    const speedMult = gameState.cartSpeedMultiplier || 1.0;
+    const droneSpeed =
+      (gameState.balanceConfig.baseCartSpeed || 1.4) * 2.1 * speedMult;
 
     const globalField =
       warehouses.length > 0

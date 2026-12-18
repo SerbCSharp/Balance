@@ -236,7 +236,11 @@ export class SaveLoadService {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       return { ok: true };
     } catch (err) {
-      return { ok: false, errorKey: "errSaveFailed", errorParams: { msg: err.message } };
+      return {
+        ok: false,
+        errorKey: "errSaveFailed",
+        errorParams: { msg: err.message },
+      };
     }
   }
 
@@ -250,7 +254,11 @@ export class SaveLoadService {
       const data = JSON.parse(raw);
       return this.#deserialize(gameState, data);
     } catch (err) {
-      return { ok: false, errorKey: "errLoadFailed", errorParams: { msg: err.message } };
+      return {
+        ok: false,
+        errorKey: "errLoadFailed",
+        errorParams: { msg: err.message },
+      };
     }
   }
 
@@ -274,7 +282,11 @@ export class SaveLoadService {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       return { ok: true };
     } catch (err) {
-      return { ok: false, errorKey: "errExportFailed", errorParams: { msg: err.message } };
+      return {
+        ok: false,
+        errorKey: "errExportFailed",
+        errorParams: { msg: err.message },
+      };
     }
   }
 
@@ -292,7 +304,11 @@ export class SaveLoadService {
       }
       return res;
     } catch (err) {
-      return { ok: false, errorKey: "errImportFailed", errorParams: { msg: err.message } };
+      return {
+        ok: false,
+        errorKey: "errImportFailed",
+        errorParams: { msg: err.message },
+      };
     }
   }
 

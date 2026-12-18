@@ -76,17 +76,24 @@ export class SimulationLoop {
       this.state.cartCapacityMultiplier,
     );
 
-    this.#updateBuildings(buildings, dt);
+    const dcBonuses = EconomyService.getDataCenterBonuses(
+      buildings,
+      this.state.unlockedTechs,
+    );
+
+    this.#updateBuildings(buildings, dt, dcBonuses);
 
     if (warehouses.length > 0) {
       this.logistics.dispatchLogistics(this.state, buildings);
     }
 
-    this.#updateResearch(dt);
+    this.#updateResearch(dt, dcBonuses);
   }
 
-  #updateBuildings(buildings, dt) {
+  #updateBuildings(buildings, dt, dcBonuses) {
     const capMult = this.state.cartCapacityMultiplier || 1.0;
+    const baseProdMult =
+      this.state.globalProductionMultiplier * dcBonuses.productionMultiplier;
 
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
@@ -103,10 +110,11 @@ export class SimulationLoop {
         continue;
       }
 
+      const buildingSpeedMult =
+        baseProdMult * (this.state.buildingSpeedMultipliers[b.type] || 1.0);
       const effectiveDt =
-        dt *
-        this.state.getBuildingProductionMultiplier(b.type) *
-        this.state.getLocalProductionMultiplier(b);
+        dt * buildingSpeedMult * this.state.getLocalProductionMultiplier(b);
+
       const produced = b.updateProduction(
         effectiveDt,
         this.state.unlockedTechs,
@@ -157,12 +165,11 @@ export class SimulationLoop {
     }
   }
 
-  #updateResearch(dt) {
+  #updateResearch(dt, dcBonuses) {
     const research = this.state.activeResearch;
     if (!research) return;
 
-    const dc = this.state.getDataCenterBonuses();
-    research.remainingTime -= dt * dc.researchMultiplier;
+    research.remainingTime -= dt * dcBonuses.researchMultiplier;
     if (research.remainingTime <= 0) {
       this.state.applyTechUnlock(research.techId);
       this.state.activeResearch = null;

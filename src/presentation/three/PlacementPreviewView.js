@@ -58,6 +58,10 @@ export class PlacementPreviewView {
     this.radiusOverlay.update(centerX, centerY, radius, colorHex);
   }
 
+  updateHighlightedTiles(tiles, colorHex = 0x38bdf8) {
+    this.radiusOverlay.updateTiles(tiles, colorHex);
+  }
+
   updateHover(
     x,
     y,
@@ -176,6 +180,10 @@ export class PlacementPreviewView {
         for (const model of Object.values(models)) {
           model.visible = model === activeModel;
         }
+      }
+
+      if (previewObj.userData.shipGroup) {
+        previewObj.userData.shipGroup.visible = true;
       }
 
       if (previewObj.userData.shipModels) {
