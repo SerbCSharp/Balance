@@ -8,7 +8,7 @@ import {
   resolveBuildingRotation,
 } from "../../domain/services/buildingPlacementRules.js";
 
-const ROAD_TIERS = ["dirt_road", "cobblestone_road", "asphalt_road"];
+const ROAD_TIERS = Array.of("dirt_road", "cobblestone_road", "asphalt_road");
 
 export class PlacementPreviewView {
   constructor(scene, worldGrid, roadBuilder, balanceConfig = null) {
@@ -62,6 +62,10 @@ export class PlacementPreviewView {
     this.radiusOverlay.updateTiles(tiles, colorHex);
   }
 
+  updateSelectedBuilding(x, y, dt = 0.016, footprint = 1) {
+    this.radiusOverlay.updateSelectedTile(x, y, dt, footprint);
+  }
+
   updateHover(
     x,
     y,
@@ -86,6 +90,7 @@ export class PlacementPreviewView {
         return;
       }
       this.hoverMesh.visible = true;
+      this.hoverMesh.scale.set(1, 1, 1);
       this.hoverMesh.position.set(x + 0.5, groundY + 0.018, y + 0.5);
       this.hoverMat.color.setHex(0xffffff);
       this.hoverMat.opacity = 0.22;
@@ -94,9 +99,11 @@ export class PlacementPreviewView {
 
     let isTileValid = false;
     let effectiveRotation = rotation;
+    let footprint = 1;
 
     if (selectedTool.mode === "BUILDING") {
       const bCfg = this.balanceConfig?.buildings?.[selectedTool.id] || null;
+      footprint = bCfg?.footprint || 1;
       isTileValid = checkBuildingTilePlacement(this.grid, bCfg, x, y).ok;
       effectiveRotation = resolveBuildingRotation(
         this.grid,
@@ -120,6 +127,7 @@ export class PlacementPreviewView {
     const isValid = isTileValid && canAfford;
 
     this.hoverMesh.visible = true;
+    this.hoverMesh.scale.set(footprint, 1, footprint);
     this.hoverMesh.position.set(x + 0.5, groundY + 0.018, y + 0.5);
     this.hoverMat.color.setHex(isValid ? 0x4ade80 : 0xef4444);
     this.hoverMat.opacity = 0.38;

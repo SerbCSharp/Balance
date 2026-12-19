@@ -13,6 +13,8 @@ export class ProductionChainService {
     const rates = {};
     const producersByRes = {};
     const consumersByRes = {};
+    const producerInstancesByRes = {};
+    const consumerInstancesByRes = {};
     const stalledByRes = {};
     const maxCap = gameState.storage.getMaxCapacityPerResource();
     const fullThreshold = maxCap * FULL_STOCK_RATIO;
@@ -23,9 +25,26 @@ export class ProductionChainService {
       return rates[res];
     };
 
+    const addProducerInstance = (res, item) => {
+      if (!producerInstancesByRes[res]) producerInstancesByRes[res] = [];
+      producerInstancesByRes[res].push(item);
+    };
+
+    const addConsumerInstance = (res, item) => {
+      if (!consumerInstancesByRes[res]) consumerInstancesByRes[res] = [];
+      consumerInstancesByRes[res].push(item);
+    };
+
     const addConsumer = (
       res,
-      { key, kind, buildingType = null, targetRes = null, rate = 0, full = false },
+      {
+        key,
+        kind,
+        buildingType = null,
+        targetRes = null,
+        rate = 0,
+        full = false,
+      },
     ) => {
       if (!consumersByRes[res]) consumersByRes[res] = new Map();
       const map = consumersByRes[res];
@@ -53,22 +72,28 @@ export class ProductionChainService {
       const kind = getBuildingKind(b.config);
 
       if (kind === "production") {
-        if (b.isPaused) continue;
-
         const mult =
           gameState.getBuildingProductionMultiplier(b.type) *
           gameState.getLocalProductionMultiplier(b);
         const outputs = Object.entries(b.config.outputs || {});
         const isAllOutputsFullStock =
+          !b.isPaused &&
           b.status === "OUTPUT_FULL" &&
           outputs.length > 0 &&
-          outputs.every(([res]) => gameState.storage.getAmount(res) >= fullThreshold);
+          outputs.every(
+            ([res]) => gameState.storage.getAmount(res) >= fullThreshold,
+          );
 
-        let factor = Math.max(0, b.efficiency ?? 0);
+        let factor = b.isPaused ? 0 : Math.max(0, b.efficiency ?? 0);
         if (isAllOutputsFullStock) {
           factor = b.condition / 100;
-          if (b.condition < (gameState.balanceConfig.maintenance?.criticalThreshold ?? 60)) {
-            factor *= gameState.balanceConfig.maintenance?.criticalPenaltyMultiplier ?? 0.5;
+          if (
+            b.condition <
+            (gameState.balanceConfig.maintenance?.criticalThreshold ?? 60)
+          ) {
+            factor *=
+              gameState.balanceConfig.maintenance?.criticalPenaltyMultiplier ??
+              0.5;
           }
         }
 
@@ -76,34 +101,66 @@ export class ProductionChainService {
 
         for (const [res, qty] of outputs) {
           const isByproductFull =
+            !b.isPaused &&
             b.status === "WORKING" &&
             outputs.length > 1 &&
             (b.outputBuffer[res] || 0) >= b.getMaxOutputBuffer(res, capMult) &&
             gameState.storage.getAmount(res) >= fullThreshold;
 
-          if (!isByproductFull) {
-            ensureRate(res).produced += qty * cyclesPerMin;
+          const prodRate =
+            b.isPaused || isByproductFull ? 0 : qty * cyclesPerMin;
+          if (!b.isPaused && !isByproductFull) {
+            ensureRate(res).produced += prodRate;
           }
           if (!producersByRes[res]) producersByRes[res] = new Set();
           producersByRes[res].add(b.type);
-          if (b.status !== "WORKING" && b.status !== "OUTPUT_FULL") {
+          if (
+            !b.isPaused &&
+            b.status !== "WORKING" &&
+            b.status !== "OUTPUT_FULL"
+          ) {
             stalledByRes[res] = (stalledByRes[res] || 0) + 1;
           }
+
+          addProducerInstance(res, {
+            buildingId: b.id,
+            buildingType: b.type,
+            x: b.x,
+            y: b.y,
+            rate: prodRate,
+            status: b.isPaused ? "PAUSED" : b.status,
+            isPaused: Boolean(b.isPaused),
+            efficiency: b.efficiency ?? 0,
+          });
         }
 
         const inputs = b.getActiveInputs(gameState.unlockedTechs);
         const primaryOutput = outputs[0]?.[0] || null;
         for (const [res, qty] of Object.entries(inputs)) {
-          const consumedRate = isAllOutputsFullStock ? 0 : qty * cyclesPerMin;
-          if (!isAllOutputsFullStock) {
-            ensureRate(res).consumed += consumedRate;
+          const consumedRate =
+            b.isPaused || isAllOutputsFullStock ? 0 : qty * cyclesPerMin;
+          if (!b.isPaused) {
+            if (!isAllOutputsFullStock) {
+              ensureRate(res).consumed += consumedRate;
+            }
+            addConsumer(res, {
+              key: `bld:${b.type}`,
+              kind: "building",
+              buildingType: b.type,
+              targetRes: primaryOutput,
+              rate: consumedRate,
+              full: isAllOutputsFullStock,
+            });
           }
-          addConsumer(res, {
-            key: `bld:${b.type}`,
-            kind: "building",
+
+          addConsumerInstance(res, {
+            buildingId: b.id,
             buildingType: b.type,
-            targetRes: primaryOutput,
+            x: b.x,
+            y: b.y,
             rate: consumedRate,
+            status: b.isPaused ? "PAUSED" : b.status,
+            isPaused: Boolean(b.isPaused),
             full: isAllOutputsFullStock,
           });
         }
@@ -118,13 +175,9 @@ export class ProductionChainService {
         }
 
         const dockDuration =
-          gameState.shipDockDurationOverride ??
-          b.config.shipDockDuration ??
-          60;
+          gameState.shipDockDurationOverride ?? b.config.shipDockDuration ?? 60;
         const awayDuration =
-          gameState.shipAwayDurationOverride ??
-          b.config.shipAwayDuration ??
-          75;
+          gameState.shipAwayDurationOverride ?? b.config.shipAwayDuration ?? 75;
         const visitsPerMin = 60 / (dockDuration + awayDuration);
 
         const offers = getAvailableTradeOffers(
@@ -146,21 +199,50 @@ export class ProductionChainService {
               targetRes: receiveRes,
               rate: consumedRate,
             });
+            addConsumerInstance(res, {
+              buildingId: b.id,
+              buildingType: b.type,
+              x: b.x,
+              y: b.y,
+              rate: consumedRate,
+              status: b.status,
+              isPier: true,
+            });
           }
           for (const [res, qty] of Object.entries(offer.receive || {})) {
-            ensureRate(res).produced += qty * visitsPerMin;
+            const prodRate = qty * visitsPerMin;
+            ensureRate(res).produced += prodRate;
+            addProducerInstance(res, {
+              buildingId: b.id,
+              buildingType: b.type,
+              x: b.x,
+              y: b.y,
+              rate: prodRate,
+              status: b.status,
+              isPier: true,
+            });
           }
         }
       } else if (kind === "residential") {
-        if ((b.residents ?? 0) <= 0) continue;
         const cyclesPerMin = 60 / (b.config.cycleTime || 24);
         for (const [res, qty] of Object.entries(b.config.inputs || {})) {
-          const consumedRate = qty * cyclesPerMin;
-          ensureRate(res).consumed += consumedRate;
-          addConsumer(res, {
-            key: "res:population",
-            kind: "residential",
+          const consumedRate = (b.residents ?? 0) > 0 ? qty * cyclesPerMin : 0;
+          if ((b.residents ?? 0) > 0) {
+            ensureRate(res).consumed += consumedRate;
+            addConsumer(res, {
+              key: "res:population",
+              kind: "residential",
+              rate: consumedRate,
+            });
+          }
+          addConsumerInstance(res, {
+            buildingId: b.id,
+            buildingType: b.type,
+            x: b.x,
+            y: b.y,
             rate: consumedRate,
+            status: b.status,
+            isResidential: true,
           });
         }
       }
@@ -168,6 +250,17 @@ export class ProductionChainService {
 
     for (const entry of Object.values(rates)) {
       entry.net = entry.produced - entry.consumed;
+    }
+
+    for (const list of Object.values(producerInstancesByRes)) {
+      list.sort(
+        (a, b) => b.rate - a.rate || a.buildingId.localeCompare(b.buildingId),
+      );
+    }
+    for (const list of Object.values(consumerInstancesByRes)) {
+      list.sort(
+        (a, b) => b.rate - a.rate || a.buildingId.localeCompare(b.buildingId),
+      );
     }
 
     const normalizedConsumers = {};
@@ -192,6 +285,8 @@ export class ProductionChainService {
       rates,
       producersByRes,
       consumersByRes: normalizedConsumers,
+      producerInstancesByRes,
+      consumerInstancesByRes,
       stalledByRes,
       recipeByOutput,
     };
@@ -226,14 +321,11 @@ export class ProductionChainService {
     };
     const stock = gameState.storage.getAmount(resourceId);
     const stalled = snapshot.stalledByRes[resourceId] || 0;
-
     if (visited.has(resourceId)) {
       return { resourceId, stock, rate, stalled, recipe: null, children: [] };
     }
-
     const nextVisited = new Set(visited);
     nextVisited.add(resourceId);
-
     const recipe = this.pickProducerRecipe(gameState, snapshot, resourceId);
     const activeInputs = recipe
       ? resolveBuildingInputs(recipe.cfg, gameState.unlockedTechs)
@@ -242,20 +334,20 @@ export class ProductionChainService {
     const children = inputIds.map((inRes) =>
       this.buildTree(gameState, snapshot, inRes, nextVisited),
     );
-
     return { resourceId, stock, rate, stalled, recipe, children };
   }
-
   static findBottlenecks(snapshot, gameState = null) {
     const maxCap = gameState
       ? gameState.storage.getMaxCapacityPerResource()
       : Infinity;
     const fullThreshold = maxCap * FULL_STOCK_RATIO;
-
     return Object.entries(snapshot.rates)
       .filter(([resourceId, r]) => {
         if (r.net >= -0.05) return false;
-        if (gameState && gameState.storage.getAmount(resourceId) >= fullThreshold) {
+        if (
+          gameState &&
+          gameState.storage.getAmount(resourceId) >= fullThreshold
+        ) {
           return false;
         }
         return true;

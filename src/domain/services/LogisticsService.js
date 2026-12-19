@@ -20,7 +20,14 @@ export class LogisticsService {
         : null;
 
     for (const b of buildings) {
-      b.hasRoadAccess = gameState.grid.hasRoadAccess(b.x, b.y);
+      const footprint = b.config?.footprint || 1;
+      const footprintTiles = gameState.grid.getFootprintTiles(
+        b.x,
+        b.y,
+        footprint,
+      );
+
+      b.hasRoadAccess = gameState.grid.hasRoadAccess(b.x, b.y, footprint);
       b.isDroneDelivery = false;
 
       if (
@@ -33,16 +40,21 @@ export class LogisticsService {
         continue;
       }
 
-      // 1. Проверяем воздушную доставку от ближайшего хаба дронов
+      // 1. Проверяем воздушную доставку от ближайшего хаба дронов (по любому тайлу пятна здания)
       let bestDroneHub = null;
       let bestDroneDist = Infinity;
+      let bestAnchor = { x: b.x, y: b.y };
+
       for (const hub of droneHubs) {
         if (hub.id === b.id) continue;
         const radius = gameState.getBuildingServiceRadius(hub);
-        const dist = Math.hypot(b.x - hub.x, b.y - hub.y);
-        if (dist <= radius && dist < bestDroneDist) {
-          bestDroneHub = hub;
-          bestDroneDist = dist;
+        for (const pt of footprintTiles) {
+          const dist = Math.hypot(pt.x - hub.x, pt.y - hub.y);
+          if (dist <= radius && dist < bestDroneDist) {
+            bestDroneHub = hub;
+            bestDroneDist = dist;
+            bestAnchor = pt;
+          }
         }
       }
 
@@ -51,23 +63,30 @@ export class LogisticsService {
       if (b.hasRoadAccess) {
         const warehousesInRange = warehouses.filter((w) => {
           const radius = gameState.getBuildingServiceRadius(w);
-          return Math.hypot(b.x - w.x, b.y - w.y) <= radius;
+          return footprintTiles.some(
+            (pt) => Math.hypot(pt.x - w.x, pt.y - w.y) <= radius,
+          );
         });
 
         if (warehousesInRange.length > 0) {
-          roadRoute = this.pathfinder.resolveRouteFromField(
-            globalField,
-            b.x,
-            b.y,
-            new Set(warehousesInRange),
-          );
-
-          if (!roadRoute && warehousesInRange.length < warehouses.length) {
-            roadRoute = this.pathfinder.findFastestDeliveryRoute(
-              b.x,
-              b.y,
-              warehousesInRange,
+          const allowedSet = new Set(warehousesInRange);
+          for (const pt of footprintTiles) {
+            let candidate = this.pathfinder.resolveRouteFromField(
+              globalField,
+              pt.x,
+              pt.y,
+              allowedSet,
             );
+            if (!candidate && warehousesInRange.length < warehouses.length) {
+              candidate = this.pathfinder.findFastestDeliveryRoute(
+                pt.x,
+                pt.y,
+                warehousesInRange,
+              );
+            }
+            if (candidate && (!roadRoute || candidate.time < roadRoute.time)) {
+              roadRoute = candidate;
+            }
           }
         }
       }
@@ -81,10 +100,10 @@ export class LogisticsService {
         b.hasRoadAccess = true;
         b.isDroneDelivery = true;
         b.cachedDeliveryTime = droneTime;
-        b.cachedDeliveryPath = [
-          { x: b.x, y: b.y },
+        b.cachedDeliveryPath = Array.of(
+          { x: bestAnchor.x, y: bestAnchor.y },
           { x: bestDroneHub.x, y: bestDroneHub.y },
-        ];
+        );
       } else if (roadRoute) {
         b.isDroneDelivery = false;
         b.cachedDeliveryTime = roadRoute.time;
@@ -97,7 +116,7 @@ export class LogisticsService {
   }
 
   updateDeliveries(gameState, dt) {
-    const remaining = [];
+    const remaining = Array.of();
 
     for (const delivery of gameState.deliveries) {
       delivery.remainingTime -= dt;

@@ -53,7 +53,7 @@ export class BuildCommand {
       return { ok: false };
     }
 
-    const validTiles = [];
+    const validTiles = Array.of();
     for (const pt of tiles) {
       const check = this.canPlaceOrUpgradeRoad(gameState, roadType, pt.x, pt.y);
       if (check.ok) {
@@ -132,7 +132,7 @@ export class BuildCommand {
     });
 
     gameState.buildings.set(id, building);
-    gameState.grid.placeBuilding(x, y, id);
+    gameState.grid.placeBuilding(x, y, id, buildingCfg.footprint || 1);
     gameState.markNetworkDirty();
 
     if (building.kind === "storage") {

@@ -21,8 +21,11 @@ export class DemolishCommand {
     if (tile.buildingId) {
       const buildingId = tile.buildingId;
       const building = gameState.buildings.get(buildingId);
+      const anchorX = building ? building.x : x;
+      const anchorY = building ? building.y : y;
+      const footprint = building?.config?.footprint || 1;
 
-      gameState.grid.removeBuilding(x, y);
+      gameState.grid.removeBuilding(anchorX, anchorY, footprint);
       gameState.buildings.delete(buildingId);
       gameState.markNetworkDirty();
 
@@ -35,11 +38,12 @@ export class DemolishCommand {
           if (refundQty > 0) gameState.storage.add(res, refundQty);
         }
 
-        const buffers = [
+        const buffers = Array.of(
           building.inputBuffer,
           building.outputBuffer,
           building.marketStalls,
-        ];
+          building.stageDelivered,
+        );
         for (const buf of buffers) {
           for (const [res, qty] of Object.entries(buf || {})) {
             if (qty > 0) gameState.storage.add(res, qty);

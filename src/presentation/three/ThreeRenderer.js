@@ -15,6 +15,7 @@ export class ThreeRenderer {
   constructor(canvas, gameState, inputHandlers) {
     this.canvas = canvas;
     this.state = gameState;
+    this._lastRawDt = 0.016;
 
     const centerX = gameState.grid.width / 2;
     const centerZ = gameState.grid.height / 2;
@@ -50,6 +51,8 @@ export class ThreeRenderer {
     this.controls.minPolarAngle = 0.2;
     this.controls.update();
 
+    this.cameraFocusAnim = null;
+
     const lights = this.#setupLights(centerX, centerZ);
 
     const roadBuilder = new RoadMeshBuilder();
@@ -81,6 +84,10 @@ export class ThreeRenderer {
       gameState.grid,
       inputHandlers,
     );
+
+    this.controls.addEventListener("start", () => {
+      this.cameraFocusAnim = null;
+    });
 
     window.addEventListener("resize", () => this.#onResize());
   }
@@ -120,13 +127,52 @@ export class ThreeRenderer {
   }
 
   reset() {
+    this.cameraFocusAnim = null;
     this.smokeView.reset();
     this.previewView.updateServiceRadius(null, null);
+    this.previewView.updateSelectedBuilding(null, null, 0, 1);
     this.previewView.updateRoadLinePreview(null);
   }
 
   setCameraRotateEnabled(enabled) {
     this.controls.enableRotate = enabled;
+  }
+
+  focusOnTile(x, y) {
+    const targetX = x + 0.5;
+    const targetZ = y + 0.5;
+    const offset = this.camera.position.clone().sub(this.controls.target);
+
+    if (offset.length() > 26) {
+      offset.setLength(22);
+    }
+
+    this.cameraFocusAnim = {
+      startTarget: this.controls.target.clone(),
+      endTarget: new THREE.Vector3(targetX, 0.3, targetZ),
+      startCam: this.camera.position.clone(),
+      endCam: new THREE.Vector3(
+        targetX + offset.x,
+        Math.max(8, offset.y + 0.3),
+        targetZ + offset.z,
+      ),
+      progress: 0,
+      duration: 0.45,
+    };
+  }
+
+  #stepCameraFocus(rawDt = 0.016) {
+    if (!this.cameraFocusAnim) return;
+    const anim = this.cameraFocusAnim;
+    anim.progress = Math.min(1, anim.progress + rawDt / anim.duration);
+    const t = 1 - Math.pow(1 - anim.progress, 3);
+
+    this.controls.target.lerpVectors(anim.startTarget, anim.endTarget, t);
+    this.camera.position.lerpVectors(anim.startCam, anim.endCam, t);
+
+    if (anim.progress >= 1) {
+      this.cameraFocusAnim = null;
+    }
   }
 
   updateOverlays({
@@ -157,6 +203,21 @@ export class ThreeRenderer {
       );
     }
 
+    const inspected = inspectedBuildingId
+      ? this.state.buildings.get(inspectedBuildingId)
+      : null;
+
+    if (inspected) {
+      this.previewView.updateSelectedBuilding(
+        inspected.x,
+        inspected.y,
+        this._lastRawDt,
+        inspected.config?.footprint || 1,
+      );
+    } else {
+      this.previewView.updateSelectedBuilding(null, null, 0, 1);
+    }
+
     const highlight = resolveHighlightOverlay(this.state, {
       currentTool,
       hoverX,
@@ -178,9 +239,11 @@ export class ThreeRenderer {
     }
   }
 
-  render(dt = 0.016) {
+  render(dt = 0.016, rawDt = 0.016) {
+    this._lastRawDt = rawDt;
     const buildings = this.state.getBuildingsList();
 
+    this.#stepCameraFocus(rawDt);
     this.controls.update();
     this.gridView.update(dt);
     this.gridView.syncRoads();

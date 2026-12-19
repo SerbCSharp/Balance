@@ -5,6 +5,7 @@ export class ServiceRadiusOverlay {
     this.scene = scene;
     this.grid = worldGrid;
     this._lastOverlayKey = "";
+    this._pulseTime = 0;
 
     const maxTiles = this.grid.width * this.grid.height;
     const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
@@ -25,6 +26,72 @@ export class ServiceRadiusOverlay {
     this.mesh.visible = false;
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
+
+    this.#buildSelectionFrame();
+  }
+
+  #buildSelectionFrame() {
+    this.selectionGroup = new THREE.Group();
+    this.selectionGroup.visible = false;
+    this.selectionGroup.renderOrder = 5;
+
+    this.selectionMat = new THREE.MeshBasicMaterial({
+      color: 0xfacc15,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
+    });
+
+    const outer = 1.06;
+    const border = 0.09;
+    const inner = outer - border * 2;
+    const offset = (outer - border) / 2;
+
+    const hGeo = new THREE.PlaneGeometry(outer, border);
+    hGeo.rotateX(-Math.PI / 2);
+
+    const vGeo = new THREE.PlaneGeometry(border, inner);
+    vGeo.rotateX(-Math.PI / 2);
+
+    const topBar = new THREE.Mesh(hGeo, this.selectionMat);
+    topBar.position.set(0, 0, -offset);
+
+    const bottomBar = new THREE.Mesh(hGeo, this.selectionMat);
+    bottomBar.position.set(0, 0, offset);
+
+    const leftBar = new THREE.Mesh(vGeo, this.selectionMat);
+    leftBar.position.set(-offset, 0, 0);
+
+    const rightBar = new THREE.Mesh(vGeo, this.selectionMat);
+    rightBar.position.set(offset, 0, 0);
+
+    this.selectionGroup.add(topBar, bottomBar, leftBar, rightBar);
+    this.scene.add(this.selectionGroup);
+  }
+
+  updateSelectedTile(x, y, dt = 0.016, footprint = 1) {
+    if (x === null || y === null || !this.grid.isInside(x, y)) {
+      this.selectionGroup.visible = false;
+      return;
+    }
+
+    const tile = this.grid.getTile(x, y);
+    if (!tile || !tile.isLand) {
+      this.selectionGroup.visible = false;
+      return;
+    }
+
+    const groundY = tile.isBeach ? 0.22 : 0.25;
+    const scale = Math.max(1, footprint);
+    this.selectionGroup.scale.set(scale, 1, scale);
+    this.selectionGroup.position.set(x + 0.5, groundY + 0.038, y + 0.5);
+    this.selectionGroup.visible = true;
+
+    this._pulseTime += dt;
+    this.selectionMat.opacity = 0.72 + Math.sin(this._pulseTime * 4.5) * 0.25;
   }
 
   update(centerX, centerY, radius, colorHex = 0x38bdf8) {

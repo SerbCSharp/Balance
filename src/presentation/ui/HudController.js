@@ -22,11 +22,13 @@ export class HudController {
       onExportFile,
       onImportFile,
       onBuildingChanged,
+      onLocateBuilding,
     } = {},
     rootContainer = document.body,
   ) {
     this.state = gameState;
     this.onSelectTool = onSelectTool;
+    this.onLocateBuilding = onLocateBuilding;
     this.selectedTool = { mode: "NONE", id: null };
 
     this.topBar = new TopBarView(gameState, rootContainer);
@@ -43,6 +45,7 @@ export class HudController {
       gameState,
       rootContainer,
       (buildingId) => this.selectTool("BUILDING", buildingId),
+      (buildingId) => this.focusAndInspectBuilding(buildingId),
     );
     this.controlsModal = new ControlsModalView(rootContainer);
     this.buildMenu = new BuildMenuView(gameState, rootContainer, (mode, id) =>
@@ -68,6 +71,16 @@ export class HudController {
 
   get inspectedBuildingId() {
     return this.inspector.inspectedBuildingId;
+  }
+
+  focusAndInspectBuilding(buildingId) {
+    const b = this.state.buildings.get(buildingId);
+    if (!b) return;
+    if (this.selectedTool.mode !== "NONE") {
+      this.selectTool("NONE", null);
+    }
+    this.inspectBuilding(b.id);
+    this.onLocateBuilding?.(b);
   }
 
   refreshAllLabels() {

@@ -1,4 +1,5 @@
 import { RESOURCE_NAMES } from "../domain/config/resources.js";
+import { BALANCE_CONFIG } from "../domain/config/balance.js";
 import { RU_LOCALE } from "./locales/ru.js";
 import { EN_LOCALE } from "./locales/en.js";
 
@@ -12,6 +13,29 @@ function detectInitialLanguage() {
 }
 
 let currentLanguage = detectInitialLanguage();
+let activeUnlockedTechs = null;
+
+export function setActiveUnlockedTechs(unlockedTechs) {
+  activeUnlockedTechs = unlockedTechs;
+}
+
+function resolveStageNameKey(buildingId) {
+  const cfg = BALANCE_CONFIG.buildings?.[buildingId];
+  const stages = cfg?.stageNames;
+  if (!Array.isArray(stages) || !activeUnlockedTechs) return buildingId;
+
+  let resolvedKey = buildingId;
+  for (const item of stages) {
+    if (
+      item?.afterTech &&
+      activeUnlockedTechs.has(item.afterTech) &&
+      item.nameKey
+    ) {
+      resolvedKey = item.nameKey;
+    }
+  }
+  return resolvedKey;
+}
 
 export function getLanguage() {
   return currentLanguage;
@@ -43,16 +67,31 @@ export function getResourceName(resId) {
 }
 
 export function getBuildingName(buildingId, fallbackName = "") {
+  const effectiveKey = resolveStageNameKey(buildingId);
   if (currentLanguage === "en") {
-    return EN_LOCALE.buildings[buildingId] || fallbackName || buildingId;
+    return (
+      EN_LOCALE.buildings?.[effectiveKey] ||
+      EN_LOCALE.buildings?.[buildingId] ||
+      fallbackName ||
+      buildingId
+    );
   }
-  return fallbackName || buildingId;
+  return RU_LOCALE.buildings?.[effectiveKey] || fallbackName || buildingId;
 }
 
 export function getBuildingDesc(buildingId) {
+  const effectiveKey = resolveStageNameKey(buildingId);
   const dict =
-    currentLanguage === "en" ? EN_LOCALE.buildingDescs : RU_LOCALE.buildingDescs;
-  return dict?.[buildingId] || RU_LOCALE.buildingDescs?.[buildingId] || "";
+    currentLanguage === "en"
+      ? EN_LOCALE.buildingDescs
+      : RU_LOCALE.buildingDescs;
+  return (
+    dict?.[effectiveKey] ||
+    dict?.[buildingId] ||
+    RU_LOCALE.buildingDescs?.[effectiveKey] ||
+    RU_LOCALE.buildingDescs?.[buildingId] ||
+    ""
+  );
 }
 
 export function getRoadName(roadId, fallbackName = "") {

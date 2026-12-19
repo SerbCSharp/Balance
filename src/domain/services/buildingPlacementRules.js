@@ -1,32 +1,28 @@
 import { t, getDepositName } from "../../infrastructure/i18n.js";
 
-const PIER_DIRS = [
+const PIER_DIRS = Array.of(
   { dx: 0, dy: 1, rot: 0 }, // Юг (+Z)
   { dx: -1, dy: 0, rot: 1 }, // Запад (-X)
   { dx: 0, dy: -1, rot: 2 }, // Север (-Z)
   { dx: 1, dy: 0, rot: 3 }, // Восток (+X)
-];
+);
 
 export function isValidPierOrientation(grid, x, y, rot) {
   const dir = PIER_DIRS[((rot % 4) + 4) % 4];
   const { dx, dy } = dir;
-  // Локальная ось +X пирса (сторона швартовки корабля) в мировых координатах сетки
   const rx = dy;
   const ry = -dx;
 
   const isLand = (tx, ty) => Boolean(grid.getTile(tx, ty)?.isLand);
 
-  // Позади пирса должна быть суша
   if (!isLand(x - dx, y - dy)) return false;
 
-  // Сам свайный пирс занимает 2 тайла воды прямо перед берегом (side = 0, step = 1..2)
   for (let step = 1; step <= 2; step++) {
     if (isLand(x + dx * step, y + dy * step)) {
       return false;
     }
   }
 
-  // Акватория справа от пирса (side = 1..2, step = 1..4): запас под корпус корабля и сглаженный откос пляжа
   for (let step = 1; step <= 4; step++) {
     for (let side = 1; side <= 2; side++) {
       if (isLand(x + dx * step + rx * side, y + dy * step + ry * side)) {
@@ -84,8 +80,9 @@ export function checkBuildingTilePlacement(grid, buildingCfg, x, y) {
     return { ok: false, error: t("errUnknownBuilding") };
   }
 
+  const footprint = buildingCfg.footprint || 1;
   const tile = grid.getTile(x, y);
-  if (!tile || !grid.isTileEmpty(x, y)) {
+  if (!tile || !grid.isFootprintEmpty(x, y, footprint)) {
     return { ok: false, error: t("errTileOccupied") };
   }
 

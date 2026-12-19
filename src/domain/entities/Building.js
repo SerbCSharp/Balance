@@ -6,8 +6,10 @@ import {
   isMonumentComplete,
   getCurrentMonumentStage,
   getMonumentPopulationCapacity,
+  isMonumentStageMaterialsReady,
   getMonumentNeededInputs,
   deliverMonumentResource,
+  stepMonumentConstruction,
 } from "../services/monumentRules.js";
 import {
   initPierState,
@@ -57,6 +59,7 @@ export class Building {
     if (this.kind === "monument") {
       this.stageIndex = 0;
       this.stageDelivered = {};
+      this.stageProgress = 0;
       this.residents = 0;
       this.consumptionTimer = 0;
     }
@@ -95,11 +98,17 @@ export class Building {
   getCurrentMonumentStage() {
     return getCurrentMonumentStage(this);
   }
+  isMonumentStageMaterialsReady() {
+    return isMonumentStageMaterialsReady(this);
+  }
   getMonumentNeededInputs(inTransit = {}) {
     return getMonumentNeededInputs(this, inTransit);
   }
   deliverMonumentResource(res, qty) {
     deliverMonumentResource(this, res, qty);
+  }
+  updateMonumentConstruction(dt) {
+    return stepMonumentConstruction(this, dt);
   }
 
   get effectivePopulationCapacity() {
@@ -212,3 +221,4 @@ export class Building {
     return stepProductionCycle(this, dt, unlockedTechs, capacityMult);
   }
 }
+

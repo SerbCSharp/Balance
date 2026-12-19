@@ -29,6 +29,17 @@ export class WorldGrid {
     generateIslandZones(this, mapSeed);
   }
 
+  getFootprintTiles(x, y, footprint = 1) {
+    const r = Math.floor(Math.max(1, footprint) / 2);
+    const list = Array.of();
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        list.push({ x: x + dx, y: y + dy });
+      }
+    }
+    return list;
+  }
+
   getSiteMultiplier(buildingCfg, x, y) {
     const tile = this.getTile(x, y);
     if (!tile || !buildingCfg) return 1.0;
@@ -64,6 +75,12 @@ export class WorldGrid {
     );
   }
 
+  isFootprintEmpty(x, y, footprint = 1) {
+    return this.getFootprintTiles(x, y, footprint).every((pt) =>
+      this.isTileEmpty(pt.x, pt.y),
+    );
+  }
+
   placeRoad(x, y, roadType) {
     if (!this.isTileEmpty(x, y)) return false;
     this.tiles[y][x].roadType = roadType;
@@ -91,28 +108,35 @@ export class WorldGrid {
     return removed;
   }
 
-  placeBuilding(x, y, buildingId) {
-    if (!this.isTileEmpty(x, y)) return false;
-    this.tiles[y][x].buildingId = buildingId;
+  placeBuilding(x, y, buildingId, footprint = 1) {
+    if (!this.isFootprintEmpty(x, y, footprint)) return false;
+    for (const pt of this.getFootprintTiles(x, y, footprint)) {
+      this.tiles[pt.y][pt.x].buildingId = buildingId;
+    }
     return true;
   }
 
-  removeBuilding(x, y) {
+  removeBuilding(x, y, footprint = 1) {
     const tile = this.getTile(x, y);
     if (!tile || !tile.buildingId) return null;
     const removed = tile.buildingId;
-    tile.buildingId = null;
+    for (const pt of this.getFootprintTiles(x, y, footprint)) {
+      const t = this.getTile(pt.x, pt.y);
+      if (t && t.buildingId === removed) {
+        t.buildingId = null;
+      }
+    }
     return removed;
   }
 
   getNeighbors(x, y) {
-    const dirs = [
+    const dirs = Array.of(
       { dx: 0, dy: -1 },
       { dx: 1, dy: 0 },
       { dx: 0, dy: 1 },
       { dx: -1, dy: 0 },
-    ];
-    const result = [];
+    );
+    const result = Array.of();
     for (const { dx, dy } of dirs) {
       const tile = this.getTile(x + dx, y + dy);
       if (tile) result.push(tile);
@@ -120,11 +144,24 @@ export class WorldGrid {
     return result;
   }
 
-  getAdjacentRoads(x, y) {
-    return this.getNeighbors(x, y).filter((tile) => tile.roadType !== null);
+  getAdjacentRoads(x, y, footprint = 1) {
+    const seen = new Set();
+    const roads = Array.of();
+    for (const pt of this.getFootprintTiles(x, y, footprint)) {
+      for (const n of this.getNeighbors(pt.x, pt.y)) {
+        if (n.roadType !== null) {
+          const key = `${n.x},${n.y}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            roads.push(n);
+          }
+        }
+      }
+    }
+    return roads;
   }
 
-  hasRoadAccess(x, y) {
-    return this.getAdjacentRoads(x, y).length > 0;
+  hasRoadAccess(x, y, footprint = 1) {
+    return this.getAdjacentRoads(x, y, footprint).length > 0;
   }
 }

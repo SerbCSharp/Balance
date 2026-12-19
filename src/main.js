@@ -68,6 +68,9 @@ const hud = new HudController(gameState, (tool) => tools.selectTool(tool), {
     SaveLoadService.save(gameState);
     hud.update();
   },
+  onLocateBuilding: (building) => {
+    renderer?.focusOnTile(building.x, building.y);
+  },
 });
 
 renderer = new ThreeRenderer(canvas, gameState, tools.getInputHandlers());
@@ -103,7 +106,7 @@ function gameLoop(now) {
   }
 
   tools.syncView();
-  renderer.render(simDt);
+  renderer.render(simDt, rawDt);
 
   uiUpdateTimer += rawDt;
   if (uiUpdateTimer >= 0.25) {

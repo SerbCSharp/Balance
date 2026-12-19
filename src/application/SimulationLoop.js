@@ -98,6 +98,11 @@ export class SimulationLoop {
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
 
+      if (b.kind === "monument") {
+        b.updateMonumentConstruction(dt * baseProdMult);
+        continue;
+      }
+
       if (b.kind === "pier") {
         const shouldAutoTrade = b.updateTradingPier(
           dt,

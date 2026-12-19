@@ -16,6 +16,10 @@ export const ERA1_BUILDINGS = {
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
     ],
+    stageNames: [
+      { afterTech: "steam_power", nameKey: "lumberjack_industrial" },
+      { afterTech: "electrification", nameKey: "lumberjack_modern" },
+    ],
   },
   saw_pit: {
     name: "Пильная яма",
@@ -60,6 +64,7 @@ export const ERA1_BUILDINGS = {
       { afterTech: "agronomy_and_windmills", model: "industrial" },
       { afterTech: "petrochemistry", model: "modern" },
     ],
+    stageNames: [{ afterTech: "petrochemistry", nameKey: "grain_farm_modern" }],
   },
   water_mill: {
     name: "Водяная мельница",
@@ -85,6 +90,7 @@ export const ERA1_BUILDINGS = {
       { afterTech: "agronomy_and_windmills", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
     ],
+    stageNames: [{ afterTech: "electrification", nameKey: "bakery_modern" }],
   },
 
   // --- 3. ГОНЧАРНОЕ ДЕЛО И КИРПИЧ ---
@@ -165,6 +171,10 @@ export const ERA1_BUILDINGS = {
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
     ],
+    stageNames: [
+      { afterTech: "steam_power", nameKey: "blacksmith_industrial" },
+      { afterTech: "electrification", nameKey: "blacksmith_modern" },
+    ],
   },
 
   // --- 5. МОНАСТЫРСКАЯ ГРАМОТНОСТЬ И СКРИПТОРИИ ---
@@ -180,6 +190,9 @@ export const ERA1_BUILDINGS = {
     visualStages: [
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
+    ],
+    stageNames: [
+      { afterTech: "electrification", nameKey: "sheep_farm_modern" },
     ],
   },
   parchment_maker: {
@@ -216,6 +229,10 @@ export const ERA1_BUILDINGS = {
     visualStages: [
       { afterTech: "bessemer_steel", model: "industrial" },
       { afterTech: "petrochemistry", model: "modern" },
+    ],
+    stageNames: [
+      { afterTech: "bessemer_steel", nameKey: "trading_pier_industrial" },
+      { afterTech: "petrochemistry", nameKey: "trading_pier_modern" },
     ],
     tradeOffers: [
       // Ранний средневековый бартер (устаревает с выходом в океан)
@@ -272,6 +289,26 @@ export const ERA1_BUILDINGS = {
         requiredTech: "textile_manufactories",
       },
 
+      // Импорт вулканической серы (Сицилия / Исландия)
+      {
+        id: "broadcloth_to_sulfur",
+        give: { broadcloth: 6 },
+        receive: { sulfur: 4 },
+        requiredTech: "gunpowder_and_alchemy",
+      },
+      {
+        id: "books_to_sulfur",
+        give: { books: 4 },
+        receive: { sulfur: 5 },
+        requiredTech: "gunpowder_and_alchemy",
+      },
+      {
+        id: "glass_to_sulfur",
+        give: { glass: 4 },
+        receive: { sulfur: 4 },
+        requiredTech: "gunpowder_and_alchemy",
+      },
+
       // Утилизация устаревающих запасов Эпохи I–II
       {
         id: "parchment_to_bread",
@@ -317,7 +354,6 @@ export const ERA1_BUILDINGS = {
         receive: { cotton: 12 },
         requiredTech: "ocean_navigation_carracks",
       },
-
       // Индустриальная торговля (Эпоха III)
       {
         id: "pig_iron_to_tools",
@@ -343,7 +379,6 @@ export const ERA1_BUILDINGS = {
         receive: { cotton: 16 },
         requiredTech: "industrial_chemistry",
       },
-
       // Современная торговля (Эпохи IV–V)
       {
         id: "polymers_to_cotton",

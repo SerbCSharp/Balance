@@ -60,7 +60,7 @@ export class SaveLoadService {
   }
 
   static #serialize(gameState) {
-    const roads = [];
+    const roads = Array.of();
     for (let y = 0; y < gameState.grid.height; y++) {
       for (let x = 0; x < gameState.grid.width; x++) {
         const tile = gameState.grid.tiles[y][x];
@@ -97,6 +97,7 @@ export class SaveLoadService {
       autoTradedThisVisit: b.autoTradedThisVisit,
       stageIndex: b.stageIndex,
       stageDelivered: b.stageDelivered ? { ...b.stageDelivered } : undefined,
+      stageProgress: b.stageProgress,
     }));
 
     return {
@@ -140,7 +141,7 @@ export class SaveLoadService {
     gameState.nextDeliveryId = data.nextDeliveryId || 1;
     gameState.storage.resources = { ...(data.resources || {}) };
 
-    for (const r of data.roads || []) {
+    for (const r of data.roads || Array.of()) {
       const tile = gameState.grid.getTile(r.x, r.y);
       if (tile) {
         tile.roadType = r.roadType;
@@ -149,7 +150,7 @@ export class SaveLoadService {
     }
     gameState.grid.roadVersion++;
 
-    for (const bData of data.buildings || []) {
+    for (const bData of data.buildings || Array.of()) {
       const cfg = gameState.balanceConfig.buildings[bData.type];
       if (!cfg) continue;
 
@@ -199,18 +200,28 @@ export class SaveLoadService {
       if (bData.stageDelivered !== undefined) {
         building.stageDelivered = { ...(bData.stageDelivered || {}) };
       }
+      if (bData.stageProgress !== undefined) {
+        building.stageProgress = bData.stageProgress;
+      }
 
       gameState.buildings.set(building.id, building);
-      gameState.grid.placeBuilding(building.x, building.y, building.id);
+      gameState.grid.placeBuilding(
+        building.x,
+        building.y,
+        building.id,
+        cfg.footprint || 1,
+      );
     }
 
     gameState.syncWarehouseCount();
 
-    gameState.deliveries = (data.deliveries || []).map((d) => ({ ...d }));
+    gameState.deliveries = (data.deliveries || Array.of()).map((d) => ({
+      ...d,
+    }));
     gameState.totalProduced = { ...(data.totalProduced || {}) };
-    gameState.unlockedTechs = new Set(data.unlockedTechs || []);
-    gameState.unlockedBuildings = new Set(data.unlockedBuildings || []);
-    gameState.unlockedRoads = new Set(data.unlockedRoads || []);
+    gameState.unlockedTechs = new Set(data.unlockedTechs || Array.of());
+    gameState.unlockedBuildings = new Set(data.unlockedBuildings || Array.of());
+    gameState.unlockedRoads = new Set(data.unlockedRoads || Array.of());
     gameState.syncTechModifiers();
     gameState.activeResearch = data.activeResearch
       ? { ...data.activeResearch }
@@ -266,7 +277,7 @@ export class SaveLoadService {
     try {
       const payload = this.#serialize(gameState);
       const json = JSON.stringify(payload, null, 2);
-      const blob = new Blob([json], { type: "application/json" });
+      const blob = new Blob(Array.of(json), { type: "application/json" });
       const url = URL.createObjectURL(blob);
 
       const now = new Date();

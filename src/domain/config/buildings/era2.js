@@ -9,9 +9,8 @@ export const ERA2_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.002,
     repairResource: "planks",
-    visualStages: [
-      { afterTech: "electrification", model: "modern" },
-    ],
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
+    stageNames: [{ afterTech: "electrification", nameKey: "windmill_modern" }],
   },
 
   // --- 1. ДОМЕННЫЙ ПРОЦЕСС, ПЕРЕДЕЛ И ЛИТЬЕ ЧУГУНА ---
@@ -39,8 +38,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "bricks",
-    visualStages: [
-      { afterTech: "steam_power", model: "industrial" },
+    visualStages: [{ afterTech: "steam_power", model: "industrial" }],
+    stageNames: [
+      { afterTech: "steam_power", nameKey: "finery_forge_industrial" },
     ],
   },
   foundry: {
@@ -56,9 +56,8 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "pig_iron",
-    visualStages: [
-      { afterTech: "steam_power", model: "industrial" },
-    ],
+    visualStages: [{ afterTech: "steam_power", model: "industrial" }],
+    stageNames: [{ afterTech: "steam_power", nameKey: "foundry_industrial" }],
   },
 
   // --- 2. СУКОННЫЕ И ХЛОПКОВЫЕ МАНУФАКТУРЫ ---
@@ -71,9 +70,7 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
-    visualStages: [
-      { afterTech: "electrification", model: "modern" },
-    ],
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
   },
   weaver_manufactory: {
     name: "Ткацкая мануфактура",
@@ -84,8 +81,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
-    visualStages: [
-      { afterTech: "electrification", model: "modern" },
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
+    stageNames: [
+      { afterTech: "electrification", nameKey: "weaver_manufactory_modern" },
     ],
   },
   cotton_mill: {
@@ -97,8 +95,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "planks",
-    visualStages: [
-      { afterTech: "electrification", model: "modern" },
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
+    stageNames: [
+      { afterTech: "electrification", nameKey: "cotton_mill_modern" },
     ],
   },
 
@@ -112,8 +111,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.002,
     repairResource: "planks",
-    visualStages: [
-      { afterTech: "electrification", model: "modern" },
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
+    stageNames: [
+      { afterTech: "electrification", nameKey: "paper_mill_modern" },
     ],
   },
   printing_press: {
@@ -125,8 +125,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "cast_iron_goods",
-    visualStages: [
-      { afterTech: "electrification", model: "modern" },
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
+    stageNames: [
+      { afterTech: "electrification", nameKey: "printing_press_modern" },
     ],
   },
   university: {
@@ -164,8 +165,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
-    visualStages: [
-      { afterTech: "coal_and_coking", model: "industrial" },
+    visualStages: [{ afterTech: "coal_and_coking", model: "industrial" }],
+    stageNames: [
+      { afterTech: "coal_and_coking", nameKey: "glassworks_industrial" },
     ],
   },
   optician: {
@@ -177,9 +179,8 @@ export const ERA2_BUILDINGS = {
     cycleTime: 15,
     wearRate: 0.002,
     repairResource: "glass",
-    visualStages: [
-      { afterTech: "electronics", model: "modern" },
-    ],
+    visualStages: [{ afterTech: "electronics", model: "modern" }],
+    stageNames: [{ afterTech: "electronics", nameKey: "optician_modern" }],
   },
 
   // --- 5. ПОРОХОВЫЕ МЕЛЬНИЦЫ И АЛХИМИЯ ---
@@ -192,8 +193,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "planks",
-    visualStages: [
-      { afterTech: "industrial_chemistry", model: "modern" },
+    visualStages: [{ afterTech: "industrial_chemistry", model: "modern" }],
+    stageNames: [
+      { afterTech: "industrial_chemistry", nameKey: "saltpeter_works_modern" },
     ],
   },
   sulfur_mine: {
@@ -220,8 +222,9 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0035,
     repairResource: "stone",
-    visualStages: [
-      { afterTech: "coal_and_coking", model: "industrial" },
+    visualStages: [{ afterTech: "coal_and_coking", model: "industrial" }],
+    stageNames: [
+      { afterTech: "coal_and_coking", nameKey: "powder_mill_industrial" },
     ],
   },
 };

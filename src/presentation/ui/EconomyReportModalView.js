@@ -1,30 +1,26 @@
 import { BaseView } from "./BaseView.js";
 import { ProductionChainService } from "../../domain/services/ProductionChainService.js";
 import { RESOURCE_NAMES } from "../../domain/config/resources.js";
-import { formatRateNumber } from "./uiConstants.js";
 import { makeModalDraggable } from "./modalDrag.js";
-import { t, getResourceName, getBuildingName } from "../../infrastructure/i18n.js";
-
-function formatSignedRate(val) {
-  const unit = t("minShort")[0] || "m";
-  const rounded = Math.round(val * 10) / 10;
-  if (rounded > 0) return `+${formatRateNumber(rounded)}/${unit}`;
-  if (rounded < 0) return `−${formatRateNumber(Math.abs(rounded))}/${unit}`;
-  return `0/${unit}`;
-}
-
-function getBalanceTone(net) {
-  const rounded = Math.round(net * 10) / 10;
-  if (rounded < 0) return "deficit";
-  if (rounded > 0) return "surplus";
-  return "flat";
-}
+import { t, getResourceName } from "../../infrastructure/i18n.js";
+import {
+  formatSignedRate,
+  getBalanceTone,
+  renderBreakdownSection,
+  renderChainNode,
+} from "./economyBreakdownRenderer.js";
 
 export class EconomyReportModalView extends BaseView {
-  constructor(gameState, rootContainer, onSelectBuilding) {
+  constructor(
+    gameState,
+    rootContainer,
+    onSelectBuilding,
+    onLocateBuilding = null,
+  ) {
     super("div", "economy-modal", "hidden is-compact");
     this.state = gameState;
     this.onSelectBuilding = onSelectBuilding;
+    this.onLocateBuilding = onLocateBuilding;
     this.isOpen = false;
     this.selectedRes = null;
 
@@ -76,6 +72,14 @@ export class EconomyReportModalView extends BaseView {
     this.treeEl.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
 
+      const locateBtn = e.target.closest("[data-locate-building]");
+      if (locateBtn && this.onLocateBuilding) {
+        const bId = locateBtn.dataset.locateBuilding;
+        this.toggle(false);
+        this.onLocateBuilding(bId);
+        return;
+      }
+
       const buildBtn = e.target.closest(".econ-build-btn");
       if (buildBtn && this.onSelectBuilding) {
         this.toggle(false);
@@ -109,99 +113,6 @@ export class EconomyReportModalView extends BaseView {
     }
   }
 
-  #renderConsumersHtml(snapshot, resId) {
-    const consumers = snapshot.consumersByRes?.[resId] || [];
-    if (consumers.length === 0) return "";
-
-    const unit = t("minShort")[0] || "m";
-    const chipsHtml = consumers
-      .map((c) => {
-        let label = "";
-        if (c.kind === "residential") {
-          label = t("econConsumerPop", { n: c.count });
-        } else if (c.kind === "pier") {
-          label = t("econConsumerPier");
-        } else {
-          const bCfg = this.state.balanceConfig.buildings[c.buildingType];
-          const bName = getBuildingName(
-            c.buildingType,
-            bCfg?.name || c.buildingType,
-          );
-          label = `${bName} (×${c.count})`;
-        }
-
-        const rateRounded = Math.round(c.rate * 10) / 10;
-        const rateStr =
-          rateRounded > 0
-            ? `−${formatRateNumber(rateRounded)}/${unit}`
-            : c.fullCount > 0
-              ? t("econConsumerFull")
-              : `0/${unit}`;
-
-        const clickableAttr = c.targetRes ? `data-res="${c.targetRes}"` : "";
-        const clickableCls = c.targetRes ? "is-clickable" : "";
-        const targetHint = c.targetRes
-          ? ` → ${getResourceName(c.targetRes)}`
-          : "";
-
-        return `<button class="econ-consumer-chip ${clickableCls}" ${clickableAttr}><span>${label}${targetHint}</span> <b>${rateStr}</b></button>`;
-      })
-      .join("");
-
-    return `
-      <div class="econ-consumers-box">
-        <div class="econ-consumers-title">${t("econConsumersTitle")}</div>
-        <div class="econ-consumers-list">${chipsHtml}</div>
-      </div>
-    `;
-  }
-
-  #renderNode(node, maxCap) {
-    const name = getResourceName(node.resourceId);
-    const tone = getBalanceTone(node.rate.net);
-    const rec = node.recipe;
-    const canBuild =
-      rec &&
-      this.state.unlockedBuildings.has(rec.buildingType) &&
-      !(
-        rec.cfg.obsoleteAfterTech &&
-        this.state.unlockedTechs.has(rec.cfg.obsoleteAfterTech)
-      );
-
-    const stalledNote =
-      node.stalled > 0
-        ? `<span class="econ-stalled">${t("econStalled", { n: node.stalled })}</span>`
-        : "";
-
-    const actionHtml =
-      Math.round(node.rate.net * 10) / 10 < 0 && canBuild
-        ? `<button class="econ-build-btn" data-building="${rec.buildingType}">+ ${getBuildingName(rec.buildingType, rec.cfg.name)}</button>`
-        : "";
-
-    const childrenHtml =
-      node.children.length > 0
-        ? `<div class="econ-branch">${node.children.map((c) => this.#renderNode(c, maxCap)).join("")}</div>`
-        : "";
-
-    return `
-      <div class="econ-node-wrap">
-        <div class="econ-node ${tone}" data-res="${node.resourceId}">
-          <div class="econ-node-top">
-            <b>${name}</b>
-            <span>${t("econStock", { cur: node.stock, max: maxCap })}</span>
-          </div>
-          <div class="econ-node-net">${formatSignedRate(node.rate.net)}</div>
-          <div class="econ-node-meta">
-            +${formatRateNumber(node.rate.produced)} / −${formatRateNumber(node.rate.consumed)}
-            ${stalledNote}
-          </div>
-          ${actionHtml}
-        </div>
-        ${childrenHtml}
-      </div>
-    `;
-  }
-
   render() {
     if (!this.isOpen) return;
 
@@ -211,8 +122,14 @@ export class EconomyReportModalView extends BaseView {
     const snapshot = ProductionChainService.buildSnapshot(this.state);
     const activeIds = Object.keys(RESOURCE_NAMES).filter((id) => {
       const r = snapshot.rates[id];
+      const hasProducers =
+        (snapshot.producerInstancesByRes?.[id]?.length || 0) > 0;
+      const hasConsumers =
+        (snapshot.consumerInstancesByRes?.[id]?.length || 0) > 0;
       return (
         this.state.storage.getAmount(id) > 0 ||
+        hasProducers ||
+        hasConsumers ||
         (r && (r.produced > 0 || r.consumed > 0))
       );
     });
@@ -263,7 +180,12 @@ export class EconomyReportModalView extends BaseView {
           })}</div>`
         : `<div class="econ-advice ok">${t("econHealthy")}</div>`;
 
-    const consumersHtml = this.#renderConsumersHtml(snapshot, this.selectedRes);
+    const breakdownHtml = renderBreakdownSection(
+      this.state,
+      snapshot,
+      this.selectedRes,
+      maxCap,
+    );
     const tree = ProductionChainService.buildTree(
       this.state,
       snapshot,
@@ -272,9 +194,9 @@ export class EconomyReportModalView extends BaseView {
     const title = getResourceName(this.selectedRes);
     const treeHtml = `
       ${adviceHtml}
-      ${consumersHtml}
+      ${breakdownHtml}
       <div class="econ-chain-title">${t("econChainTitle", { name: title })}</div>
-      <div class="econ-tree">${this.#renderNode(tree, maxCap)}</div>
+      <div class="econ-tree">${renderChainNode(this.state, tree, maxCap)}</div>
     `;
     this.patchContent(this.treeEl, treeHtml);
   }
