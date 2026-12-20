@@ -1,7 +1,7 @@
-[![Play Online](https://shields.io🎮_Играть_в_браузере-Vercel-000000?style=for-the-badge&logo=vercel)](https://balance-tau-ashy.vercel.app/)
-[![JavaScript](https://shields.io)](#архитектура-проекта)
-[![Three.js](https://shields.io)](#архитектура-проекта)
-[![License: MIT](https://shields.io)](LICENSE)
+[![Play Online](https://img.shields.io/badge/Play_Online-Vercel-000000?style=for-the-badge&logo=vercel)](https://balance-tau-ashy.vercel.app/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=000000)](#архитектура-проекта)
+[![Three.js](https://img.shields.io/badge/Three.js-3D-000000?style=for-the-badge&logo=threedotjs&logoColor=FFFFFF)](#архитектура-проекта)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 
 **Balance** — это бесплатный браузерный 3D-градостроительный симулятор с производственными цепочками (в духе _Anno_ и _The Settlers_), написанный на чистом JavaScript и Three.js без тяжёлых игровых движков.
 
@@ -13,8 +13,8 @@
 
 ## 📸 Скриншоты
 
-![Средневековое поселение](/public/MiddleAges.png)
-![Современный город](/public/Modern.png)
+![Средневековое поселение](public/MiddleAges.png)
+![Современный город](public/Modern.png)
 
 ---
 
@@ -70,14 +70,14 @@ src/
 
 ## 🚀 Локальный запуск и модификация
 
-Игра не требует сложной сборки — достаточно любого статического веб-сервера:
+Игра не требует сложной сборки — достаточно локального сервера разработки:
 
 ```bash
 # 1. Клонируйте репозиторий
 git clone https://github.com/SerbCSharp/Balance.git
-cd REPO
+cd Balance
 
-# 2. Запустите любой локальный сервер (например, через vite)
+# 2. Запустите локальный сервер (через Vite)
 npm run dev
 ```
 
