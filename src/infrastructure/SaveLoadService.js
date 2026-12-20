@@ -94,6 +94,9 @@ export class SaveLoadService {
       autoTradeOffers: b.autoTradeOffers
         ? Array.from(b.autoTradeOffers)
         : undefined,
+      autoTradedOffersThisVisit: b.autoTradedOffersThisVisit
+        ? Array.from(b.autoTradedOffersThisVisit)
+        : undefined,
       autoTradedThisVisit: b.autoTradedThisVisit,
       stageIndex: b.stageIndex,
       stageDelivered: b.stageDelivered ? { ...b.stageDelivered } : undefined,
@@ -190,6 +193,13 @@ export class SaveLoadService {
       }
       if (Array.isArray(bData.autoTradeOffers)) {
         building.autoTradeOffers = new Set(bData.autoTradeOffers);
+      }
+      if (Array.isArray(bData.autoTradedOffersThisVisit)) {
+        building.autoTradedOffersThisVisit = new Set(
+          bData.autoTradedOffersThisVisit,
+        );
+      } else if (bData.autoTradedThisVisit && building.autoTradeOffers) {
+        building.autoTradedOffersThisVisit = new Set(building.autoTradeOffers);
       }
       if (bData.autoTradedThisVisit !== undefined) {
         building.autoTradedThisVisit = Boolean(bData.autoTradedThisVisit);
@@ -322,7 +332,6 @@ export class SaveLoadService {
       };
     }
   }
-
   static clearSave() {
     this.isResetting = true;
     try {

@@ -7,8 +7,7 @@ import {
   checkBuildingTilePlacement,
   resolveBuildingRotation,
 } from "../../domain/services/buildingPlacementRules.js";
-
-const ROAD_TIERS = Array.of("dirt_road", "cobblestone_road", "asphalt_road");
+import { checkRoadPlacement } from "../../domain/services/roadPlacementRules.js";
 
 export class PlacementPreviewView {
   constructor(scene, worldGrid, roadBuilder, balanceConfig = null) {
@@ -72,7 +71,7 @@ export class PlacementPreviewView {
     selectedTool = { mode: "NONE", id: null },
     canAfford = true,
     rotation = 0,
-    { shipTier = "cog", unlockedTechs = null } = {},
+    { shipTier = "cog", unlockedTechs = null, unlockedRoads = null } = {},
   ) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
@@ -113,15 +112,14 @@ export class PlacementPreviewView {
         rotation,
       );
     } else if (selectedTool.mode === "ROAD") {
-      const isTileFree = tile.isLand && !tile.buildingId && !tile.roadType;
-      const curRank = tile.roadType ? ROAD_TIERS.indexOf(tile.roadType) : -1;
-      const targetRank = ROAD_TIERS.indexOf(selectedTool.id);
-      const isRoadUpgrade =
-        tile.isLand &&
-        !tile.buildingId &&
-        tile.roadType !== null &&
-        targetRank > curRank;
-      isTileValid = isTileFree || isRoadUpgrade;
+      isTileValid = checkRoadPlacement(
+        this.grid,
+        this.balanceConfig?.roads || {},
+        unlockedRoads || new Set(),
+        selectedTool.id,
+        x,
+        y,
+      ).ok;
     }
 
     const isValid = isTileValid && canAfford;

@@ -199,6 +199,7 @@ export class ThreeRenderer {
         {
           shipTier: this.state.shipTier,
           unlockedTechs: this.state.unlockedTechs,
+          unlockedRoads: this.state.unlockedRoads,
         },
       );
     }

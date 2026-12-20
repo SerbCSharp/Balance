@@ -219,7 +219,6 @@ export function buildArcology(g) {
 
   // Парящее энергетическое кольцо вокруг шпиля
   const halo = cyl(0.065, 0.065, 0.01, 24, neonCyan, 0, 0.95, 0, deepCyan);
-  scaleGroup.add(halo);
   stage4.add(halo);
 
   scaleGroup.add(stage4);
