@@ -52,6 +52,13 @@ export const ERA3_BUILDINGS = {
     cycleTime: 18,
     wearRate: 0.003,
     repairResource: "cast_iron_goods",
+    visualStages: [{ afterTech: "hydrogen_metallurgy", model: "futuristic" }],
+    stageNames: [
+      {
+        afterTech: "hydrogen_metallurgy",
+        nameKey: "steam_engine_works_futuristic",
+      },
+    ],
   },
   steam_sawmill: {
     name: "Паровая лесопилка",

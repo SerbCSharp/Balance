@@ -71,6 +71,7 @@ export const EN_BUILDINGS_LOCALE = {
     coking_plant: "Coking Plant",
     coke_blast_furnace: "Coke Blast Furnace",
     steam_engine_works: "Steam Engine Works",
+    steam_engine_works_futuristic: "Hydrogen Power Unit Works",
     steam_sawmill: "Steam Sawmill",
     steelworks: "Bessemer Steelworks",
     steelworks_futuristic: "Hydrogen Arc Steelworks",
@@ -203,6 +204,8 @@ export const EN_BUILDINGS_LOCALE = {
     coke_blast_furnace: "High-output coke-fired blast furnace for pig iron.",
     steam_engine_works:
       "Assembles steam engines for steelworks and power plants.",
+    steam_engine_works_futuristic:
+      "Assembles power units using clean hydrogen heat without coke or smoke.",
     steelworks: "Smelts Bessemer steel from pig iron and coke.",
     steelworks_futuristic:
       "Carbon-free electric arc steelmaking in a hydrogen atmosphere.",
