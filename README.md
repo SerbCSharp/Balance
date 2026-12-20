@@ -13,8 +13,8 @@
 
 ## 📸 Скриншоты
 
-![Средневековое поселение](public/MiddleAges.png)
-![Современный город](public/Modern.png)
+![Средневековое поселение](public/MiddleAges.PNG)
+![Современный город](public/Modern.PNG)
 
 ---
 
