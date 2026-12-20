@@ -131,21 +131,52 @@ function buildIndustrialFoundry() {
   return m;
 }
 
+function buildFuturisticFoundry() {
+  const m = new THREE.Group();
+  const concrete = 0x94a3b8;
+  const wallWhite = 0xf8fafc;
+  const hydroCyan = 0x38bdf8;
+  const deepCyan = 0x0284c7;
+  const steel = 0x334155;
+
+  m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
+  m.add(box(0.58, 0.42, 0.5, wallWhite, -0.13, 0.23, -0.12));
+  m.add(box(0.6, 0.045, 0.52, hydroCyan, -0.13, 0.42, -0.12, deepCyan));
+
+  // Герметичный индукционный тигель вместо коксовой вагранки
+  m.add(cyl(0.13, 0.14, 0.48, 16, steel, 0.29, 0.27, -0.14));
+  m.add(cyl(0.142, 0.142, 0.04, 16, hydroCyan, 0.29, 0.34, -0.14, deepCyan));
+
+  // Отливки на бетонной платформе
+  m.add(box(0.54, 0.04, 0.2, steel, 0, 0.045, 0.31));
+  for (const px of [-0.14, 0.14]) {
+    const pipe = cyl(0.036, 0.036, 0.22, 12, 0xcbd5e1, px, 0.095, 0.31);
+    pipe.rotation.z = Math.PI / 2;
+    m.add(pipe);
+  }
+
+  return m;
+}
+
 export function buildFoundry(g) {
   const medieval = buildMedievalFoundry();
   const industrial = buildIndustrialFoundry();
+  const futuristic = buildFuturisticFoundry();
   industrial.visible = false;
+  futuristic.visible = false;
 
-  g.add(medieval, industrial);
+  g.add(medieval, industrial, futuristic);
   g.userData.eraModels = {
     medieval,
     industrial,
     modern: industrial,
+    futuristic,
   };
   g.userData.eraChimneys = {
     medieval: [{ x: 0.27, y: 1.03, z: -0.22, color: "dark" }],
     industrial: [{ x: 0.29, y: 1.14, z: -0.16, color: "dark", scale: 1.15 }],
     modern: [{ x: 0.29, y: 1.14, z: -0.16, color: "dark", scale: 1.15 }],
+    futuristic: [],
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
   g.userData.sparks = [{ x: 0.28, y: 1.08, z: -0.19, scale: 0.24 }];

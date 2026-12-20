@@ -77,9 +77,32 @@ function buildIndustrialFineryForge() {
 
   m.add(box(0.26, 0.025, 0.18, 0x78350f, -0.02, 0.04, 0.31));
   for (let row = 0; row < 3; row++) {
-    m.add(
-      box(0.22, 0.03, 0.14, brightSteel, -0.02, 0.068 + row * 0.036, 0.31),
-    );
+    m.add(box(0.22, 0.03, 0.14, brightSteel, -0.02, 0.068 + row * 0.036, 0.31));
+  }
+
+  return m;
+}
+
+function buildFuturisticFineryForge() {
+  const m = new THREE.Group();
+  const concrete = 0x94a3b8;
+  const wallWhite = 0xf8fafc;
+  const hydroCyan = 0x38bdf8;
+  const deepCyan = 0x0284c7;
+  const steel = 0x334155;
+
+  m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
+  m.add(box(0.56, 0.4, 0.48, wallWhite, -0.14, 0.22, -0.13));
+  m.add(box(0.58, 0.04, 0.5, hydroCyan, -0.14, 0.4, -0.13, deepCyan));
+
+  // Вертикальная шахта прямого водородного восстановления железа
+  m.add(cyl(0.12, 0.14, 0.68, 18, steel, 0.28, 0.37, -0.14));
+  m.add(cyl(0.135, 0.135, 0.035, 18, hydroCyan, 0.28, 0.52, -0.14, deepCyan));
+
+  // Слитки чистого железа на платформе
+  m.add(box(0.52, 0.04, 0.2, steel, 0, 0.045, 0.3));
+  for (let row = 0; row < 2; row++) {
+    m.add(box(0.38, 0.032, 0.14, 0xe2e8f0, 0, 0.08 + row * 0.038, 0.3));
   }
 
   return m;
@@ -88,13 +111,16 @@ function buildIndustrialFineryForge() {
 export function buildFineryForge(g) {
   const medieval = buildMedievalFineryForge();
   const industrial = buildIndustrialFineryForge();
+  const futuristic = buildFuturisticFineryForge();
   industrial.visible = false;
+  futuristic.visible = false;
 
-  g.add(medieval, industrial);
+  g.add(medieval, industrial, futuristic);
   g.userData.eraModels = {
     medieval,
     industrial,
     modern: industrial,
+    futuristic,
   };
   g.userData.eraChimneys = {
     medieval: [{ x: 0.25, y: 0.86, z: -0.14, color: "dark" }],
@@ -106,6 +132,7 @@ export function buildFineryForge(g) {
       { x: 0.31, y: 1.04, z: -0.26, color: "dark", scale: 0.9 },
       { x: 0.31, y: 1.04, z: -0.06, color: "dark", scale: 0.9 },
     ],
+    futuristic: [],
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
 

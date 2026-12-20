@@ -55,7 +55,14 @@ export const EN_UI_LOCALE = {
     green_energy_and_drones:
       "Lithium mines, solar plants, and roadless aerial drone logistics.",
     eco_arcology:
-      "Final megaproject: a self-sustaining domed city with a closed biosphere.",
+      "Era V megaproject: a self-sustaining domed city with a closed biosphere.",
+    hydrogen_metallurgy:
+      "Water electrolysis shifts metallurgy and silicon from coke to hydrogen, retiring coke furnaces.",
+    atmospheric_carbon_capture:
+      "Direct air CO₂ capture replaces oil and coke in polymers and composites.",
+    fusion_energy: "1200 MW tokamak fusion reactors replace coal power plants.",
+    quantum_and_orbital:
+      "Cryogenic quantum computing cores and construction of an orbital elevator.",
   },
 
   resources: {
@@ -105,6 +112,10 @@ export const EN_UI_LOCALE = {
     composites: "Composites",
     robots: "Robots",
     lithium: "Lithium",
+    hydrogen: "Hydrogen",
+    fusion_cells: "Fusion Cells",
+    bio_carbon: "Air Carbon",
+    quantum_cores: "Quantum Cores",
   },
 
   roads: {
@@ -118,6 +129,10 @@ export const EN_UI_LOCALE = {
     "2. Композитный каркас": "2. Composite Frame",
     "3. Светопрозрачный купол": "3. Translucent Dome",
     "4. Замкнутая биосфера": "4. Closed Biosphere",
+    "1. Якорная платформа": "1. Anchor Platform",
+    "2. Углеродный трос": "2. Carbon Tether",
+    "3. Квантовый узел наведения": "3. Quantum Guidance Node",
+    "4. Орбитальный противовес": "4. Orbital Counterweight",
   },
 
   techs: {
@@ -149,6 +164,10 @@ export const EN_UI_LOCALE = {
     robotics_and_composites: "Industrial Robotics & Composites",
     green_energy_and_drones: "Renewables & Autonomous Logistics",
     eco_arcology: "Bio-Architecture & Eco-Arcology",
+    hydrogen_metallurgy: "Hydrogen Reduction & Electric Arc",
+    atmospheric_carbon_capture: "Atmospheric Carbon Capture",
+    fusion_energy: "Controlled Fusion Power",
+    quantum_and_orbital: "Quantum Cores & Orbital Elevator",
   },
   categories: {
     logistics: "Logistics",
@@ -160,7 +179,7 @@ export const EN_UI_LOCALE = {
     energy: "Energy",
     machines: "Machines",
     glass: "Glass & Electronics",
-    gunpowder: "Powder & Chemistry",
+    gunpowder: "Chemistry",
     petrochemistry: "Petrochemistry",
     science: "Science",
   },
@@ -170,6 +189,7 @@ export const EN_UI_LOCALE = {
     3: "Era III: Industrial Revolution",
     4: "Era IV: Electricity & Oil",
     5: "Era V: Modern Age",
+    6: "Era VI: Horizon 2126",
   },
   ships: {
     cog: "Cog",

@@ -14,7 +14,17 @@ export class EconomyService {
     let required = 0;
 
     for (const b of buildings) {
-      if (!b.isProduction || b.isPaused) continue;
+      if (b.isPaused) continue;
+
+      if (b.kind === "residential" && b.config?.selfSustaining) {
+        const shutdown = b.maintenanceConfig?.shutdownThreshold ?? 25;
+        if (b.powerRequired > 0 && b.condition >= shutdown) {
+          required += b.powerRequired;
+        }
+        continue;
+      }
+
+      if (!b.isProduction) continue;
 
       if (b.powerOutput > 0 && b.canOperate(unlockedTechs, capacityMult)) {
         produced += b.powerOutput * Math.max(0, b.efficiency ?? 1);
@@ -85,9 +95,8 @@ export class EconomyService {
       0,
     );
 
-    if (totalRequired === 0) return;
-
-    const staffingRatio = Math.min(1, totalPopulation / totalRequired);
+    const staffingRatio =
+      totalRequired > 0 ? Math.min(1, totalPopulation / totalRequired) : 1.0;
 
     for (const factory of operableFactories) {
       if (factory.powerOutput > 0) {
@@ -105,6 +114,11 @@ export class EconomyService {
       if (factory.powerOutput > 0) continue;
       const assigned = factory.workersRequired * staffingRatio;
       factory.recalculateEfficiency(assigned, powerStats.ratio);
+    }
+    for (const b of buildings) {
+      if (b.kind === "residential" && b.config?.selfSustaining) {
+        b.powerSupplyRatio = powerStats.ratio;
+      }
     }
   }
 
@@ -158,6 +172,35 @@ export class EconomyService {
       const effectiveCap = house.effectivePopulationCapacity;
       const isShutdown =
         house.condition < house.maintenanceConfig.shutdownThreshold;
+
+      if (house.config.selfSustaining) {
+        const hasPower =
+          !house.powerRequired || (house.powerSupplyRatio ?? 1) > 0;
+        if (isShutdown) {
+          house.status = "SHUTDOWN";
+        } else if (!hasPower) {
+          house.status = "NO_POWER";
+        } else {
+          house.status = "WORKING";
+        }
+
+        house.consumptionTimer += dt;
+        const cycleTime = house.config.cycleTime || 18;
+        if (house.consumptionTimer < cycleTime) continue;
+        house.consumptionTimer -= cycleTime;
+
+        if (isShutdown || !hasPower) {
+          house.residents = Math.max(0, house.residents - 2);
+          continue;
+        }
+
+        if (house.residents < effectiveCap) {
+          house.residents = Math.min(effectiveCap, house.residents + 3);
+        } else if (house.residents > effectiveCap) {
+          house.residents = Math.max(effectiveCap, house.residents - 3);
+        }
+        continue;
+      }
 
       if (isShutdown) {
         house.status = "SHUTDOWN";

@@ -11,6 +11,7 @@ export const EN_BUILDINGS_LOCALE = {
     peasant_house: "Peasant Homestead",
     burgher_house: "Burgher House",
     tenement_house: "Tenement House",
+    bio_residence: "Autonomous Bio-Residence",
     lumberjack: "Lumberjack Hut",
     lumberjack_industrial: "Logging Camp",
     lumberjack_modern: "Timber Complex",
@@ -29,6 +30,7 @@ export const EN_BUILDINGS_LOCALE = {
     blacksmith: "Blacksmith",
     blacksmith_industrial: "Forge Shop",
     blacksmith_modern: "Tool Factory",
+    blacksmith_futuristic: "Hydrogen-Plasma Tool Shop",
     sheep_farm: "Sheep Farm",
     sheep_farm_modern: "Livestock Complex",
     parchment_maker: "Parchment Workshop",
@@ -41,8 +43,10 @@ export const EN_BUILDINGS_LOCALE = {
     blast_furnace: "Blast Furnace",
     finery_forge: "Finery Forge",
     finery_forge_industrial: "Puddling Forge",
+    finery_forge_futuristic: "Hydrogen Reduction Unit",
     foundry: "Iron Foundry",
     foundry_industrial: "Foundry Works",
+    foundry_futuristic: "Induction Foundry",
     fulling_mill: "Fulling Mill",
     weaver_manufactory: "Weaver Manufactory",
     weaver_manufactory_modern: "Weaving Factory",
@@ -69,25 +73,35 @@ export const EN_BUILDINGS_LOCALE = {
     steam_engine_works: "Steam Engine Works",
     steam_sawmill: "Steam Sawmill",
     steelworks: "Bessemer Steelworks",
+    steelworks_futuristic: "Hydrogen Arc Steelworks",
     chemical_plant: "Chemical Plant",
     fertilizer_factory: "Fertilizer Factory",
     coal_power_plant: "Coal Power Plant",
     electric_motor_plant: "Electric Motor Plant",
     oil_well: "Oil Well",
     oil_refinery: "Petrochemical Refinery",
+    oil_refinery_futuristic: "Atmospheric Polymer Plant",
     truck_depot: "Logistics Terminal",
     silicon_plant: "Silicon Smelter",
+    silicon_plant_futuristic: "Hydrogen Silicon Reactor",
     microchip_fab: "Microchip Fab",
     data_center: "Data Center",
     uranium_mine: "Uranium Mine",
     enrichment_plant: "Centrifuge Enrichment Plant",
     nuclear_power_plant: "Nuclear Power Plant",
     composites_plant: "Composites Plant",
+    composites_plant_futuristic: "Air-Carbon Composites Plant",
     robotics_factory: "Robotics Factory",
     lithium_mine: "Lithium Mine",
     solar_plant: "Solar Power Plant",
     drone_hub: "Drone Logistics Hub",
     eco_arcology: "Eco-Arcology",
+    electrolyzer_plant: "Water Electrolyzer Complex",
+    carbon_capture_plant: "Carbon Capture Plant",
+    fusion_fuel_plant: "Fusion Cell Plant",
+    fusion_reactor: "Fusion Reactor (Tokamak)",
+    quantum_fab: "Quantum Core Fab",
+    orbital_elevator: "Orbital Elevator",
   },
 
   buildingDescs: {
@@ -110,6 +124,8 @@ export const EN_BUILDINGS_LOCALE = {
       "Townhouse for 10 residents; requires bread and clothes from a market.",
     tenement_house:
       "Multi-story apartment building for 25 residents; consumes bread and clothes.",
+    bio_residence:
+      "Self-sustaining 1×1 housing module for 60 residents; runs on grid power without markets.",
     eco_arcology:
       "4-stage megaproject for 150 residents with a closed biosphere needing no markets.",
     lumberjack: "Harvests timber; operates 30% faster when placed in a forest.",
@@ -139,6 +155,8 @@ export const EN_BUILDINGS_LOCALE = {
       "Industrial forge shop with trip hammer for tool production.",
     blacksmith_modern:
       "Electrified tool factory with hydraulic stamping presses.",
+    blacksmith_futuristic:
+      "Automated tool stamping shop running on clean hydrogen heat without coke.",
     sheep_farm: "Raises sheep for wool and hides.",
     sheep_farm_modern: "Modern livestock complex producing wool and hides.",
     parchment_maker: "Cures hides into parchment for monastic scribes.",
@@ -148,9 +166,13 @@ export const EN_BUILDINGS_LOCALE = {
     finery_forge: "Refines pig iron into malleable iron.",
     finery_forge_industrial:
       "Puddling forge with steam hammer refining pig iron into wrought iron.",
+    finery_forge_futuristic:
+      "Direct hydrogen reduction reactor refining iron without burning coke.",
     foundry: "Casts pig iron into heavy metal goods and machine parts.",
     foundry_industrial:
       "Industrial iron foundry with coke cupola and gantry crane.",
+    foundry_futuristic:
+      "Closed induction-hydrogen foundry for precision machine castings.",
     fulling_mill: "Fulls wool into dense broadcloth.",
     weaver_manufactory: "Tailors broadcloth into clothes for townsfolk.",
     weaver_manufactory_modern: "Electrified weaving and garment factory.",
@@ -163,7 +185,7 @@ export const EN_BUILDINGS_LOCALE = {
     printing_press_modern:
       "Offset printing house for high-volume book production.",
     university:
-      "Produces scientific blueprints required for Era II–V technologies.",
+      "Produces scientific blueprints required for Era II–VI technologies.",
     sand_quarry: "Extracts quartz sand for glass and silicon production.",
     glassworks: "Melts sand and coal into glass.",
     glassworks_industrial: "Coal-fired industrial glass factory.",
@@ -182,6 +204,8 @@ export const EN_BUILDINGS_LOCALE = {
     steam_engine_works:
       "Assembles steam engines for steelworks and power plants.",
     steelworks: "Smelts Bessemer steel from pig iron and coke.",
+    steelworks_futuristic:
+      "Carbon-free electric arc steelmaking in a hydrogen atmosphere.",
     chemical_plant:
       "Synthesizes industrial chemicals from sulfur, saltpeter, and coal.",
     fertilizer_factory:
@@ -190,7 +214,11 @@ export const EN_BUILDINGS_LOCALE = {
     electric_motor_plant: "Manufactures electric motors from steel and iron.",
     oil_well: "Pumps crude oil from an oil deposit.",
     oil_refinery: "Refines oil and chemicals into modern polymers.",
+    oil_refinery_futuristic:
+      "Synthesizes polymers from captured air carbon and chemicals without crude oil.",
     silicon_plant: "Smelts purified silicon from sand and coke.",
+    silicon_plant_futuristic:
+      "Reduces ultra-pure silicon from quartz sand in a hydrogen atmosphere.",
     microchip_fab:
       "Fabricates microchips from silicon, polymers, and chemicals.",
     data_center:
@@ -200,9 +228,23 @@ export const EN_BUILDINGS_LOCALE = {
     nuclear_power_plant: "Generates 500 MW of electricity from nuclear fuel.",
     composites_plant:
       "Autoclaves high-strength composites from polymers, coke, and chemicals.",
+    composites_plant_futuristic:
+      "Cures carbon composites from polymers and captured air carbon without coke.",
     robotics_factory:
       "Assembles industrial robots from motors, chips, and composites.",
     lithium_mine: "Extracts lithium for batteries, solar plants, and drones.",
     solar_plant: "Generates 60 MW of clean power without fuel.",
+    electrolyzer_plant:
+      "Splits water into hydrogen for carbon-free metallurgy and fusion.",
+    carbon_capture_plant:
+      "Captures atmospheric CO₂ and combines it with hydrogen into air carbon.",
+    fusion_fuel_plant:
+      "Synthesizes isotopic fusion cells from lithium and hydrogen.",
+    fusion_reactor:
+      "Generates 1200 MW of clean controlled nuclear fusion power.",
+    quantum_fab:
+      "Assembles cryogenic quantum cores from microchips, lenses, and air carbon.",
+    orbital_elevator:
+      "Final 4-stage megaproject for 250 residents linking the island to orbit.",
   },
 };

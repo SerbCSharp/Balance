@@ -50,4 +50,9 @@ export const RESOURCE_NAMES = {
   composites: "Композиты",
   robots: "Роботы",
   lithium: "Литий",
+  // Эпоха VI
+  hydrogen: "Водород",
+  fusion_cells: "Термояд. ячейки",
+  bio_carbon: "Атм. углерод",
+  quantum_cores: "Квантовые ядра",
 };

@@ -10,6 +10,7 @@ export const ERA4_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.003,
     repairResource: "steel",
+    obsoleteAfterTech: "fusion_energy",
   },
   electric_motor_plant: {
     name: "Электромашинный завод",
@@ -35,17 +36,31 @@ export const ERA4_BUILDINGS = {
     requiresDeposit: "oil",
     wearRate: 0.0035,
     repairResource: "steel",
+    obsoleteAfterTech: "atmospheric_carbon_capture",
   },
   oil_refinery: {
     name: "Нефтехимический комбинат",
     buildCost: { bricks: 50, steel: 35, glass: 20, electric_motors: 4 },
     inputs: { oil: 4, chemicals: 1 },
+    modernInputs: {
+      afterTech: "atmospheric_carbon_capture",
+      inputs: { bio_carbon: 3, chemicals: 1 },
+    },
     outputs: { polymers: 3 },
     workersRequired: 5,
     powerRequired: 20,
     cycleTime: 12,
     wearRate: 0.0035,
     repairResource: "steel",
+    visualStages: [
+      { afterTech: "atmospheric_carbon_capture", model: "futuristic" },
+    ],
+    stageNames: [
+      {
+        afterTech: "atmospheric_carbon_capture",
+        nameKey: "oil_refinery_futuristic",
+      },
+    ],
   },
   truck_depot: {
     name: "Логистический терминал",
@@ -62,12 +77,20 @@ export const ERA4_BUILDINGS = {
     name: "Кремниевый завод",
     buildCost: { bricks: 45, steel: 30, glass: 20, electric_motors: 4 },
     inputs: { sand: 4, coke: 2 },
+    modernInputs: {
+      afterTech: "hydrogen_metallurgy",
+      inputs: { sand: 4, hydrogen: 2 },
+    },
     outputs: { silicon: 2 },
     workersRequired: 4,
     powerRequired: 25,
     cycleTime: 12,
     wearRate: 0.0035,
     repairResource: "steel",
+    visualStages: [{ afterTech: "hydrogen_metallurgy", model: "futuristic" }],
+    stageNames: [
+      { afterTech: "hydrogen_metallurgy", nameKey: "silicon_plant_futuristic" },
+    ],
   },
   microchip_fab: {
     name: "Фабрика микрочипов",

@@ -1,5 +1,6 @@
 import { RESOURCE_NAMES } from "../domain/config/resources.js";
 import { BALANCE_CONFIG } from "../domain/config/balance.js";
+import { TECH_TREE_CONFIG } from "../domain/config/techTree.js";
 import { RU_LOCALE } from "./locales/ru.js";
 import { EN_LOCALE } from "./locales/en.js";
 
@@ -19,18 +20,24 @@ export function setActiveUnlockedTechs(unlockedTechs) {
   activeUnlockedTechs = unlockedTechs;
 }
 
-function resolveStageNameKey(buildingId) {
+function getTechEra(techId) {
+  return TECH_TREE_CONFIG?.[techId]?.era ?? Infinity;
+}
+
+function resolveStageNameKey(buildingId, beforeTechId = null) {
   const cfg = BALANCE_CONFIG.buildings?.[buildingId];
   const stages = cfg?.stageNames;
   if (!Array.isArray(stages) || !activeUnlockedTechs) return buildingId;
 
+  const limitEra = beforeTechId ? getTechEra(beforeTechId) : Infinity;
   let resolvedKey = buildingId;
   for (const item of stages) {
-    if (
-      item?.afterTech &&
-      activeUnlockedTechs.has(item.afterTech) &&
-      item.nameKey
-    ) {
+    if (!item?.afterTech || !item.nameKey) continue;
+    if (beforeTechId) {
+      if (item.afterTech === beforeTechId) break;
+      if (getTechEra(item.afterTech) >= limitEra) break;
+    }
+    if (activeUnlockedTechs.has(item.afterTech)) {
       resolvedKey = item.nameKey;
     }
   }
@@ -66,8 +73,12 @@ export function getResourceName(resId) {
   return RESOURCE_NAMES[resId] || resId;
 }
 
-export function getBuildingName(buildingId, fallbackName = "") {
-  const effectiveKey = resolveStageNameKey(buildingId);
+export function getBuildingName(
+  buildingId,
+  fallbackName = "",
+  beforeTechId = null,
+) {
+  const effectiveKey = resolveStageNameKey(buildingId, beforeTechId);
   if (currentLanguage === "en") {
     return (
       EN_LOCALE.buildings?.[effectiveKey] ||

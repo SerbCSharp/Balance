@@ -29,35 +29,51 @@ export const ERA2_BUILDINGS = {
     name: "Кричный горн",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { pig_iron: 2, charcoal: 2 },
-    modernInputs: {
-      afterTech: "steam_power",
-      inputs: { pig_iron: 2, coke: 2 },
-    },
+    modernInputs: [
+      { afterTech: "steam_power", inputs: { pig_iron: 2, coke: 2 } },
+      {
+        afterTech: "hydrogen_metallurgy",
+        inputs: { pig_iron: 2, hydrogen: 2 },
+      },
+    ],
     outputs: { iron: 3 },
     workersRequired: 2,
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "bricks",
-    visualStages: [{ afterTech: "steam_power", model: "industrial" }],
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "hydrogen_metallurgy", model: "futuristic" },
+    ],
     stageNames: [
       { afterTech: "steam_power", nameKey: "finery_forge_industrial" },
+      { afterTech: "hydrogen_metallurgy", nameKey: "finery_forge_futuristic" },
     ],
   },
   foundry: {
     name: "Литейный двор",
     buildCost: { bricks: 18, planks: 12, iron_tools: 6 },
     inputs: { pig_iron: 2, charcoal: 2 },
-    modernInputs: {
-      afterTech: "steam_power",
-      inputs: { pig_iron: 2, coke: 2 },
-    },
+    modernInputs: [
+      { afterTech: "steam_power", inputs: { pig_iron: 2, coke: 2 } },
+      {
+        afterTech: "hydrogen_metallurgy",
+        inputs: { pig_iron: 2, hydrogen: 2 },
+      },
+    ],
     outputs: { cast_iron_goods: 3 },
     workersRequired: 3,
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "pig_iron",
-    visualStages: [{ afterTech: "steam_power", model: "industrial" }],
-    stageNames: [{ afterTech: "steam_power", nameKey: "foundry_industrial" }],
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "hydrogen_metallurgy", model: "futuristic" },
+    ],
+    stageNames: [
+      { afterTech: "steam_power", nameKey: "foundry_industrial" },
+      { afterTech: "hydrogen_metallurgy", nameKey: "foundry_futuristic" },
+    ],
   },
 
   // --- 2. СУКОННЫЕ И ХЛОПКОВЫЕ МАНУФАКТУРЫ ---
@@ -222,6 +238,7 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0035,
     repairResource: "stone",
+    obsoleteAfterTech: "industrial_chemistry",
     visualStages: [{ afterTech: "coal_and_coking", model: "industrial" }],
     stageNames: [
       { afterTech: "coal_and_coking", nameKey: "powder_mill_industrial" },

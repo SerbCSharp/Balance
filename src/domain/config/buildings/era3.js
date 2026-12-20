@@ -4,6 +4,10 @@ export const ERA3_BUILDINGS = {
     name: "Угольная шахта",
     buildCost: { planks: 24, bricks: 16, iron_tools: 6 },
     inputs: {},
+    modernInputs: {
+      afterTech: "industrial_chemistry",
+      inputs: { chemicals: 1 },
+    },
     outputs: { coal: 3 },
     workersRequired: 5,
     cycleTime: 10,
@@ -20,6 +24,7 @@ export const ERA3_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
+    obsoleteAfterTech: "hydrogen_metallurgy",
   },
   coke_blast_furnace: {
     name: "Коксовая домна",
@@ -30,6 +35,7 @@ export const ERA3_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
+    obsoleteAfterTech: "hydrogen_metallurgy",
   },
 
   // --- 2. ПАРОВАЯ ТЯГА И ЛЕСОПИЛЕНИЕ ---
@@ -37,6 +43,10 @@ export const ERA3_BUILDINGS = {
     name: "Паромашинный завод",
     buildCost: { bricks: 30, planks: 20, cast_iron_goods: 14 },
     inputs: { cast_iron_goods: 3, coke: 1 },
+    modernInputs: {
+      afterTech: "hydrogen_metallurgy",
+      inputs: { cast_iron_goods: 3, hydrogen: 1 },
+    },
     outputs: { steam_engines: 1 },
     workersRequired: 5,
     cycleTime: 18,
@@ -59,11 +69,19 @@ export const ERA3_BUILDINGS = {
     name: "Бессемеровский цех",
     buildCost: { bricks: 38, stone: 26, steam_engines: 4 },
     inputs: { pig_iron: 4, coke: 2 },
+    modernInputs: {
+      afterTech: "hydrogen_metallurgy",
+      inputs: { pig_iron: 4, hydrogen: 2 },
+    },
     outputs: { steel: 4 },
     workersRequired: 4,
     cycleTime: 10,
     wearRate: 0.0035,
     repairResource: "bricks",
+    visualStages: [{ afterTech: "hydrogen_metallurgy", model: "futuristic" }],
+    stageNames: [
+      { afterTech: "hydrogen_metallurgy", nameKey: "steelworks_futuristic" },
+    ],
   },
 
   // --- 4. ПРОМЫШЛЕННАЯ ХИМИЯ И УДОБРЕНИЯ ---

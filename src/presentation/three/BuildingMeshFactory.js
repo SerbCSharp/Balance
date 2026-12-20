@@ -7,6 +7,7 @@ import { ERA2_MODEL_BUILDERS } from "./registries/era2.js";
 import { ERA3_MODEL_BUILDERS } from "./registries/era3.js";
 import { ERA4_MODEL_BUILDERS } from "./registries/era4.js";
 import { ERA5_MODEL_BUILDERS } from "./registries/era5.js";
+import { ERA6_MODEL_BUILDERS } from "./registries/era6.js";
 
 const MODEL_BUILDERS = {
   ...BASE_MODEL_BUILDERS,
@@ -15,6 +16,7 @@ const MODEL_BUILDERS = {
   ...ERA3_MODEL_BUILDERS,
   ...ERA4_MODEL_BUILDERS,
   ...ERA5_MODEL_BUILDERS,
+  ...ERA6_MODEL_BUILDERS,
 };
 
 function mergeStaticSubtree(root, protectedSet) {

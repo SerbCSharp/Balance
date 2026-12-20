@@ -14,6 +14,11 @@ export const ERA3_TECHS = {
       { type: "UNLOCK_BUILDING", target: "coal_mine" },
       { type: "UNLOCK_BUILDING", target: "coking_plant" },
       { type: "UNLOCK_BUILDING", target: "coke_blast_furnace" },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["quarry", "iron_mine"],
+        value: 1.25,
+      },
     ],
   },
   steam_power: {
@@ -88,7 +93,7 @@ export const ERA3_TECHS = {
       { type: "UNLOCK_BUILDING", target: "fertilizer_factory" },
       {
         type: "BUILDING_SPEED_MULTIPLIER",
-        targets: ["saltpeter_works"],
+        targets: ["saltpeter_works", "quarry", "iron_mine", "coal_mine"],
         value: 1.25,
       },
     ],

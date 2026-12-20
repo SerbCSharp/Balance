@@ -36,6 +36,10 @@ export const ERA1_BUILDINGS = {
     name: "Каменоломня",
     buildCost: { planks: 12, iron_tools: 2 },
     inputs: {},
+    modernInputs: [
+      { afterTech: "coal_and_coking", inputs: { gunpowder: 1 } },
+      { afterTech: "industrial_chemistry", inputs: { chemicals: 1 } },
+    ],
     outputs: { stone: 1 },
     workersRequired: 4,
     cycleTime: 10,
@@ -135,6 +139,10 @@ export const ERA1_BUILDINGS = {
     name: "Железный рудник",
     buildCost: { planks: 16, wood: 12, iron_tools: 3 },
     inputs: {},
+    modernInputs: [
+      { afterTech: "coal_and_coking", inputs: { gunpowder: 1 } },
+      { afterTech: "industrial_chemistry", inputs: { chemicals: 1 } },
+    ],
     outputs: { iron_ore: 1 },
     workersRequired: 4,
     cycleTime: 8,
@@ -161,7 +169,10 @@ export const ERA1_BUILDINGS = {
     name: "Кузница",
     buildCost: { bricks: 10, stone: 8 },
     inputs: { iron: 1, charcoal: 1 },
-    modernInputs: { afterTech: "steam_power", inputs: { iron: 1, coke: 1 } },
+    modernInputs: [
+      { afterTech: "steam_power", inputs: { iron: 1, coke: 1 } },
+      { afterTech: "hydrogen_metallurgy", inputs: { iron: 1, hydrogen: 1 } },
+    ],
     outputs: { iron_tools: 2 },
     workersRequired: 2,
     cycleTime: 16,
@@ -170,10 +181,12 @@ export const ERA1_BUILDINGS = {
     visualStages: [
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
+      { afterTech: "hydrogen_metallurgy", model: "futuristic" },
     ],
     stageNames: [
       { afterTech: "steam_power", nameKey: "blacksmith_industrial" },
       { afterTech: "electrification", nameKey: "blacksmith_modern" },
+      { afterTech: "hydrogen_metallurgy", nameKey: "blacksmith_futuristic" },
     ],
   },
 

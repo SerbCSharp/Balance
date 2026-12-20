@@ -62,16 +62,18 @@
 
 .build-shelf {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  gap: 5px;
   max-width: 100%;
-  padding: 8px;
+  padding: 6px 8px;
   border-radius: 12px;
+  overflow-x: auto;
 }
 
 .build-btn {
   position: relative;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -80,7 +82,7 @@
   background: var(--bg-surface);
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
-  padding: 7px 12px;
+  padding: 6px 9px;
   border-radius: 8px;
   text-align: center;
   cursor: pointer;
@@ -127,20 +129,20 @@
 }
 
 .build-btn-name {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1.2;
 }
 
 .build-btn-output {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   color: #93c5fd;
   line-height: 1.2;
 }
 
 .build-btn-cost {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   color: var(--text-muted);
   line-height: 1.2;

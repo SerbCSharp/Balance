@@ -4,6 +4,7 @@ import { ERA2_BUILDINGS } from "./buildings/era2.js";
 import { ERA3_BUILDINGS } from "./buildings/era3.js";
 import { ERA4_BUILDINGS } from "./buildings/era4.js";
 import { ERA5_BUILDINGS } from "./buildings/era5.js";
+import { ERA6_BUILDINGS } from "./buildings/era6.js";
 
 export const BALANCE_CONFIG = {
   gridSize: { width: 54, height: 54 },
@@ -69,5 +70,6 @@ export const BALANCE_CONFIG = {
     ...ERA3_BUILDINGS,
     ...ERA4_BUILDINGS,
     ...ERA5_BUILDINGS,
+    ...ERA6_BUILDINGS,
   },
 };

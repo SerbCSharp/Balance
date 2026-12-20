@@ -21,7 +21,9 @@ export const BUILD_CATEGORIES = [
       "peasant_house",
       "burgher_house",
       "tenement_house",
+      "bio_residence",
       "eco_arcology",
+      "orbital_elevator",
     ],
   },
   {
@@ -81,7 +83,10 @@ export const BUILD_CATEGORIES = [
       "uranium_mine",
       "enrichment_plant",
       "nuclear_power_plant",
+      "lithium_mine",
       "solar_plant",
+      "fusion_fuel_plant",
+      "fusion_reactor",
     ],
   },
   {
@@ -104,13 +109,12 @@ export const BUILD_CATEGORIES = [
       "optician",
       "silicon_plant",
       "microchip_fab",
-      "lithium_mine",
-      "data_center",
+      "quantum_fab",
     ],
   },
   {
     id: "gunpowder",
-    label: "Порох и Химия",
+    label: "Химия",
     roads: [],
     buildings: [
       "saltpeter_works",
@@ -118,13 +122,19 @@ export const BUILD_CATEGORIES = [
       "powder_mill",
       "chemical_plant",
       "fertilizer_factory",
+      "electrolyzer_plant",
     ],
   },
   {
     id: "petrochemistry",
     label: "Нефтехимия",
     roads: [],
-    buildings: ["oil_well", "oil_refinery", "composites_plant"],
+    buildings: [
+      "oil_well",
+      "oil_refinery",
+      "carbon_capture_plant",
+      "composites_plant",
+    ],
   },
   {
     id: "science",
@@ -136,6 +146,7 @@ export const BUILD_CATEGORIES = [
       "paper_mill",
       "printing_press",
       "university",
+      "data_center",
     ],
   },
 ];
@@ -143,7 +154,7 @@ export const BUILD_CATEGORIES = [
 export function isBuildingObsolete(gameState, cfg) {
   return Boolean(
     cfg?.obsoleteAfterTech &&
-      gameState.unlockedTechs.has(cfg.obsoleteAfterTech),
+    gameState.unlockedTechs.has(cfg.obsoleteAfterTech),
   );
 }
 

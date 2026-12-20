@@ -184,11 +184,6 @@ export function renderInspectorBody(gameState, b) {
   } else if (b.kind === "monument") {
     rows.push(...renderMonumentRows(b));
   } else if (b.kind === "residential") {
-    const rate = formatBuildingThroughput(
-      b.config,
-      1.0,
-      gameState.unlockedTechs,
-    );
     const effCap = b.effectivePopulationCapacity;
     const baseCap = b.config.populationCapacity;
     const capWarn =
@@ -197,12 +192,28 @@ export function renderInspectorBody(gameState, b) {
         : "";
     rows.push(
       `<div class="insp-row"><span>${t("inspResidents")}</span> <b>${b.residents ?? 0} / ${baseCap}</b>${capWarn}</div>`,
-      `<div class="insp-row"><span>${t("inspConsumption")}</span> ${formatCost(b.config.inputs)}</div>`,
     );
-    if (rate) {
-      rows.push(
-        `<div class="insp-row"><span>${t("inspNorm")}</span> <span style="color:#cbd5e1">${rate}</span></div>`,
+    if (b.config.selfSustaining) {
+      if (b.powerRequired > 0) {
+        const pct = Math.round((b.powerSupplyRatio ?? 1) * 100);
+        rows.push(
+          `<div class="insp-row"><span>${t("inspPowerReq")}</span> <b style="color:${pct < 100 ? "#f87171" : "#facc15"}">⚡ ${b.powerRequired} MW (${pct}%)</b></div>`,
+        );
+      }
+    } else {
+      const rate = formatBuildingThroughput(
+        b.config,
+        1.0,
+        gameState.unlockedTechs,
       );
+      rows.push(
+        `<div class="insp-row"><span>${t("inspConsumption")}</span> ${formatCost(b.config.inputs)}</div>`,
+      );
+      if (rate) {
+        rows.push(
+          `<div class="insp-row"><span>${t("inspNorm")}</span> <span style="color:#cbd5e1">${rate}</span></div>`,
+        );
+      }
     }
   } else if (b.kind === "market") {
     const marketCap = Math.round(

@@ -78,12 +78,25 @@ export const ERA5_BUILDINGS = {
       microchips: 12,
     },
     inputs: { polymers: 3, coke: 2, chemicals: 1 },
+    modernInputs: {
+      afterTech: "atmospheric_carbon_capture",
+      inputs: { polymers: 3, bio_carbon: 2, chemicals: 1 },
+    },
     outputs: { composites: 3 },
     workersRequired: 3,
     powerRequired: 25,
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "polymers",
+    visualStages: [
+      { afterTech: "atmospheric_carbon_capture", model: "futuristic" },
+    ],
+    stageNames: [
+      {
+        afterTech: "atmospheric_carbon_capture",
+        nameKey: "composites_plant_futuristic",
+      },
+    ],
   },
   robotics_factory: {
     name: "Завод промышленных роботов",
