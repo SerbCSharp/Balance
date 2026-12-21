@@ -12,6 +12,7 @@ export class CartsView {
     this.grid = worldGrid;
     this.meshBuilder = new CartMeshBuilder();
     this.meshes = new Map();
+    this.routeCache = new Map();
     this.hiddenDeliveryIds = new Set();
   }
 
@@ -22,13 +23,8 @@ export class CartsView {
   ) {
     const activeIds = new Set();
     const visiblePoses = [];
-    const byId = new Map();
-    const warehouses = [];
-
-    for (const b of buildings) {
-      byId.set(b.id, b);
-      if (b.kind === "storage") warehouses.push(b);
-    }
+    let byId = null;
+    let warehouses = null;
 
     const ordered = [...deliveries].sort((a, b) => {
       const aShown = this.meshes.has(a.id) ? 0 : 1;
@@ -52,17 +48,23 @@ export class CartsView {
       const t = reversed ? 1 - rawProgress : rawProgress;
       const isDrone = Boolean(d.isDrone);
 
-      const factory = byId.get(d.targetBuildingId) || null;
-      const warehouse = this.#findWarehouseAtRoadEnd(
-        d.path[d.path.length - 1],
-        warehouses,
-      );
-      const points = isDrone
-        ? d.path.map((p) => ({ x: p.x + 0.5, z: p.y + 0.5, inYard: true }))
-        : this.#buildWorldWaypoints(d.path, factory, warehouse);
+      let cachedRoute = this.routeCache.get(d.id);
+      if (!cachedRoute) {
+        if (!byId) {
+          byId = new Map();
+          warehouses = [];
+          for (const b of buildings) {
+            byId.set(b.id, b);
+            if (b.kind === "storage") warehouses.push(b);
+          }
+        }
+        cachedRoute = this.#buildCachedRoute(d, byId, warehouses);
+        this.routeCache.set(d.id, cachedRoute);
+      }
+
       const jitter = isDrone ? 0 : ((d.id % 5) - 2) * 0.012;
-      const pose = this.#samplePoints(
-        points,
+      const pose = this.#sampleRoute(
+        cachedRoute,
         t,
         reversed,
         isDrone ? 0 : LANE_OFFSET + jitter,
@@ -122,11 +124,43 @@ export class CartsView {
       }
     }
 
+    for (const id of this.routeCache.keys()) {
+      if (!activeIds.has(id)) {
+        this.routeCache.delete(id);
+      }
+    }
+
     for (const id of this.hiddenDeliveryIds) {
       if (!activeIds.has(id)) {
         this.hiddenDeliveryIds.delete(id);
       }
     }
+  }
+
+  #buildCachedRoute(delivery, byId, warehouses) {
+    const isDrone = Boolean(delivery.isDrone);
+    const points = isDrone
+      ? delivery.path.map((p) => ({ x: p.x + 0.5, z: p.y + 0.5, inYard: true }))
+      : this.#buildWorldWaypoints(
+          delivery.path,
+          byId.get(delivery.targetBuildingId) || null,
+          this.#findWarehouseAtRoadEnd(
+            delivery.path[delivery.path.length - 1],
+            warehouses,
+          ),
+        );
+
+    const cumLengths = new Float64Array(Math.max(0, points.length - 1));
+    let totalLength = 0;
+    for (let i = 0; i < points.length - 1; i++) {
+      totalLength += Math.hypot(
+        points[i + 1].x - points[i].x,
+        points[i + 1].z - points[i].z,
+      );
+      cumLengths[i] = totalLength;
+    }
+
+    return { points, cumLengths, totalLength };
   }
 
   #isCrowdedSameDir(pose, visiblePoses) {
@@ -193,33 +227,29 @@ export class CartsView {
     };
   }
 
-  #samplePoints(points, t, reversed, laneOffset) {
-    if (points.length === 1) {
+  #sampleRoute(cachedRoute, t, reversed, laneOffset) {
+    const { points, cumLengths, totalLength } = cachedRoute;
+    if (points.length <= 1 || totalLength <= 0) {
       return { x: points[0].x, z: points[0].z, yaw: 0 };
     }
 
-    const lengths = [];
-    let total = 0;
-    for (let i = 0; i < points.length - 1; i++) {
-      const len = Math.hypot(
-        points[i + 1].x - points[i].x,
-        points[i + 1].z - points[i].z,
-      );
-      lengths.push(len);
-      total += len;
+    const dist = t * totalLength;
+    let lo = 0;
+    let hi = cumLengths.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cumLengths[mid] < dist) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
     }
 
-    let dist = t * total;
-    let idx = 0;
-    while (idx < lengths.length - 1 && dist > lengths[idx]) {
-      dist -= lengths[idx];
-      idx++;
-    }
-
-    const segLen = lengths[idx] || 1;
-    const localT = dist / segLen;
-    const a = points[idx];
-    const b = points[idx + 1];
+    const prevCum = lo > 0 ? cumLengths[lo - 1] : 0;
+    const segLen = cumLengths[lo] - prevCum || 1;
+    const localT = (dist - prevCum) / segLen;
+    const a = points[lo];
+    const b = points[lo + 1];
 
     const from = reversed ? b : a;
     const to = reversed ? a : b;

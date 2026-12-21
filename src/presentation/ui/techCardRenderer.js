@@ -13,12 +13,30 @@ import {
   getTechDesc,
 } from "../../infrastructure/i18n.js";
 
+export function formatResearchStatusReason(gameState, status) {
+  if (status?.reason) return status.reason;
+  if (!status?.reasonKey) return "";
+
+  const params = status.reasonParams ? { ...status.reasonParams } : {};
+  if (status.prereqTechId) {
+    const reqCfg = gameState.techTreeConfig[status.prereqTechId];
+    params.name = getTechName(
+      status.prereqTechId,
+      reqCfg?.name || status.prereqTechId,
+    );
+  }
+  if (status.resourceId) {
+    params.res = getResourceName(status.resourceId);
+  }
+  return t(status.reasonKey, params);
+}
+
 function renderTagSection(labelKey, tags) {
   if (tags.length === 0) return "";
   return `<div class="tech-unlocks"><div class="tech-unlocks-label">${t(labelKey)}</div><div class="tech-unlocks-list">${tags.join("")}</div></div>`;
 }
 
-function renderCardFooter(tech, activeResearch, unlocked, status) {
+function renderCardFooter(gameState, tech, activeResearch, unlocked, status) {
   if (unlocked) {
     return {
       cardClass: "unlocked",
@@ -45,7 +63,7 @@ function renderCardFooter(tech, activeResearch, unlocked, status) {
   }
   return {
     cardClass: "locked",
-    html: `<div class="tech-reason">${status.reason}</div>`,
+    html: `<div class="tech-reason">${formatResearchStatusReason(gameState, status)}</div>`,
   };
 }
 
@@ -75,6 +93,7 @@ export function renderTechCard(gameState, tech) {
     );
 
   const footer = renderCardFooter(
+    gameState,
     tech,
     gameState.activeResearch,
     unlocked,

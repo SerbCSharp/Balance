@@ -80,8 +80,9 @@ export class BuildingInspectorView extends BaseView {
           }
           if (this.onBuildingChanged) this.onBuildingChanged(b);
           this.render();
-        } else if (res.error && this.onNotify) {
-          this.onNotify(res.error, true);
+        } else if (this.onNotify) {
+          const errMsg = res.errorKey ? t(res.errorKey) : res.error;
+          if (errMsg) this.onNotify(errMsg, true);
         }
       }
     });

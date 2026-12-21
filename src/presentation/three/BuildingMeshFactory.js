@@ -30,7 +30,8 @@ function mergeStaticSubtree(root, protectedSet) {
     if (protectedSet.has(node)) return;
 
     if (node.isMesh && node.geometry && node.material) {
-      const key = node.material.uuid;
+      const isSmallDetail = Boolean(node.geometry.userData?.isSmallDetail);
+      const key = `${node.material.uuid}:${isSmallDetail ? 1 : 0}`;
 
       let geo = node.geometry.index
         ? node.geometry.toNonIndexed()
@@ -44,6 +45,7 @@ function mergeStaticSubtree(root, protectedSet) {
       if (!buckets.has(key)) {
         buckets.set(key, {
           material: node.material,
+          isSmallDetail,
           geometries: [],
         });
       }
@@ -75,7 +77,7 @@ function mergeStaticSubtree(root, protectedSet) {
     }
   }
 
-  for (const { material, geometries } of buckets.values()) {
+  for (const { material, isSmallDetail, geometries } of buckets.values()) {
     const mergedGeo =
       geometries.length === 1
         ? geometries[0]
@@ -87,8 +89,10 @@ function mergeStaticSubtree(root, protectedSet) {
 
     if (!mergedGeo) continue;
 
+    mergedGeo.userData.isSmallDetail = isSmallDetail;
+
     const mergedMesh = new THREE.Mesh(mergedGeo, material);
-    mergedMesh.castShadow = true;
+    mergedMesh.castShadow = !isSmallDetail;
     mergedMesh.receiveShadow = true;
     mergedMesh.matrixAutoUpdate = false;
     mergedMesh.updateMatrix();
@@ -137,7 +141,8 @@ export class BuildingMeshFactory {
 
     group.traverse((child) => {
       if (child.isMesh) {
-        child.castShadow = true;
+        const isSmall = Boolean(child.geometry?.userData?.isSmallDetail);
+        child.castShadow = !isSmall;
         child.receiveShadow = true;
       }
 

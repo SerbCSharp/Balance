@@ -1,5 +1,7 @@
 import * as THREE from "three";
 
+const BUILDING_RAYCAST_RADIUS = 5;
+
 export class InputController {
   constructor(
     canvas,
@@ -135,10 +137,48 @@ export class InputController {
   #updateRaycast() {
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
-    // Во время протяжки дороги привязываемся строго к сетке земли, чтобы крыши высоких домов не сбивали траекторию
-    if (!this.isDragging && this.buildingsView) {
-      const buildingMeshes = Array.from(this.buildingsView.meshes.values());
-      const bHits = this.raycaster.intersectObjects(buildingMeshes, true);
+    let groundTile = null;
+    const hits = this.raycaster.intersectObject(this.groundPlane);
+    if (hits.length > 0) {
+      const point = hits[0].point;
+      const gx = Math.floor(point.x);
+      const gy = Math.floor(point.z);
+      if (this.grid.isInside(gx, gy)) {
+        groundTile = { x: gx, y: gy };
+      }
+    }
+
+    // Во время протяжки дороги или при прямом попадании в занятый тайл 3D-raycast не нужен
+    if (this.isDragging || !this.buildingsView) {
+      this.hoveredTile = groundTile;
+      return;
+    }
+
+    if (groundTile) {
+      const tile = this.grid.getTile(groundTile.x, groundTile.y);
+      if (tile && tile.buildingId !== null) {
+        this.hoveredTile = groundTile;
+        return;
+      }
+    }
+
+    // Проверяем только здания вблизи курсора (для кликов по высоким крышам, перекрывающим соседний тайл)
+    const nearbyMeshes = [];
+    for (const mesh of this.buildingsView.meshes.values()) {
+      const coords = mesh.userData?.tileCoords;
+      if (
+        groundTile &&
+        coords &&
+        (Math.abs(coords.x - groundTile.x) > BUILDING_RAYCAST_RADIUS ||
+          Math.abs(coords.y - groundTile.y) > BUILDING_RAYCAST_RADIUS)
+      ) {
+        continue;
+      }
+      nearbyMeshes.push(mesh);
+    }
+
+    if (nearbyMeshes.length > 0) {
+      const bHits = this.raycaster.intersectObjects(nearbyMeshes, true);
       if (bHits.length > 0) {
         let obj = bHits[0].object;
         while (obj && !obj.userData?.tileCoords) {
@@ -151,14 +191,6 @@ export class InputController {
       }
     }
 
-    const hits = this.raycaster.intersectObject(this.groundPlane);
-    if (hits.length > 0) {
-      const point = hits[0].point;
-      const x = Math.floor(point.x);
-      const y = Math.floor(point.z);
-      this.hoveredTile = this.grid.isInside(x, y) ? { x, y } : null;
-    } else {
-      this.hoveredTile = null;
-    }
+    this.hoveredTile = groundTile;
   }
 }

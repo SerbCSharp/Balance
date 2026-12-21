@@ -1,7 +1,10 @@
 import { BaseView } from "./BaseView.js";
 import { ResearchCommand } from "../../application/commands/ResearchCommand.js";
 import { MAX_ACTIVE_ERA } from "../../domain/config/techTree.js";
-import { renderTechCard } from "./techCardRenderer.js";
+import {
+  renderTechCard,
+  formatResearchStatusReason,
+} from "./techCardRenderer.js";
 import { makeModalDraggable } from "./modalDrag.js";
 import { t, getEraTitle } from "../../infrastructure/i18n.js";
 
@@ -56,8 +59,18 @@ export class TechTreeModalView extends BaseView {
       if (!btn) return;
 
       const res = ResearchCommand.start(this.state, btn.dataset.tech);
-      if (!res.ok) this.onNotify(res.error, true);
-      else this.onNotify(t("toastResearchStarted"), false);
+      if (!res.ok) {
+        const msg = formatResearchStatusReason(this.state, {
+          reason: res.error,
+          reasonKey: res.errorKey,
+          reasonParams: res.reasonParams,
+          prereqTechId: res.prereqTechId,
+          resourceId: res.resourceId,
+        });
+        this.onNotify(msg, true);
+      } else {
+        this.onNotify(t("toastResearchStarted"), false);
+      }
 
       this.gridEl._lastHtml = "";
       this.render(true);

@@ -1,9 +1,7 @@
-import { t } from "../../infrastructure/i18n.js";
-
 export class DemolishCommand {
   static execute(gameState, x, y) {
     const tile = gameState.grid.getTile(x, y);
-    if (!tile) return { ok: false, error: t("errBadCoords") };
+    if (!tile) return { ok: false, errorKey: "errBadCoords" };
 
     // 1. Снос дороги
     if (tile.roadType) {
@@ -57,6 +55,6 @@ export class DemolishCommand {
       return { ok: true, removedType: "building" };
     }
 
-    return { ok: false, error: t("errNothingDemolish") };
+    return { ok: false, errorKey: "errNothingDemolish" };
   }
 }

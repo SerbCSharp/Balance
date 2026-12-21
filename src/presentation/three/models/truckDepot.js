@@ -1,4 +1,4 @@
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { box, pitchedRoof } from "../meshPrimitives.js";
 
 export function buildTruckDepot(g) {
   const asphalt = 0x475569;

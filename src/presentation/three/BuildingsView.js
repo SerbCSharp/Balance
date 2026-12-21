@@ -1,15 +1,20 @@
 import * as THREE from "three";
 import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 
-const WARNING_DOT_COLORS = {
-  PAUSED: 0x38bdf8,
-  NO_ROAD: 0xef4444,
-  OUT_OF_RANGE: 0xef4444,
-  NO_POWER: 0xef4444,
-  NO_WORKERS: 0xef4444,
-  SHUTDOWN: 0xef4444,
-  NO_INPUTS: 0xf59e0b,
-  OUTPUT_FULL: 0xc084fc,
+const STATUS_MAT_RED = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+const STATUS_MAT_AMBER = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+const STATUS_MAT_BLUE = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+const STATUS_MAT_PURPLE = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+
+const WARNING_DOT_MATERIALS = {
+  PAUSED: STATUS_MAT_BLUE,
+  NO_ROAD: STATUS_MAT_RED,
+  OUT_OF_RANGE: STATUS_MAT_RED,
+  NO_POWER: STATUS_MAT_RED,
+  NO_WORKERS: STATUS_MAT_RED,
+  SHUTDOWN: STATUS_MAT_RED,
+  NO_INPUTS: STATUS_MAT_AMBER,
+  OUTPUT_FULL: STATUS_MAT_PURPLE,
 };
 
 export function resolveBuildingModelStage(buildingCfg, unlockedTechs) {
@@ -23,6 +28,15 @@ export function resolveBuildingModelStage(buildingCfg, unlockedTechs) {
     }
   }
   return stage;
+}
+
+function isRotorChainVisible(rotor, rootGroup) {
+  let p = rotor;
+  while (p && p !== rootGroup) {
+    if (!p.visible) return false;
+    p = p.parent;
+  }
+  return true;
 }
 
 export class BuildingsView {
@@ -51,54 +65,59 @@ export class BuildingsView {
 
       if (group.userData.monumentStages) {
         const completed = b.stageIndex || 0;
-        group.userData.monumentStages.forEach((stageMesh, idx) => {
-          stageMesh.visible = completed > idx;
-        });
-        if (group.userData.monumentCranes) {
-          group.userData.monumentCranes.visible = !b.isMonumentComplete;
+        if (group.userData._lastCompletedStage !== completed) {
+          group.userData._lastCompletedStage = completed;
+          group.userData.monumentStages.forEach((stageMesh, idx) => {
+            stageMesh.visible = completed > idx;
+          });
+          if (group.userData.monumentCranes) {
+            group.userData.monumentCranes.visible = !b.isMonumentComplete;
+          }
         }
       }
 
       if (group.userData.eraModels) {
-        const models = group.userData.eraModels;
         const effectiveStage = resolveBuildingModelStage(
           b.config,
           unlockedTechs,
         );
-        const activeModel = models[effectiveStage] || models.medieval;
-        for (const model of Object.values(models)) {
-          model.visible = model === activeModel;
-        }
-        if (group.userData.eraChimneys) {
-          group.userData.chimneys =
-            group.userData.eraChimneys[effectiveStage] ||
-            group.userData.eraChimneys.medieval ||
-            [];
+        if (group.userData._activeStage !== effectiveStage) {
+          group.userData._activeStage = effectiveStage;
+          const models = group.userData.eraModels;
+          const activeModel = models[effectiveStage] || models.medieval;
+          for (const model of Object.values(models)) {
+            model.visible = model === activeModel;
+          }
+          if (group.userData.eraChimneys) {
+            group.userData.chimneys =
+              group.userData.eraChimneys[effectiveStage] ||
+              group.userData.eraChimneys.medieval ||
+              [];
+          }
+          if (group.userData.rotor) {
+            group.userData._rotorVisible = isRotorChainVisible(
+              group.userData.rotor,
+              group,
+            );
+          }
         }
       }
 
-      if (group.userData.rotor && b.status === "WORKING") {
-        let rotorVisible = true;
-        let p = group.userData.rotor;
-        while (p && p !== group) {
-          if (!p.visible) {
-            rotorVisible = false;
-            break;
+      if (
+        group.userData.rotor &&
+        group.userData._rotorVisible &&
+        b.status === "WORKING"
+      ) {
+        const axis = group.userData.rotorAxis || "z";
+        const spin = dt * 1.8 * Math.max(0.3, b.efficiency);
+        const subRotors = group.userData.rotor.userData?.subRotors;
+        if (Array.isArray(subRotors) && subRotors.length > 0) {
+          for (const sub of subRotors) {
+            sub.rotation[axis] += spin;
+            sub.updateMatrix();
           }
-          p = p.parent;
-        }
-        if (rotorVisible) {
-          const axis = group.userData.rotorAxis || "z";
-          const spin = dt * 1.8 * Math.max(0.3, b.efficiency);
-          const subRotors = group.userData.rotor.userData?.subRotors;
-          if (Array.isArray(subRotors) && subRotors.length > 0) {
-            for (const sub of subRotors) {
-              sub.rotation[axis] += spin;
-              sub.updateMatrix();
-            }
-          } else {
-            group.userData.rotor.rotation[axis] += spin;
-          }
+        } else {
+          group.userData.rotor.rotation[axis] += spin;
         }
       }
 
@@ -106,7 +125,11 @@ export class BuildingsView {
         const ship = group.userData.shipGroup;
         ship.visible = Boolean(b.shipPresent);
 
-        if (group.userData.shipModels) {
+        if (
+          group.userData.shipModels &&
+          group.userData._activeShipTier !== shipTier
+        ) {
+          group.userData._activeShipTier = shipTier;
           const activeModel =
             group.userData.shipModels[shipTier] ||
             group.userData.shipModels.cog;
@@ -124,10 +147,10 @@ export class BuildingsView {
 
       const statusDot = group.userData.statusDot;
       if (statusDot) {
-        const warnColor = WARNING_DOT_COLORS[b.effectiveStatus] ?? null;
-        statusDot.visible = warnColor !== null;
-        if (warnColor !== null) {
-          statusDot.material.color.setHex(warnColor);
+        const warnMat = WARNING_DOT_MATERIALS[b.effectiveStatus] ?? null;
+        statusDot.visible = warnMat !== null;
+        if (warnMat !== null && statusDot.material !== warnMat) {
+          statusDot.material = warnMat;
         }
       }
     }
@@ -135,11 +158,6 @@ export class BuildingsView {
     for (const [id, group] of Array.from(this.meshes.entries())) {
       if (!activeIds.has(id)) {
         this.scene.remove(group);
-
-        const statusDot = group.userData.statusDot;
-        if (statusDot?.material) {
-          statusDot.material.dispose();
-        }
 
         group.traverse((child) => {
           if (child.geometry && !child.geometry.userData?.shared) {
@@ -167,10 +185,14 @@ export class BuildingsView {
     group.updateMatrix();
     group.userData.tileCoords = { x: building.x, y: building.y };
 
-    const dot = new THREE.Mesh(
-      this.statusDotGeo,
-      new THREE.MeshBasicMaterial({ color: 0xef4444 }),
-    );
+    if (group.userData.rotor) {
+      group.userData._rotorVisible = isRotorChainVisible(
+        group.userData.rotor,
+        group,
+      );
+    }
+
+    const dot = new THREE.Mesh(this.statusDotGeo, STATUS_MAT_RED);
     dot.position.y = topHeight + 0.16;
     dot.matrixAutoUpdate = false;
     dot.updateMatrix();
@@ -181,3 +203,4 @@ export class BuildingsView {
     return group;
   }
 }
+

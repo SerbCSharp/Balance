@@ -98,11 +98,12 @@ function renderProductionRows(gameState, b) {
     );
   }
 
-  if (b.config.outputs && Object.keys(b.config.outputs).length > 0) {
-    const outText = Object.entries(b.config.outputs)
+  const activeOutputs = b.getActiveOutputs(gameState.unlockedTechs);
+  if (activeOutputs && Object.keys(activeOutputs).length > 0) {
+    const outText = Object.entries(activeOutputs)
       .map(
         ([res]) =>
-          `${getResourceName(res)}: <b>${b.outputBuffer[res] || 0}</b>/${b.getMaxOutputBuffer(res, capMult)}`,
+          `${getResourceName(res)}: <b>${b.outputBuffer[res] || 0}</b>/${b.getMaxOutputBuffer(res, capMult, gameState.unlockedTechs)}`,
       )
       .join("<br>");
     rows.push(
