@@ -6,6 +6,7 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    steam_sawmill_modern: "Automated Timber Mill",
     warehouse: "Barn & Warehouse",
     market: "Market Square",
     peasant_house: "Peasant Homestead",
@@ -106,6 +107,8 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    steam_sawmill_modern:
+      "Electrified timber processing complex with cyclone dust extraction and automated sawlines.",
     warehouse:
       "Serves nearby buildings and increases global storage capacity for all goods.",
     truck_depot:

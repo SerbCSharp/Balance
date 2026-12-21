@@ -239,6 +239,7 @@ export const ERA2_BUILDINGS = {
     requiresDeposit: "sulfur",
     wearRate: 0.0035,
     repairResource: "iron_tools",
+    visualStages: [{ afterTech: "industrial_chemistry", model: "modern" }],
   },
   powder_mill: {
     name: "Пороховая мельница",

@@ -21,12 +21,18 @@ const MODEL_BUILDERS = {
 
 const TEMPLATE_CACHE = new Map();
 
+const RESIDENTIAL_VARIANTS = new Set([
+  "peasant_house",
+  "burgher_house",
+  "tenement_house",
+]);
+
 function mergeStaticSubtree(root, protectedSet) {
   root.updateMatrixWorld(true);
   const invRootMatrix = root.matrixWorld.clone().invert();
 
   const buckets = new Map();
-  const toRemove = [];
+  const toRemove = Array.of();
 
   const collect = (node) => {
     if (protectedSet.has(node)) return;
@@ -48,7 +54,7 @@ function mergeStaticSubtree(root, protectedSet) {
         buckets.set(key, {
           material: node.material,
           isSmallDetail,
-          geometries: [],
+          geometries: Array.of(),
         });
       }
       buckets.get(key).geometries.push(geo);
@@ -172,11 +178,11 @@ function buildTemplate(type, seed) {
 }
 
 function cloneTemplateGroup(templateGroup) {
-  const srcNodes = [];
+  const srcNodes = Array.of();
   templateGroup.traverse((n) => srcNodes.push(n));
 
   const clonedGroup = templateGroup.clone(true);
-  const dstNodes = [];
+  const dstNodes = Array.of();
   clonedGroup.traverse((n) => dstNodes.push(n));
 
   const nodeMap = new Map();
@@ -239,7 +245,7 @@ function cloneTemplateGroup(templateGroup) {
 
 export class BuildingMeshFactory {
   static create(type, seed = 0) {
-    const variant = type === "peasant_house" ? seed % 3 : 0;
+    const variant = RESIDENTIAL_VARIANTS.has(type) ? seed % 3 : 0;
     const cacheKey = `${type}:${variant}`;
 
     let entry = TEMPLATE_CACHE.get(cacheKey);

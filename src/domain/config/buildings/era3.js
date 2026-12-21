@@ -17,6 +17,7 @@ export const ERA3_BUILDINGS = {
     requiresDeposit: "coal",
     wearRate: 0.0035,
     repairResource: "planks",
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
   },
   coking_plant: {
     name: "Коксовая батарея",
@@ -76,6 +77,10 @@ export const ERA3_BUILDINGS = {
     cycleTime: 8,
     wearRate: 0.0025,
     repairResource: "cast_iron_goods",
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
+    stageNames: [
+      { afterTech: "electrification", nameKey: "steam_sawmill_modern" },
+    ],
   },
 
   // --- 3. БЕССЕМЕРОВСКАЯ СТАЛЬ ---
@@ -110,6 +115,7 @@ export const ERA3_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0035,
     repairResource: "glass",
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
   },
   fertilizer_factory: {
     name: "Туковый завод",
@@ -124,5 +130,6 @@ export const ERA3_BUILDINGS = {
     boostMultiplier: 1.5,
     wearRate: 0.003,
     repairResource: "bricks",
+    visualStages: [{ afterTech: "electrification", model: "modern" }],
   },
 };

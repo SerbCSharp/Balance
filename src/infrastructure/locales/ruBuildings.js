@@ -8,6 +8,7 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    steam_sawmill_modern: "Деревообрабатывающий комбинат",
     lumberjack_industrial: "Лесозаготовительный участок",
     lumberjack_modern: "Лесопромышленный комплекс",
     grain_farm_modern: "Механизированная ферма",
@@ -46,6 +47,8 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    steam_sawmill_modern:
+      "Электрифицированный деревообрабатывающий комбинат с циклонной аспирацией и автоматической распиловкой.",
     warehouse:
       "Обслуживает ближайшие постройки и увеличивает лимит хранения всех товаров.",
     truck_depot:
