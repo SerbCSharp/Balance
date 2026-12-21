@@ -5,10 +5,9 @@ export class NatureView {
     this.scene = scene;
     this.grid = worldGrid;
 
-    this.decorations = [];
+    this.decorations = Array.of();
     this._lastOccupiedHash = "";
-    this.windUniforms = [];
-    this.windStrengthUniforms = [];
+    this.windUniforms = Array.of();
 
     this.#generateDecorations();
     this.#buildInstancedMeshes();
@@ -36,18 +35,14 @@ export class NatureView {
 
   #applyWindShader(material, amplitude = 0.045, baseHeight = 0.22) {
     const windTime = { value: 0 };
-    const windStrength = { value: 1.0 };
     this.windUniforms.push(windTime);
-    this.windStrengthUniforms.push(windStrength);
 
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uWindTime = windTime;
-      shader.uniforms.uWindStrength = windStrength;
 
       shader.vertexShader =
         `
         uniform float uWindTime;
-        uniform float uWindStrength;
         ` + shader.vertexShader;
 
       shader.vertexShader = shader.vertexShader.replace(
@@ -57,21 +52,18 @@ export class NatureView {
         float swayFactor = clamp((position.y - ${baseHeight.toFixed(2)}) * 1.4, 0.0, 1.0);
         float phase = instanceMatrix[3][0] * 0.85 + instanceMatrix[3][2] * 0.65;
         float gust = sin(uWindTime * 1.7 + phase) * 0.7 + cos(uWindTime * 2.9 + phase * 1.4) * 0.3;
-        transformed.x += gust * ${amplitude.toFixed(3)} * uWindStrength * swayFactor;
-        transformed.z += cos(uWindTime * 1.45 + phase * 1.1) * ${(amplitude * 0.65).toFixed(3)} * uWindStrength * swayFactor;
+        transformed.x += gust * ${amplitude.toFixed(3)} * swayFactor;
+        transformed.z += cos(uWindTime * 1.45 + phase * 1.1) * ${(amplitude * 0.65).toFixed(3)} * swayFactor;
         `,
       );
     };
     material.customProgramCacheKey = () => `wind_${amplitude}_${baseHeight}`;
   }
 
-  update(dt = 0.016, windStrength = 1.0) {
+  update(dt = 0.016) {
     if (dt <= 0) return;
     for (const u of this.windUniforms) {
-      u.value += dt * (0.85 + windStrength * 0.15);
-    }
-    for (const s of this.windStrengthUniforms) {
-      s.value = windStrength;
+      u.value += dt;
     }
   }
 

@@ -30,6 +30,7 @@ export class HudController {
     this.onSelectTool = onSelectTool;
     this.onLocateBuilding = onLocateBuilding;
     this.selectedTool = { mode: "NONE", id: null };
+    this.modalZIndex = 40;
 
     this.topBar = new TopBarView(gameState, rootContainer);
     this.inspector = new BuildingInspectorView(gameState, rootContainer, {
@@ -65,12 +66,29 @@ export class HudController {
       onNotify: (msg, err) => this.showToast(msg, err),
     });
 
+    this.#bindModalFocus();
     this.#createTopRightControls(rootContainer);
     this.hotkeys = new HotkeysController(gameState, this);
   }
 
   get inspectedBuildingId() {
     return this.inspector.inspectedBuildingId;
+  }
+
+  #bindModalFocus() {
+    const modals = [this.economyModal, this.techModal, this.controlsModal];
+    for (const modal of modals) {
+      modal.el.addEventListener(
+        "pointerdown",
+        () => this.bringModalToFront(modal),
+        { capture: true },
+      );
+    }
+  }
+
+  bringModalToFront(modal) {
+    this.modalZIndex += 1;
+    modal.el.style.zIndex = String(this.modalZIndex);
   }
 
   focusAndInspectBuilding(buildingId) {
@@ -95,13 +113,9 @@ export class HudController {
 
   openModal(targetModal, toggle = false) {
     this.settingsMenu.toggle(false);
-    const modals = [this.economyModal, this.techModal, this.controlsModal];
-    for (const modal of modals) {
-      if (modal === targetModal) {
-        modal.toggle(toggle ? undefined : true);
-      } else {
-        modal.toggle(false);
-      }
+    targetModal.toggle(toggle ? undefined : true);
+    if (targetModal.isOpen) {
+      this.bringModalToFront(targetModal);
     }
   }
 
@@ -110,18 +124,19 @@ export class HudController {
       this.settingsMenu.toggle(false);
       return;
     }
-    if (this.controlsModal.isOpen) {
-      this.controlsModal.toggle(false);
+
+    const openModals = [this.economyModal, this.techModal, this.controlsModal]
+      .filter((m) => m.isOpen)
+      .sort(
+        (a, b) =>
+          (Number(b.el.style.zIndex) || 40) - (Number(a.el.style.zIndex) || 40),
+      );
+
+    if (openModals.length > 0) {
+      openModals[0].toggle(false);
       return;
     }
-    if (this.techModal.isOpen) {
-      this.techModal.toggle(false);
-      return;
-    }
-    if (this.economyModal.isOpen) {
-      this.economyModal.toggle(false);
-      return;
-    }
+
     if (this.inspectedBuildingId) {
       this.inspectBuilding(null);
       return;

@@ -8,7 +8,6 @@ import { CartsView } from "./CartsView.js";
 import { NatureView } from "./NatureView.js";
 import { SmokeSystemView } from "./SmokeSystemView.js";
 import { AtmosphereView } from "./AtmosphereView.js";
-import { RainSystemView } from "./RainSystemView.js";
 import { InputController } from "./InputController.js";
 import { resolveHighlightOverlay } from "./overlayResolver.js";
 
@@ -71,7 +70,6 @@ export class ThreeRenderer {
       gameState.grid,
       lights,
     );
-    this.rainView = new RainSystemView(this.scene);
     this.buildingsView = new BuildingsView(this.scene, gameState.grid);
     this.cartsView = new CartsView(this.scene, gameState.grid);
     this.smokeView = new SmokeSystemView(
@@ -101,7 +99,6 @@ export class ThreeRenderer {
     this.abortController.abort();
     this.input?.destroy();
     this.smokeView?.dispose();
-    this.rainView?.dispose();
     this.cartsView?.dispose();
     this.buildingsView?.dispose();
     this.atmosphereView?.dispose();
@@ -269,15 +266,8 @@ export class ThreeRenderer {
     this.gridView.syncRoads();
     this.gridView.syncDeposits();
     this.natureView.sync();
+    this.natureView.update(dt);
     this.atmosphereView.update(dt, buildings);
-    this.natureView.update(dt, this.atmosphereView.windStrength);
-    this.rainView.update(
-      dt,
-      this.atmosphereView.rainIntensity,
-      this.controls.target.x,
-      this.controls.target.z,
-      this.atmosphereView.windStrength,
-    );
     this.buildingsView.sync(buildings, dt, {
       shipTier: this.state.shipTier,
       unlockedTechs: this.state.unlockedTechs,

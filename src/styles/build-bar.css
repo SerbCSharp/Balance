@@ -62,13 +62,12 @@
 
 .build-shelf {
   display: flex;
-  flex-wrap: nowrap;
-  justify-content: safe center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 5px;
   max-width: 100%;
   padding: 6px 8px;
   border-radius: 12px;
-  overflow-x: auto;
 }
 
 .build-btn {

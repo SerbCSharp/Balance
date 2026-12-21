@@ -3,39 +3,6 @@ import * as THREE from "three";
 const SEAGULL_COUNT = 8;
 const DAY_CYCLE_SECONDS = 240; // 4 минуты на полный цикл
 
-const WEATHER_STATES = {
-  clear: {
-    duration: 140,
-    skyTint: new THREE.Color(0xffffff),
-    sunMul: 1.0,
-    hemiMul: 1.0,
-    fogDensity: 0.0075,
-    windStrength: 1.0,
-    rainIntensity: 0.0,
-  },
-  cloudy: {
-    duration: 75,
-    skyTint: new THREE.Color(0xd5dee8),
-    sunMul: 0.78,
-    hemiMul: 0.92,
-    fogDensity: 0.0088,
-    windStrength: 1.45,
-    rainIntensity: 0.0,
-  },
-  rain: {
-    duration: 65,
-    skyTint: new THREE.Color(0x9fb0c4),
-    sunMul: 0.54,
-    hemiMul: 0.82,
-    fogDensity: 0.0112,
-    windStrength: 2.15,
-    rainIntensity: 1.0,
-  },
-};
-
-const WEATHER_SEQUENCE = ["clear", "cloudy", "rain", "cloudy"];
-const WEATHER_TRANSITION_SEC = 18;
-
 const LIGHTING_KEYFRAMES = [
   {
     t: 0.0,
@@ -96,21 +63,11 @@ export class AtmosphereView {
     this.centerX = worldGrid.width / 2;
     this.centerZ = worldGrid.height / 2;
 
-    this.weatherIdx = 0;
-    this.weatherTimer = 0;
-    this.prevWeather = WEATHER_STATES.clear;
-    this.targetWeather = WEATHER_STATES.clear;
-    this.weatherBlend = 1;
-
-    this.windStrength = 1.0;
-    this.rainIntensity = 0.0;
-    this._tempSkyTint = new THREE.Color(0xffffff);
-
-    this.seagulls = [];
+    this.seagulls = Array.of();
     this.wingGeo = null;
     this.bodyGeo = null;
     this.birdMat = null;
-    this._cachedPiers = [];
+    this._cachedPiers = Array.of();
     this._lastBuildingsCount = -1;
 
     this.#buildSeagulls();
@@ -129,7 +86,7 @@ export class AtmosphereView {
   }
 
   #collectCoastPoints() {
-    const points = [];
+    const points = Array.of();
     for (let y = 1; y < this.grid.height - 1; y++) {
       for (let x = 1; x < this.grid.width - 1; x++) {
         const tile = this.grid.getTile(x, y);
@@ -203,47 +160,7 @@ export class AtmosphereView {
     }
   }
 
-  #stepWeather(dt) {
-    this.weatherTimer += dt;
-    const currentKey = WEATHER_SEQUENCE[this.weatherIdx];
-    const currentCfg = WEATHER_STATES[currentKey];
-
-    if (this.weatherTimer >= currentCfg.duration) {
-      this.weatherTimer = 0;
-      this.prevWeather = this.targetWeather;
-      this.weatherIdx = (this.weatherIdx + 1) % WEATHER_SEQUENCE.length;
-      this.targetWeather = WEATHER_STATES[WEATHER_SEQUENCE[this.weatherIdx]];
-      this.weatherBlend = 0;
-    }
-
-    if (this.weatherBlend < 1) {
-      this.weatherBlend = Math.min(
-        1,
-        this.weatherBlend + dt / WEATHER_TRANSITION_SEC,
-      );
-    }
-
-    const w =
-      this.weatherBlend * this.weatherBlend * (3 - 2 * this.weatherBlend);
-    const p = this.prevWeather;
-    const n = this.targetWeather;
-
-    this._tempSkyTint.lerpColors(p.skyTint, n.skyTint, w);
-    this.windStrength =
-      p.windStrength + (n.windStrength - p.windStrength) * w;
-    this.rainIntensity =
-      p.rainIntensity + (n.rainIntensity - p.rainIntensity) * w;
-
-    return {
-      sunMul: p.sunMul + (n.sunMul - p.sunMul) * w,
-      hemiMul: p.hemiMul + (n.hemiMul - p.hemiMul) * w,
-      fogDensity: p.fogDensity + (n.fogDensity - p.fogDensity) * w,
-    };
-  }
-
   #updateDaylight(dt) {
-    const weather = this.#stepWeather(dt);
-
     this.dayTime = (this.dayTime + dt) % DAY_CYCLE_SECONDS;
     const phase = this.dayTime / DAY_CYCLE_SECONDS;
 
@@ -266,18 +183,15 @@ export class AtmosphereView {
 
     if (this.scene.background instanceof THREE.Color) {
       this.scene.background.lerpColors(k0.sky, k1.sky, alpha);
-      this.scene.background.multiply(this._tempSkyTint);
       if (this.scene.fog) {
         this.scene.fog.color.copy(this.scene.background);
-        this.scene.fog.density = weather.fogDensity;
       }
     }
 
     if (this.dirLight) {
       this.dirLight.color.lerpColors(k0.sun, k1.sun, alpha);
       this.dirLight.intensity =
-        (k0.sunIntensity + (k1.sunIntensity - k0.sunIntensity) * alpha) *
-        weather.sunMul;
+        k0.sunIntensity + (k1.sunIntensity - k0.sunIntensity) * alpha;
 
       const baseAngle = Math.atan2(22, 28);
       const angleOffset =
@@ -296,12 +210,11 @@ export class AtmosphereView {
     if (this.hemiLight) {
       this.hemiLight.color.lerpColors(k0.hemiSky, k1.hemiSky, alpha);
       this.hemiLight.intensity =
-        (k0.hemiIntensity + (k1.hemiIntensity - k0.hemiIntensity) * alpha) *
-        weather.hemiMul;
+        k0.hemiIntensity + (k1.hemiIntensity - k0.hemiIntensity) * alpha;
     }
   }
 
-  update(dt = 0.016, buildings = []) {
+  update(dt = 0.016, buildings = Array.of()) {
     if (dt <= 0) return;
     this.time += dt;
     this.#updateDaylight(dt);
@@ -311,13 +224,9 @@ export class AtmosphereView {
       this._cachedPiers = buildings.filter((b) => b.kind === "pier");
     }
     const piers = this._cachedPiers;
-    const birdsVisible = this.rainIntensity < 0.45;
 
     for (let i = 0; i < this.seagulls.length; i++) {
       const g = this.seagulls[i];
-      g.bird.visible = birdsVisible;
-      if (!birdsVisible) continue;
-
       const targetPier = piers.length > 0 ? piers[i % piers.length] : null;
       const cx = targetPier ? targetPier.x + 0.5 : g.anchorX;
       const cz = targetPier ? targetPier.y + 0.5 : g.anchorZ;
