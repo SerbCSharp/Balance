@@ -1,5 +1,15 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof, fenceBox } from "../meshPrimitives.js";
+
+const FENCE_POSTS = [
+  [-0.41, -0.41], [0.0, -0.41], [0.41, -0.41],
+  [-0.41, 0.0], [-0.41, 0.41], [0.41, 0.0], [0.41, 0.41],
+];
+const FENCE_RAILS = [
+  [0.84, 0, 0, -0.41],
+  [0, 0.84, -0.41, 0],
+  [0, 0.84, 0.41, 0],
+];
 
 function buildMedievalGrainFarm() {
   const m = new THREE.Group();
@@ -34,11 +44,7 @@ function buildMedievalGrainFarm() {
     m.add(box(0.72, 0.13, 0.065, wheatRipe, -0.02, 0.1, z));
   }
 
-  const sheaves = [
-    { x: -0.28, z: 0.02 },
-    { x: -0.15, z: 0.04 },
-  ];
-  for (const s of sheaves) {
+  for (const s of [{ x: -0.28, z: 0.02 }, { x: -0.15, z: 0.04 }]) {
     m.add(cyl(0.035, 0.065, 0.16, 8, wheatGold, s.x, 0.1, s.z));
     m.add(cyl(0.042, 0.042, 0.02, 8, oakWood, s.x, 0.11, s.z));
   }
@@ -50,24 +56,7 @@ function buildMedievalGrainFarm() {
   m.add(cyl(0.11, 0.11, 0.015, 10, wheatGold, 0.3, 0.37, 0.25));
   m.add(cone(0.065, 0.06, 10, wheatRipe, 0.3, 0.4, 0.25));
 
-  const posts = [
-    [-0.41, -0.41],
-    [0.0, -0.41],
-    [0.41, -0.41],
-    [-0.41, 0.0],
-    [-0.41, 0.41],
-    [0.41, 0.0],
-    [0.41, 0.41],
-  ];
-  for (const [px, pz] of posts) {
-    m.add(box(0.028, 0.12, 0.028, darkWood, px, 0.08, pz));
-  }
-  for (const ry of [0.06, 0.105]) {
-    m.add(box(0.84, 0.016, 0.016, oakWood, 0, ry, -0.41));
-    m.add(box(0.016, 0.016, 0.84, oakWood, -0.41, ry, 0));
-    m.add(box(0.016, 0.016, 0.84, oakWood, 0.41, ry, 0));
-  }
-
+  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, darkWood, oakWood, 0.028, 0.12, 0.08, Array.of(0.06, 0.105), 0.016));
   return m;
 }
 
@@ -118,24 +107,7 @@ function buildIndustrialGrainFarm() {
   m.add(cyl(0.04, 0.045, 0.09, 8, 0xfef3c7, -0.13, 0.09, -0.1));
   m.add(cyl(0.04, 0.045, 0.09, 8, 0xf8fafc, -0.05, 0.09, -0.1));
 
-  const posts = [
-    [-0.41, -0.41],
-    [0.0, -0.41],
-    [0.41, -0.41],
-    [-0.41, 0.0],
-    [-0.41, 0.41],
-    [0.41, 0.0],
-    [0.41, 0.41],
-  ];
-  for (const [px, pz] of posts) {
-    m.add(box(0.024, 0.12, 0.024, iron, px, 0.08, pz));
-  }
-  for (const ry of [0.06, 0.105]) {
-    m.add(box(0.84, 0.014, 0.014, steel, 0, ry, -0.41));
-    m.add(box(0.014, 0.014, 0.84, steel, -0.41, ry, 0));
-    m.add(box(0.014, 0.014, 0.84, steel, 0.41, ry, 0));
-  }
-
+  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, iron, steel, 0.024, 0.12, 0.08, Array.of(0.06, 0.105), 0.014));
   return m;
 }
 
@@ -151,23 +123,16 @@ function buildModernGrainFarm() {
   const wallWhite = 0xf8fafc;
   const tractorGreen = 0x15803d;
 
-  // 1. Вспаханная земля
   m.add(box(0.88, 0.03, 0.88, soilDark, 0, 0.015, 0));
 
-  // 2. Два современных оцинкованных зерновых силоса и загрузочный элеватор
-  for (const [sx, h] of [
-    [-0.31, 0.52],
-    [-0.14, 0.46],
-  ]) {
+  for (const [sx, h] of [[-0.31, 0.52], [-0.14, 0.46]]) {
     m.add(cyl(0.075, 0.075, h, 14, zinc, sx, h / 2 + 0.03, -0.28));
     m.add(cone(0.088, 0.1, 14, 0x0284c7, sx, h + 0.08, -0.28));
   }
 
-  // Бетонно-панельный склад-зернохранилище рядом с силосами
   m.add(box(0.24, 0.2, 0.2, wallWhite, -0.22, 0.13, -0.11));
   m.add(pitchedRoof(0.27, 0.08, 0.23, 0x0284c7, -0.22, 0.23, -0.11));
 
-  // 3. Ровные полосы высокоурожайной пшеницы
   for (let z = -0.32; z <= 0.06; z += 0.12) {
     m.add(box(0.4, 0.02, 0.08, soilFurrow, 0.19, 0.035, z));
     m.add(box(0.38, 0.14, 0.065, wheatGold, 0.19, 0.105, z));
@@ -178,15 +143,11 @@ function buildModernGrainFarm() {
     m.add(box(0.72, 0.14, 0.065, wheatRipe, -0.02, 0.105, z));
   }
 
-  // 4. Колёсный трактор XX века с прицепной сеялкой/жаткой (слева по центру)
-  // Капот и рама трактора
   m.add(box(0.14, 0.065, 0.09, tractorGreen, -0.22, 0.09, 0.05));
   m.add(cyl(0.01, 0.012, 0.08, 6, iron, -0.18, 0.15, 0.05));
-  // Остеклённая кабина трактора
   m.add(box(0.09, 0.1, 0.095, 0xbae6fd, -0.28, 0.125, 0.05, 0x38bdf8));
   m.add(box(0.1, 0.016, 0.105, wallWhite, -0.28, 0.18, 0.05));
 
-  // Крупные задние и меньшие передние колёса трактора
   for (const dz of [-0.005, 0.105]) {
     const rearWheel = cyl(0.048, 0.048, 0.026, 12, iron, -0.28, 0.075, dz);
     rearWheel.rotation.x = Math.PI / 2;
@@ -197,25 +158,7 @@ function buildModernGrainFarm() {
     m.add(frontWheel);
   }
 
-  // 5. Аккуратный металлический забор по периметру
-  const posts = [
-    [-0.41, -0.41],
-    [0.0, -0.41],
-    [0.41, -0.41],
-    [-0.41, 0.0],
-    [-0.41, 0.41],
-    [0.41, 0.0],
-    [0.41, 0.41],
-  ];
-  for (const [px, pz] of posts) {
-    m.add(box(0.024, 0.12, 0.024, steel, px, 0.08, pz));
-  }
-  for (const ry of [0.06, 0.105]) {
-    m.add(box(0.84, 0.014, 0.014, zinc, 0, ry, -0.41));
-    m.add(box(0.014, 0.014, 0.84, zinc, -0.41, ry, 0));
-    m.add(box(0.014, 0.014, 0.84, zinc, 0.41, ry, 0));
-  }
-
+  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, steel, zinc, 0.024, 0.12, 0.08, Array.of(0.06, 0.105), 0.014));
   return m;
 }
 

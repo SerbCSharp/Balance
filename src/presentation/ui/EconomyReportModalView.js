@@ -23,6 +23,7 @@ export class EconomyReportModalView extends BaseView {
     this.onLocateBuilding = onLocateBuilding;
     this.isOpen = false;
     this.selectedRes = null;
+    this.isScrolling = false;
 
     this.#buildScaffold();
     this.#bindEvents();
@@ -59,13 +60,33 @@ export class EconomyReportModalView extends BaseView {
   }
 
   #bindEvents() {
+    this.el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest("button, .modal-header")) return;
+      this.isScrolling = true;
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (this.isScrolling) {
+        this.isScrolling = false;
+        this.render();
+      }
+    });
+
+    window.addEventListener("pointercancel", () => {
+      this.isScrolling = false;
+    });
+
     this.listEl.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       const row = e.target.closest("[data-res]");
-      if (!row) return;
+      if (!row) {
+        this.isScrolling = true;
+        return;
+      }
       const resId = row.dataset.res;
       this.selectedRes = this.selectedRes === resId ? null : resId;
-      this.render();
+      this.render(true);
       this.#clampIfDragged();
     });
 
@@ -90,8 +111,11 @@ export class EconomyReportModalView extends BaseView {
       const node = e.target.closest("[data-res]");
       if (node && node.dataset.res) {
         this.selectedRes = node.dataset.res;
-        this.render();
+        this.render(true);
+        return;
       }
+
+      this.isScrolling = true;
     });
   }
 
@@ -105,16 +129,18 @@ export class EconomyReportModalView extends BaseView {
 
   toggle(forceState) {
     this.isOpen = forceState !== undefined ? forceState : !this.isOpen;
+    this.isScrolling = false;
     this.el.classList.toggle("hidden", !this.isOpen);
     if (this.isOpen) {
       this.listEl._lastHtml = "";
       this.treeEl._lastHtml = "";
-      this.render();
+      this.render(true);
     }
   }
 
-  render() {
+  render(force = false) {
     if (!this.isOpen) return;
+    if (!force && this.isScrolling) return;
 
     this.headerTitleEl.textContent = t("econTitle");
 
@@ -142,6 +168,8 @@ export class EconomyReportModalView extends BaseView {
     this.el.classList.toggle("is-compact", !hasSelection);
     this.treeEl.classList.toggle("hidden", !hasSelection);
 
+    const listScrollTop = this.listEl.scrollTop;
+
     const listHtml = activeIds
       .map((id) => {
         const r = snapshot.rates[id] || { produced: 0, consumed: 0, net: 0 };
@@ -157,11 +185,17 @@ export class EconomyReportModalView extends BaseView {
       })
       .join("");
     this.patchContent(this.listEl, listHtml);
+    this.listEl.scrollTop = listScrollTop;
 
     if (!hasSelection) {
       this.patchContent(this.treeEl, "");
       return;
     }
+
+    const treeScrollTop = this.treeEl.scrollTop;
+    const instListsScroll = Array.from(
+      this.treeEl.querySelectorAll(".econ-inst-list"),
+    ).map((el) => el.scrollTop);
 
     const bottlenecks = ProductionChainService.findBottlenecks(
       snapshot,
@@ -199,5 +233,12 @@ export class EconomyReportModalView extends BaseView {
       <div class="econ-tree">${renderChainNode(this.state, tree, maxCap)}</div>
     `;
     this.patchContent(this.treeEl, treeHtml);
+
+    this.treeEl.scrollTop = treeScrollTop;
+    this.treeEl.querySelectorAll(".econ-inst-list").forEach((el, idx) => {
+      if (instListsScroll[idx] !== undefined) {
+        el.scrollTop = instListsScroll[idx];
+      }
+    });
   }
 }

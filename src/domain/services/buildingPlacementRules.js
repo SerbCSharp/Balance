@@ -1,5 +1,3 @@
-import { t, getDepositName } from "../../infrastructure/i18n.js";
-
 const PIER_DIRS = Array.of(
   { dx: 0, dy: 1, rot: 0 }, // Юг (+Z)
   { dx: -1, dy: 0, rot: 1 }, // Запад (-X)
@@ -77,26 +75,26 @@ export function hasOpenWaterForPier(grid, x, y) {
 
 export function checkBuildingTilePlacement(grid, buildingCfg, x, y) {
   if (!buildingCfg) {
-    return { ok: false, error: t("errUnknownBuilding") };
+    return { ok: false, errorKey: "errUnknownBuilding" };
   }
 
   const footprint = buildingCfg.footprint || 1;
   const tile = grid.getTile(x, y);
   if (!tile || !grid.isFootprintEmpty(x, y, footprint)) {
-    return { ok: false, error: t("errTileOccupied") };
+    return { ok: false, errorKey: "errTileOccupied" };
   }
 
   if (buildingCfg.requiresBeach && !tile.isBeach) {
     return {
       ok: false,
-      error: t("errNeedBeach"),
+      errorKey: "errNeedBeach",
     };
   }
 
   if (buildingCfg.requiresBeach && !hasOpenWaterForPier(grid, x, y)) {
     return {
       ok: false,
-      error: t("errBadCoast"),
+      errorKey: "errBadCoast",
     };
   }
 
@@ -104,10 +102,10 @@ export function checkBuildingTilePlacement(grid, buildingCfg, x, y) {
     buildingCfg.requiresDeposit &&
     tile.deposit !== buildingCfg.requiresDeposit
   ) {
-    const label = getDepositName(buildingCfg.requiresDeposit, true);
     return {
       ok: false,
-      error: t("errNeedDepositPlace", { name: label.toLowerCase() }),
+      errorKey: "errNeedDepositPlace",
+      depositId: buildingCfg.requiresDeposit,
     };
   }
 

@@ -75,33 +75,7 @@ export class SaveLoadService {
       }
     }
 
-    const buildings = gameState.getBuildingsList().map((b) => ({
-      id: b.id,
-      type: b.type,
-      x: b.x,
-      y: b.y,
-      rotation: b.rotation ?? 0,
-      isPaused: Boolean(b.isPaused),
-      condition: b.condition,
-      cycleProgress: b.cycleProgress,
-      inputBuffer: { ...b.inputBuffer },
-      outputBuffer: { ...b.outputBuffer },
-      marketStalls: { ...b.marketStalls },
-      residents: b.residents,
-      consumptionTimer: b.consumptionTimer,
-      shipPresent: b.shipPresent,
-      shipTimer: b.shipTimer,
-      autoTradeOffers: b.autoTradeOffers
-        ? Array.from(b.autoTradeOffers)
-        : undefined,
-      autoTradedOffersThisVisit: b.autoTradedOffersThisVisit
-        ? Array.from(b.autoTradedOffersThisVisit)
-        : undefined,
-      autoTradedThisVisit: b.autoTradedThisVisit,
-      stageIndex: b.stageIndex,
-      stageDelivered: b.stageDelivered ? { ...b.stageDelivered } : undefined,
-      stageProgress: b.stageProgress,
-    }));
+    const buildings = gameState.getBuildingsList().map((b) => b.toJSON());
 
     return {
       version: 1,
@@ -154,72 +128,15 @@ export class SaveLoadService {
     gameState.grid.roadVersion++;
 
     for (const bData of data.buildings || Array.of()) {
-      const cfg = gameState.balanceConfig.buildings[bData.type];
-      if (!cfg) continue;
-
-      const building = new Building({
-        id: bData.id,
-        type: bData.type,
-        x: bData.x,
-        y: bData.y,
-        rotation: bData.rotation ?? 0,
-        config: cfg,
-        maintenanceConfig: gameState.balanceConfig.maintenance,
-        logisticsConfig: gameState.balanceConfig.logistics,
-      });
-
-      building.isPaused = Boolean(bData.isPaused);
-      if (building.isPaused) {
-        building.status = "PAUSED";
-        building.efficiency = 0;
-      }
-      building.condition = bData.condition ?? 100;
-      building.cycleProgress = bData.cycleProgress ?? 0;
-      building.inputBuffer = { ...(bData.inputBuffer || {}) };
-      building.outputBuffer = { ...(bData.outputBuffer || {}) };
-      building.marketStalls = { ...(bData.marketStalls || {}) };
-
-      if (bData.residents !== undefined) {
-        building.residents = bData.residents;
-      }
-      if (bData.consumptionTimer !== undefined) {
-        building.consumptionTimer = bData.consumptionTimer;
-      }
-      if (bData.shipPresent !== undefined) {
-        building.shipPresent = bData.shipPresent;
-      }
-      if (bData.shipTimer !== undefined) {
-        building.shipTimer = bData.shipTimer;
-      }
-      if (Array.isArray(bData.autoTradeOffers)) {
-        building.autoTradeOffers = new Set(bData.autoTradeOffers);
-      }
-      if (Array.isArray(bData.autoTradedOffersThisVisit)) {
-        building.autoTradedOffersThisVisit = new Set(
-          bData.autoTradedOffersThisVisit,
-        );
-      } else if (bData.autoTradedThisVisit && building.autoTradeOffers) {
-        building.autoTradedOffersThisVisit = new Set(building.autoTradeOffers);
-      }
-      if (bData.autoTradedThisVisit !== undefined) {
-        building.autoTradedThisVisit = Boolean(bData.autoTradedThisVisit);
-      }
-      if (bData.stageIndex !== undefined) {
-        building.stageIndex = bData.stageIndex;
-      }
-      if (bData.stageDelivered !== undefined) {
-        building.stageDelivered = { ...(bData.stageDelivered || {}) };
-      }
-      if (bData.stageProgress !== undefined) {
-        building.stageProgress = bData.stageProgress;
-      }
+      const building = Building.fromJSON(bData, gameState.balanceConfig);
+      if (!building) continue;
 
       gameState.buildings.set(building.id, building);
       gameState.grid.placeBuilding(
         building.x,
         building.y,
         building.id,
-        cfg.footprint || 1,
+        building.config.footprint || 1,
       );
     }
 
@@ -332,6 +249,7 @@ export class SaveLoadService {
       };
     }
   }
+
   static clearSave() {
     this.isResetting = true;
     try {

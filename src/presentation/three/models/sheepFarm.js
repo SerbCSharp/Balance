@@ -1,5 +1,16 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof, fenceBox } from "../meshPrimitives.js";
+
+const FENCE_POSTS = [
+  [-0.4, 0.08], [-0.4, 0.4], [-0.12, 0.4], [0.16, 0.4], [0.4, 0.4],
+  [0.4, 0.12], [0.4, -0.16], [0.4, -0.4], [0.14, -0.4],
+];
+const FENCE_RAILS = [
+  [0.82, 0, 0, 0.4],
+  [0, 0.82, 0.4, 0],
+  [0, 0.34, -0.4, 0.24],
+  [0.3, 0, 0.26, -0.4],
+];
 
 function buildMedievalSheepFarm() {
   const m = new THREE.Group();
@@ -33,26 +44,7 @@ function buildMedievalSheepFarm() {
   m.add(cyl(0.055, 0.06, 0.11, 8, woolWhite, 0.08, 0.08, -0.06));
   m.add(box(0.13, 0.05, 0.1, 0x92400e, 0.08, 0.05, -0.22));
 
-  const posts = [
-    [-0.4, 0.08],
-    [-0.4, 0.4],
-    [-0.12, 0.4],
-    [0.16, 0.4],
-    [0.4, 0.4],
-    [0.4, 0.12],
-    [0.4, -0.16],
-    [0.4, -0.4],
-    [0.14, -0.4],
-  ];
-  for (const [px, pz] of posts) {
-    m.add(box(0.03, 0.14, 0.03, darkWood, px, 0.09, pz));
-  }
-  for (const ry of [0.065, 0.125]) {
-    m.add(box(0.82, 0.018, 0.018, oakWood, 0, ry, 0.4));
-    m.add(box(0.018, 0.018, 0.82, oakWood, 0.4, ry, 0));
-    m.add(box(0.018, 0.018, 0.34, oakWood, -0.4, ry, 0.24));
-    m.add(box(0.3, 0.018, 0.018, oakWood, 0.26, ry, -0.4));
-  }
+  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, darkWood, oakWood, 0.03, 0.14, 0.09, Array.of(0.065, 0.125), 0.018));
 
   m.add(box(0.18, 0.06, 0.08, oakWood, -0.24, 0.05, 0.26));
   m.add(box(0.15, 0.04, 0.06, hayGold, -0.24, 0.09, 0.26));
@@ -102,26 +94,7 @@ function buildIndustrialSheepFarm() {
     m.add(box(0.112, 0.012, 0.092, iron, bx, by, bz));
   }
 
-  const posts = [
-    [-0.4, 0.08],
-    [-0.4, 0.4],
-    [-0.12, 0.4],
-    [0.16, 0.4],
-    [0.4, 0.4],
-    [0.4, 0.12],
-    [0.4, -0.16],
-    [0.4, -0.4],
-    [0.14, -0.4],
-  ];
-  for (const [px, pz] of posts) {
-    m.add(box(0.026, 0.14, 0.026, iron, px, 0.09, pz));
-  }
-  for (const ry of [0.065, 0.125]) {
-    m.add(box(0.82, 0.015, 0.015, trim, 0, ry, 0.4));
-    m.add(box(0.015, 0.015, 0.82, trim, 0.4, ry, 0));
-    m.add(box(0.015, 0.015, 0.34, trim, -0.4, ry, 0.24));
-    m.add(box(0.3, 0.015, 0.015, trim, 0.26, ry, -0.4));
-  }
+  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, iron, trim, 0.026, 0.14, 0.09, Array.of(0.065, 0.125), 0.015));
 
   m.add(cyl(0.06, 0.06, 0.14, 10, steel, 0.31, 0.1, -0.02));
   m.add(box(0.15, 0.055, 0.08, steel, 0.21, 0.048, -0.02));
@@ -171,26 +144,7 @@ function buildModernSheepFarm() {
     m.add(box(0.097, 0.012, 0.087, accentBlue, bx, by, bz));
   }
 
-  const posts = [
-    [-0.4, 0.08],
-    [-0.4, 0.4],
-    [-0.12, 0.4],
-    [0.16, 0.4],
-    [0.4, 0.4],
-    [0.4, 0.12],
-    [0.4, -0.16],
-    [0.4, -0.4],
-    [0.14, -0.4],
-  ];
-  for (const [px, pz] of posts) {
-    m.add(box(0.024, 0.14, 0.024, steel, px, 0.09, pz));
-  }
-  for (const ry of [0.065, 0.125]) {
-    m.add(box(0.82, 0.015, 0.015, zinc, 0, ry, 0.4));
-    m.add(box(0.015, 0.015, 0.82, zinc, 0.4, ry, 0));
-    m.add(box(0.015, 0.015, 0.34, zinc, -0.4, ry, 0.24));
-    m.add(box(0.3, 0.015, 0.015, zinc, 0.26, ry, -0.4));
-  }
+  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, steel, zinc, 0.024, 0.14, 0.09, Array.of(0.065, 0.125), 0.015));
 
   m.add(cyl(0.055, 0.055, 0.16, 12, zinc, 0.31, 0.11, -0.02));
   m.add(box(0.15, 0.055, 0.08, zinc, 0.21, 0.048, -0.02));

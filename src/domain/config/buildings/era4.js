@@ -2,6 +2,7 @@ export const ERA4_BUILDINGS = {
   // --- 1. ЭЛЕКТРОЭНЕРГЕТИКА И ЭЛЕКТРОМАШИНОСТРОЕНИЕ ---
   coal_power_plant: {
     name: "Угольная ТЭС",
+    category: "energy",
     buildCost: { bricks: 45, steel: 25, steam_engines: 6 },
     inputs: { coal: 2 },
     outputs: {},
@@ -14,6 +15,7 @@ export const ERA4_BUILDINGS = {
   },
   electric_motor_plant: {
     name: "Электромашинный завод",
+    category: "machines",
     buildCost: { bricks: 40, steel: 24, cast_iron_goods: 16 },
     inputs: { steel: 2, iron: 2 },
     outputs: { electric_motors: 2 },
@@ -27,6 +29,7 @@ export const ERA4_BUILDINGS = {
   // --- 2. НЕФТЕДОБЫЧА, НЕФТЕХИМИЯ И АВТОЛОГИСТИКА ---
   oil_well: {
     name: "Нефтяная вышка",
+    category: "petrochemistry",
     buildCost: { steel: 20, planks: 16, electric_motors: 2 },
     inputs: {},
     outputs: { oil: 3 },
@@ -40,6 +43,7 @@ export const ERA4_BUILDINGS = {
   },
   oil_refinery: {
     name: "Нефтехимический комбинат",
+    category: "petrochemistry",
     buildCost: { bricks: 50, steel: 35, glass: 20, electric_motors: 4 },
     inputs: { oil: 4, chemicals: 1 },
     modernInputs: {
@@ -64,6 +68,7 @@ export const ERA4_BUILDINGS = {
   },
   truck_depot: {
     name: "Логистический терминал",
+    category: "logistics",
     kind: "storage",
     storageSlotWeight: 2,
     buildCost: { bricks: 35, steel: 20, glass: 12 },
@@ -75,6 +80,7 @@ export const ERA4_BUILDINGS = {
   // --- 3. ПОЛУПРОВОДНИКИ И МИКРОЭЛЕКТРОНИКА ---
   silicon_plant: {
     name: "Кремниевый завод",
+    category: "glass",
     buildCost: { bricks: 45, steel: 30, glass: 20, electric_motors: 4 },
     inputs: { sand: 4, coke: 2 },
     modernInputs: {
@@ -94,6 +100,7 @@ export const ERA4_BUILDINGS = {
   },
   microchip_fab: {
     name: "Фабрика микрочипов",
+    category: "glass",
     buildCost: {
       bricks: 55,
       steel: 40,

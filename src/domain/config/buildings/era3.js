@@ -2,11 +2,14 @@ export const ERA3_BUILDINGS = {
   // --- 1. УГОЛЬ, КОКСОВАНИЕ И КОКСОВАЯ ДОМНА ---
   coal_mine: {
     name: "Угольная шахта",
+    category: "metallurgy",
     buildCost: { planks: 24, bricks: 16, iron_tools: 6 },
     inputs: {},
     modernInputs: {
       afterTech: "industrial_chemistry",
       inputs: { chemicals: 1 },
+      outputs: { coal: 12 },
+      cycleTime: 20,
     },
     outputs: { coal: 3 },
     workersRequired: 5,
@@ -17,6 +20,7 @@ export const ERA3_BUILDINGS = {
   },
   coking_plant: {
     name: "Коксовая батарея",
+    category: "metallurgy",
     buildCost: { bricks: 28, stone: 20, cast_iron_goods: 8 },
     inputs: { coal: 4 },
     outputs: { coke: 3 },
@@ -28,6 +32,7 @@ export const ERA3_BUILDINGS = {
   },
   coke_blast_furnace: {
     name: "Коксовая домна",
+    category: "metallurgy",
     buildCost: { bricks: 32, stone: 24, cast_iron_goods: 10 },
     inputs: { iron_ore: 4, coke: 2 },
     outputs: { pig_iron: 5 },
@@ -41,6 +46,7 @@ export const ERA3_BUILDINGS = {
   // --- 2. ПАРОВАЯ ТЯГА И ЛЕСОПИЛЕНИЕ ---
   steam_engine_works: {
     name: "Паромашинный завод",
+    category: "machines",
     buildCost: { bricks: 30, planks: 20, cast_iron_goods: 14 },
     inputs: { cast_iron_goods: 3, coke: 1 },
     modernInputs: {
@@ -62,6 +68,7 @@ export const ERA3_BUILDINGS = {
   },
   steam_sawmill: {
     name: "Паровая лесопилка",
+    category: "materials",
     buildCost: { bricks: 22, planks: 18, cast_iron_goods: 8 },
     inputs: { wood: 3, coal: 1 },
     outputs: { planks: 5 },
@@ -74,6 +81,7 @@ export const ERA3_BUILDINGS = {
   // --- 3. БЕССЕМЕРОВСКАЯ СТАЛЬ ---
   steelworks: {
     name: "Бессемеровский цех",
+    category: "metallurgy",
     buildCost: { bricks: 38, stone: 26, steam_engines: 4 },
     inputs: { pig_iron: 4, coke: 2 },
     modernInputs: {
@@ -94,6 +102,7 @@ export const ERA3_BUILDINGS = {
   // --- 4. ПРОМЫШЛЕННАЯ ХИМИЯ И УДОБРЕНИЯ ---
   chemical_plant: {
     name: "Химический завод",
+    category: "gunpowder",
     buildCost: { bricks: 30, glass: 16, steel: 10 },
     inputs: { sulfur: 2, saltpeter: 2, coal: 1 },
     outputs: { chemicals: 3 },
@@ -104,12 +113,15 @@ export const ERA3_BUILDINGS = {
   },
   fertilizer_factory: {
     name: "Туковый завод",
+    category: "gunpowder",
     buildCost: { bricks: 26, planks: 18, steel: 8 },
     inputs: { chemicals: 2, saltpeter: 2 },
     outputs: { fertilizer: 3 },
     workersRequired: 3,
     cycleTime: 12,
     serviceRadius: 4,
+    boostsBuildingTypes: ["grain_farm"],
+    boostMultiplier: 1.5,
     wearRate: 0.003,
     repairResource: "bricks",
   },

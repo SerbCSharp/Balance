@@ -2,6 +2,7 @@ export const ERA5_BUILDINGS = {
   // --- 1. ВЫЧИСЛИТЕЛЬНЫЕ ЦЕНТРЫ И АСУ ---
   data_center: {
     name: "Вычислительный центр (ЦОД)",
+    category: "science",
     buildCost: {
       steel: 50,
       glass: 40,
@@ -22,6 +23,7 @@ export const ERA5_BUILDINGS = {
   // --- 2. АТОМНАЯ ЭНЕРГЕТИКА ---
   uranium_mine: {
     name: "Урановый рудник",
+    category: "energy",
     buildCost: { steel: 45, polymers: 25, electric_motors: 8, microchips: 6 },
     inputs: {},
     outputs: { uranium_ore: 2 },
@@ -34,6 +36,7 @@ export const ERA5_BUILDINGS = {
   },
   enrichment_plant: {
     name: "Центрифужный завод обогащения",
+    category: "energy",
     buildCost: {
       steel: 60,
       glass: 35,
@@ -51,6 +54,7 @@ export const ERA5_BUILDINGS = {
   },
   nuclear_power_plant: {
     name: "Атомная электростанция (АЭС)",
+    category: "energy",
     buildCost: {
       bricks: 90,
       steel: 85,
@@ -70,6 +74,7 @@ export const ERA5_BUILDINGS = {
   // --- 3. КОМПОЗИТЫ И РОБОТОТЕХНИКА ---
   composites_plant: {
     name: "Завод композитов",
+    category: "petrochemistry",
     buildCost: {
       steel: 55,
       polymers: 40,
@@ -100,6 +105,7 @@ export const ERA5_BUILDINGS = {
   },
   robotics_factory: {
     name: "Завод промышленных роботов",
+    category: "machines",
     buildCost: {
       steel: 65,
       glass: 45,
@@ -119,6 +125,7 @@ export const ERA5_BUILDINGS = {
   // --- 4. ЛИТИЙ, СОЛНЕЧНАЯ ЭНЕРГЕТИКА И ДРОНЫ ---
   lithium_mine: {
     name: "Литиевый рудник",
+    category: "energy",
     buildCost: {
       steel: 45,
       polymers: 30,
@@ -136,6 +143,7 @@ export const ERA5_BUILDINGS = {
   },
   solar_plant: {
     name: "Солнечная электростанция (СЭС)",
+    category: "energy",
     buildCost: {
       steel: 40,
       glass: 55,
@@ -153,6 +161,7 @@ export const ERA5_BUILDINGS = {
   },
   drone_hub: {
     name: "Логистический хаб дронов",
+    category: "logistics",
     kind: "storage",
     storageSlotWeight: 3,
     isDroneHub: true,
@@ -172,6 +181,7 @@ export const ERA5_BUILDINGS = {
   // --- 5. ФИНАЛЬНЫЙ МЕГАПРОЕКТ: ЭКО-АРКОЛОГИЯ (3×3) ---
   eco_arcology: {
     name: "Эко-Аркология",
+    category: "population",
     kind: "monument",
     footprint: 3,
     buildCost: {

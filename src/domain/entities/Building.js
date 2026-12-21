@@ -1,6 +1,8 @@
 import {
   getBuildingKind,
   resolveBuildingInputs,
+  resolveBuildingOutputs,
+  resolveBuildingCycleTime,
 } from "../services/buildingKind.js";
 import {
   isMonumentComplete,
@@ -25,6 +27,10 @@ import {
   getReadyOutputs,
   stepProductionCycle,
 } from "../services/productionRules.js";
+import {
+  serializeBuilding,
+  hydrateBuilding,
+} from "../services/buildingSerializer.js";
 
 export class Building {
   constructor({
@@ -95,6 +101,27 @@ export class Building {
     return isMonumentComplete(this);
   }
 
+  get requiresRoadConnection() {
+    return (
+      this.isProduction ||
+      this.kind === "market" ||
+      this.kind === "pier" ||
+      (this.isMonument && !this.isMonumentComplete)
+    );
+  }
+
+  get effectiveStatus() {
+    if (this.isPaused) return "PAUSED";
+    if (this.condition < this.maintenanceConfig.shutdownThreshold) {
+      return "SHUTDOWN";
+    }
+    if (this.requiresRoadConnection) {
+      if (!this.hasRoadAccess) return "NO_ROAD";
+      if (this.cachedDeliveryTime === null) return "OUT_OF_RANGE";
+    }
+    return this.status;
+  }
+
   getCurrentMonumentStage() {
     return getCurrentMonumentStage(this);
   }
@@ -130,11 +157,20 @@ export class Building {
   getActiveInputs(unlockedTechs = null) {
     return resolveBuildingInputs(this.config, unlockedTechs);
   }
+  getActiveOutputs(unlockedTechs = null) {
+    return resolveBuildingOutputs(this.config, unlockedTechs);
+  }
+  getActiveCycleTime(unlockedTechs = null) {
+    return resolveBuildingCycleTime(this.config, unlockedTechs);
+  }
 
   canOperate(unlockedTechs = null, capacityMult = 1.0) {
     if (!this.isProduction || this.isPaused) return false;
     if (this.condition < this.maintenanceConfig.shutdownThreshold) return false;
-    if (!this.hasRoadAccess || isOutputBufferFull(this, capacityMult)) {
+    if (
+      !this.hasRoadAccess ||
+      isOutputBufferFull(this, capacityMult, unlockedTechs)
+    ) {
       return false;
     }
     return hasEnoughInputs(this, this.getActiveInputs(unlockedTechs));
@@ -151,7 +187,6 @@ export class Building {
   toggleAutoTrade(offerId) {
     togglePierAutoTrade(this, offerId);
   }
-
   updateTradingPier(dt, awayOverride = null, dockOverride = null) {
     return updatePierCycle(this, dt, awayOverride, dockOverride);
   }
@@ -159,15 +194,12 @@ export class Building {
   getMaxInputBuffer(res, unlockedTechs = null, capacityMult = 1.0) {
     return getMaxInputBuffer(this, res, unlockedTechs, capacityMult);
   }
-
-  getMaxOutputBuffer(res, capacityMult = 1.0) {
-    return getMaxOutputBuffer(this, res, capacityMult);
+  getMaxOutputBuffer(res, capacityMult = 1.0, unlockedTechs = null) {
+    return getMaxOutputBuffer(this, res, capacityMult, unlockedTechs);
   }
-
   getNeededInputs(inTransit = {}, unlockedTechs = null, capacityMult = 1.0) {
     return getNeededInputs(this, inTransit, unlockedTechs, capacityMult);
   }
-
   getReadyOutputs() {
     return getReadyOutputs(this);
   }
@@ -220,5 +252,26 @@ export class Building {
   updateProduction(dt, unlockedTechs = null, capacityMult = 1.0) {
     return stepProductionCycle(this, dt, unlockedTechs, capacityMult);
   }
-}
 
+  toJSON() {
+    return serializeBuilding(this);
+  }
+
+  static fromJSON(bData, balanceConfig) {
+    const cfg = balanceConfig.buildings[bData.type];
+    if (!cfg) return null;
+
+    const building = new Building({
+      id: bData.id,
+      type: bData.type,
+      x: bData.x,
+      y: bData.y,
+      rotation: bData.rotation ?? 0,
+      config: cfg,
+      maintenanceConfig: balanceConfig.maintenance,
+      logisticsConfig: balanceConfig.logistics,
+    });
+
+    return hydrateBuilding(building, bData);
+  }
+}

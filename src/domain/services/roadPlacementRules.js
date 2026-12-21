@@ -1,5 +1,3 @@
-import { t } from "../../infrastructure/i18n.js";
-
 const ROAD_TIERS = ["dirt_road", "cobblestone_road", "asphalt_road"];
 
 export function checkRoadPlacement(
@@ -11,16 +9,16 @@ export function checkRoadPlacement(
   y,
 ) {
   if (!unlockedRoads.has(roadType)) {
-    return { ok: false, error: t("errRoadLocked") };
+    return { ok: false, errorKey: "errRoadLocked" };
   }
   const roadCfg = roadsConfig[roadType];
   if (!roadCfg) {
-    return { ok: false, error: t("errUnknownRoad") };
+    return { ok: false, errorKey: "errUnknownRoad" };
   }
 
   const tile = grid.getTile(x, y);
   if (!tile || !tile.isLand || tile.buildingId !== null) {
-    return { ok: false, error: t("errTileOccupied") };
+    return { ok: false, errorKey: "errTileOccupied" };
   }
 
   const currentRank = tile.roadType ? ROAD_TIERS.indexOf(tile.roadType) : -1;
@@ -30,8 +28,8 @@ export function checkRoadPlacement(
   if (tile.roadType !== null && !isUpgrade) {
     return {
       ok: false,
-      error:
-        tile.roadType === roadType ? t("errRoadExists") : t("errTileOccupied"),
+      errorKey:
+        tile.roadType === roadType ? "errRoadExists" : "errTileOccupied",
     };
   }
 

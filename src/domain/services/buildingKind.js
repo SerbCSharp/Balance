@@ -29,3 +29,43 @@ export function resolveBuildingInputs(cfg, unlockedTechs = null) {
 
   return resolved;
 }
+
+export function resolveBuildingOutputs(cfg, unlockedTechs = null) {
+  if (!cfg) return {};
+  let resolved = cfg.outputs || {};
+  const stages = getModernInputStages(cfg);
+
+  if (stages.length > 0 && unlockedTechs) {
+    for (const stage of stages) {
+      if (
+        stage?.afterTech &&
+        unlockedTechs.has(stage.afterTech) &&
+        stage.outputs
+      ) {
+        resolved = stage.outputs;
+      }
+    }
+  }
+
+  return resolved;
+}
+
+export function resolveBuildingCycleTime(cfg, unlockedTechs = null) {
+  if (!cfg) return 10;
+  let resolved = cfg.cycleTime || 10;
+  const stages = getModernInputStages(cfg);
+
+  if (stages.length > 0 && unlockedTechs) {
+    for (const stage of stages) {
+      if (
+        stage?.afterTech &&
+        unlockedTechs.has(stage.afterTech) &&
+        stage.cycleTime
+      ) {
+        resolved = stage.cycleTime;
+      }
+    }
+  }
+
+  return resolved;
+}

@@ -13,8 +13,13 @@ export function getMaxInputBuffer(
   return perCycle * cycles;
 }
 
-export function getMaxOutputBuffer(building, res, capacityMult = 1.0) {
-  const perCycle = building.config.outputs?.[res] || 0;
+export function getMaxOutputBuffer(
+  building,
+  res,
+  capacityMult = 1.0,
+  unlockedTechs = null,
+) {
+  const perCycle = building.getActiveOutputs(unlockedTechs)?.[res] || 0;
   if (perCycle <= 0) return 0;
   const cycles = Math.max(
     building.logisticsConfig.bufferCycles,
@@ -23,13 +28,17 @@ export function getMaxOutputBuffer(building, res, capacityMult = 1.0) {
   return perCycle * cycles;
 }
 
-export function isOutputBufferFull(building, capacityMult = 1.0) {
-  const outputs = Object.keys(building.config.outputs || {});
+export function isOutputBufferFull(
+  building,
+  capacityMult = 1.0,
+  unlockedTechs = null,
+) {
+  const outputs = Object.keys(building.getActiveOutputs(unlockedTechs) || {});
   if (outputs.length === 0) return false;
   return outputs.every(
     (res) =>
       (building.outputBuffer[res] || 0) >=
-      getMaxOutputBuffer(building, res, capacityMult),
+      getMaxOutputBuffer(building, res, capacityMult, unlockedTechs),
   );
 }
 
@@ -65,7 +74,7 @@ export function getNeededInputs(
 }
 
 export function getReadyOutputs(building) {
-  if (!building.isProduction || !building.config.outputs) return {};
+  if (!building.isProduction) return {};
   const ready = {};
   for (const [res, amt] of Object.entries(building.outputBuffer)) {
     if (amt > 0) ready[res] = amt;
@@ -92,7 +101,7 @@ export function stepProductionCycle(
     building.status = "NO_ROAD";
     return null;
   }
-  if (isOutputBufferFull(building, capacityMult)) {
+  if (isOutputBufferFull(building, capacityMult, unlockedTechs)) {
     building.status = "OUTPUT_FULL";
     return null;
   }
@@ -112,7 +121,7 @@ export function stepProductionCycle(
 
   building.status = "WORKING";
   building.cycleProgress += dt * building.efficiency;
-  const cycleTime = building.config.cycleTime || 10;
+  const cycleTime = building.getActiveCycleTime(unlockedTechs);
   if (building.cycleProgress < cycleTime) return null;
 
   building.cycleProgress -= cycleTime;
@@ -123,9 +132,15 @@ export function stepProductionCycle(
     );
   }
 
+  const activeOutputs = building.getActiveOutputs(unlockedTechs);
   const produced = {};
-  for (const [res, qty] of Object.entries(building.config.outputs || {})) {
-    const maxBuf = getMaxOutputBuffer(building, res, capacityMult);
+  for (const [res, qty] of Object.entries(activeOutputs || {})) {
+    const maxBuf = getMaxOutputBuffer(
+      building,
+      res,
+      capacityMult,
+      unlockedTechs,
+    );
     const curBuf = building.outputBuffer[res] || 0;
     const added = Math.max(0, Math.min(qty, maxBuf - curBuf));
     if (added > 0) {

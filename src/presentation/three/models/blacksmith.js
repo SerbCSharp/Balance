@@ -95,10 +95,8 @@ function buildIndustrialBlacksmith() {
   m.add(box(0.22, 0.03, 0.16, 0x78350f, -0.01, 0.04, 0.32));
   m.add(box(0.18, 0.06, 0.12, brightSteel, -0.01, 0.085, 0.32));
   m.add(box(0.14, 0.05, 0.1, 0xcbd5e1, -0.01, 0.135, 0.32));
-
   return m;
 }
-
 function buildModernBlacksmith() {
   const m = new THREE.Group();
   const concrete = 0x64748b;
@@ -107,42 +105,28 @@ function buildModernBlacksmith() {
   const steel = 0x334155;
   const iron = 0x1e293b;
   const brightSteel = 0xcbd5e1;
-
-  // 1. Бетонная площадка инструментального цеха
   m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
-
-  // 2. Бетонно-панельный корпус цеха с индукционной печью и ленточными окнами
   m.add(box(0.62, 0.42, 0.52, wallLight, -0.11, 0.23, -0.12));
   m.add(box(0.64, 0.04, 0.54, accentBlue, -0.11, 0.42, -0.12));
   m.add(pitchedRoof(0.68, 0.16, 0.58, steel, -0.11, 0.44, -0.12));
-
-  // Окна с голубым светом электродуги/освещения
   for (const dx of [-0.25, 0.04]) {
     m.add(box(0.18, 0.14, 0.025, 0xbae6fd, dx, 0.3, 0.145, 0x38bdf8));
   }
   m.add(box(0.18, 0.22, 0.025, steel, -0.25, 0.14, 0.145));
-
-  // 3. Трансформаторная подстанция и опора ЛЭП (справа-сзади, вместо трубы)
   m.add(box(0.2, 0.24, 0.22, steel, 0.31, 0.14, -0.16));
   for (const dz of [-0.21, -0.11]) {
     m.add(cyl(0.016, 0.02, 0.08, 8, 0xd97706, 0.31, 0.3, dz));
   }
   m.add(box(0.028, 0.56, 0.028, iron, 0.34, 0.3, -0.32));
   m.add(box(0.16, 0.02, 0.02, iron, 0.34, 0.56, -0.32));
-
-  // 4. Гидравлический штамповочный пресс и паллеты с инструментом (спереди)
   m.add(box(0.24, 0.05, 0.2, iron, 0.24, 0.045, 0.25));
   m.add(box(0.1, 0.3, 0.12, accentBlue, 0.26, 0.2, 0.25));
   m.add(box(0.14, 0.05, 0.1, brightSteel, 0.22, 0.12, 0.25));
-
-  // Ящики и стеллаж со стальными заготовками и инструментом
   m.add(box(0.28, 0.025, 0.18, 0x78350f, -0.18, 0.04, 0.31));
   m.add(box(0.11, 0.08, 0.14, brightSteel, -0.25, 0.09, 0.31));
   m.add(box(0.11, 0.08, 0.14, 0x0284c7, -0.11, 0.09, 0.31));
-
   return m;
 }
-
 function buildFuturisticBlacksmith() {
   const m = new THREE.Group();
   const concrete = 0x94a3b8;
@@ -150,28 +134,21 @@ function buildFuturisticBlacksmith() {
   const hydroCyan = 0x38bdf8;
   const deepCyan = 0x0284c7;
   const steel = 0x1e293b;
-
   m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
   m.add(box(0.6, 0.4, 0.48, wallWhite, -0.12, 0.22, -0.14));
   m.add(box(0.62, 0.04, 0.5, hydroCyan, -0.12, 0.4, -0.14, deepCyan));
   m.add(box(0.4, 0.16, 0.025, 0xbae6fd, -0.12, 0.23, 0.105, hydroCyan));
-
-  // Баллоны водорода H2 для плазменного нагрева
   for (const rz of [-0.26, -0.04]) {
     m.add(cyl(0.07, 0.07, 0.44, 14, wallWhite, 0.31, 0.25, rz));
     m.add(cyl(0.074, 0.074, 0.025, 14, hydroCyan, 0.31, 0.38, rz));
   }
-
-  // Паллеты с прецизионным инструментом
   m.add(box(0.56, 0.04, 0.2, steel, 0, 0.045, 0.3));
   for (const bx of [-0.18, 0, 0.18]) {
     m.add(box(0.12, 0.08, 0.13, wallWhite, bx, 0.1, 0.3));
     m.add(box(0.125, 0.015, 0.135, hydroCyan, bx, 0.115, 0.3));
   }
-
   return m;
 }
-
 export function buildBlacksmith(g) {
   const medieval = buildMedievalBlacksmith();
   const industrial = buildIndustrialBlacksmith();
@@ -180,7 +157,6 @@ export function buildBlacksmith(g) {
   industrial.visible = false;
   modern.visible = false;
   futuristic.visible = false;
-
   g.add(medieval, industrial, modern, futuristic);
   g.userData.eraModels = {
     medieval,
@@ -191,11 +167,10 @@ export function buildBlacksmith(g) {
   g.userData.eraChimneys = {
     medieval: [{ x: 0.26, y: 0.91, z: -0.14, color: "dark" }],
     industrial: [{ x: 0.31, y: 0.99, z: -0.18, color: "dark" }],
-    modern: [],
-    futuristic: [],
+    modern: Array.of(),
+    futuristic: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
   g.userData.sparks = [{ x: 0.24, y: 0.22, z: 0.2, scale: 0.2 }];
-
   return 0.96;
 }

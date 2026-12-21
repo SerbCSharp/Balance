@@ -1,4 +1,8 @@
-import { resolveBuildingInputs } from "../../domain/services/buildingKind.js";
+import {
+  resolveBuildingInputs,
+  resolveBuildingOutputs,
+  resolveBuildingCycleTime,
+} from "../../domain/services/buildingKind.js";
 import { t, getResourceName } from "../../infrastructure/i18n.js";
 
 export function getStatusInfo(status) {
@@ -6,6 +10,7 @@ export function getStatusInfo(status) {
     WORKING: { key: "stWorking", color: "#4ade80" },
     PAUSED: { key: "stPaused", color: "#94a3b8" },
     NO_ROAD: { key: "stNoRoad", color: "#f87171" },
+    OUT_OF_RANGE: { key: "stOutOfRange", color: "#f87171" },
     NO_INPUTS: { key: "stNoInputs", color: "#fbbf24" },
     OUTPUT_FULL: { key: "stOutputFull", color: "#c084fc" },
     NO_POWER: { key: "stNoPower", color: "#f87171" },
@@ -33,9 +38,10 @@ export function formatBuildingThroughput(
   multiplier = 1.0,
   unlockedTechs = null,
 ) {
-  const cycleTime = cfg.cycleTime || 10;
+  const cycleTime = resolveBuildingCycleTime(cfg, unlockedTechs);
   const cyclesPerMin = (60 / cycleTime) * multiplier;
   const activeInputs = resolveBuildingInputs(cfg, unlockedTechs);
+  const activeOutputs = resolveBuildingOutputs(cfg, unlockedTechs);
   const unit = t("minShort");
 
   const inputsList = Object.entries(activeInputs).map(
@@ -43,7 +49,7 @@ export function formatBuildingThroughput(
       `${formatRateNumber(qty * cyclesPerMin)} ${getResourceName(res).toLowerCase()}/${unit}`,
   );
 
-  const outputsList = Object.entries(cfg.outputs || {}).map(
+  const outputsList = Object.entries(activeOutputs || {}).map(
     ([res, qty]) =>
       `${formatRateNumber(qty * cyclesPerMin)} ${getResourceName(res).toLowerCase()}/${unit}`,
   );

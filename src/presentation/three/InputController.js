@@ -29,86 +29,100 @@ export class InputController {
     this.pointerDownPos = { x: 0, y: 0 };
     this.pointerDownButton = null;
     this.isDragging = false;
+    this.abortController = new AbortController();
 
     this.#bindEvents();
   }
 
-  cancelDrag() {
-    this.isDragging = false;
-    if (this.pointerDownButton === 0) {
-      this.pointerDownButton = null;
-    }
+  destroy() {
+    this.abortController.abort();
   }
 
   #bindEvents() {
-    this.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    const { signal } = this.abortController;
 
-    this.canvas.addEventListener("pointerdown", (e) => {
-      if (e.target !== this.canvas) return;
+    this.canvas.addEventListener("contextmenu", (e) => e.preventDefault(), {
+      signal,
+    });
 
-      if (e.button === 0 || e.button === 2) {
+    this.canvas.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.target !== this.canvas) return;
+
+        if (e.button === 0 || e.button === 2) {
+          this.#updateMouseAndRaycast(e);
+          this.pointerDownPos = { x: e.clientX, y: e.clientY };
+          this.pointerDownButton = e.button;
+
+          if (e.button === 0 && this.hoveredTile && this.onDragStart) {
+            this.isDragging = Boolean(
+              this.onDragStart(this.hoveredTile.x, this.hoveredTile.y),
+            );
+          }
+        }
+      },
+      { signal },
+    );
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        this.pointerScreenPos = { x: e.clientX, y: e.clientY };
+
+        if (e.target !== this.canvas && !this.isDragging) {
+          this.hoveredTile = null;
+          return;
+        }
+
         this.#updateMouseAndRaycast(e);
-        this.pointerDownPos = { x: e.clientX, y: e.clientY };
-        this.pointerDownButton = e.button;
 
-        if (e.button === 0 && this.hoveredTile && this.onDragStart) {
-          this.isDragging = Boolean(
-            this.onDragStart(this.hoveredTile.x, this.hoveredTile.y),
-          );
+        if (this.isDragging && this.hoveredTile && this.onDragMove) {
+          this.onDragMove(this.hoveredTile.x, this.hoveredTile.y);
         }
-      }
-    });
+      },
+      { signal },
+    );
 
-    window.addEventListener("pointermove", (e) => {
-      this.pointerScreenPos = { x: e.clientX, y: e.clientY };
+    window.addEventListener(
+      "pointerup",
+      (e) => {
+        if (e.button !== this.pointerDownButton) return;
+        const button = this.pointerDownButton;
+        const wasDragging = this.isDragging;
+        this.pointerDownButton = null;
+        this.isDragging = false;
 
-      if (e.target !== this.canvas && !this.isDragging) {
-        this.hoveredTile = null;
-        return;
-      }
-
-      this.#updateMouseAndRaycast(e);
-
-      if (this.isDragging && this.hoveredTile && this.onDragMove) {
-        this.onDragMove(this.hoveredTile.x, this.hoveredTile.y);
-      }
-    });
-
-    window.addEventListener("pointerup", (e) => {
-      if (e.button !== this.pointerDownButton) return;
-      const button = this.pointerDownButton;
-      const wasDragging = this.isDragging;
-      this.pointerDownButton = null;
-      this.isDragging = false;
-
-      if (button === 0 && wasDragging) {
-        if (this.onDragEnd) {
-          this.onDragEnd(
-            this.hoveredTile ? this.hoveredTile.x : null,
-            this.hoveredTile ? this.hoveredTile.y : null,
-          );
+        if (button === 0 && wasDragging) {
+          if (this.onDragEnd) {
+            this.onDragEnd(
+              this.hoveredTile ? this.hoveredTile.x : null,
+              this.hoveredTile ? this.hoveredTile.y : null,
+            );
+          }
+          return;
         }
-        return;
-      }
 
-      if (e.target !== this.canvas) return;
+        if (e.target !== this.canvas) return;
 
-      this.#updateMouseAndRaycast(e);
-      if (!this.hoveredTile) return;
+        this.#updateMouseAndRaycast(e);
+        if (!this.hoveredTile) return;
 
-      const dist = Math.hypot(
-        e.clientX - this.pointerDownPos.x,
-        e.clientY - this.pointerDownPos.y,
-      );
+        const dist = Math.hypot(
+          e.clientX - this.pointerDownPos.x,
+          e.clientY - this.pointerDownPos.y,
+        );
 
-      if (dist < 12) {
-        if (button === 0 && this.onLeftClickTile) {
-          this.onLeftClickTile(this.hoveredTile.x, this.hoveredTile.y);
-        } else if (button === 2 && this.onRightClickTile) {
-          this.onRightClickTile(this.hoveredTile.x, this.hoveredTile.y);
+        if (dist < 12) {
+          if (button === 0 && this.onLeftClickTile) {
+            this.onLeftClickTile(this.hoveredTile.x, this.hoveredTile.y);
+          } else if (button === 2 && this.onRightClickTile) {
+            this.onRightClickTile(this.hoveredTile.x, this.hoveredTile.y);
+          }
         }
-      }
-    });
+      },
+      { signal },
+    );
   }
 
   #updateMouseAndRaycast(e) {

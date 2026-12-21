@@ -4,7 +4,6 @@ import {
   checkBuildingTilePlacement,
   resolveBuildingRotation,
 } from "../../domain/services/buildingPlacementRules.js";
-import { t } from "../../infrastructure/i18n.js";
 
 export class BuildCommand {
   static canAffordTool(gameState, tool) {
@@ -22,17 +21,17 @@ export class BuildCommand {
 
   static canPlaceBuilding(gameState, buildingType, x, y) {
     if (!gameState.unlockedBuildings.has(buildingType)) {
-      return { ok: false, error: t("errTechLocked") };
+      return { ok: false, errorKey: "errTechLocked" };
     }
     const buildingCfg = gameState.balanceConfig.buildings[buildingType];
     if (!buildingCfg) {
-      return { ok: false, error: t("errUnknownBuilding") };
+      return { ok: false, errorKey: "errUnknownBuilding" };
     }
     if (
       buildingCfg.obsoleteAfterTech &&
       gameState.unlockedTechs.has(buildingCfg.obsoleteAfterTech)
     ) {
-      return { ok: false, error: t("errObsolete") };
+      return { ok: false, errorKey: "errObsolete" };
     }
     return checkBuildingTilePlacement(gameState.grid, buildingCfg, x, y);
   }
@@ -64,7 +63,7 @@ export class BuildCommand {
     if (validTiles.length === 0) {
       return {
         ok: false,
-        error: t("errNoRoadLine"),
+        errorKey: "errNoRoadLine",
       };
     }
 
@@ -88,7 +87,7 @@ export class BuildCommand {
     if (builtCount === 0) {
       return {
         ok: false,
-        error: t("errNoRoadRes"),
+        errorKey: "errNoRoadRes",
       };
     }
 
@@ -106,7 +105,7 @@ export class BuildCommand {
 
     const { buildingCfg } = check;
     if (!gameState.storage.has(buildingCfg.buildCost)) {
-      return { ok: false, error: t("errNoBuildRes") };
+      return { ok: false, errorKey: "errNoBuildRes" };
     }
 
     gameState.storage.consume(buildingCfg.buildCost);

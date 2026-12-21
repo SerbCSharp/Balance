@@ -1,7 +1,7 @@
 import { BuildCommand } from "../application/commands/BuildCommand.js";
 import { DemolishCommand } from "../application/commands/DemolishCommand.js";
 import { RoadPlannerService } from "../domain/services/RoadPlannerService.js";
-import { t } from "../infrastructure/i18n.js";
+import { t, getDepositName } from "../infrastructure/i18n.js";
 
 export class ToolController {
   constructor(gameState, { onStateChanged } = {}) {
@@ -14,8 +14,13 @@ export class ToolController {
     this.currentTool = { mode: "NONE", id: null };
     this.buildRotation = 0;
     this.roadDrag = null;
+    this.abortController = new AbortController();
 
     this.#bindRotationHotkey();
+  }
+
+  destroy() {
+    this.abortController.abort();
   }
 
   attach(hud, renderer) {
@@ -72,17 +77,32 @@ export class ToolController {
     });
   }
 
+  #resolveError(result) {
+    if (result?.error) return result.error;
+    if (!result?.errorKey) return null;
+
+    const params = result.errorParams ? { ...result.errorParams } : {};
+    if (result.depositId) {
+      params.name = getDepositName(result.depositId, true).toLowerCase();
+    }
+    return t(result.errorKey, params);
+  }
+
   #bindRotationHotkey() {
-    window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
-        return;
-      }
-      if (e.code === "KeyR" && this.currentTool.mode === "BUILDING") {
-        const cfg = this.state.balanceConfig.buildings[this.currentTool.id];
-        if (cfg?.requiresBeach) return;
-        this.buildRotation = (this.buildRotation + 1) % 4;
-      }
-    });
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+          return;
+        }
+        if (e.code === "KeyR" && this.currentTool.mode === "BUILDING") {
+          const cfg = this.state.balanceConfig.buildings[this.currentTool.id];
+          if (cfg?.requiresBeach) return;
+          this.buildRotation = (this.buildRotation + 1) % 4;
+        }
+      },
+      { signal: this.abortController.signal },
+    );
   }
 
   #handleDragStart(x, y) {
@@ -139,8 +159,9 @@ export class ToolController {
     );
     if (result.ok) {
       this.onStateChanged?.();
-    } else if (result.error) {
-      this.hud?.showToast(result.error, true);
+    } else {
+      const errMsg = this.#resolveError(result);
+      if (errMsg) this.hud?.showToast(errMsg, true);
     }
   }
 
@@ -161,8 +182,9 @@ export class ToolController {
       );
       if (result.ok) {
         this.onStateChanged?.();
-      } else if (result.error) {
-        this.hud?.showToast(result.error, true);
+      } else {
+        const errMsg = this.#resolveError(result);
+        if (errMsg) this.hud?.showToast(errMsg, true);
       }
     }
   }

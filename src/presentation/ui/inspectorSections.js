@@ -10,25 +10,6 @@ import {
 } from "./uiConstants.js";
 import { t, getResourceName } from "../../infrastructure/i18n.js";
 
-function resolveStatusInfo(building) {
-  const needsRoad =
-    building.isProduction ||
-    building.kind === "market" ||
-    building.kind === "pier" ||
-    (building.isMonument && !building.isMonumentComplete);
-
-  if (building.isPaused) return getStatusInfo("PAUSED");
-  if (needsRoad && !building.hasRoadAccess) return getStatusInfo("NO_ROAD");
-  if (
-    needsRoad &&
-    building.hasRoadAccess &&
-    building.cachedDeliveryTime === null
-  ) {
-    return { text: t("stOutOfRange"), color: "#f87171" };
-  }
-  return getStatusInfo(building.status);
-}
-
 function renderProductionRows(gameState, b) {
   const siteMult = gameState.grid.getSiteMultiplier(b.config, b.x, b.y);
   const clusterMult = gameState.getClusterMultiplier(b);
@@ -138,7 +119,7 @@ function renderProductionRows(gameState, b) {
 }
 
 export function renderInspectorBaseRows(gameState, b) {
-  const statusInfo = resolveStatusInfo(b);
+  const statusInfo = getStatusInfo(b.effectiveStatus);
   const { criticalThreshold, shutdownThreshold } =
     gameState.balanceConfig.maintenance;
 

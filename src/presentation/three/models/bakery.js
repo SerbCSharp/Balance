@@ -102,11 +102,7 @@ function buildIndustrialBakery() {
   m.add(canopy);
 
   m.add(box(0.42, 0.07, 0.18, oak, -0.15, 0.065, 0.3));
-  for (const [lx, ly] of [
-    [-0.25, 0.125],
-    [-0.08, 0.125],
-    [-0.17, 0.185],
-  ]) {
+  for (const [lx, ly] of [[-0.25, 0.125], [-0.08, 0.125], [-0.17, 0.185]]) {
     m.add(box(0.14, 0.045, 0.12, 0x92400e, lx, ly, 0.3));
     m.add(box(0.11, 0.025, 0.09, breadGold, lx, ly + 0.034, 0.3));
     m.add(box(0.09, 0.015, 0.07, breadCrust, lx, ly + 0.05, 0.3));
@@ -129,39 +125,26 @@ function buildModernBakery() {
   const breadGold = 0xd97706;
   const breadCrust = 0xf59e0b;
 
-  // 1. Асфальтовый двор хлебозавода
   m.add(box(0.88, 0.03, 0.88, asphalt, 0, 0.015, 0));
 
-  // 2. Светлый бетонно-панельный корпус электрического хлебозавода
   m.add(box(0.62, 0.46, 0.5, wallWhite, -0.1, 0.25, -0.1));
   m.add(box(0.64, 0.045, 0.52, accentOrange, -0.1, 0.46, -0.1));
   m.add(box(0.66, 0.03, 0.54, steel, -0.1, 0.495, -0.1));
 
-  // Ленточное остекление пекарного цеха и вытяжной короб на крыше
   for (const dx of [-0.25, 0.05]) {
     m.add(box(0.18, 0.14, 0.025, 0xfef08a, dx, 0.35, 0.155, 0xf59e0b));
   }
   m.add(box(0.28, 0.07, 0.2, concrete, -0.1, 0.545, -0.12));
 
-  // 3. Два силосных бункера бестарного хранения муки (справа-сзади)
-  for (const [sx, sz] of [
-    [0.31, -0.22],
-    [0.31, -0.02],
-  ]) {
+  for (const [sx, sz] of [[0.31, -0.22], [0.31, -0.02]]) {
     m.add(cyl(0.075, 0.075, 0.56, 14, concrete, sx, 0.3, sz));
     m.add(cyl(0.08, 0.08, 0.025, 14, accentOrange, sx, 0.58, sz));
   }
 
-  // 4. Крытая рампа экспедиции и пластиковые/деревянные лотки со свежим хлебом
   m.add(box(0.56, 0.07, 0.2, concrete, -0.1, 0.065, 0.27));
   m.add(box(0.58, 0.024, 0.2, accentOrange, -0.1, 0.32, 0.27));
 
-  for (const [lx, ly] of [
-    [-0.24, 0.125],
-    [-0.08, 0.125],
-    [-0.16, 0.185],
-    [0.12, 0.125],
-  ]) {
+  for (const [lx, ly] of [[-0.24, 0.125], [-0.08, 0.125], [-0.16, 0.185], [0.12, 0.125]]) {
     m.add(box(0.13, 0.042, 0.11, 0x0284c7, lx, ly, 0.29));
     m.add(box(0.1, 0.022, 0.08, breadGold, lx, ly + 0.032, 0.29));
     m.add(box(0.08, 0.014, 0.06, breadCrust, lx, ly + 0.048, 0.29));
@@ -186,7 +169,7 @@ export function buildBakery(g) {
   g.userData.eraChimneys = {
     medieval: [{ x: 0.27, y: 0.92, z: -0.12, color: "light" }],
     industrial: [{ x: 0.32, y: 1.02, z: -0.18, color: "light" }],
-    modern: [],
+    modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
 

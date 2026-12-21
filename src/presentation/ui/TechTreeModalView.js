@@ -46,6 +46,7 @@ export class TechTreeModalView extends BaseView {
       if (!tab) return;
       this.selectedEra = Number(tab.dataset.era) || 1;
       this.gridEl._lastHtml = "";
+      this.el.scrollTop = 0;
       this.render(true);
     });
 
@@ -74,6 +75,8 @@ export class TechTreeModalView extends BaseView {
 
   render(force = false) {
     if (!this.isOpen) return;
+
+    const modalScrollTop = this.el.scrollTop;
 
     const allTechs = Object.values(this.state.techTreeConfig);
     const activeEras = Array.from(
@@ -108,5 +111,6 @@ export class TechTreeModalView extends BaseView {
       .join("");
 
     this.patchContent(this.gridEl, cardsHtml);
+    this.el.scrollTop = modalScrollTop;
   }
 }

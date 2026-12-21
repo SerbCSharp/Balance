@@ -84,16 +84,22 @@ export class TileHintBadgeView extends BaseView {
         good = true;
       }
 
-      if (
-        !warn &&
-        gameState.findNearbyFertilizerFactory(tool.id, tile.x, tile.y, false)
-      ) {
-        parts.push(
-          t("hintFertilizer", {
-            pct: Math.round((FERTILIZER_BONUS - 1) * 100),
-          }),
+      if (!warn) {
+        const booster = gameState.findNearbyFertilizerFactory(
+          tool.id,
+          tile.x,
+          tile.y,
+          false,
         );
-        good = true;
+        if (booster) {
+          const boostMult = booster.config?.boostMultiplier ?? FERTILIZER_BONUS;
+          parts.push(
+            t("hintFertilizer", {
+              pct: Math.round((boostMult - 1) * 100),
+            }),
+          );
+          good = true;
+        }
       }
 
       return parts.length > 0 ? { text: parts.join(" • "), good, warn } : null;

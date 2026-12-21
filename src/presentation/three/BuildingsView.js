@@ -4,6 +4,7 @@ import { BuildingMeshFactory } from "./BuildingMeshFactory.js";
 const WARNING_DOT_COLORS = {
   PAUSED: 0x38bdf8,
   NO_ROAD: 0xef4444,
+  OUT_OF_RANGE: 0xef4444,
   NO_POWER: 0xef4444,
   NO_WORKERS: 0xef4444,
   SHUTDOWN: 0xef4444,
@@ -123,7 +124,7 @@ export class BuildingsView {
 
       const statusDot = group.userData.statusDot;
       if (statusDot) {
-        const warnColor = this.#getWarningDotColor(b);
+        const warnColor = WARNING_DOT_COLORS[b.effectiveStatus] ?? null;
         statusDot.visible = warnColor !== null;
         if (warnColor !== null) {
           statusDot.material.color.setHex(warnColor);
@@ -149,27 +150,6 @@ export class BuildingsView {
         this.meshes.delete(id);
       }
     }
-  }
-
-  #getWarningDotColor(building) {
-    if (building.isPaused) return WARNING_DOT_COLORS.PAUSED;
-    if (building.status === "WORKING") return null;
-
-    const needsRoad =
-      building.isProduction ||
-      building.kind === "market" ||
-      building.kind === "pier" ||
-      (building.isMonument && !building.isMonumentComplete);
-
-    if (
-      needsRoad &&
-      building.hasRoadAccess &&
-      building.cachedDeliveryTime === null
-    ) {
-      return 0xef4444;
-    }
-
-    return WARNING_DOT_COLORS[building.status] ?? null;
   }
 
   #createBuildingMesh(building) {

@@ -2,6 +2,7 @@ export const ERA2_BUILDINGS = {
   // --- 0. АГРОНОМИЯ И ВЕТРЯНЫЕ МЕЛЬНИЦЫ ---
   windmill: {
     name: "Ветряная мельница",
+    category: "food",
     buildCost: { bricks: 14, planks: 18, stone: 10, iron_tools: 3 },
     inputs: { grain: 6 },
     outputs: { flour: 7 },
@@ -16,6 +17,7 @@ export const ERA2_BUILDINGS = {
   // --- 1. ДОМЕННЫЙ ПРОЦЕСС, ПЕРЕДЕЛ И ЛИТЬЕ ЧУГУНА ---
   blast_furnace: {
     name: "Доменная печь",
+    category: "metallurgy",
     buildCost: { bricks: 25, stone: 20, iron_tools: 8 },
     inputs: { iron_ore: 3, charcoal: 4 },
     outputs: { pig_iron: 3 },
@@ -27,6 +29,7 @@ export const ERA2_BUILDINGS = {
   },
   finery_forge: {
     name: "Кричный горн",
+    category: "metallurgy",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { pig_iron: 2, charcoal: 2 },
     modernInputs: [
@@ -52,6 +55,7 @@ export const ERA2_BUILDINGS = {
   },
   foundry: {
     name: "Литейный двор",
+    category: "metallurgy",
     buildCost: { bricks: 18, planks: 12, iron_tools: 6 },
     inputs: { pig_iron: 2, charcoal: 2 },
     modernInputs: [
@@ -79,6 +83,7 @@ export const ERA2_BUILDINGS = {
   // --- 2. СУКОННЫЕ И ХЛОПКОВЫЕ МАНУФАКТУРЫ ---
   fulling_mill: {
     name: "Сукновальня",
+    category: "textiles",
     buildCost: { planks: 16, stone: 12, iron_tools: 4 },
     inputs: { wool: 2 },
     outputs: { broadcloth: 2 },
@@ -90,6 +95,7 @@ export const ERA2_BUILDINGS = {
   },
   weaver_manufactory: {
     name: "Ткацкая мануфактура",
+    category: "textiles",
     buildCost: { bricks: 16, planks: 14, iron_tools: 5 },
     inputs: { broadcloth: 2 },
     outputs: { clothes: 3 },
@@ -104,6 +110,7 @@ export const ERA2_BUILDINGS = {
   },
   cotton_mill: {
     name: "Хлопковая мануфактура",
+    category: "textiles",
     buildCost: { bricks: 16, planks: 14, iron_tools: 5 },
     inputs: { cotton: 3 },
     outputs: { clothes: 4 },
@@ -120,6 +127,7 @@ export const ERA2_BUILDINGS = {
   // --- 3. БУМАЖНЫЕ МЕЛЬНИЦЫ И КНИГОПЕЧАТАНИЕ ---
   paper_mill: {
     name: "Бумажная мельница",
+    category: "science",
     buildCost: { planks: 18, stone: 14, iron_tools: 5 },
     inputs: { wood: 2, wool: 1 },
     outputs: { paper: 4 },
@@ -134,6 +142,7 @@ export const ERA2_BUILDINGS = {
   },
   printing_press: {
     name: "Печатный двор",
+    category: "science",
     buildCost: { bricks: 16, planks: 12, cast_iron_goods: 6 },
     inputs: { paper: 3, pig_iron: 1 },
     outputs: { books: 3 },
@@ -148,6 +157,7 @@ export const ERA2_BUILDINGS = {
   },
   university: {
     name: "Университет",
+    category: "science",
     buildCost: { bricks: 35, stone: 30, planks: 25, cast_iron_goods: 5 },
     inputs: { books: 2, bread: 2 },
     outputs: { blueprints: 2 },
@@ -160,6 +170,7 @@ export const ERA2_BUILDINGS = {
   // --- 4. ВЕНЕЦИАНСКОЕ СТЕКЛО И ОПТИКА ---
   sand_quarry: {
     name: "Песчаный карьер",
+    category: "glass",
     buildCost: { planks: 10, iron_tools: 2 },
     inputs: {},
     outputs: { sand: 2 },
@@ -170,6 +181,7 @@ export const ERA2_BUILDINGS = {
   },
   glassworks: {
     name: "Стеклодувная мастерская",
+    category: "glass",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { sand: 3, charcoal: 2 },
     modernInputs: {
@@ -188,6 +200,7 @@ export const ERA2_BUILDINGS = {
   },
   optician: {
     name: "Оптическая мастерская",
+    category: "glass",
     buildCost: { bricks: 14, planks: 12, cast_iron_goods: 4 },
     inputs: { glass: 2, cast_iron_goods: 1 },
     outputs: { lenses: 2 },
@@ -202,6 +215,7 @@ export const ERA2_BUILDINGS = {
   // --- 5. ПОРОХОВЫЕ МЕЛЬНИЦЫ И АЛХИМИЯ ---
   saltpeter_works: {
     name: "Селитряная варница",
+    category: "gunpowder",
     buildCost: { planks: 14, bricks: 10, iron_tools: 4 },
     inputs: { wood: 2 },
     outputs: { saltpeter: 3 },
@@ -216,6 +230,7 @@ export const ERA2_BUILDINGS = {
   },
   sulfur_mine: {
     name: "Серный рудник",
+    category: "gunpowder",
     buildCost: { planks: 18, iron_tools: 6 },
     inputs: {},
     outputs: { sulfur: 1 },
@@ -227,6 +242,7 @@ export const ERA2_BUILDINGS = {
   },
   powder_mill: {
     name: "Пороховая мельница",
+    category: "gunpowder",
     buildCost: { stone: 20, planks: 14, cast_iron_goods: 5 },
     inputs: { saltpeter: 3, charcoal: 1, sulfur: 1 },
     modernInputs: {

@@ -16,6 +16,7 @@ export class ThreeRenderer {
     this.canvas = canvas;
     this.state = gameState;
     this._lastRawDt = 0.016;
+    this.abortController = new AbortController();
 
     const centerX = gameState.grid.width / 2;
     const centerZ = gameState.grid.height / 2;
@@ -89,7 +90,16 @@ export class ThreeRenderer {
       this.cameraFocusAnim = null;
     });
 
-    window.addEventListener("resize", () => this.#onResize());
+    window.addEventListener("resize", () => this.#onResize(), {
+      signal: this.abortController.signal,
+    });
+  }
+
+  dispose() {
+    this.abortController.abort();
+    this.input?.destroy();
+    this.controls?.dispose();
+    this.renderer?.dispose();
   }
 
   #setupLights(centerX, centerZ) {

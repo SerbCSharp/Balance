@@ -112,3 +112,24 @@ export function pitchedRoof(w, h, d, color, x = 0, y = 0, z = 0) {
   mesh.position.set(x, y, z);
   return mesh;
 }
+
+export function windowBox(w, h, x, y, z, frameColor = 0x451a03, glassColor = 0xfef08a, emissive = 0xf59e0b) {
+  const g = new THREE.Group();
+  g.add(box(w, h, 0.022, glassColor, x, y, z, emissive));
+  g.add(box(w + 0.005, 0.014, 0.032, frameColor, x, y, z + 0.006));
+  g.add(box(0.014, h + 0.005, 0.032, frameColor, x, y, z + 0.006));
+  return g;
+}
+
+export function fenceBox(posts, rails, postColor, railColor, postW = 0.026, postH = 0.12, postY = 0.08, railYs = Array.of(0.06, 0.105), railT = 0.015) {
+  const g = new THREE.Group();
+  for (const [px, pz] of posts) {
+    g.add(box(postW, postH, postW, postColor, px, postY, pz));
+  }
+  for (const ry of railYs) {
+    for (const [w, d, x, z] of rails) {
+      g.add(box(w || railT, railT, d || railT, railColor, x, ry, z));
+    }
+  }
+  return g;
+}

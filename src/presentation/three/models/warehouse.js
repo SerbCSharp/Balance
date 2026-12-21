@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, pitchedRoof, windowBox } from "../meshPrimitives.js";
 
 function buildMedievalWarehouse() {
   const m = new THREE.Group();
@@ -41,7 +41,6 @@ function buildMedievalWarehouse() {
   m.add(box(0.012, 0.16, 0.012, 0x334155, 0, 0.77, 0.47));
   m.add(box(0.11, 0.1, 0.11, 0xfde68a, 0, 0.66, 0.47));
 
-  // Ворота и накладные брусья (разнесены по Z без Z-fighting)
   m.add(box(0.32, 0.35, 0.025, oakWood, 0, 0.28, 0.295));
   m.add(box(0.018, 0.35, 0.02, darkWood, 0, 0.28, 0.312));
   m.add(box(0.3, 0.025, 0.02, darkWood, 0, 0.36, 0.312));
@@ -84,18 +83,14 @@ function buildIndustrialWarehouse() {
   m.add(box(0.82, 0.03, 0.66, trim, 0, 0.64, -0.06));
 
   for (const dx of [-0.28, 0.28]) {
-    m.add(box(0.12, 0.11, 0.025, 0xfef08a, dx, 0.5, 0.255, 0xf59e0b));
-    m.add(box(0.125, 0.015, 0.032, iron, dx, 0.5, 0.262));
-    m.add(box(0.015, 0.115, 0.032, iron, dx, 0.5, 0.262));
+    m.add(windowBox(0.12, 0.11, dx, 0.5, 0.255, iron));
   }
 
   m.add(pitchedRoof(0.86, 0.26, 0.7, steel, 0, 0.65, -0.06));
-  // Световой фонарь на крыше: стекло ниже каркаса по Y, чтобы не было Z-fighting
   m.add(box(0.36, 0.08, 0.42, iron, 0, 0.9, -0.06));
   m.add(box(0.32, 0.04, 0.44, 0xbae6fd, 0, 0.89, -0.06, 0x38bdf8));
   m.add(pitchedRoof(0.4, 0.07, 0.46, steel, 0, 0.94, -0.06));
 
-  // Ворота и полотно разнесены по Z
   m.add(box(0.3, 0.32, 0.024, iron, 0, 0.31, 0.255));
   m.add(box(0.26, 0.28, 0.02, steel, 0, 0.31, 0.27));
   m.add(box(0.04, 0.05, 0.26, 0xd97706, 0, 0.56, 0.34));
@@ -125,56 +120,42 @@ function buildModernWarehouse() {
   const iron = 0x1e293b;
   const amber = 0xf59e0b;
 
-  // 1. Асфальтовый двор и бетонная рампа
   m.add(box(0.9, 0.03, 0.9, asphalt, 0, 0.015, 0));
   m.add(box(0.84, 0.1, 0.74, concrete, 0, 0.07, -0.02));
 
-  // 2. Каркасно-панельный логистический ангар XX века
   m.add(box(0.8, 0.46, 0.6, wallLight, 0, 0.35, -0.06));
   m.add(box(0.82, 0.05, 0.62, trimBlue, 0, 0.56, -0.06));
   for (const dx of [-0.39, -0.13, 0.13, 0.39]) {
     m.add(box(0.03, 0.48, 0.63, steel, dx, 0.35, -0.06));
   }
 
-  // Пологая двускатная кровля со световыми фонарями
   m.add(pitchedRoof(0.86, 0.16, 0.66, steel, 0, 0.58, -0.06));
   for (const dx of [-0.2, 0.2]) {
     m.add(box(0.22, 0.04, 0.46, 0xbae6fd, dx, 0.69, -0.06, 0x38bdf8));
   }
-
-  // Двое широких роллетных ворот с желтыми направляющими
   for (const dx of [-0.22, 0.22]) {
     m.add(box(0.22, 0.28, 0.025, steel, dx, 0.26, 0.245));
     m.add(box(0.24, 0.024, 0.035, amber, dx, 0.41, 0.245));
   }
-
-  // Консольный козырёк над рампой
   m.add(box(0.78, 0.024, 0.16, trimBlue, 0, 0.46, 0.32));
-
-  // 3. Паллеты с товарами и мачта уличного электроосвещения
   m.add(box(0.16, 0.02, 0.14, 0x78350f, -0.26, 0.13, 0.31));
   m.add(box(0.13, 0.11, 0.11, 0xe2e8f0, -0.26, 0.195, 0.31));
   m.add(box(0.13, 0.09, 0.11, amber, 0.26, 0.185, 0.31));
-
   m.add(cyl(0.015, 0.02, 0.54, 8, iron, 0.39, 0.29, 0.38));
   m.add(box(0.08, 0.022, 0.035, 0xfef08a, 0.36, 0.55, 0.38, amber));
-
   return m;
 }
-
 export function buildWarehouse(g) {
   const medieval = buildMedievalWarehouse();
   const industrial = buildIndustrialWarehouse();
   const modern = buildModernWarehouse();
   industrial.visible = false;
   modern.visible = false;
-
   g.add(medieval, industrial, modern);
   g.userData.eraModels = {
     medieval,
     industrial,
     modern,
   };
-
   return 1.06;
 }

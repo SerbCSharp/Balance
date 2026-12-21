@@ -47,13 +47,13 @@ export function findNearbyFertilizerFactory(
   y,
   requireWorking = true,
 ) {
-  if (buildingType !== "grain_farm") return null;
-
   let best = null;
   let bestDist = Infinity;
 
   for (const other of buildings) {
-    if (other.type !== "fertilizer_factory" || other.isPaused) continue;
+    if (other.isPaused) continue;
+    const targets = other.config?.boostsBuildingTypes;
+    if (!Array.isArray(targets) || !targets.includes(buildingType)) continue;
     if (requireWorking && other.status !== "WORKING") continue;
 
     const radius = other.config?.serviceRadius ?? DEFAULT_FERTILIZER_RADIUS;
@@ -83,13 +83,12 @@ export function getClusterMultiplier(buildings, building, unlockedTechs = null) 
 
 export function getFertilizerMultiplier(buildings, building) {
   if (!building?.isProduction) return 1.0;
-  return findNearbyFertilizerFactory(
+  const booster = findNearbyFertilizerFactory(
     buildings,
     building.type,
     building.x,
     building.y,
     true,
-  )
-    ? FERTILIZER_BONUS
-    : 1.0;
+  );
+  return booster ? (booster.config?.boostMultiplier ?? FERTILIZER_BONUS) : 1.0;
 }

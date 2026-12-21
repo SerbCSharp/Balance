@@ -1,6 +1,7 @@
 export const ERA6_BUILDINGS = {
   electrolyzer_plant: {
     name: "Электролизный комплекс",
+    category: "gunpowder",
     buildCost: {
       steel: 70,
       glass: 45,
@@ -18,6 +19,7 @@ export const ERA6_BUILDINGS = {
   },
   carbon_capture_plant: {
     name: "Завод захвата углерода",
+    category: "petrochemistry",
     buildCost: {
       steel: 75,
       glass: 55,
@@ -35,6 +37,7 @@ export const ERA6_BUILDINGS = {
   },
   bio_residence: {
     name: "Автономный био-дом",
+    category: "population",
     kind: "residential",
     selfSustaining: true,
     buildCost: {
@@ -54,6 +57,7 @@ export const ERA6_BUILDINGS = {
   },
   fusion_fuel_plant: {
     name: "Завод термоядерных ячеек",
+    category: "energy",
     buildCost: {
       steel: 85,
       composites: 50,
@@ -71,6 +75,7 @@ export const ERA6_BUILDINGS = {
   },
   fusion_reactor: {
     name: "Термоядерный реактор (Токамак)",
+    category: "energy",
     buildCost: {
       steel: 130,
       glass: 65,
@@ -89,6 +94,7 @@ export const ERA6_BUILDINGS = {
   },
   quantum_fab: {
     name: "Квантовая фабрика",
+    category: "glass",
     buildCost: {
       steel: 90,
       glass: 70,
@@ -107,6 +113,7 @@ export const ERA6_BUILDINGS = {
   },
   orbital_elevator: {
     name: "Орбитальный лифт",
+    category: "population",
     kind: "monument",
     footprint: 3,
     buildCost: {
