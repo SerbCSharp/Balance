@@ -1,3 +1,5 @@
+import { findNearestWithinRadius } from "./spatialQuery.js";
+
 export function getActiveLuxuryInputs(houseCfg, luxuryGoodsConfig, unlockedTechs) {
   const raw = houseCfg?.luxuryInputs;
   if (!raw || !luxuryGoodsConfig || !unlockedTechs) return {};
@@ -13,20 +15,15 @@ export function getActiveLuxuryInputs(houseCfg, luxuryGoodsConfig, unlockedTechs
   return active;
 }
 
-function findNearestMarket(house, markets, radiusBonuses = {}) {
-  let best = null;
-  let bestDist = Infinity;
-
-  for (const market of markets) {
-    const radius =
-      (market.config.serviceRadius ?? 0) + (radiusBonuses[market.type] || 0);
-    const dist = Math.hypot(house.x - market.x, house.y - market.y);
-    if (dist <= radius && dist < bestDist) {
-      best = market;
-      bestDist = dist;
-    }
-  }
-  return best;
+export function findNearestMarket(house, markets, radiusBonuses = {}) {
+  const hit = findNearestWithinRadius(
+    markets,
+    house.x,
+    house.y,
+    (market) =>
+      (market.config.serviceRadius ?? 0) + (radiusBonuses[market.type] || 0),
+  );
+  return hit ? hit.item : null;
 }
 
 function tryBuyGoodsFromMarket(house, market) {

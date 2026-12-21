@@ -1,4 +1,5 @@
 import { isProductionConfig, resolveBuildingInputs } from "./buildingKind.js";
+import { findNearestWithinRadius } from "./spatialQuery.js";
 
 export const CLUSTER_RADIUS = 2;
 export const CLUSTER_BONUS = 1.2;
@@ -16,28 +17,24 @@ export function findNearbySupplier(
 ) {
   if (!isProductionConfig(buildingCfg)) return null;
 
-  const activeInputs = resolveBuildingInputs(buildingCfg, unlockedTechs);
-  const inputIds = Object.keys(activeInputs);
+  const inputIds = Object.keys(
+    resolveBuildingInputs(buildingCfg, unlockedTechs),
+  );
   if (inputIds.length === 0) return null;
 
-  let best = null;
-  let bestDist = Infinity;
+  const hit = findNearestWithinRadius(
+    buildings,
+    x,
+    y,
+    CLUSTER_RADIUS,
+    (other) =>
+      other.id !== excludeId &&
+      other.isProduction &&
+      !other.isPaused &&
+      inputIds.some((res) => (other.config.outputs?.[res] || 0) > 0),
+  );
 
-  for (const other of buildings) {
-    if (other.id === excludeId || !other.isProduction || other.isPaused) {
-      continue;
-    }
-    const dist = Math.hypot(other.x - x, other.y - y);
-    if (dist > CLUSTER_RADIUS || dist >= bestDist) continue;
-
-    const outputs = other.config.outputs || {};
-    if (inputIds.some((res) => (outputs[res] || 0) > 0)) {
-      best = other;
-      bestDist = dist;
-    }
-  }
-
-  return best;
+  return hit ? hit.item : null;
 }
 
 export function findNearbyFertilizerFactory(
@@ -47,24 +44,19 @@ export function findNearbyFertilizerFactory(
   y,
   requireWorking = true,
 ) {
-  let best = null;
-  let bestDist = Infinity;
+  const hit = findNearestWithinRadius(
+    buildings,
+    x,
+    y,
+    (other) => other.config?.serviceRadius ?? DEFAULT_FERTILIZER_RADIUS,
+    (other) =>
+      !other.isPaused &&
+      Array.isArray(other.config?.boostsBuildingTypes) &&
+      other.config.boostsBuildingTypes.includes(buildingType) &&
+      (!requireWorking || other.status === "WORKING"),
+  );
 
-  for (const other of buildings) {
-    if (other.isPaused) continue;
-    const targets = other.config?.boostsBuildingTypes;
-    if (!Array.isArray(targets) || !targets.includes(buildingType)) continue;
-    if (requireWorking && other.status !== "WORKING") continue;
-
-    const radius = other.config?.serviceRadius ?? DEFAULT_FERTILIZER_RADIUS;
-    const dist = Math.hypot(other.x - x, other.y - y);
-    if (dist <= radius && dist < bestDist) {
-      best = other;
-      bestDist = dist;
-    }
-  }
-
-  return best;
+  return hit ? hit.item : null;
 }
 
 export function getClusterMultiplier(buildings, building, unlockedTechs = null) {

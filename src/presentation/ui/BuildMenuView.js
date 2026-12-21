@@ -3,6 +3,8 @@ import { BuildCommand } from "../../application/commands/BuildCommand.js";
 import {
   getBuildingKind,
   resolveBuildingInputs,
+  resolveBuildingOutputs,
+  resolveBuildingCycleTime,
 } from "../../domain/services/buildingKind.js";
 import { getGroupedBuildEntries } from "./buildCategories.js";
 import {
@@ -31,7 +33,7 @@ export class BuildMenuView extends BaseView {
     this.onSelectTool = onSelectTool;
     this.currentTool = { mode: "NONE", id: null };
     this.openCategoryId = null;
-    this.availableCategories = [];
+    this.availableCategories = Array.of();
 
     this.#buildScaffold();
     this.#bindEvents();
@@ -130,10 +132,11 @@ export class BuildMenuView extends BaseView {
       return t("inspDataCenterVal", { res: resPct, prod: prodPct });
     }
 
-    const outputs = Object.entries(cfg.outputs || {});
+    const activeOutputs = resolveBuildingOutputs(cfg, this.state.unlockedTechs);
+    const outputs = Object.entries(activeOutputs || {});
     if (outputs.length === 0) return "";
 
-    const cycleTime = cfg.cycleTime || 10;
+    const cycleTime = resolveBuildingCycleTime(cfg, this.state.unlockedTechs);
     const mult = this.state.getBuildingProductionMultiplier(id);
     const cyclesPerMin = (60 / cycleTime) * mult;
     const unit = t("minShort");
@@ -149,7 +152,7 @@ export class BuildMenuView extends BaseView {
   }
 
   #buildEntryTooltip(mode, id, cfg) {
-    const lines = [];
+    const lines = Array.of();
 
     if (mode === "ROAD") {
       const desc = getRoadDesc(id);
@@ -174,7 +177,7 @@ export class BuildMenuView extends BaseView {
     );
     if (throughput) lines.push(throughput);
 
-    const meta = [];
+    const meta = Array.of();
     if (cfg.workersRequired > 0) {
       meta.push(t("buildTipWorkers", { n: cfg.workersRequired }));
     }

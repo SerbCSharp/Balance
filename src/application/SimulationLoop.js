@@ -1,6 +1,7 @@
 import { PathfindingService } from "../domain/services/PathfindingService.js";
 import { EconomyService } from "../domain/services/EconomyService.js";
 import { LogisticsService } from "../domain/services/LogisticsService.js";
+import { stepMaintenance } from "../domain/services/maintenanceRules.js";
 import { TradeCommand } from "./commands/TradeCommand.js";
 
 export class SimulationLoop {
@@ -155,22 +156,13 @@ export class SimulationLoop {
       if (!roadCfg) continue;
 
       const prevCond = tile.roadCondition;
-      tile.roadCondition = Math.max(
-        0,
-        tile.roadCondition - (roadCfg.wearRate || 0) * dt,
+      tile.roadCondition = stepMaintenance(
+        tile.roadCondition,
+        roadCfg,
+        maintenance,
+        dt,
+        this.state.storage,
       );
-
-      if (
-        tile.roadCondition <= maintenance.routineThreshold &&
-        roadCfg.repairResource
-      ) {
-        if (this.state.storage.consume({ [roadCfg.repairResource]: 1 })) {
-          tile.roadCondition = Math.min(
-            100,
-            tile.roadCondition + maintenance.repairAmount,
-          );
-        }
-      }
 
       if (Math.floor(prevCond / 10) !== Math.floor(tile.roadCondition / 10)) {
         this.wearDirty = true;
@@ -191,4 +183,3 @@ export class SimulationLoop {
     }
   }
 }
-

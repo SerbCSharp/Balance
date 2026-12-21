@@ -1,6 +1,7 @@
 import { CLUSTER_RADIUS } from "../../domain/services/clusterRules.js";
 import { getBuildingKind } from "../../domain/services/buildingKind.js";
 import { checkBuildingTilePlacement } from "../../domain/services/buildingPlacementRules.js";
+import { findNearestWithinRadius } from "../../domain/services/spatialQuery.js";
 
 function resolveRadiusHighlightColor(cfg) {
   const kind = getBuildingKind(cfg);
@@ -11,7 +12,7 @@ function resolveRadiusHighlightColor(cfg) {
 }
 
 function findMatchingTiles(grid, predicate) {
-  const tiles = [];
+  const tiles = Array.of();
   for (let y = 1; y < grid.height - 1; y++) {
     for (let x = 1; x < grid.width - 1; x++) {
       const tile = grid.tiles[y][x];
@@ -27,19 +28,16 @@ function findCoveringDroneHub(gameState, x, y) {
   if (x === null || y === null) return null;
   const shutdownThreshold =
     gameState.balanceConfig.maintenance?.shutdownThreshold ?? 25;
-  let best = null;
-  let bestDist = Infinity;
 
-  for (const w of gameState.getWarehouses()) {
-    if (!w.config?.isDroneHub || w.condition < shutdownThreshold) continue;
-    const radius = gameState.getBuildingServiceRadius(w);
-    const dist = Math.hypot(x - w.x, y - w.y);
-    if (dist <= radius && dist < bestDist) {
-      best = w;
-      bestDist = dist;
-    }
-  }
-  return best;
+  const hit = findNearestWithinRadius(
+    gameState.getWarehouses(),
+    x,
+    y,
+    (w) => gameState.getBuildingServiceRadius(w),
+    (w) => Boolean(w.config?.isDroneHub) && w.condition >= shutdownThreshold,
+  );
+
+  return hit ? hit.item : null;
 }
 
 export function resolveHighlightOverlay(
@@ -98,16 +96,12 @@ export function resolveHighlightOverlay(
         color: 0x4ade80,
         tiles: findMatchingTiles(
           grid,
-          (tile) =>
-            tile.isLand && tile.buildingId === null && tile.isForest,
+          (tile) => tile.isLand && tile.buildingId === null && tile.isForest,
         ),
       };
     }
 
-    if (
-      cfg &&
-      (kind === "market" || kind === "storage" || cfg.serviceRadius)
-    ) {
+    if (cfg && (kind === "market" || kind === "storage" || cfg.serviceRadius)) {
       return {
         type: "circle",
         x: hoverX,

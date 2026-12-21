@@ -31,6 +31,10 @@ import {
   serializeBuilding,
   hydrateBuilding,
 } from "../services/buildingSerializer.js";
+import {
+  stepMaintenance,
+  getConditionFactor,
+} from "../services/maintenanceRules.js";
 
 export class Building {
   constructor({
@@ -218,7 +222,8 @@ export class Building {
     this.assignedWorkers = assignedWorkers;
     this.powerSupplyRatio = this.powerRequired > 0 ? powerSupplyRatio : 1.0;
 
-    if (this.condition < this.maintenanceConfig.shutdownThreshold) {
+    const condF = getConditionFactor(this.condition, this.maintenanceConfig);
+    if (condF <= 0) {
       this.efficiency = 0;
       return;
     }
@@ -229,28 +234,17 @@ export class Building {
         : 1;
     const powerF =
       this.powerRequired > 0 ? Math.max(0, Math.min(1, powerSupplyRatio)) : 1;
-    let condF = this.condition / 100;
-    if (this.condition < this.maintenanceConfig.criticalThreshold) {
-      condF *= this.maintenanceConfig.criticalPenaltyMultiplier;
-    }
     this.efficiency = workerF * powerF * condF;
   }
 
   updateMaintenance(dt, storagePool) {
-    this.condition = Math.max(
-      0,
-      this.condition - (this.config.wearRate || 0) * dt,
+    this.condition = stepMaintenance(
+      this.condition,
+      this.config,
+      this.maintenanceConfig,
+      dt,
+      storagePool,
     );
-    if (
-      this.condition <= this.maintenanceConfig.routineThreshold &&
-      this.config.repairResource &&
-      storagePool.consume({ [this.config.repairResource]: 1 })
-    ) {
-      this.condition = Math.min(
-        100,
-        this.condition + this.maintenanceConfig.repairAmount,
-      );
-    }
   }
 
   updateProduction(dt, unlockedTechs = null, capacityMult = 1.0) {

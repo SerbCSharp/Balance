@@ -1,3 +1,5 @@
+import { getConditionFactor } from "./maintenanceRules.js";
+
 export function isMonumentComplete(building) {
   if (!building?.isMonument) return false;
   const stages = building.config.stages || Array.of();
@@ -55,9 +57,13 @@ export function deliverMonumentResource(building, resourceId, amount) {
 
 export function stepMonumentConstruction(building, dt) {
   if (!building?.isMonument || isMonumentComplete(building)) return false;
-  if (building.condition < building.maintenanceConfig.shutdownThreshold) {
-    return false;
-  }
+
+  const condFactor = getConditionFactor(
+    building.condition,
+    building.maintenanceConfig,
+    0.25,
+  );
+  if (condFactor <= 0) return false;
 
   const stage = getCurrentMonumentStage(building);
   if (!stage || !isMonumentStageMaterialsReady(building)) return false;
@@ -68,11 +74,6 @@ export function stepMonumentConstruction(building, dt) {
     building.stageDelivered = {};
     building.stageProgress = 0;
     return true;
-  }
-
-  let condFactor = Math.max(0.25, building.condition / 100);
-  if (building.condition < building.maintenanceConfig.criticalThreshold) {
-    condFactor *= building.maintenanceConfig.criticalPenaltyMultiplier ?? 0.5;
   }
 
   building.stageProgress = (building.stageProgress || 0) + dt * condFactor;

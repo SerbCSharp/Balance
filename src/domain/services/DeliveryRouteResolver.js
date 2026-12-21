@@ -1,3 +1,5 @@
+import { findNearestToFootprint } from "./spatialQuery.js";
+
 export class DeliveryRouteResolver {
   static rebuildCache(gameState, pathfinder, buildings, warehouses) {
     const shutdownThreshold =
@@ -78,31 +80,21 @@ export class DeliveryRouteResolver {
     droneHubs,
     droneSpeed,
   ) {
-    let bestHub = null;
-    let bestDist = Infinity;
-    let bestAnchor = { x: building.x, y: building.y };
+    const hit = findNearestToFootprint(
+      droneHubs,
+      footprintTiles,
+      (hub) => gameState.getBuildingServiceRadius(hub),
+      (hub) => hub.id !== building.id,
+    );
 
-    for (const hub of droneHubs) {
-      if (hub.id === building.id) continue;
-      const radius = gameState.getBuildingServiceRadius(hub);
-      for (const pt of footprintTiles) {
-        const dist = Math.hypot(pt.x - hub.x, pt.y - hub.y);
-        if (dist <= radius && dist < bestDist) {
-          bestHub = hub;
-          bestDist = dist;
-          bestAnchor = pt;
-        }
-      }
-    }
-
-    if (!bestHub) return null;
+    if (!hit) return null;
 
     return {
-      time: Math.max(0.4, bestDist / droneSpeed),
-      path: [
-        { x: bestAnchor.x, y: bestAnchor.y },
-        { x: bestHub.x, y: bestHub.y },
-      ],
+      time: Math.max(0.4, hit.dist / droneSpeed),
+      path: Array.of(
+        { x: hit.anchor.x, y: hit.anchor.y },
+        { x: hit.item.x, y: hit.item.y },
+      ),
     };
   }
 

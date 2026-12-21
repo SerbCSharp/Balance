@@ -125,6 +125,7 @@ export class SaveLoadService {
         tile.roadCondition = r.roadCondition ?? 100;
       }
     }
+    gameState.grid.rebuildRoadIndex();
     gameState.grid.roadVersion++;
 
     for (const bData of data.buildings || Array.of()) {
