@@ -6,14 +6,18 @@ import { SaveLoadService } from "./infrastructure/SaveLoadService.js";
 import { ThreeRenderer } from "./presentation/three/ThreeRenderer.js";
 import { HudController } from "./presentation/ui/HudController.js";
 import { ToolController } from "./presentation/ToolController.js";
-import { t } from "./infrastructure/i18n.js";
+import { t, setActiveUnlockedTechs } from "./infrastructure/i18n.js";
 
 // 1. Инициализация настроек, состояния и загрузка сейва
 const initialSettings = SaveLoadService.getSettings();
 const gameState = new GameState(BALANCE_CONFIG, TECH_TREE_CONFIG);
+setActiveUnlockedTechs(gameState.unlockedTechs);
+
 const loadResult = SaveLoadService.hasSave()
   ? SaveLoadService.load(gameState)
   : { ok: false };
+setActiveUnlockedTechs(gameState.unlockedTechs);
+
 const simulation = new SimulationLoop(gameState);
 
 if (
@@ -21,6 +25,7 @@ if (
   initialSettings.offlineProgress &&
   simulation.fastForward(loadResult.offlineSeconds)
 ) {
+  setActiveUnlockedTechs(gameState.unlockedTechs);
   SaveLoadService.save(gameState);
 }
 
@@ -103,6 +108,7 @@ function gameLoop(now) {
       simulation.update(step);
       remaining -= step;
     }
+    setActiveUnlockedTechs(gameState.unlockedTechs);
   }
 
   tools.syncView();
@@ -121,4 +127,5 @@ function gameLoop(now) {
     }
   }
 }
+
 requestAnimationFrame(gameLoop);

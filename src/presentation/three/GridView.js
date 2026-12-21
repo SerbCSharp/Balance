@@ -32,6 +32,24 @@ export class GridView {
     this.waterTimeUniform = ocean?.waterTimeUniform || null;
   }
 
+  dispose() {
+    this.scene.remove(this.groundPlane);
+    this.groundPlane.geometry.dispose();
+    this.groundPlane.material.dispose();
+
+    for (const group of this.roadMeshes.values()) {
+      this.scene.remove(group);
+    }
+    this.roadMeshes.clear();
+
+    for (const dep of this.depositGroups.values()) {
+      this.scene.remove(dep);
+    }
+    this.depositGroups.clear();
+
+    this.roadBuilder?.dispose();
+  }
+
   update(dt = 0.016) {
     if (dt <= 0) return;
     if (this.cloudTimeUniform) {

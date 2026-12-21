@@ -98,6 +98,12 @@ export class ThreeRenderer {
   dispose() {
     this.abortController.abort();
     this.input?.destroy();
+    this.smokeView?.dispose();
+    this.cartsView?.dispose();
+    this.buildingsView?.dispose();
+    this.atmosphereView?.dispose();
+    this.natureView?.dispose();
+    this.gridView?.dispose();
     this.controls?.dispose();
     this.renderer?.dispose();
   }

@@ -30,6 +30,19 @@ export class RoadMeshBuilder {
     });
   }
 
+  dispose() {
+    for (const geo of this.geoCache.values()) {
+      geo.dispose();
+    }
+    this.geoCache.clear();
+    this.dirtMat.dispose();
+    this.stoneMat.dispose();
+    this.stoneCurbMat.dispose();
+    this.asphaltMat.dispose();
+    this.asphaltCurbMat.dispose();
+    this.stripeMat.dispose();
+  }
+
   #getBoxGeo(w, h, d) {
     const key = `${w}_${h}_${d}`;
     let geo = this.geoCache.get(key);

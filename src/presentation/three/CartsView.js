@@ -16,6 +16,16 @@ export class CartsView {
     this.hiddenDeliveryIds = new Set();
   }
 
+  dispose() {
+    for (const mesh of this.meshes.values()) {
+      this.scene.remove(mesh);
+    }
+    this.meshes.clear();
+    this.routeCache.clear();
+    this.hiddenDeliveryIds.clear();
+    this.meshBuilder.dispose();
+  }
+
   sync(
     deliveries,
     buildings = [],

@@ -2,17 +2,19 @@ import { WorldGrid } from "../domain/entities/WorldGrid.js";
 import { StoragePool } from "../domain/entities/StoragePool.js";
 import { EconomyService } from "../domain/services/EconomyService.js";
 import { computeTechModifiers } from "./techModifiers.js";
-import { setActiveUnlockedTechs } from "../infrastructure/i18n.js";
 import {
   findNearbySupplier,
   findNearbyFertilizerFactory,
   getClusterMultiplier,
   getFertilizerMultiplier,
 } from "../domain/services/clusterRules.js";
+
 const SPEED_LEVELS = Array.of(0.5, 1, 2, 4);
+
 function createRandomMapSeed() {
   return Math.floor(Math.random() * 999999) + 1;
 }
+
 export class GameState {
   constructor(balanceConfig, techTreeConfig, mapSeed = createRandomMapSeed()) {
     this.balanceConfig = balanceConfig;
@@ -32,17 +34,18 @@ export class GameState {
     this.unlockedTechs = new Set();
     this.unlockedBuildings = new Set();
     this.unlockedRoads = new Set();
-    setActiveUnlockedTechs(this.unlockedTechs);
     this.activeResearch = null;
     this.isPaused = false;
     this.gameSpeed = 1;
     this.syncTechModifiers();
     this.#unlockInitialTechs();
   }
+
   togglePause() {
     this.isPaused = !this.isPaused;
     return this.isPaused;
   }
+
   changeGameSpeed(delta) {
     const curIdx = SPEED_LEVELS.indexOf(this.gameSpeed);
     const baseIdx = curIdx === -1 ? 1 : curIdx;
@@ -54,9 +57,11 @@ export class GameState {
     this.isPaused = false;
     return this.gameSpeed;
   }
+
   markNetworkDirty() {
     this.networkDirty = true;
   }
+
   #unlockInitialTechs() {
     for (const tech of Object.values(this.techTreeConfig)) {
       if (
@@ -67,6 +72,7 @@ export class GameState {
       }
     }
   }
+
   applyTechUnlock(techId) {
     const tech = this.techTreeConfig[techId];
     if (!tech || this.unlockedTechs.has(techId)) return;
@@ -81,20 +87,22 @@ export class GameState {
     this.syncTechModifiers();
     this.markNetworkDirty();
   }
+
   syncTechModifiers() {
-    setActiveUnlockedTechs(this.unlockedTechs);
     Object.assign(
       this,
       computeTechModifiers(this.unlockedTechs, this.techTreeConfig),
     );
     this.storage.setCapacityMultiplier(this.warehouseCapacityMultiplier);
   }
+
   getDataCenterBonuses() {
     return EconomyService.getDataCenterBonuses(
       this.getBuildingsList(),
       this.unlockedTechs,
     );
   }
+
   getBuildingProductionMultiplier(buildingType) {
     const dc = this.getDataCenterBonuses();
     return (
@@ -103,6 +111,7 @@ export class GameState {
       (this.buildingSpeedMultipliers[buildingType] || 1.0)
     );
   }
+
   getBuildingServiceRadius(buildingOrType, cfgOverride = null) {
     const type =
       typeof buildingOrType === "string"
@@ -117,6 +126,7 @@ export class GameState {
     if (!base) return 0;
     return base + (this.buildingRadiusBonuses[type] || 0);
   }
+
   findNearbySupplier(buildingCfg, x, y, excludeId = null) {
     return findNearbySupplier(
       this.buildings.values(),
@@ -127,6 +137,7 @@ export class GameState {
       this.unlockedTechs,
     );
   }
+
   findNearbyFertilizerFactory(buildingType, x, y, requireWorking = true) {
     return findNearbyFertilizerFactory(
       this.buildings.values(),
@@ -136,6 +147,7 @@ export class GameState {
       requireWorking,
     );
   }
+
   getClusterMultiplier(building) {
     return getClusterMultiplier(
       this.buildings.values(),
@@ -143,9 +155,11 @@ export class GameState {
       this.unlockedTechs,
     );
   }
+
   getFertilizerMultiplier(building) {
     return getFertilizerMultiplier(this.buildings.values(), building);
   }
+
   getLocalProductionMultiplier(building) {
     if (!building?.isProduction) return 1.0;
     return (
@@ -154,6 +168,7 @@ export class GameState {
       this.getFertilizerMultiplier(building)
     );
   }
+
   enqueueDelivery({
     direction,
     targetBuildingId,
@@ -177,12 +192,15 @@ export class GameState {
     this.deliveries.push(delivery);
     return delivery;
   }
+
   getBuildingsList() {
     return Array.from(this.buildings.values());
   }
+
   getWarehouses() {
     return this.getBuildingsList().filter((b) => b.kind === "storage");
   }
+
   syncWarehouseCount() {
     const totalSlots = this.getWarehouses().reduce(
       (sum, w) => sum + (w.config?.storageSlotWeight || 1),
@@ -190,6 +208,7 @@ export class GameState {
     );
     this.storage.setWarehouseCount(totalSlots);
   }
+
   recordProduction(resourceId, amount) {
     this.totalProduced[resourceId] =
       (this.totalProduced[resourceId] || 0) + amount;

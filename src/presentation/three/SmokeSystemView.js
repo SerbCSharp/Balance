@@ -52,6 +52,15 @@ export class SmokeSystemView {
     this.#buildMesh();
   }
 
+  dispose() {
+    this.reset();
+    if (this.mesh) {
+      this.scene.remove(this.mesh);
+      this.mesh.geometry.dispose();
+      this.mesh.material.dispose();
+    }
+  }
+
   #buildMesh() {
     const geo = new THREE.DodecahedronGeometry(0.065, 1);
     const mat = new THREE.MeshStandardMaterial({

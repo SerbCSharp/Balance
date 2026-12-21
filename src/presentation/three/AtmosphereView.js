@@ -5,7 +5,6 @@ const DAY_CYCLE_SECONDS = 240; // 4 минуты на полный цикл
 
 const LIGHTING_KEYFRAMES = [
   {
-    // 0.0: Свежее прохладное утро
     t: 0.0,
     sky: new THREE.Color(0xc2e2f7),
     sun: new THREE.Color(0xcdecfe),
@@ -16,7 +15,6 @@ const LIGHTING_KEYFRAMES = [
     sunY: 39,
   },
   {
-    // 0.35: Яркий тёплый полдень
     t: 0.35,
     sky: new THREE.Color(0xc8e1f5),
     sun: new THREE.Color(0xfff1d6),
@@ -27,7 +25,6 @@ const LIGHTING_KEYFRAMES = [
     sunY: 53,
   },
   {
-    // 0.72: Мягкий золотистый предзакатный свет
     t: 0.72,
     sky: new THREE.Color(0xece0c2),
     sun: new THREE.Color(0xfcb573),
@@ -38,7 +35,6 @@ const LIGHTING_KEYFRAMES = [
     sunY: 38,
   },
   {
-    // 1.0: Плавный переход к новому утру
     t: 1.0,
     sky: new THREE.Color(0xc2e2f7),
     sun: new THREE.Color(0xcdecfe),
@@ -63,16 +59,27 @@ export class AtmosphereView {
     this.hemiLight = hemiLight;
     this.time = 0;
 
-    // Старт с середины дня
     this.dayTime = DAY_CYCLE_SECONDS * 0.3;
     this.centerX = worldGrid.width / 2;
     this.centerZ = worldGrid.height / 2;
 
     this.seagulls = [];
     this.wingGeo = null;
+    this.bodyGeo = null;
+    this.birdMat = null;
 
     this.#buildSeagulls();
     this.#updateDaylight(0);
+  }
+
+  dispose() {
+    for (const g of this.seagulls) {
+      this.scene.remove(g.bird);
+    }
+    this.seagulls.length = 0;
+    this.wingGeo?.dispose();
+    this.bodyGeo?.dispose();
+    this.birdMat?.dispose();
   }
 
   #collectCoastPoints() {
@@ -102,10 +109,10 @@ export class AtmosphereView {
     this.wingGeo = new THREE.ShapeGeometry(wingShape);
     this.wingGeo.rotateX(Math.PI / 2);
 
-    const bodyGeo = new THREE.ConeGeometry(0.032, 0.22, 5);
-    bodyGeo.rotateX(Math.PI / 2);
+    this.bodyGeo = new THREE.ConeGeometry(0.032, 0.22, 5);
+    this.bodyGeo.rotateX(Math.PI / 2);
 
-    const birdMat = new THREE.MeshStandardMaterial({
+    this.birdMat = new THREE.MeshStandardMaterial({
       color: 0xf8fafc,
       roughness: 0.75,
       side: THREE.DoubleSide,
@@ -117,14 +124,14 @@ export class AtmosphereView {
 
       const bird = new THREE.Group();
 
-      const body = new THREE.Mesh(bodyGeo, birdMat);
+      const body = new THREE.Mesh(this.bodyGeo, this.birdMat);
       bird.add(body);
 
-      const leftWing = new THREE.Mesh(this.wingGeo, birdMat);
+      const leftWing = new THREE.Mesh(this.wingGeo, this.birdMat);
       leftWing.scale.x = -1;
       bird.add(leftWing);
 
-      const rightWing = new THREE.Mesh(this.wingGeo, birdMat);
+      const rightWing = new THREE.Mesh(this.wingGeo, this.birdMat);
       bird.add(rightWing);
 
       const baseY = 3.2 + pseudoRandom(i * 67 + 13) * 2.4;

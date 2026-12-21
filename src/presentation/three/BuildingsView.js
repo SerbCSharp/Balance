@@ -49,6 +49,19 @@ export class BuildingsView {
     this._waveTime = 0;
   }
 
+  dispose() {
+    for (const group of this.meshes.values()) {
+      this.scene.remove(group);
+      group.traverse((child) => {
+        if (child.geometry && !child.geometry.userData?.shared) {
+          child.geometry.dispose();
+        }
+      });
+    }
+    this.meshes.clear();
+    this.statusDotGeo.dispose();
+  }
+
   sync(buildings, dt = 0.016, { shipTier = "cog", unlockedTechs = null } = {}) {
     this._waveTime += dt;
     const activeIds = new Set();
@@ -203,4 +216,3 @@ export class BuildingsView {
     return group;
   }
 }
-

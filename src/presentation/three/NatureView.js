@@ -14,6 +14,20 @@ export class NatureView {
     this.sync();
   }
 
+  dispose() {
+    for (const mesh of [
+      this.trunkMesh,
+      this.pineMesh,
+      this.oakMesh,
+      this.bushMesh,
+    ]) {
+      if (!mesh) continue;
+      this.scene.remove(mesh);
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+  }
+
   #pseudoRandom(seed) {
     const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
     return x - Math.floor(x);
@@ -191,6 +205,8 @@ export class NatureView {
       geo.setIndex(new THREE.BufferAttribute(mergedIdx, 1));
     }
 
+    bottom.dispose();
+    top.dispose();
     return geo;
   }
 
