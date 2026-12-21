@@ -6,6 +6,7 @@ export class WorldGrid {
     this.height = height;
     this.mapSeed = mapSeed;
     this.roadVersion = 0;
+    this.roadTiles = new Set();
 
     this.tiles = Array.from({ length: height }, (_, y) =>
       Array.from({ length: width }, (_, x) => ({
@@ -26,7 +27,20 @@ export class WorldGrid {
 
   generateNaturalZones(mapSeed = 1) {
     this.mapSeed = mapSeed;
+    this.roadTiles.clear();
     generateIslandZones(this, mapSeed);
+  }
+
+  rebuildRoadIndex() {
+    this.roadTiles.clear();
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const tile = this.tiles[y][x];
+        if (tile.roadType) {
+          this.roadTiles.add(tile);
+        }
+      }
+    }
   }
 
   getFootprintTiles(x, y, footprint = 1) {
@@ -83,8 +97,10 @@ export class WorldGrid {
 
   placeRoad(x, y, roadType) {
     if (!this.isTileEmpty(x, y)) return false;
-    this.tiles[y][x].roadType = roadType;
-    this.tiles[y][x].roadCondition = 100;
+    const tile = this.tiles[y][x];
+    tile.roadType = roadType;
+    tile.roadCondition = 100;
+    this.roadTiles.add(tile);
     this.roadVersion++;
     return true;
   }
@@ -94,6 +110,7 @@ export class WorldGrid {
     if (!tile || !tile.roadType || tile.buildingId !== null) return false;
     tile.roadType = roadType;
     tile.roadCondition = 100;
+    this.roadTiles.add(tile);
     this.roadVersion++;
     return true;
   }
@@ -104,6 +121,7 @@ export class WorldGrid {
     const removed = tile.roadType;
     tile.roadType = null;
     tile.roadCondition = 100;
+    this.roadTiles.delete(tile);
     this.roadVersion++;
     return removed;
   }

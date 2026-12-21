@@ -2,6 +2,17 @@ import * as THREE from "three";
 
 const MAX_PARTICLES = 600;
 
+const STEAMER_CHIMNEYS = [
+  {
+    x: 0.52,
+    y: 0.52,
+    z: 1.92,
+    color: "dark",
+    scale: 0.55,
+    maxAge: 2.0,
+  },
+];
+
 const PARTICLE_STYLES = {
   light: {
     color: 0xf8fafc,
@@ -48,6 +59,8 @@ export class SmokeSystemView {
     this.sparkTimers = new Map();
     this.cartSpawnTimers = new Map();
     this._tempWorldPos = new THREE.Vector3();
+    this._dummy = new THREE.Object3D();
+    this._colorObj = new THREE.Color();
 
     this.#buildMesh();
   }
@@ -110,16 +123,7 @@ export class SmokeSystemView {
         meshGroup.userData?.shipModels?.steamer?.visible;
 
       const chimneys = isSteamerDocked
-        ? [
-            {
-              x: 0.52,
-              y: 0.52,
-              z: 1.92,
-              color: "dark",
-              scale: 0.55,
-              maxAge: 2.0,
-            },
-          ]
+        ? STEAMER_CHIMNEYS
         : meshGroup.userData?.chimneys;
 
       const sparks = meshGroup.userData?.sparks;
@@ -133,7 +137,9 @@ export class SmokeSystemView {
 
           if (nextTimer >= 0.42) {
             this.spawnTimers.set(b.id, nextTimer - 0.42);
-            meshGroup.updateMatrixWorld();
+            if (meshGroup.matrixWorldNeedsUpdate) {
+              meshGroup.updateMatrixWorld();
+            }
 
             for (const ch of chimneys) {
               this._tempWorldPos.set(ch.x, ch.y, ch.z);
@@ -162,7 +168,9 @@ export class SmokeSystemView {
 
           if (nextSpark >= 0.28) {
             this.sparkTimers.set(b.id, nextSpark - 0.28);
-            meshGroup.updateMatrixWorld();
+            if (meshGroup.matrixWorldNeedsUpdate) {
+              meshGroup.updateMatrixWorld();
+            }
 
             for (const sp of sparks) {
               if (Math.random() > 0.72) continue;
@@ -232,8 +240,8 @@ export class SmokeSystemView {
     }
 
     const alive = [];
-    const dummy = new THREE.Object3D();
-    const colorObj = new THREE.Color();
+    const dummy = this._dummy;
+    const colorObj = this._colorObj;
 
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];

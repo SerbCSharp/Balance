@@ -62,6 +62,10 @@ export class Building {
 
     initPierState(this);
 
+    if (this.kind === "residential") {
+      this.comfortRatio = 0;
+    }
+
     if (this.kind === "monument") {
       this.stageIndex = 0;
       this.stageDelivered = {};

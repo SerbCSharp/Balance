@@ -107,6 +107,11 @@ export const RU_UI_LOCALE = {
   },
 
   ui: {
+    prosperity: "Благополучие",
+    prosperityTip:
+      "Уровень жизни горожан: {pct}%\nБонус к науке: +{res}%\nБонус к производству: +{prod}%\nСнабжайте дома книгами, стеклом и микрочипами через рынки",
+    inspComfort: "Уровень жизни:",
+    inspComfortGoods: "Товары комфорта:",
     population: "Жители",
     employed: "Занято",
     power: "Энергия",

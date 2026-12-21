@@ -6,7 +6,7 @@ import { TradeCommand } from "./commands/TradeCommand.js";
 export class SimulationLoop {
   constructor(gameState) {
     this.state = gameState;
-    const { roads, baseCartSpeed, logistics, consumerGoods } =
+    const { roads, baseCartSpeed, logistics, consumerGoods, luxuryGoods } =
       gameState.balanceConfig;
 
     const pathfinder = new PathfindingService(
@@ -15,7 +15,7 @@ export class SimulationLoop {
       baseCartSpeed,
       logistics.minConditionSpeedFactor,
     );
-    this.economy = new EconomyService(consumerGoods);
+    this.economy = new EconomyService(consumerGoods, luxuryGoods);
     this.logistics = new LogisticsService(pathfinder, this.economy);
 
     this.wearDirty = false;
@@ -66,6 +66,7 @@ export class SimulationLoop {
       buildings,
       dt,
       this.state.buildingRadiusBonuses,
+      this.state.unlockedTechs,
     );
 
     const totalPopulation = EconomyService.getTotalPopulation(buildings);
@@ -80,20 +81,26 @@ export class SimulationLoop {
       buildings,
       this.state.unlockedTechs,
     );
+    const prosperityBonuses = EconomyService.getProsperityBonuses(
+      buildings,
+      this.state.balanceConfig.prosperity,
+    );
 
-    this.#updateBuildings(buildings, dt, dcBonuses);
+    this.#updateBuildings(buildings, dt, dcBonuses, prosperityBonuses);
 
     if (warehouses.length > 0) {
       this.logistics.dispatchLogistics(this.state, buildings);
     }
 
-    this.#updateResearch(dt, dcBonuses);
+    this.#updateResearch(dt, dcBonuses, prosperityBonuses);
   }
 
-  #updateBuildings(buildings, dt, dcBonuses) {
+  #updateBuildings(buildings, dt, dcBonuses, prosperityBonuses) {
     const capMult = this.state.cartCapacityMultiplier || 1.0;
     const baseProdMult =
-      this.state.globalProductionMultiplier * dcBonuses.productionMultiplier;
+      this.state.globalProductionMultiplier *
+      dcBonuses.productionMultiplier *
+      prosperityBonuses.productionMultiplier;
 
     for (const b of buildings) {
       b.updateMaintenance(dt, this.state.storage);
@@ -137,47 +144,51 @@ export class SimulationLoop {
     const { roads, maintenance } = this.state.balanceConfig;
     const grid = this.state.grid;
 
-    for (let y = 0; y < grid.height; y++) {
-      for (let x = 0; x < grid.width; x++) {
-        const tile = grid.tiles[y][x];
-        if (!tile.roadType) continue;
+    if (grid.roadTiles.size === 0 && grid.roadVersion > 0) {
+      grid.rebuildRoadIndex();
+    }
 
-        const roadCfg = roads[tile.roadType];
-        if (!roadCfg) continue;
+    for (const tile of grid.roadTiles) {
+      if (!tile.roadType) continue;
 
-        const prevCond = tile.roadCondition;
-        tile.roadCondition = Math.max(
-          0,
-          tile.roadCondition - (roadCfg.wearRate || 0) * dt,
-        );
+      const roadCfg = roads[tile.roadType];
+      if (!roadCfg) continue;
 
-        if (
-          tile.roadCondition <= maintenance.routineThreshold &&
-          roadCfg.repairResource
-        ) {
-          if (this.state.storage.consume({ [roadCfg.repairResource]: 1 })) {
-            tile.roadCondition = Math.min(
-              100,
-              tile.roadCondition + maintenance.repairAmount,
-            );
-          }
+      const prevCond = tile.roadCondition;
+      tile.roadCondition = Math.max(
+        0,
+        tile.roadCondition - (roadCfg.wearRate || 0) * dt,
+      );
+
+      if (
+        tile.roadCondition <= maintenance.routineThreshold &&
+        roadCfg.repairResource
+      ) {
+        if (this.state.storage.consume({ [roadCfg.repairResource]: 1 })) {
+          tile.roadCondition = Math.min(
+            100,
+            tile.roadCondition + maintenance.repairAmount,
+          );
         }
+      }
 
-        if (Math.floor(prevCond / 10) !== Math.floor(tile.roadCondition / 10)) {
-          this.wearDirty = true;
-        }
+      if (Math.floor(prevCond / 10) !== Math.floor(tile.roadCondition / 10)) {
+        this.wearDirty = true;
       }
     }
   }
 
-  #updateResearch(dt, dcBonuses) {
+  #updateResearch(dt, dcBonuses, prosperityBonuses) {
     const research = this.state.activeResearch;
     if (!research) return;
 
-    research.remainingTime -= dt * dcBonuses.researchMultiplier;
+    const totalResearchMult =
+      dcBonuses.researchMultiplier * prosperityBonuses.researchMultiplier;
+    research.remainingTime -= dt * totalResearchMult;
     if (research.remainingTime <= 0) {
       this.state.applyTechUnlock(research.techId);
       this.state.activeResearch = null;
     }
   }
 }
+

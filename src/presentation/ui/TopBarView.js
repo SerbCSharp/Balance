@@ -47,6 +47,30 @@ export class TopBarView extends BaseView {
       }),
     );
 
+    const prosperity = EconomyService.getProsperityBonuses(
+      buildings,
+      this.state.balanceConfig.prosperity,
+    );
+    let prosperityPill = "";
+    if (pop > 0) {
+      const resPct = ((prosperity.researchMultiplier - 1) * 100).toFixed(1);
+      const prodPct = ((prosperity.productionMultiplier - 1) * 100).toFixed(1);
+      const prospTitle = escapeAttr(
+        t("prosperityTip", {
+          pct: prosperity.percent,
+          res: resPct,
+          prod: prodPct,
+        }),
+      );
+      const borderCol =
+        prosperity.percent >= 75
+          ? "#4ade80"
+          : prosperity.percent >= 35
+            ? "#38bdf8"
+            : "#64748b";
+      prosperityPill = `<div class="stat-pill" data-tooltip="${prospTitle}" style="border-color:${borderCol}">✨ ${t("prosperity")}: <b>${prosperity.percent}%</b></div>`;
+    }
+
     const power = EconomyService.getPowerStats(
       buildings,
       this.state.unlockedTechs,
@@ -76,9 +100,11 @@ export class TopBarView extends BaseView {
     const workersStyle = isShortage ? ' style="color:#fbbf24"' : "";
     const html = `
       <div class="stat-pill pop-pill" data-tooltip="${popTitle}">${t("population")}: <b>${pop}</b> (<span${workersStyle}>${t("employed")}: <b>${employedWorkers}</b> / ${reqWorkers}</span>)</div>
+      ${prosperityPill}
       ${powerPill}
     `;
 
     this.patchContent(this.el, html);
   }
 }
+

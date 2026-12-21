@@ -19,6 +19,9 @@ export function serializeBuilding(building) {
   if (building.kind === "residential" || building.kind === "monument") {
     data.residents = building.residents;
     data.consumptionTimer = building.consumptionTimer;
+    if (building.kind === "residential") {
+      data.comfortRatio = building.comfortRatio ?? 0;
+    }
   }
 
   if (building.kind === "pier") {
@@ -59,6 +62,9 @@ export function hydrateBuilding(building, bData) {
   if (bData.residents !== undefined) building.residents = bData.residents;
   if (bData.consumptionTimer !== undefined) {
     building.consumptionTimer = bData.consumptionTimer;
+  }
+  if (bData.comfortRatio !== undefined) {
+    building.comfortRatio = bData.comfortRatio;
   }
   if (bData.shipPresent !== undefined) building.shipPresent = bData.shipPresent;
   if (bData.shipTimer !== undefined) building.shipTimer = bData.shipTimer;

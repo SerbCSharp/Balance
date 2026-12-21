@@ -4,6 +4,7 @@ import {
   resolveBuildingOutputs,
 } from "./buildingKind.js";
 import { getAvailableTradeOffers } from "./tradeOfferRules.js";
+import { getActiveLuxuryInputs } from "./residentialRules.js";
 
 export const FULL_STOCK_RATIO = 0.9;
 
@@ -221,10 +222,19 @@ function accumulatePierBuilding(gameState, b, shutdownThreshold, helpers) {
   }
 }
 
-function accumulateResidentialBuilding(b, helpers) {
+function accumulateResidentialBuilding(gameState, b, helpers) {
   const { ensureRate, addConsumerInstance, addConsumer } = helpers;
   const cyclesPerMin = 60 / (b.config.cycleTime || 24);
-  for (const [res, qty] of Object.entries(b.config.inputs || {})) {
+  const allInputs = {
+    ...(b.config.inputs || {}),
+    ...getActiveLuxuryInputs(
+      b.config,
+      gameState.balanceConfig.luxuryGoods,
+      gameState.unlockedTechs,
+    ),
+  };
+
+  for (const [res, qty] of Object.entries(allInputs)) {
     const consumedRate = (b.residents ?? 0) > 0 ? qty * cyclesPerMin : 0;
     if ((b.residents ?? 0) > 0) {
       ensureRate(res).consumed += consumedRate;
@@ -281,7 +291,7 @@ export function buildProductionSnapshot(gameState) {
     } else if (kind === "pier") {
       accumulatePierBuilding(gameState, b, shutdownThreshold, helpers);
     } else if (kind === "residential") {
-      accumulateResidentialBuilding(b, helpers);
+      accumulateResidentialBuilding(gameState, b, helpers);
     }
   }
 

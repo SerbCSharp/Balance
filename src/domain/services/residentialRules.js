@@ -1,3 +1,18 @@
+export function getActiveLuxuryInputs(houseCfg, luxuryGoodsConfig, unlockedTechs) {
+  const raw = houseCfg?.luxuryInputs;
+  if (!raw || !luxuryGoodsConfig || !unlockedTechs) return {};
+
+  const active = {};
+  for (const [res, qty] of Object.entries(raw)) {
+    const rule = luxuryGoodsConfig[res];
+    if (!rule) continue;
+    if (!rule.afterTech || unlockedTechs.has(rule.afterTech)) {
+      active[res] = qty;
+    }
+  }
+  return active;
+}
+
 function findNearestMarket(house, markets, radiusBonuses = {}) {
   let best = null;
   let bestDist = Infinity;
@@ -25,6 +40,30 @@ function tryBuyGoodsFromMarket(house, market) {
     market.marketStalls[res] -= qty;
   }
   return true;
+}
+
+function buyLuxuryGoodsFromMarket(
+  house,
+  market,
+  luxuryGoodsConfig,
+  unlockedTechs,
+) {
+  const luxuryInputs = getActiveLuxuryInputs(
+    house.config,
+    luxuryGoodsConfig,
+    unlockedTechs,
+  );
+  const entries = Object.entries(luxuryInputs);
+  if (entries.length === 0) return 1.0;
+
+  let satisfiedCount = 0;
+  for (const [res, qty] of entries) {
+    if ((market.marketStalls[res] || 0) >= qty) {
+      market.marketStalls[res] -= qty;
+      satisfiedCount++;
+    }
+  }
+  return satisfiedCount / entries.length;
 }
 
 function stepMonumentPopulation(monument, dt) {
@@ -62,10 +101,13 @@ function stepSelfSustainingHouse(house, dt, effectiveCap, isShutdown) {
   const hasPower = !house.powerRequired || (house.powerSupplyRatio ?? 1) > 0;
   if (isShutdown) {
     house.status = "SHUTDOWN";
+    house.comfortRatio = 0;
   } else if (!hasPower) {
     house.status = "NO_POWER";
+    house.comfortRatio = 0;
   } else {
     house.status = "WORKING";
+    house.comfortRatio = 1.0;
   }
 
   house.consumptionTimer += dt;
@@ -85,9 +127,19 @@ function stepSelfSustainingHouse(house, dt, effectiveCap, isShutdown) {
   }
 }
 
-function stepMarketHouse(house, dt, effectiveCap, isShutdown, markets, radiusBonuses) {
+function stepMarketHouse(
+  house,
+  dt,
+  effectiveCap,
+  isShutdown,
+  markets,
+  radiusBonuses,
+  luxuryGoodsConfig,
+  unlockedTechs,
+) {
   if (isShutdown) {
     house.status = "SHUTDOWN";
+    house.comfortRatio = 0;
   }
 
   house.consumptionTimer += dt;
@@ -98,6 +150,7 @@ function stepMarketHouse(house, dt, effectiveCap, isShutdown, markets, radiusBon
   if (isShutdown) {
     house.residents = Math.max(0, house.residents - 1);
     house.status = "SHUTDOWN";
+    house.comfortRatio = 0;
     return;
   }
 
@@ -111,13 +164,26 @@ function stepMarketHouse(house, dt, effectiveCap, isShutdown, markets, radiusBon
       house.residents = Math.max(effectiveCap, house.residents - 1);
     }
     house.status = "WORKING";
+    house.comfortRatio = buyLuxuryGoodsFromMarket(
+      house,
+      market,
+      luxuryGoodsConfig,
+      unlockedTechs,
+    );
   } else {
     house.residents = Math.max(0, house.residents - 1);
     house.status = "NO_INPUTS";
+    house.comfortRatio = 0;
   }
 }
 
-export function stepResidentialBuildings(buildings, dt, radiusBonuses = {}) {
+export function stepResidentialBuildings(
+  buildings,
+  dt,
+  radiusBonuses = {},
+  luxuryGoodsConfig = null,
+  unlockedTechs = null,
+) {
   const houses = buildings.filter((b) => b.kind === "residential");
   const monuments = buildings.filter((b) => b.kind === "monument");
   const markets = buildings.filter((b) => b.kind === "market" && b.hasRoadAccess);
@@ -149,14 +215,49 @@ export function stepResidentialBuildings(buildings, dt, radiusBonuses = {}) {
         isShutdown,
         markets,
         radiusBonuses,
+        luxuryGoodsConfig,
+        unlockedTechs,
       );
     }
   }
 }
 
+export function getMarketDemandedGoods(
+  market,
+  buildings,
+  consumerGoods,
+  luxuryGoodsConfig,
+  unlockedTechs,
+  radiusBonuses = {},
+) {
+  const demanded = new Set(consumerGoods);
+  if (!luxuryGoodsConfig || !unlockedTechs || !buildings) {
+    return Array.from(demanded);
+  }
+
+  const radius =
+    (market.config.serviceRadius ?? 0) + (radiusBonuses[market.type] || 0);
+
+  for (const b of buildings) {
+    if (b.kind !== "residential" || b.config.selfSustaining) continue;
+    if (Math.hypot(b.x - market.x, b.y - market.y) > radius) continue;
+
+    const lux = getActiveLuxuryInputs(
+      b.config,
+      luxuryGoodsConfig,
+      unlockedTechs,
+    );
+    for (const res of Object.keys(lux)) {
+      demanded.add(res);
+    }
+  }
+
+  return Array.from(demanded);
+}
+
 export function computeMarketRestockNeeds(
   market,
-  consumerGoods,
+  goodsList,
   inTransitGoods = {},
   marketCapacityMultiplier = 1.0,
 ) {
@@ -167,7 +268,7 @@ export function computeMarketRestockNeeds(
   const batchSize = Math.round(market.config.restockBatchSize * mult);
   const needed = {};
 
-  for (const good of consumerGoods) {
+  for (const good of goodsList) {
     const current =
       (market.marketStalls[good] || 0) + (inTransitGoods[good] || 0);
     if (current < maxCapacity * thresholdRatio) {

@@ -63,6 +63,17 @@ export const BALANCE_CONFIG = {
 
   consumerGoods: ["bread", "clothes"],
 
+  luxuryGoods: {
+    books: { afterTech: "papermaking_and_printing" },
+    glass: { afterTech: "glass_and_optics" },
+    microchips: { afterTech: "electronics" },
+  },
+
+  prosperity: {
+    maxResearchBonus: 0.25,
+    maxProductionBonus: 0.15,
+  },
+
   buildings: {
     ...BASE_BUILDINGS,
     ...ERA1_BUILDINGS,

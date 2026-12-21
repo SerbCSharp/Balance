@@ -19,6 +19,8 @@ const MODEL_BUILDERS = {
   ...ERA6_MODEL_BUILDERS,
 };
 
+const TEMPLATE_CACHE = new Map();
+
 function mergeStaticSubtree(root, protectedSet) {
   root.updateMatrixWorld(true);
   const invRootMatrix = root.matrixWorld.clone().invert();
@@ -90,6 +92,7 @@ function mergeStaticSubtree(root, protectedSet) {
     if (!mergedGeo) continue;
 
     mergedGeo.userData.isSmallDetail = isSmallDetail;
+    mergedGeo.userData.shared = true;
 
     const mergedMesh = new THREE.Mesh(mergedGeo, material);
     mergedMesh.castShadow = !isSmallDetail;
@@ -100,71 +103,154 @@ function mergeStaticSubtree(root, protectedSet) {
   }
 }
 
+function buildTemplate(type, seed) {
+  const group = new THREE.Group();
+  const builder = MODEL_BUILDERS[type] || buildPeasantHouse;
+  const topHeight = builder(group, seed);
+
+  const protectedSet = new Set();
+  if (group.userData.rotor) protectedSet.add(group.userData.rotor);
+  if (group.userData.shipGroup) protectedSet.add(group.userData.shipGroup);
+
+  const dynamicRoots = new Set();
+  if (group.userData.eraModels) {
+    for (const m of Object.values(group.userData.eraModels)) {
+      protectedSet.add(m);
+      dynamicRoots.add(m);
+    }
+  }
+  if (group.userData.monumentStages) {
+    for (const m of group.userData.monumentStages) {
+      protectedSet.add(m);
+      dynamicRoots.add(m);
+    }
+  }
+  if (group.userData.monumentCranes) {
+    protectedSet.add(group.userData.monumentCranes);
+    dynamicRoots.add(group.userData.monumentCranes);
+  }
+  if (group.userData.shipModels) {
+    for (const m of Object.values(group.userData.shipModels)) {
+      protectedSet.add(m);
+      dynamicRoots.add(m);
+    }
+  }
+
+  mergeStaticSubtree(group, protectedSet);
+  for (const subRoot of dynamicRoots) {
+    mergeStaticSubtree(subRoot, protectedSet);
+  }
+
+  group.traverse((child) => {
+    if (child.isMesh) {
+      if (child.geometry) child.geometry.userData.shared = true;
+      const isSmall = Boolean(child.geometry?.userData?.isSmallDetail);
+      child.castShadow = !isSmall;
+      child.receiveShadow = true;
+    }
+
+    let isDynamic = false;
+    let curr = child;
+    while (curr) {
+      if (
+        curr === group.userData.rotor ||
+        curr === group.userData.shipGroup
+      ) {
+        isDynamic = true;
+        break;
+      }
+      curr = curr.parent;
+    }
+
+    if (!isDynamic && child !== group) {
+      child.matrixAutoUpdate = false;
+      child.updateMatrix();
+    }
+  });
+
+  return { templateGroup: group, topHeight };
+}
+
+function cloneTemplateGroup(templateGroup) {
+  const srcNodes = [];
+  templateGroup.traverse((n) => srcNodes.push(n));
+
+  const clonedGroup = templateGroup.clone(true);
+  const dstNodes = [];
+  clonedGroup.traverse((n) => dstNodes.push(n));
+
+  const nodeMap = new Map();
+  for (let i = 0; i < srcNodes.length; i++) {
+    nodeMap.set(srcNodes[i], dstNodes[i]);
+  }
+
+  const srcData = templateGroup.userData;
+  const dstData = {};
+
+  if (srcData.rotor) {
+    dstData.rotor = nodeMap.get(srcData.rotor) || null;
+    if (dstData.rotor && Array.isArray(srcData.rotor.userData?.subRotors)) {
+      dstData.rotor.userData = {
+        subRotors: srcData.rotor.userData.subRotors
+          .map((sub) => nodeMap.get(sub))
+          .filter(Boolean),
+      };
+    }
+  }
+  if (srcData.rotorAxis) dstData.rotorAxis = srcData.rotorAxis;
+
+  if (srcData.shipGroup) {
+    dstData.shipGroup = nodeMap.get(srcData.shipGroup) || null;
+  }
+  if (srcData.shipModels) {
+    dstData.shipModels = {};
+    for (const [k, m] of Object.entries(srcData.shipModels)) {
+      dstData.shipModels[k] = nodeMap.get(m);
+    }
+  }
+  if (srcData.eraModels) {
+    dstData.eraModels = {};
+    for (const [k, m] of Object.entries(srcData.eraModels)) {
+      dstData.eraModels[k] = nodeMap.get(m);
+    }
+  }
+  if (srcData.monumentStages) {
+    dstData.monumentStages = srcData.monumentStages.map((m) => nodeMap.get(m));
+  }
+  if (srcData.monumentCranes) {
+    dstData.monumentCranes = nodeMap.get(srcData.monumentCranes) || null;
+  }
+  if (srcData.chimneys) {
+    dstData.chimneys = srcData.chimneys.map((c) => ({ ...c }));
+  }
+  if (srcData.eraChimneys) {
+    dstData.eraChimneys = {};
+    for (const [k, list] of Object.entries(srcData.eraChimneys)) {
+      dstData.eraChimneys[k] = list.map((c) => ({ ...c }));
+    }
+  }
+  if (srcData.sparks) {
+    dstData.sparks = srcData.sparks.map((s) => ({ ...s }));
+  }
+
+  clonedGroup.userData = dstData;
+  return clonedGroup;
+}
+
 export class BuildingMeshFactory {
   static create(type, seed = 0) {
-    const group = new THREE.Group();
-    const builder = MODEL_BUILDERS[type] || buildPeasantHouse;
-    const topHeight = builder(group, seed);
+    const variant = type === "peasant_house" ? seed % 3 : 0;
+    const cacheKey = `${type}:${variant}`;
 
-    const protectedSet = new Set();
-    if (group.userData.rotor) protectedSet.add(group.userData.rotor);
-    if (group.userData.shipGroup) protectedSet.add(group.userData.shipGroup);
-
-    const dynamicRoots = new Set();
-    if (group.userData.eraModels) {
-      for (const m of Object.values(group.userData.eraModels)) {
-        protectedSet.add(m);
-        dynamicRoots.add(m);
-      }
-    }
-    if (group.userData.monumentStages) {
-      for (const m of group.userData.monumentStages) {
-        protectedSet.add(m);
-        dynamicRoots.add(m);
-      }
-    }
-    if (group.userData.monumentCranes) {
-      protectedSet.add(group.userData.monumentCranes);
-      dynamicRoots.add(group.userData.monumentCranes);
-    }
-    if (group.userData.shipModels) {
-      for (const m of Object.values(group.userData.shipModels)) {
-        protectedSet.add(m);
-        dynamicRoots.add(m);
-      }
+    let entry = TEMPLATE_CACHE.get(cacheKey);
+    if (!entry) {
+      entry = buildTemplate(type, seed);
+      TEMPLATE_CACHE.set(cacheKey, entry);
     }
 
-    mergeStaticSubtree(group, protectedSet);
-    for (const subRoot of dynamicRoots) {
-      mergeStaticSubtree(subRoot, protectedSet);
-    }
-
-    group.traverse((child) => {
-      if (child.isMesh) {
-        const isSmall = Boolean(child.geometry?.userData?.isSmallDetail);
-        child.castShadow = !isSmall;
-        child.receiveShadow = true;
-      }
-
-      let isDynamic = false;
-      let curr = child;
-      while (curr) {
-        if (
-          curr === group.userData.rotor ||
-          curr === group.userData.shipGroup
-        ) {
-          isDynamic = true;
-          break;
-        }
-        curr = curr.parent;
-      }
-
-      if (!isDynamic && child !== group) {
-        child.matrixAutoUpdate = false;
-        child.updateMatrix();
-      }
-    });
-
-    return { group, topHeight };
+    return {
+      group: cloneTemplateGroup(entry.templateGroup),
+      topHeight: entry.topHeight,
+    };
   }
 }

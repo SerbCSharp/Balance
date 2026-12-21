@@ -1,17 +1,45 @@
 import {
   stepResidentialBuildings,
+  getMarketDemandedGoods,
   computeMarketRestockNeeds,
 } from "./residentialRules.js";
 
 export class EconomyService {
-  constructor(consumerGoods = ["bread", "clothes"]) {
+  constructor(consumerGoods = ["bread", "clothes"], luxuryGoods = null) {
     this.consumerGoods = consumerGoods;
+    this.luxuryGoods = luxuryGoods;
   }
 
   static getTotalPopulation(buildings) {
     return buildings
       .filter((b) => b.kind === "residential" || b.kind === "monument")
       .reduce((sum, h) => sum + (h.residents ?? 0), 0);
+  }
+
+  static getProsperityBonuses(buildings, prosperityConfig = null) {
+    const maxResearchBonus = prosperityConfig?.maxResearchBonus ?? 0.25;
+    const maxProductionBonus = prosperityConfig?.maxProductionBonus ?? 0.15;
+
+    let totalResidents = 0;
+    let weightedComfort = 0;
+
+    for (const b of buildings) {
+      if (b.kind !== "residential" && b.kind !== "monument") continue;
+      const residents = b.residents ?? 0;
+      if (residents <= 0) continue;
+
+      totalResidents += residents;
+      const comfort = b.kind === "monument" ? 1.0 : (b.comfortRatio ?? 0);
+      weightedComfort += residents * comfort;
+    }
+
+    const ratio = totalResidents > 0 ? weightedComfort / totalResidents : 0;
+    return {
+      ratio,
+      percent: Math.round(ratio * 100),
+      researchMultiplier: 1 + maxResearchBonus * ratio,
+      productionMultiplier: 1 + maxProductionBonus * ratio,
+    };
   }
 
   static getPowerStats(buildings, unlockedTechs = null, capacityMult = 1.0) {
@@ -127,18 +155,40 @@ export class EconomyService {
     }
   }
 
-  updateResidential(buildings, dt, radiusBonuses = {}) {
-    stepResidentialBuildings(buildings, dt, radiusBonuses);
+  updateResidential(
+    buildings,
+    dt,
+    radiusBonuses = {},
+    unlockedTechs = null,
+  ) {
+    stepResidentialBuildings(
+      buildings,
+      dt,
+      radiusBonuses,
+      this.luxuryGoods,
+      unlockedTechs,
+    );
   }
 
   getMarketRestockNeeds(
     market,
     inTransitGoods = {},
     marketCapacityMultiplier = 1.0,
+    buildings = null,
+    unlockedTechs = null,
+    radiusBonuses = {},
   ) {
+    const goodsList = getMarketDemandedGoods(
+      market,
+      buildings,
+      this.consumerGoods,
+      this.luxuryGoods,
+      unlockedTechs,
+      radiusBonuses,
+    );
     return computeMarketRestockNeeds(
       market,
-      this.consumerGoods,
+      goodsList,
       inTransitGoods,
       marketCapacityMultiplier,
     );

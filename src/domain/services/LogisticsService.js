@@ -78,7 +78,7 @@ export class LogisticsService {
       } else if (b.kind === "pier") {
         this.#dispatchPier(gameState, b);
       } else if (b.kind === "market") {
-        this.#dispatchMarket(gameState, b, inTransitTo.get(b.id));
+        this.#dispatchMarket(gameState, b, inTransitTo.get(b.id), buildings);
       } else if (b.kind === "monument") {
         this.#dispatchMonument(gameState, b, inTransitTo.get(b.id));
       }
@@ -181,7 +181,7 @@ export class LogisticsService {
     }
   }
 
-  #dispatchMarket(gameState, market, inTransit) {
+  #dispatchMarket(gameState, market, inTransit, buildings) {
     const capMult = gameState.cartCapacityMultiplier || 1.0;
     const marketMult = gameState.marketCapacityMultiplier || 1.0;
     const maxLoad = Math.round(
@@ -191,6 +191,9 @@ export class LogisticsService {
       market,
       inTransit,
       marketMult,
+      buildings,
+      gameState.unlockedTechs,
+      gameState.buildingRadiusBonuses,
     );
 
     for (const [good, neededQty] of Object.entries(restockNeeds)) {

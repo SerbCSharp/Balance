@@ -103,11 +103,20 @@ export class GameState {
     );
   }
 
+  getProsperityBonuses() {
+    return EconomyService.getProsperityBonuses(
+      this.getBuildingsList(),
+      this.balanceConfig.prosperity,
+    );
+  }
+
   getBuildingProductionMultiplier(buildingType) {
     const dc = this.getDataCenterBonuses();
+    const prosperity = this.getProsperityBonuses();
     return (
       this.globalProductionMultiplier *
       dc.productionMultiplier *
+      prosperity.productionMultiplier *
       (this.buildingSpeedMultipliers[buildingType] || 1.0)
     );
   }
@@ -214,3 +223,4 @@ export class GameState {
       (this.totalProduced[resourceId] || 0) + amount;
   }
 }
+

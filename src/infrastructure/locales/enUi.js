@@ -212,6 +212,11 @@ export const EN_UI_LOCALE = {
     lithium: "Lithium Deposit",
   },
   ui: {
+    prosperity: "Prosperity",
+    prosperityTip:
+      "Citizen living standard: {pct}%\nResearch speed bonus: +{res}%\nProduction speed bonus: +{prod}%\nSupply houses with books, glass & microchips via markets",
+    inspComfort: "Living standard:",
+    inspComfortGoods: "Comfort goods:",
     population: "Population",
     employed: "Employed",
     power: "Power",

@@ -4,6 +4,10 @@ import {
   renderTradingPierOffers,
 } from "./pierInspector.js";
 import {
+  getActiveLuxuryInputs,
+  getMarketDemandedGoods,
+} from "../../domain/services/residentialRules.js";
+import {
   getStatusInfo,
   formatCost,
   formatBuildingThroughput,
@@ -172,8 +176,10 @@ export function renderInspectorBody(gameState, b) {
       effCap < baseCap
         ? ` <span style="color:#fbbf24">${t("inspWearMax", { cap: effCap })}</span>`
         : "";
+    const comfortPct = Math.round((b.comfortRatio ?? 0) * 100);
     rows.push(
       `<div class="insp-row"><span>${t("inspResidents")}</span> <b>${b.residents ?? 0} / ${baseCap}</b>${capWarn}</div>`,
+      `<div class="insp-row"><span>${t("inspComfort")}</span> <b style="color:${comfortPct >= 75 ? "#4ade80" : comfortPct > 0 ? "#38bdf8" : "#94a3b8"}">${comfortPct}%</b></div>`,
     );
     if (b.config.selfSustaining) {
       if (b.powerRequired > 0) {
@@ -191,6 +197,16 @@ export function renderInspectorBody(gameState, b) {
       rows.push(
         `<div class="insp-row"><span>${t("inspConsumption")}</span> ${formatCost(b.config.inputs)}</div>`,
       );
+      const activeLuxury = getActiveLuxuryInputs(
+        b.config,
+        gameState.balanceConfig.luxuryGoods,
+        gameState.unlockedTechs,
+      );
+      if (Object.keys(activeLuxury).length > 0) {
+        rows.push(
+          `<div class="insp-row"><span>${t("inspComfortGoods")}</span> ${formatCost(activeLuxury)}</div>`,
+        );
+      }
       if (rate) {
         rows.push(
           `<div class="insp-row"><span>${t("inspNorm")}</span> <span style="color:#cbd5e1">${rate}</span></div>`,
@@ -201,7 +217,15 @@ export function renderInspectorBody(gameState, b) {
     const marketCap = Math.round(
       b.config.storageCapacity * (gameState.marketCapacityMultiplier || 1),
     );
-    const stalls = gameState.balanceConfig.consumerGoods
+    const demandedGoods = getMarketDemandedGoods(
+      b,
+      gameState.getBuildingsList(),
+      gameState.balanceConfig.consumerGoods,
+      gameState.balanceConfig.luxuryGoods,
+      gameState.unlockedTechs,
+      gameState.buildingRadiusBonuses,
+    );
+    const stalls = demandedGoods
       .map(
         (g) =>
           `${getResourceName(g)}: <b>${b.marketStalls[g] || 0}</b>/${marketCap}`,
@@ -228,3 +252,4 @@ export function renderInspectorBody(gameState, b) {
 
   return rows.join("");
 }
+
