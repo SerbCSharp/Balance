@@ -29,12 +29,17 @@ export class HudController {
     this.state = gameState;
     this.onSelectTool = onSelectTool;
     this.onLocateBuilding = onLocateBuilding;
-    this.selectedTool = { mode: "NONE", id: null };
+    this.selectedTool = { mode: "NONE", id: null, movingBuildingId: null };
     this.modalZIndex = 40;
 
     this.topBar = new TopBarView(gameState, rootContainer);
     this.inspector = new BuildingInspectorView(gameState, rootContainer, {
       onBuildingChanged,
+      onMoveBuilding: (buildingId) => {
+        const b = this.state.buildings.get(buildingId);
+        if (!b || b.kind === "monument") return;
+        this.selectTool("MOVE", b.type, b.id);
+      },
       onNotify: (msg, err) => this.showToast(msg, err),
     });
     this.techModal = new TechTreeModalView(
@@ -137,6 +142,13 @@ export class HudController {
       return;
     }
 
+    if (this.selectedTool.mode === "MOVE") {
+      const movingId = this.selectedTool.movingBuildingId;
+      this.selectTool("NONE", null);
+      if (movingId) this.inspectBuilding(movingId);
+      return;
+    }
+
     if (this.inspectedBuildingId) {
       this.inspectBuilding(null);
       return;
@@ -207,8 +219,8 @@ export class HudController {
     );
   }
 
-  selectTool(mode, id = null) {
-    this.selectedTool = { mode, id };
+  selectTool(mode, id = null, movingBuildingId = null) {
+    this.selectedTool = { mode, id, movingBuildingId };
     if (mode !== "NONE") {
       this.inspectBuilding(null);
     }
@@ -221,6 +233,15 @@ export class HudController {
     if (this.selectedTool.mode === "BUILDING" && this.selectedTool.id) {
       const cfg = this.state.balanceConfig.buildings[this.selectedTool.id];
       if (isBuildingObsolete(this.state, cfg)) {
+        this.selectTool("NONE", null);
+      }
+    }
+
+    if (
+      this.selectedTool.mode === "MOVE" &&
+      this.selectedTool.movingBuildingId
+    ) {
+      if (!this.state.buildings.has(this.selectedTool.movingBuildingId)) {
         this.selectTool("NONE", null);
       }
     }

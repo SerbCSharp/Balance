@@ -16,8 +16,8 @@ function buildMedievalGlassworks() {
   m.add(box(0.54, 0.07, 0.48, trim, -0.14, 0.055, -0.12));
   m.add(box(0.5, 0.32, 0.44, 0xf1f5f9, -0.14, 0.25, -0.12));
   m.add(box(0.52, 0.03, 0.46, beam, -0.14, 0.4, -0.12));
-  for (const dx of [-0.38, 0.1]) {
-    for (const dz of [-0.33, 0.09]) {
+  for (const dx of Array.of(-0.38, 0.1)) {
+    for (const dz of Array.of(-0.33, 0.09)) {
       m.add(box(0.032, 0.33, 0.032, beam, dx, 0.25, dz));
     }
   }
@@ -53,10 +53,7 @@ function buildMedievalGlassworks() {
   // 6. Деревянная пирамида с листами оконного стекла (слева спереди)
   m.add(box(0.26, 0.03, 0.2, oak, -0.25, 0.045, 0.3));
   m.add(box(0.03, 0.24, 0.03, beam, -0.25, 0.17, 0.3));
-  for (const [dz, rot] of [
-    [0.24, 0.2],
-    [0.36, -0.2],
-  ]) {
+  for (const [dz, rot] of Array.of(Array.of(0.24, 0.2), Array.of(0.36, -0.2))) {
     const pane = box(0.2, 0.21, 0.016, 0xbae6fd, -0.25, 0.17, dz, 0x38bdf8);
     pane.rotation.x = rot;
     m.add(pane);
@@ -78,9 +75,10 @@ function buildIndustrialGlassworks() {
   // 1. Индустриальный мощёный двор стеклозавода
   m.add(box(0.88, 0.03, 0.88, 0x64748b, 0, 0.015, 0));
 
-  // 2. Кирпичный формовочный и отжиговый цех (слева-сзади)
+  // 2. Кирпичный формовочный и отжиговый цех (слева-сзади: x = -0.43..+0.09)
   m.add(box(0.52, 0.38, 0.5, brick, -0.17, 0.21, -0.11));
-  for (const dx of [-0.41, -0.17, 0.07]) {
+  // Пилястры выступают за боковые стены (-0.435..+0.095), без z-fighting
+  for (const dx of Array.of(-0.415, -0.17, 0.075)) {
     m.add(box(0.04, 0.4, 0.53, darkBrick, dx, 0.21, -0.11));
   }
   m.add(pitchedRoof(0.56, 0.2, 0.54, steel, -0.17, 0.4, -0.11));
@@ -97,11 +95,11 @@ function buildIndustrialGlassworks() {
   m.add(cyl(0.13, 0.11, 0.16, 16, darkBrick, 0.22, 1.02, -0.13));
 
   // Железные стяжные обручи на башне-конусе
-  for (const [ry, rad] of [
-    [0.26, 0.245],
-    [0.52, 0.195],
-    [0.78, 0.145],
-  ]) {
+  for (const [ry, rad] of Array.of(
+    Array.of(0.26, 0.245),
+    Array.of(0.52, 0.195),
+    Array.of(0.78, 0.145),
+  )) {
     m.add(cyl(rad, rad, 0.024, 16, iron, 0.22, ry, -0.13));
   }
 
@@ -120,10 +118,10 @@ function buildIndustrialGlassworks() {
   // 5. Транспортные пирамиды с крупными листами промышленного стекла (слева спереди)
   m.add(box(0.3, 0.03, 0.22, oak, -0.24, 0.045, 0.3));
   m.add(box(0.03, 0.26, 0.03, iron, -0.24, 0.18, 0.3));
-  for (const [dz, rot] of [
-    [0.23, 0.18],
-    [0.37, -0.18],
-  ]) {
+  for (const [dz, rot] of Array.of(
+    Array.of(0.23, 0.18),
+    Array.of(0.37, -0.18),
+  )) {
     const pane = box(0.24, 0.23, 0.018, 0xbae6fd, -0.24, 0.18, dz, 0x38bdf8);
     pane.rotation.x = rot;
     m.add(pane);
@@ -144,9 +142,21 @@ export function buildGlassworks(g) {
     modern: industrial,
   };
   g.userData.eraChimneys = {
-    medieval: [{ x: 0.26, y: 0.9, z: -0.14, color: "light" }],
-    industrial: [{ x: 0.22, y: 1.14, z: -0.13, color: "dark", scale: 1.15 }],
-    modern: [{ x: 0.22, y: 1.14, z: -0.13, color: "dark", scale: 1.15 }],
+    medieval: Array.of({ x: 0.26, y: 0.9, z: -0.14, color: "light" }),
+    industrial: Array.of({
+      x: 0.22,
+      y: 1.14,
+      z: -0.13,
+      color: "dark",
+      scale: 1.15,
+    }),
+    modern: Array.of({
+      x: 0.22,
+      y: 1.14,
+      z: -0.13,
+      color: "dark",
+      scale: 1.15,
+    }),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
 

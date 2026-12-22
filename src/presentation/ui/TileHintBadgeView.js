@@ -18,7 +18,12 @@ export class TileHintBadgeView extends BaseView {
     }
 
     const tile = gameState.grid.getTile(hoverTile.x, hoverTile.y);
-    if (!tile || tile.buildingId || tile.roadType) {
+    const isMovingSelf =
+      currentTool?.mode === "MOVE" &&
+      currentTool.id &&
+      tile?.buildingId === currentTool.id;
+
+    if (!tile || (tile.buildingId && !isMovingSelf) || tile.roadType) {
       this.hide();
       return;
     }
@@ -44,10 +49,23 @@ export class TileHintBadgeView extends BaseView {
   #resolveHint(gameState, tile, tool) {
     if (tool?.mode === "ROAD") return null;
 
-    if (tool?.mode === "BUILDING" && tool.id) {
-      const cfg = gameState.balanceConfig.buildings[tool.id];
-      if (!cfg) return null;
+    let buildingType = null;
+    let cfg = null;
+    let excludeId = null;
 
+    if (tool?.mode === "BUILDING" && tool.id) {
+      buildingType = tool.id;
+      cfg = gameState.balanceConfig.buildings[buildingType];
+    } else if (tool?.mode === "MOVE" && tool.id) {
+      const moving = gameState.buildings.get(tool.id);
+      if (moving) {
+        buildingType = moving.type;
+        cfg = moving.config;
+        excludeId = moving.id;
+      }
+    }
+
+    if (cfg && buildingType) {
       const parts = [];
       let good = false;
       let warn = false;
@@ -77,7 +95,10 @@ export class TileHintBadgeView extends BaseView {
         warn = mult < 1;
       }
 
-      if (!warn && gameState.findNearbySupplier(cfg, tile.x, tile.y)) {
+      if (
+        !warn &&
+        gameState.findNearbySupplier(cfg, tile.x, tile.y, excludeId)
+      ) {
         parts.push(
           t("hintSupplier", { pct: Math.round((CLUSTER_BONUS - 1) * 100) }),
         );
@@ -86,7 +107,7 @@ export class TileHintBadgeView extends BaseView {
 
       if (!warn) {
         const booster = gameState.findNearbyFertilizerFactory(
-          tool.id,
+          buildingType,
           tile.x,
           tile.y,
           false,

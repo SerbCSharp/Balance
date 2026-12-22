@@ -16,6 +16,7 @@ export class ThreeRenderer {
     this.canvas = canvas;
     this.state = gameState;
     this._lastRawDt = 0.016;
+    this._movingBuildingId = null;
     this.abortController = new AbortController();
 
     const centerX = gameState.grid.width / 2;
@@ -144,6 +145,7 @@ export class ThreeRenderer {
 
   reset() {
     this.cameraFocusAnim = null;
+    this._movingBuildingId = null;
     this.smokeView.reset();
     this.previewView.updateServiceRadius(null, null);
     this.previewView.updateSelectedBuilding(null, null, 0, 1);
@@ -198,6 +200,9 @@ export class ThreeRenderer {
     roadLineItems = null,
     inspectedBuildingId = null,
   }) {
+    this._movingBuildingId =
+      currentTool?.mode === "MOVE" ? currentTool.id : null;
+
     const hover = this.input.hoveredTile;
     const hoverX = hover ? hover.x : null;
     const hoverY = hover ? hover.y : null;
@@ -216,12 +221,14 @@ export class ThreeRenderer {
           shipTier: this.state.shipTier,
           unlockedTechs: this.state.unlockedTechs,
           unlockedRoads: this.state.unlockedRoads,
+          gameState: this.state,
         },
       );
     }
 
-    const inspected = inspectedBuildingId
-      ? this.state.buildings.get(inspectedBuildingId)
+    const activeSelectedId = this._movingBuildingId || inspectedBuildingId;
+    const inspected = activeSelectedId
+      ? this.state.buildings.get(activeSelectedId)
       : null;
 
     if (inspected) {
@@ -271,6 +278,7 @@ export class ThreeRenderer {
     this.buildingsView.sync(buildings, dt, {
       shipTier: this.state.shipTier,
       unlockedTechs: this.state.unlockedTechs,
+      movingBuildingId: this._movingBuildingId,
     });
     this.cartsView.sync(this.state.deliveries, buildings, {
       transportTier: this.state.transportTier,

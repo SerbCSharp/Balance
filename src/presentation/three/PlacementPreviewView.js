@@ -100,7 +100,7 @@ export class PlacementPreviewView {
     let effectiveRotation = rotation;
     let footprint = 1;
 
-    if (selectedTool.mode === "BUILDING") {
+    if (selectedTool.mode === "BUILDING" || selectedTool.mode === "MOVE") {
       const bCfg = this.balanceConfig?.buildings?.[selectedTool.id] || null;
       footprint = bCfg?.footprint || 1;
       isTileValid = checkBuildingTilePlacement(this.grid, bCfg, x, y).ok;
@@ -133,17 +133,18 @@ export class PlacementPreviewView {
     this.#syncGhostMesh(x, y, selectedTool, isValid, shipTier, unlockedTechs);
     this.ghostGroup.position.set(x + 0.5, groundY, y + 0.5);
     this.ghostGroup.rotation.y =
-      selectedTool.mode === "BUILDING"
+      selectedTool.mode === "BUILDING" || selectedTool.mode === "MOVE"
         ? -(effectiveRotation % 4) * (Math.PI / 2)
         : 0;
     this.ghostGroup.visible = true;
   }
 
   #syncGhostMesh(x, y, selectedTool, isValid, shipTier, unlockedTechs) {
-    const bCfg =
-      selectedTool.mode === "BUILDING"
-        ? this.balanceConfig?.buildings?.[selectedTool.id]
-        : null;
+    const isBuildingLike =
+      selectedTool.mode === "BUILDING" || selectedTool.mode === "MOVE";
+    const bCfg = isBuildingLike
+      ? this.balanceConfig?.buildings?.[selectedTool.id]
+      : null;
     const modelStage = resolveBuildingModelStage(bCfg, unlockedTechs);
 
     let cacheKey = `${selectedTool.mode}:${selectedTool.id}:${isValid ? 1 : 0}:${modelStage}:${shipTier}`;
@@ -168,7 +169,7 @@ export class PlacementPreviewView {
 
     let previewObj = null;
 
-    if (selectedTool.mode === "BUILDING") {
+    if (isBuildingLike) {
       previewObj = BuildingMeshFactory.create(selectedTool.id, 0).group;
 
       if (previewObj.userData.monumentStages) {

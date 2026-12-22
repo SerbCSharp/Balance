@@ -108,7 +108,7 @@ export const ERA4_BUILDINGS = {
       polymers: 20,
       lenses: 10,
     },
-    inputs: { silicon: 2, polymers: 2, chemicals: 1 },
+    inputs: { silicon: 2, polymers: 2, chemicals: 1, lenses: 1 },
     outputs: { microchips: 2 },
     workersRequired: 5,
     powerRequired: 30,

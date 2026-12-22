@@ -62,7 +62,11 @@ export class BuildingsView {
     this.statusDotGeo.dispose();
   }
 
-  sync(buildings, dt = 0.016, { shipTier = "cog", unlockedTechs = null } = {}) {
+  sync(
+    buildings,
+    dt = 0.016,
+    { shipTier = "cog", unlockedTechs = null, movingBuildingId = null } = {},
+  ) {
     this._waveTime += dt;
     const activeIds = new Set();
 
@@ -74,7 +78,19 @@ export class BuildingsView {
         group = this.#createBuildingMesh(b);
         this.scene.add(group);
         this.meshes.set(b.id, group);
+      } else {
+        const coords = group.userData.tileCoords;
+        if (
+          coords.x !== b.x ||
+          coords.y !== b.y ||
+          group.userData.rotation !== (b.rotation ?? 0)
+        ) {
+          this.#updateBuildingTransform(group, b);
+        }
       }
+
+      group.visible = b.id !== movingBuildingId;
+      if (!group.visible) continue;
 
       if (group.userData.monumentStages) {
         const completed = b.stageIndex || 0;
@@ -183,20 +199,24 @@ export class BuildingsView {
     }
   }
 
-  #createBuildingMesh(building) {
+  #updateBuildingTransform(group, building) {
     const tile = this.grid.getTile(building.x, building.y);
     const groundY = tile && tile.isBeach ? 0.22 : 0.25;
+    group.position.set(building.x + 0.5, groundY, building.y + 0.5);
+    group.rotation.y = -(building.rotation ?? 0) * (Math.PI / 2);
+    group.updateMatrix();
+    group.userData.tileCoords = { x: building.x, y: building.y };
+    group.userData.rotation = building.rotation ?? 0;
+  }
 
+  #createBuildingMesh(building) {
     const seed = building.x * 7 + building.y * 13;
     const { group, topHeight } = BuildingMeshFactory.create(
       building.type,
       seed,
     );
-    group.position.set(building.x + 0.5, groundY, building.y + 0.5);
-    group.rotation.y = -(building.rotation ?? 0) * (Math.PI / 2);
     group.matrixAutoUpdate = false;
-    group.updateMatrix();
-    group.userData.tileCoords = { x: building.x, y: building.y };
+    this.#updateBuildingTransform(group, building);
 
     if (group.userData.rotor) {
       group.userData._rotorVisible = isRotorChainVisible(

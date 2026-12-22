@@ -211,6 +211,12 @@ export const TRADING_PIER_OFFERS = [
     requiredTech: "petrochemistry",
   },
   {
+    id: "lenses_to_oil",
+    give: { lenses: 3 },
+    receive: { oil: 12 },
+    requiredTech: "petrochemistry",
+  },
+  {
     id: "polymers_to_cotton",
     give: { polymers: 3 },
     receive: { cotton: 18 },
@@ -239,6 +245,12 @@ export const TRADING_PIER_OFFERS = [
     give: { composites: 3 },
     receive: { uranium_ore: 8 },
     requiredTech: "nuclear_energy",
+  },
+  {
+    id: "lenses_to_lithium",
+    give: { lenses: 3 },
+    receive: { lithium: 12 },
+    requiredTech: "green_energy_and_drones",
   },
   {
     id: "robots_to_lithium",

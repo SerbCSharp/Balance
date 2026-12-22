@@ -14,6 +14,10 @@ import {
 } from "./uiConstants.js";
 import { t, getResourceName } from "../../infrastructure/i18n.js";
 
+function renderMoveButton() {
+  return `<button id="btn-move-building" class="insp-move-btn" title="${t("inspMoveHint")}">${t("inspBtnMove")}</button>`;
+}
+
 function renderProductionRows(gameState, b) {
   const siteMult = gameState.grid.getSiteMultiplier(b.config, b.x, b.y);
   const clusterMult = gameState.getClusterMultiplier(b);
@@ -118,7 +122,10 @@ function renderProductionRows(gameState, b) {
   const cls = b.isPaused ? "insp-pause-btn resumed" : "insp-pause-btn";
   const txt = b.isPaused ? t("inspBtnResume") : t("inspBtnPause");
   rows.push(
-    `<button id="btn-toggle-building-pause" class="${cls}">${txt}</button>`,
+    `<div class="insp-actions-row">
+      <button id="btn-toggle-building-pause" class="${cls}">${txt}</button>
+      ${renderMoveButton()}
+    </div>`,
   );
   return rows;
 }
@@ -150,6 +157,7 @@ export function renderPierTopSection(gameState, b) {
   return [
     ...renderInspectorBaseRows(gameState, b),
     renderTradingPierHeader(gameState, b),
+    renderMoveButton(),
   ].join("");
 }
 
@@ -167,9 +175,15 @@ export function renderInspectorBody(gameState, b) {
 
   if (b.kind === "production") {
     rows.push(...renderProductionRows(gameState, b));
-  } else if (b.kind === "monument") {
+    return rows.join("");
+  }
+
+  if (b.kind === "monument") {
     rows.push(...renderMonumentRows(b));
-  } else if (b.kind === "residential") {
+    return rows.join("");
+  }
+
+  if (b.kind === "residential") {
     const effCap = b.effectivePopulationCapacity;
     const baseCap = b.config.populationCapacity;
     const capWarn =
@@ -249,7 +263,6 @@ export function renderInspectorBody(gameState, b) {
       `<div class="insp-row"><span>${t("inspStorageCap")}</span> <b>+${capPerWarehouse}</b> ${t("inspStorageCapVal")}</div>`,
     );
   }
-
+  rows.push(renderMoveButton());
   return rows.join("");
 }
-

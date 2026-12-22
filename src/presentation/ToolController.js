@@ -1,5 +1,6 @@
 import { BuildCommand } from "../application/commands/BuildCommand.js";
 import { DemolishCommand } from "../application/commands/DemolishCommand.js";
+import { MoveBuildingCommand } from "../application/commands/MoveBuildingCommand.js";
 import { RoadPlannerService } from "../domain/services/RoadPlannerService.js";
 import { t, getDepositName } from "../infrastructure/i18n.js";
 
@@ -11,12 +12,12 @@ export class ToolController {
     this.hud = null;
     this.renderer = null;
 
-    this.currentTool = { mode: "NONE", id: null };
+    this.currentTool = { mode: "NONE", id: null, movingBuildingId: null };
     this.buildRotation = 0;
     this.roadDrag = null;
     this.abortController = new AbortController();
 
-    this.#bindRotationHotkey();
+    this.#bindHotkeys();
   }
 
   destroy() {
@@ -29,12 +30,27 @@ export class ToolController {
   }
 
   selectTool(tool) {
-    this.currentTool = tool;
+    this.currentTool = {
+      mode: tool.mode,
+      id: tool.id,
+      movingBuildingId: tool.movingBuildingId || null,
+    };
     this.roadDrag = null;
-    if (tool.mode !== "BUILDING") {
+
+    if (tool.mode === "MOVE" && tool.movingBuildingId) {
+      const b = this.state.buildings.get(tool.movingBuildingId);
+      this.buildRotation = b?.rotation ?? 0;
+    } else if (tool.mode !== "BUILDING") {
       this.buildRotation = 0;
     }
+
     this.renderer?.setCameraRotateEnabled(tool.mode !== "ROAD");
+  }
+
+  startMovingBuilding(buildingId) {
+    const b = this.state.buildings.get(buildingId);
+    if (!b || b.kind === "monument") return;
+    this.hud?.selectTool("MOVE", b.type, buildingId);
   }
 
   getInputHandlers() {
@@ -68,12 +84,18 @@ export class ToolController {
       );
     }
 
+    const canAfford =
+      this.currentTool.mode === "MOVE"
+        ? true
+        : BuildCommand.canAffordTool(this.state, this.currentTool);
+
     this.renderer.updateOverlays({
       currentTool: this.currentTool,
-      canAfford: BuildCommand.canAffordTool(this.state, this.currentTool),
+      canAfford,
       rotation: this.buildRotation,
       roadLineItems,
-      inspectedBuildingId: this.hud.inspectedBuildingId,
+      inspectedBuildingId:
+        this.currentTool.movingBuildingId || this.hud.inspectedBuildingId,
     });
   }
 
@@ -88,17 +110,25 @@ export class ToolController {
     return t(result.errorKey, params);
   }
 
-  #bindRotationHotkey() {
+  #bindHotkeys() {
     window.addEventListener(
       "keydown",
       (e) => {
         if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
           return;
         }
-        if (e.code === "KeyR" && this.currentTool.mode === "BUILDING") {
+        if (
+          e.code === "KeyR" &&
+          (this.currentTool.mode === "BUILDING" ||
+            this.currentTool.mode === "MOVE")
+        ) {
           const cfg = this.state.balanceConfig.buildings[this.currentTool.id];
           if (cfg?.requiresBeach) return;
           this.buildRotation = (this.buildRotation + 1) % 4;
+          return;
+        }
+        if (e.code === "KeyM" && this.hud?.inspectedBuildingId) {
+          this.startMovingBuilding(this.hud.inspectedBuildingId);
         }
       },
       { signal: this.abortController.signal },
@@ -172,6 +202,27 @@ export class ToolController {
       return;
     }
 
+    if (this.currentTool.mode === "MOVE") {
+      const movingId = this.currentTool.movingBuildingId;
+      const result = MoveBuildingCommand.execute(
+        this.state,
+        movingId,
+        x,
+        y,
+        this.buildRotation,
+      );
+      if (result.ok) {
+        this.hud?.selectTool("NONE", null);
+        this.hud?.inspectBuilding(movingId);
+        this.hud?.showToast(t("toastMoved"), false);
+        this.onStateChanged?.();
+      } else {
+        const errMsg = this.#resolveError(result);
+        if (errMsg) this.hud?.showToast(errMsg, true);
+      }
+      return;
+    }
+
     if (this.currentTool.mode === "BUILDING") {
       const result = BuildCommand.buildBuilding(
         this.state,
@@ -196,6 +247,15 @@ export class ToolController {
         this.renderer.input.isDragging = false;
       }
       this.hud?.hideRoadCostBadge();
+      return;
+    }
+
+    if (this.currentTool.mode === "MOVE") {
+      const movingId = this.currentTool.movingBuildingId;
+      this.hud?.selectTool("NONE", null);
+      if (movingId) {
+        this.hud?.inspectBuilding(movingId);
+      }
       return;
     }
 
