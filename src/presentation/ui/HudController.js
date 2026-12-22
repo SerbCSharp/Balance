@@ -36,12 +36,6 @@ export class HudController {
     this.inspector = new BuildingInspectorView(gameState, rootContainer, {
       onBuildingChanged,
       onRequestMove: (buildingId) => {
-        if (!buildingId) {
-          if (this.selectedTool.mode === "MOVE") {
-            this.selectTool("NONE", null);
-          }
-          return;
-        }
         const b = this.state.buildings.get(buildingId);
         if (!b || b.kind === "monument") return;
         this.selectTool("MOVE", b.type, b.id);

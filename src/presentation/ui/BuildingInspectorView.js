@@ -106,9 +106,6 @@ export class BuildingInspectorView extends BaseView {
   }
 
   open(buildingId) {
-    if (!buildingId && this.movingBuildingId) {
-      this.onRequestMove?.(null);
-    }
     this.inspectedBuildingId = buildingId;
     if (!buildingId) {
       this.el.classList.add("hidden");
