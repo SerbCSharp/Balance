@@ -201,7 +201,7 @@ export class ThreeRenderer {
     inspectedBuildingId = null,
   }) {
     this._movingBuildingId =
-      currentTool?.mode === "MOVE" ? currentTool.id : null;
+      currentTool?.mode === "MOVE" ? currentTool.movingBuildingId : null;
 
     const hover = this.input.hoveredTile;
     const hoverX = hover ? hover.x : null;

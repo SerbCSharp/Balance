@@ -180,8 +180,8 @@ export function resolveHighlightOverlay(
     );
   }
 
-  if (currentTool?.mode === "MOVE" && currentTool.id) {
-    const moving = gameState.buildings.get(currentTool.id);
+  if (currentTool?.mode === "MOVE" && currentTool.movingBuildingId) {
+    const moving = gameState.buildings.get(currentTool.movingBuildingId);
     if (moving) {
       return resolveBuildingPlacementOverlay(
         gameState,

@@ -18,10 +18,9 @@ export class TileHintBadgeView extends BaseView {
     }
 
     const tile = gameState.grid.getTile(hoverTile.x, hoverTile.y);
-    const isMovingSelf =
-      currentTool?.mode === "MOVE" &&
-      currentTool.id &&
-      tile?.buildingId === currentTool.id;
+    const movingId =
+      currentTool?.mode === "MOVE" ? currentTool.movingBuildingId : null;
+    const isMovingSelf = movingId && tile?.buildingId === movingId;
 
     if (!tile || (tile.buildingId && !isMovingSelf) || tile.roadType) {
       this.hide();
@@ -56,8 +55,8 @@ export class TileHintBadgeView extends BaseView {
     if (tool?.mode === "BUILDING" && tool.id) {
       buildingType = tool.id;
       cfg = gameState.balanceConfig.buildings[buildingType];
-    } else if (tool?.mode === "MOVE" && tool.id) {
-      const moving = gameState.buildings.get(tool.id);
+    } else if (tool?.mode === "MOVE" && tool.movingBuildingId) {
+      const moving = gameState.buildings.get(tool.movingBuildingId);
       if (moving) {
         buildingType = moving.type;
         cfg = moving.config;

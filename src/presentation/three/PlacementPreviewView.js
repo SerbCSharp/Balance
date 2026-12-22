@@ -8,6 +8,7 @@ import {
   resolveBuildingRotation,
 } from "../../domain/services/buildingPlacementRules.js";
 import { checkRoadPlacement } from "../../domain/services/roadPlacementRules.js";
+import { MoveBuildingCommand } from "../../application/commands/MoveBuildingCommand.js";
 
 export class PlacementPreviewView {
   constructor(scene, worldGrid, roadBuilder, balanceConfig = null) {
@@ -71,7 +72,12 @@ export class PlacementPreviewView {
     selectedTool = { mode: "NONE", id: null },
     canAfford = true,
     rotation = 0,
-    { shipTier = "cog", unlockedTechs = null, unlockedRoads = null } = {},
+    {
+      shipTier = "cog",
+      unlockedTechs = null,
+      unlockedRoads = null,
+      gameState = null,
+    } = {},
   ) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
@@ -100,10 +106,29 @@ export class PlacementPreviewView {
     let effectiveRotation = rotation;
     let footprint = 1;
 
-    if (selectedTool.mode === "BUILDING" || selectedTool.mode === "MOVE") {
+    if (selectedTool.mode === "BUILDING") {
       const bCfg = this.balanceConfig?.buildings?.[selectedTool.id] || null;
       footprint = bCfg?.footprint || 1;
       isTileValid = checkBuildingTilePlacement(this.grid, bCfg, x, y).ok;
+      effectiveRotation = resolveBuildingRotation(
+        this.grid,
+        bCfg,
+        x,
+        y,
+        rotation,
+      );
+    } else if (selectedTool.mode === "MOVE") {
+      const movingId = selectedTool.movingBuildingId;
+      const moving = gameState?.buildings?.get(movingId) || null;
+      const bCfg =
+        moving?.config ||
+        this.balanceConfig?.buildings?.[selectedTool.id] ||
+        null;
+      footprint = bCfg?.footprint || 1;
+      isTileValid =
+        moving && gameState
+          ? MoveBuildingCommand.canMoveTo(gameState, moving.id, x, y).ok
+          : checkBuildingTilePlacement(this.grid, bCfg, x, y).ok;
       effectiveRotation = resolveBuildingRotation(
         this.grid,
         bCfg,
