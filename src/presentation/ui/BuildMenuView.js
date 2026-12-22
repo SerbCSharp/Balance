@@ -166,6 +166,7 @@ export class BuildMenuView extends BaseView {
       return escapeAttr(lines.join("\n"));
     }
 
+    const kind = getBuildingKind(cfg);
     const desc = getBuildingDesc(id);
     if (desc) lines.push(desc);
 
@@ -201,8 +202,9 @@ export class BuildMenuView extends BaseView {
     } else if (cfg.preferForest) {
       lines.push(t("hintForestDefault"));
     } else if (
+      kind === "production" &&
       Object.keys(resolveBuildingInputs(cfg, this.state.unlockedTechs)).length >
-      0
+        0
     ) {
       lines.push(t("buildTipCluster"));
     }

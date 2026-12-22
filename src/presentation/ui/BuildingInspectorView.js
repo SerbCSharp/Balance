@@ -115,16 +115,26 @@ export class BuildingInspectorView extends BaseView {
       const offersBox = this.bodyEl.querySelector("#pier-offers-box");
 
       if (statusBox && offersBox) {
+        const prevList = offersBox.querySelector(".trade-offers-list");
+        const scrollTop = prevList ? prevList.scrollTop : 0;
+
         const { shutdownThreshold } = this.state.balanceConfig.maintenance;
         this.patchContent(statusBox, renderPierTopSection(this.state, b));
-        this.patchContent(
+        const changed = this.patchContent(
           offersBox,
           renderTradingPierOffers(this.state, b, shutdownThreshold),
         );
+
+        if (changed) {
+          const nextList = offersBox.querySelector(".trade-offers-list");
+          if (nextList) nextList.scrollTop = scrollTop;
+        }
         return;
       }
     }
 
+    const bodyScroll = this.bodyEl.scrollTop;
     this.patchContent(this.bodyEl, renderInspectorBody(this.state, b));
+    this.bodyEl.scrollTop = bodyScroll;
   }
 }

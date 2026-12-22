@@ -192,6 +192,15 @@ export class EconomyReportModalView extends BaseView {
       return;
     }
 
+    if (
+      !force &&
+      this.treeEl.querySelector(
+        ".econ-inst-row:hover, .econ-build-btn:hover, .econ-node:hover",
+      )
+    ) {
+      return;
+    }
+
     const treeScrollTop = this.treeEl.scrollTop;
     const instListsScroll = Array.from(
       this.treeEl.querySelectorAll(".econ-inst-list"),

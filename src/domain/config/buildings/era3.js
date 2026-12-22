@@ -29,19 +29,29 @@ export const ERA3_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
-    obsoleteAfterTech: "hydrogen_metallurgy",
+    obsoleteAfterTech: "atmospheric_carbon_capture",
   },
   coke_blast_furnace: {
     name: "Коксовая домна",
     category: "metallurgy",
     buildCost: { bricks: 32, stone: 24, cast_iron_goods: 10 },
     inputs: { iron_ore: 4, coke: 2 },
+    modernInputs: {
+      afterTech: "hydrogen_metallurgy",
+      inputs: { iron_ore: 4, hydrogen: 2 },
+    },
     outputs: { pig_iron: 5 },
     workersRequired: 4,
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
-    obsoleteAfterTech: "hydrogen_metallurgy",
+    visualStages: [{ afterTech: "hydrogen_metallurgy", model: "futuristic" }],
+    stageNames: [
+      {
+        afterTech: "hydrogen_metallurgy",
+        nameKey: "coke_blast_furnace_futuristic",
+      },
+    ],
   },
 
   // --- 2. ПАРОВАЯ ТЯГА И ЛЕСОПИЛЕНИЕ ---
@@ -50,22 +60,12 @@ export const ERA3_BUILDINGS = {
     category: "machines",
     buildCost: { bricks: 30, planks: 20, cast_iron_goods: 14 },
     inputs: { cast_iron_goods: 3, coke: 1 },
-    modernInputs: {
-      afterTech: "hydrogen_metallurgy",
-      inputs: { cast_iron_goods: 3, hydrogen: 1 },
-    },
     outputs: { steam_engines: 1 },
     workersRequired: 5,
     cycleTime: 18,
     wearRate: 0.003,
     repairResource: "cast_iron_goods",
-    visualStages: [{ afterTech: "hydrogen_metallurgy", model: "futuristic" }],
-    stageNames: [
-      {
-        afterTech: "hydrogen_metallurgy",
-        nameKey: "steam_engine_works_futuristic",
-      },
-    ],
+    obsoleteAfterTech: "fusion_energy",
   },
   steam_sawmill: {
     name: "Паровая лесопилка",

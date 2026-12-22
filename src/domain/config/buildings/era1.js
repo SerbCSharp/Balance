@@ -60,6 +60,7 @@ export const ERA1_BUILDINGS = {
     cycleTime: 10,
     wearRate: 0.003,
     repairResource: "iron_tools",
+    obsoleteAfterTech: "green_energy_and_drones",
     visualStages: [
       { afterTech: "improved_kilns_and_guilds", model: "industrial" },
       { afterTech: "electrification", model: "modern" },

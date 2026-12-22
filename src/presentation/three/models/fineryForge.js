@@ -140,7 +140,7 @@ function buildFuturisticFineryForge() {
 
   m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
   m.add(box(0.56, 0.4, 0.48, wallWhite, -0.14, 0.22, -0.13));
-  m.add(box(0.58, 0.04, 0.5, hydroCyan, -0.14, 0.4, -0.13, deepCyan));
+  m.add(box(0.58, 0.04, 0.5, hydroCyan, -0.14, 0.405, -0.13, deepCyan));
 
   m.add(cyl(0.12, 0.14, 0.68, 18, steel, 0.28, 0.37, -0.14));
   m.add(cyl(0.135, 0.135, 0.035, 18, hydroCyan, 0.28, 0.52, -0.14, deepCyan));

@@ -8,6 +8,7 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    coke_blast_furnace_futuristic: "Шахтная водородная печь",
     steam_sawmill_modern: "Деревообрабатывающий комбинат",
     lumberjack_industrial: "Лесозаготовительный участок",
     lumberjack_modern: "Лесопромышленный комплекс",
@@ -47,6 +48,8 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    coke_blast_furnace_futuristic:
+      "Шахтная печь прямого восстановления железной руды водородом без кокса и выбросов.",
     steam_sawmill_modern:
       "Электрифицированный деревообрабатывающий комбинат с циклонной аспирацией и автоматической распиловкой.",
     warehouse:

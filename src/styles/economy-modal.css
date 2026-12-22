@@ -104,7 +104,9 @@
 .econ-tree {
   display: flex;
   justify-content: center;
-  padding: 6px 0;
+  width: max-content;
+  min-width: 100%;
+  padding: 6px 8px;
 }
 
 .econ-node-wrap {

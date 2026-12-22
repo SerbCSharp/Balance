@@ -35,7 +35,7 @@ function resolveStageNameKey(buildingId, beforeTechId = null) {
     if (!item?.afterTech || !item.nameKey) continue;
     if (beforeTechId) {
       if (item.afterTech === beforeTechId) break;
-      if (getTechEra(item.afterTech) >= limitEra) break;
+      if (getTechEra(item.afterTech) > limitEra) break;
     }
     if (activeUnlockedTechs.has(item.afterTech)) {
       resolvedKey = item.nameKey;

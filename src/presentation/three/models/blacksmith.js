@@ -97,6 +97,7 @@ function buildIndustrialBlacksmith() {
   m.add(box(0.14, 0.05, 0.1, 0xcbd5e1, -0.01, 0.135, 0.32));
   return m;
 }
+
 function buildModernBlacksmith() {
   const m = new THREE.Group();
   const concrete = 0x64748b;
@@ -107,8 +108,8 @@ function buildModernBlacksmith() {
   const brightSteel = 0xcbd5e1;
   m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
   m.add(box(0.62, 0.42, 0.52, wallLight, -0.11, 0.23, -0.12));
-  m.add(box(0.64, 0.04, 0.54, accentBlue, -0.11, 0.42, -0.12));
-  m.add(pitchedRoof(0.68, 0.16, 0.58, steel, -0.11, 0.44, -0.12));
+  m.add(box(0.64, 0.04, 0.54, accentBlue, -0.11, 0.425, -0.12));
+  m.add(pitchedRoof(0.68, 0.16, 0.58, steel, -0.11, 0.445, -0.12));
   for (const dx of [-0.25, 0.04]) {
     m.add(box(0.18, 0.14, 0.025, 0xbae6fd, dx, 0.3, 0.145, 0x38bdf8));
   }
@@ -127,6 +128,7 @@ function buildModernBlacksmith() {
   m.add(box(0.11, 0.08, 0.14, 0x0284c7, -0.11, 0.09, 0.31));
   return m;
 }
+
 function buildFuturisticBlacksmith() {
   const m = new THREE.Group();
   const concrete = 0x94a3b8;
@@ -136,7 +138,7 @@ function buildFuturisticBlacksmith() {
   const steel = 0x1e293b;
   m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
   m.add(box(0.6, 0.4, 0.48, wallWhite, -0.12, 0.22, -0.14));
-  m.add(box(0.62, 0.04, 0.5, hydroCyan, -0.12, 0.4, -0.14, deepCyan));
+  m.add(box(0.62, 0.04, 0.5, hydroCyan, -0.12, 0.405, -0.14, deepCyan));
   m.add(box(0.4, 0.16, 0.025, 0xbae6fd, -0.12, 0.23, 0.105, hydroCyan));
   for (const rz of [-0.26, -0.04]) {
     m.add(cyl(0.07, 0.07, 0.44, 14, wallWhite, 0.31, 0.25, rz));
@@ -149,6 +151,7 @@ function buildFuturisticBlacksmith() {
   }
   return m;
 }
+
 export function buildBlacksmith(g) {
   const medieval = buildMedievalBlacksmith();
   const industrial = buildIndustrialBlacksmith();

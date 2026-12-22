@@ -6,6 +6,7 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    coke_blast_furnace_futuristic: "Hydrogen Reduction Shaft Furnace",
     steam_sawmill_modern: "Automated Timber Mill",
     warehouse: "Barn & Warehouse",
     market: "Market Square",
@@ -107,6 +108,8 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    coke_blast_furnace_futuristic:
+      "Direct hydrogen iron-ore reduction shaft furnace producing pig iron without coke or emissions.",
     steam_sawmill_modern:
       "Electrified timber processing complex with cyclone dust extraction and automated sawlines.",
     warehouse:
