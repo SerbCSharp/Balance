@@ -7,7 +7,7 @@ import { ERA6_TECHS } from "./techs/era6.js";
 
 export const MAX_ACTIVE_ERA = 6;
 
-const ALL_TECHS = {
+export const TECH_TREE_CONFIG = {
   ...ERA1_TECHS,
   ...ERA2_TECHS,
   ...ERA3_TECHS,
@@ -15,7 +15,3 @@ const ALL_TECHS = {
   ...ERA5_TECHS,
   ...ERA6_TECHS,
 };
-
-export const TECH_TREE_CONFIG = Object.fromEntries(
-  Object.entries(ALL_TECHS).filter(([, tech]) => tech.era <= MAX_ACTIVE_ERA),
-);
