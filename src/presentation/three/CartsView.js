@@ -91,9 +91,12 @@ export class CartsView {
         }
       }
 
+      const hasResCargo =
+        transportTier === "handcart" || transportTier === "steam_truck";
+      const resKey = hasResCargo ? `:${d.resourceId || ""}` : "";
       const variantKey = isDrone
         ? `drone:${d.direction}`
-        : `${transportTier}:${d.direction}`;
+        : `${transportTier}:${d.direction}${resKey}`;
       let cart = this.meshes.get(d.id);
       if (cart && cart.userData.variantKey !== variantKey) {
         this.scene.remove(cart);
@@ -101,14 +104,23 @@ export class CartsView {
       }
 
       if (!cart) {
-        cart = this.meshBuilder.createCart(transportTier, d.direction, isDrone);
+        cart = this.meshBuilder.createCart(
+          transportTier,
+          d.direction,
+          isDrone,
+          {
+            resourceId: d.resourceId,
+          },
+        );
         cart.userData.variantKey = variantKey;
+        cart.userData.stepPhase = (d.id * 1.7) % (Math.PI * 2);
         this.scene.add(cart);
         this.meshes.set(d.id, cart);
       }
 
       if (!isDrone) {
         visiblePoses.push(pose);
+        this.#animateCartMotion(cart, cachedRoute, d, dt);
       } else if (dt > 0 && Array.isArray(cart.userData.rotors)) {
         for (const blade of cart.userData.rotors) {
           blade.rotation.y +=
@@ -145,6 +157,20 @@ export class CartsView {
         this.hiddenDeliveryIds.delete(id);
       }
     }
+  }
+
+  #animateCartMotion(cart, cachedRoute, delivery, dt) {
+    if (dt <= 0 || !cart.userData.bodyGroup) return;
+
+    const speed =
+      delivery.totalTime > 0 ? cachedRoute.totalLength / delivery.totalTime : 0;
+    const distanceStep = speed * dt;
+
+    cart.userData.stepPhase =
+      (cart.userData.stepPhase || 0) + distanceStep * 24;
+    const phase = cart.userData.stepPhase;
+    cart.userData.bodyGroup.position.y = Math.abs(Math.sin(phase)) * 0.004;
+    cart.userData.bodyGroup.rotation.z = Math.sin(phase) * 0.025;
   }
 
   #buildCachedRoute(delivery, byId, warehouses) {

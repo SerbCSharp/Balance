@@ -1,112 +1,189 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
+function addSlopedAwningStall(
+  m,
+  { x, z, rotY = 0, mainColor, stripeColor, counterWood, darkWood, buildGoods },
+) {
+  const stall = new THREE.Group();
+  stall.position.set(x, 0, z);
+  stall.rotation.y = rotY;
+
+  // Прилавок с передней обшивкой и столешницей
+  stall.add(box(0.32, 0.105, 0.2, counterWood, 0, 0.09, 0));
+  stall.add(box(0.34, 0.018, 0.22, darkWood, 0, 0.15, 0));
+
+  // Задние высокие и передние низкие стойки для наклонного навеса
+  for (const ox of [-0.145, 0.145]) {
+    stall.add(box(0.02, 0.31, 0.02, darkWood, ox, 0.195, -0.085));
+    stall.add(box(0.02, 0.24, 0.02, darkWood, ox, 0.16, 0.085));
+  }
+  stall.add(box(0.31, 0.018, 0.018, darkWood, 0, 0.34, -0.085));
+  stall.add(box(0.31, 0.018, 0.018, darkWood, 0, 0.27, 0.085));
+
+  // Полосатый наклонный тканевый навес (тент) + передний ламбрекен
+  const awning = new THREE.Group();
+  awning.position.set(0, 0.315, 0);
+  awning.rotation.x = 0.36;
+
+  const stripes = [-0.12, -0.04, 0.04, 0.12];
+  stripes.forEach((sx, idx) => {
+    const col = idx % 2 === 0 ? mainColor : stripeColor;
+    awning.add(box(0.08, 0.014, 0.24, col, sx, 0, 0));
+  });
+  stall.add(awning);
+
+  // Свисающая передняя кайма тента
+  stripes.forEach((sx, idx) => {
+    const col = idx % 2 === 0 ? mainColor : stripeColor;
+    stall.add(box(0.08, 0.032, 0.012, col, sx, 0.258, 0.112));
+  });
+
+  if (buildGoods) {
+    buildGoods(stall);
+  }
+
+  m.add(stall);
+}
+
 function buildMedievalMarket() {
   const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const timberWood = 0x92400e;
+  const plankGold = 0xb45309;
   const cobbleLight = 0xcbd5e1;
   const cobbleBorder = 0x94a3b8;
   const stoneGray = 0x64748b;
+  const iron = 0x334155;
+  const brass = 0xf59e0b;
 
-  m.add(box(0.9, 0.03, 0.9, cobbleBorder, 0, 0.015, 0));
-  m.add(box(0.84, 0.012, 0.84, cobbleLight, 0, 0.036, 0));
+  // 1. Мощёная рыночная площадь с каменным поребриком
+  m.add(box(0.92, 0.03, 0.92, cobbleBorder, 0, 0.015, 0));
+  m.add(box(0.84, 0.014, 0.84, cobbleLight, 0, 0.035, 0));
 
-  m.add(cyl(0.115, 0.125, 0.13, 12, stoneGray, 0.02, 0.1, 0.02));
-  m.add(cyl(0.088, 0.088, 0.008, 12, 0x0ea5e9, 0.02, 0.168, 0.02));
+  // 2. Центральный восьмигранный каменный фонтан со столбом и гербом
+  m.add(cyl(0.155, 0.165, 0.03, 8, stoneGray, 0.01, 0.055, 0.01));
+  m.add(cyl(0.125, 0.135, 0.09, 8, cobbleBorder, 0.01, 0.11, 0.01));
+  m.add(cyl(0.105, 0.105, 0.012, 8, 0x0ea5e9, 0.01, 0.152, 0.01, 0x0284c7));
 
-  g_addWellRoof(m, darkWood, oakWood);
+  // Центральная колонна фонтана с медными изливами и навершием
+  m.add(cyl(0.032, 0.044, 0.24, 8, stoneGray, 0.01, 0.22, 0.01));
+  m.add(cyl(0.052, 0.042, 0.03, 8, cobbleBorder, 0.01, 0.34, 0.01));
+  m.add(cone(0.046, 0.08, 8, brass, 0.01, 0.395, 0.01));
 
-  const stalls = [
-    {
-      x: -0.25,
-      z: -0.24,
-      roofMain: 0xdc2626,
-      roofStripe: 0xfef3c7,
-      goods: [
-        { ox: -0.07, color: 0xf59e0b },
-        { ox: 0.0, color: 0xd97706 },
-        { ox: 0.07, color: 0xfde047 },
-      ],
-    },
-    {
-      x: 0.25,
-      z: -0.24,
-      roofMain: 0x2563eb,
-      roofStripe: 0xf8fafc,
-      goods: [
-        { ox: -0.07, color: 0xec4899 },
-        { ox: 0.0, color: 0xa855f7 },
-        { ox: 0.07, color: 0x38bdf8 },
-      ],
-    },
-    {
-      x: -0.25,
-      z: 0.25,
-      roofMain: 0xd97706,
-      roofStripe: 0xfef08a,
-      goods: [
-        { ox: -0.07, color: 0xef4444 },
-        { ox: 0.0, color: 0x65a30d },
-        { ox: 0.07, color: 0xf97316 },
-      ],
-    },
-  ];
-
-  for (const s of stalls) {
-    m.add(box(0.32, 0.11, 0.22, oakWood, s.x, 0.095, s.z));
-    m.add(box(0.34, 0.02, 0.24, timberWood, s.x, 0.158, s.z));
-
-    for (const item of s.goods) {
-      m.add(box(0.06, 0.045, 0.14, item.color, s.x + item.ox, 0.19, s.z));
-    }
-
-    for (const ox of [-0.14, 0.14]) {
-      for (const oz of [-0.09, 0.09]) {
-        m.add(box(0.022, 0.28, 0.022, darkWood, s.x + ox, 0.23, s.z + oz));
+  // 3. Три тематические торговые лавки с полосатыми навесами
+  // Лавка №1 (слева-сзади): Хлеб и бакалея
+  addSlopedAwningStall(m, {
+    x: -0.24,
+    z: -0.25,
+    rotY: 0.18,
+    mainColor: 0xdc2626,
+    stripeColor: 0xfef3c7,
+    counterWood: oakWood,
+    darkWood,
+    buildGoods: (s) => {
+      // Буханки хлеба на подносе
+      s.add(box(0.1, 0.014, 0.12, plankGold, -0.09, 0.165, 0.01));
+      for (const bz of [-0.025, 0.03]) {
+        s.add(box(0.075, 0.032, 0.042, 0xd97706, -0.09, 0.185, bz));
       }
-    }
+      // Корзина с красными яблоками
+      s.add(cyl(0.042, 0.032, 0.045, 8, timberWood, 0.01, 0.18, 0.01));
+      s.add(cyl(0.036, 0.036, 0.018, 8, 0xef4444, 0.01, 0.205, 0.01));
+      // Открытый мешок с крупой/мукой
+      s.add(cyl(0.038, 0.044, 0.065, 8, 0xfef3c7, 0.1, 0.19, 0.01));
+    },
+  });
 
-    m.add(pitchedRoof(0.36, 0.15, 0.28, s.roofMain, s.x, 0.36, s.z));
-    m.add(pitchedRoof(0.366, 0.153, 0.09, s.roofStripe, s.x, 0.361, s.z));
-    m.add(box(0.025, 0.025, 0.3, darkWood, s.x, 0.515, s.z));
+  // Лавка №2 (справа-сзади): Ткани и сукно
+  addSlopedAwningStall(m, {
+    x: 0.25,
+    z: -0.24,
+    rotY: -0.22,
+    mainColor: 0x1d4ed8,
+    stripeColor: 0xf8fafc,
+    counterWood: oakWood,
+    darkWood,
+    buildGoods: (s) => {
+      // Рулоны разноцветных тканей вдоль прилавка
+      const rolls = [
+        { ox: -0.09, oy: 0.182, col: 0xec4899 },
+        { ox: -0.01, oy: 0.182, col: 0x38bdf8 },
+        { ox: 0.07, oy: 0.182, col: 0xa855f7 },
+        { ox: -0.05, oy: 0.222, col: 0xf59e0b },
+        { ox: 0.03, oy: 0.222, col: 0x10b981 },
+      ];
+      for (const r of rolls) {
+        const roll = cyl(0.024, 0.024, 0.14, 8, r.col, r.ox, r.oy, 0.01);
+        roll.rotation.x = Math.PI / 2;
+        s.add(roll);
+      }
+    },
+  });
+
+  // Лавка №3 (слева-спереди): Гончарные изделия и мёд
+  addSlopedAwningStall(m, {
+    x: -0.24,
+    z: 0.24,
+    rotY: 0.42,
+    mainColor: 0xd97706,
+    stripeColor: 0xfef08a,
+    counterWood: timberWood,
+    darkWood,
+    buildGoods: (s) => {
+      // Глиняные кувшины и амфоры
+      for (const [kx, col] of [
+        [-0.09, 0xb45309],
+        [-0.02, 0x9a3412],
+      ]) {
+        s.add(cyl(0.024, 0.034, 0.065, 8, col, kx, 0.19, 0.01));
+        s.add(cyl(0.028, 0.018, 0.024, 8, col, kx, 0.23, 0.01));
+      }
+      // Бочонок с обручем на прилавке
+      s.add(cyl(0.036, 0.036, 0.08, 8, oakWood, 0.08, 0.198, 0.01));
+      s.add(cyl(0.039, 0.039, 0.012, 8, iron, 0.08, 0.198, 0.01));
+    },
+  });
+
+  // 4. Мешки с зерном и ящики у фонтана
+  m.add(cyl(0.04, 0.048, 0.1, 8, 0xfef3c7, -0.05, 0.09, -0.28));
+  m.add(cyl(0.043, 0.043, 0.012, 8, oakWood, -0.05, 0.12, -0.28));
+  m.add(cyl(0.038, 0.046, 0.09, 8, 0xfde68a, 0.04, 0.085, -0.26));
+
+  // Бочки с железными обручами внизу
+  for (const [bx, bz] of [
+    [0.03, 0.34],
+    [-0.05, 0.36],
+  ]) {
+    m.add(cyl(0.042, 0.042, 0.12, 10, oakWood, bx, 0.1, bz));
+    m.add(cyl(0.045, 0.045, 0.012, 10, iron, bx, 0.07, bz));
+    m.add(cyl(0.045, 0.045, 0.012, 10, iron, bx, 0.13, bz));
   }
 
-  m.add(cyl(0.042, 0.048, 0.1, 8, 0xfef3c7, -0.04, 0.09, -0.28));
-  m.add(cyl(0.042, 0.048, 0.095, 8, 0xfde68a, 0.05, 0.088, -0.26));
+  // 5. Купеческая двуколка (тележка) с товаром справа спереди
+  m.add(box(0.22, 0.075, 0.15, timberWood, 0.25, 0.115, 0.21));
+  m.add(box(0.23, 0.016, 0.16, darkWood, 0.25, 0.155, 0.21));
+  m.add(box(0.09, 0.06, 0.1, brass, 0.21, 0.185, 0.21));
+  m.add(cyl(0.038, 0.044, 0.08, 8, 0xfef3c7, 0.3, 0.19, 0.21));
 
-  m.add(cyl(0.045, 0.045, 0.12, 8, oakWood, 0.04, 0.1, 0.33));
-  m.add(cyl(0.045, 0.045, 0.12, 8, timberWood, -0.05, 0.1, 0.35));
-
-  m.add(box(0.22, 0.08, 0.15, timberWood, 0.26, 0.12, 0.22));
-  m.add(box(0.09, 0.06, 0.11, 0xf59e0b, 0.22, 0.185, 0.22));
-  m.add(cyl(0.04, 0.045, 0.08, 8, 0xfef3c7, 0.31, 0.19, 0.22));
-
-  for (const oz of [0.135, 0.305]) {
-    const wheel = cyl(0.055, 0.055, 0.02, 10, darkWood, 0.26, 0.095, oz);
+  for (const oz of [0.128, 0.292]) {
+    const wheel = cyl(0.055, 0.055, 0.02, 12, darkWood, 0.25, 0.092, oz);
     wheel.rotation.x = Math.PI / 2;
     m.add(wheel);
+    const hub = cyl(0.018, 0.018, 0.026, 8, iron, 0.25, 0.092, oz);
+    hub.rotation.x = Math.PI / 2;
+    m.add(hub);
   }
-  m.add(box(0.14, 0.016, 0.016, darkWood, 0.11, 0.1, 0.18));
-  m.add(box(0.14, 0.016, 0.016, darkWood, 0.11, 0.1, 0.26));
+  m.add(box(0.14, 0.016, 0.016, darkWood, 0.1, 0.095, 0.17));
+  m.add(box(0.14, 0.016, 0.016, darkWood, 0.1, 0.095, 0.25));
 
-  m.add(box(0.03, 0.42, 0.03, darkWood, 0.37, 0.25, 0.36));
-  m.add(box(0.08, 0.025, 0.025, darkWood, 0.34, 0.45, 0.36));
-  m.add(box(0.05, 0.06, 0.05, 0xfef08a, 0.31, 0.41, 0.36, 0xf59e0b));
+  // 6. Кованый рыночный фонарь на углу площади
+  m.add(box(0.032, 0.44, 0.032, darkWood, 0.37, 0.26, 0.36));
+  m.add(box(0.09, 0.022, 0.022, iron, 0.34, 0.46, 0.36));
+  m.add(box(0.05, 0.065, 0.05, 0xfef08a, 0.3, 0.42, 0.36, 0xf59e0b));
 
   return m;
-}
-
-function g_addWellRoof(m, darkWood, oakWood) {
-  m.add(box(0.024, 0.24, 0.024, darkWood, -0.08, 0.25, 0.02));
-  m.add(box(0.024, 0.24, 0.024, darkWood, 0.12, 0.25, 0.02));
-  const windlass = cyl(0.016, 0.016, 0.18, 8, oakWood, 0.02, 0.26, 0.02);
-  windlass.rotation.z = Math.PI / 2;
-  m.add(windlass);
-
-  m.add(pitchedRoof(0.28, 0.12, 0.24, 0xb45309, 0.02, 0.36, 0.02));
-  m.add(box(0.025, 0.025, 0.26, darkWood, 0.02, 0.48, 0.02));
 }
 
 function buildIndustrialMarket() {
@@ -208,23 +285,19 @@ function buildModernMarket() {
     m.add(cyl(0.014, 0.018, 0.4, 8, iron, dx, 0.23, 0.37));
     m.add(box(0.06, 0.02, 0.03, 0xfef08a, dx, 0.43, 0.37, 0xf59e0b));
   }
-
   return m;
 }
-
 export function buildMarket(g) {
   const medieval = buildMedievalMarket();
   const industrial = buildIndustrialMarket();
   const modern = buildModernMarket();
   industrial.visible = false;
   modern.visible = false;
-
   g.add(medieval, industrial, modern);
   g.userData.eraModels = {
     medieval,
     industrial,
     modern,
   };
-
   return 0.62;
 }

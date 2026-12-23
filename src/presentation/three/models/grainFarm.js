@@ -2,8 +2,13 @@ import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof, fenceBox } from "../meshPrimitives.js";
 
 const FENCE_POSTS = [
-  [-0.41, -0.41], [0.0, -0.41], [0.41, -0.41],
-  [-0.41, 0.0], [-0.41, 0.41], [0.41, 0.0], [0.41, 0.41],
+  [-0.41, -0.41],
+  [0.0, -0.41],
+  [0.41, -0.41],
+  [-0.41, 0.0],
+  [-0.41, 0.41],
+  [0.41, 0.0],
+  [0.41, 0.41],
 ];
 const FENCE_RAILS = [
   [0.84, 0, 0, -0.41],
@@ -15,48 +20,132 @@ function buildMedievalGrainFarm() {
   const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
+  const warmTimber = 0x92400e;
+  const roofTerracotta = 0x9a3412;
+  const plasterWall = 0xfef3c7;
   const soilDark = 0x713f12;
   const soilFurrow = 0x854d0e;
+  const stubbleGold = 0xd97706;
   const wheatGold = 0xfacc15;
   const wheatRipe = 0xeab308;
-  const sackCream = 0xfef3c7;
+  const wheatLight = 0xfde047;
+  const stone = 0x64748b;
+  const lightStone = 0x94a3b8;
+  const iron = 0x334155;
 
+  // 1. Вспаханная земля участка и утрамбованный пятачок у сарая
   m.add(box(0.88, 0.03, 0.88, soilDark, 0, 0.015, 0));
+  m.add(box(0.38, 0.012, 0.32, 0x78716c, -0.22, 0.032, -0.22));
 
-  for (const dx of [-0.38, -0.14]) {
-    for (const dz of [-0.38, -0.16]) {
-      m.add(box(0.03, 0.28, 0.03, darkWood, dx, 0.16, dz));
-    }
+  // 2. Низкий одноэтажный сарай-навес на каменном цоколе (слева-сзади)
+  const bx = -0.24;
+  const bz = -0.25;
+  m.add(box(0.34, 0.045, 0.26, stone, bx, 0.042, bz));
+
+  // Задняя и левая глухие дощатые стены сарая
+  m.add(box(0.32, 0.19, 0.024, warmTimber, bx, 0.155, bz - 0.105));
+  m.add(box(0.024, 0.19, 0.23, warmTimber, bx - 0.148, 0.155, bz));
+
+  // Правая перегородка кладовой и передние опорные столбы открытого навеса
+  m.add(box(0.024, 0.19, 0.23, oakWood, bx + 0.02, 0.155, bz));
+  for (const dx of [-0.145, 0.02, 0.145]) {
+    m.add(box(0.026, 0.2, 0.026, darkWood, bx + dx, 0.16, bz + 0.1));
   }
-  m.add(pitchedRoof(0.32, 0.12, 0.28, oakWood, -0.26, 0.3, -0.27));
+  // Верхняя обвязочная балка навеса
+  m.add(box(0.34, 0.024, 0.24, darkWood, bx, 0.255, bz));
 
-  m.add(cyl(0.05, 0.055, 0.11, 8, sackCream, -0.31, 0.08, -0.24));
-  m.add(cyl(0.05, 0.055, 0.1, 8, 0xfde68a, -0.21, 0.075, -0.26));
-  m.add(box(0.14, 0.08, 0.1, wheatRipe, -0.26, 0.065, -0.34));
+  // Невысокая двускатная черепичная крыша с коньком
+  m.add(pitchedRoof(0.38, 0.13, 0.29, roofTerracotta, bx, 0.268, bz));
+  m.add(box(0.028, 0.028, 0.31, darkWood, bx, 0.398, bz));
 
-  for (let z = -0.32; z <= 0.06; z += 0.12) {
-    m.add(box(0.42, 0.02, 0.08, soilFurrow, 0.16, 0.035, z));
-    m.add(box(0.4, 0.13, 0.065, wheatGold, 0.16, 0.1, z));
+  // Деревянный настил и мешки с зерном под открытым навесом
+  m.add(box(0.14, 0.016, 0.17, oakWood, bx - 0.06, 0.072, bz + 0.01));
+  for (const [sx, sz, h] of [
+    [-0.33, -0.22, 0.095],
+    [-0.26, -0.25, 0.09],
+  ]) {
+    m.add(cyl(0.036, 0.042, h, 8, plasterWall, sx, 0.078 + h * 0.5, sz));
+    m.add(cyl(0.039, 0.039, 0.011, 8, oakWood, sx, 0.078 + h * 0.72, sz));
   }
 
-  for (let z = 0.18; z <= 0.33; z += 0.13) {
-    m.add(box(0.74, 0.02, 0.08, soilFurrow, -0.02, 0.035, z));
-    m.add(box(0.72, 0.13, 0.065, wheatRipe, -0.02, 0.1, z));
+  // Тюки соломы в правой секции сарая
+  m.add(box(0.09, 0.065, 0.12, wheatGold, bx + 0.085, 0.095, bz - 0.01));
+  m.add(box(0.085, 0.06, 0.11, wheatRipe, bx + 0.085, 0.155, bz - 0.01));
+
+  // Бочка с водой у угла сарая
+  m.add(cyl(0.034, 0.032, 0.085, 8, oakWood, -0.04, 0.07, -0.31));
+  m.add(cyl(0.036, 0.036, 0.01, 8, iron, -0.04, 0.09, -0.31));
+
+  // 3. Живые куртины спелой пшеницы (разной высоты и оттенков)
+  const wheatPatches = [
+    // Справа-сзади (три борозды с разрывами)
+    { x: 0.13, z: -0.32, w: 0.19, h: 0.14, col: wheatGold },
+    { x: 0.31, z: -0.32, w: 0.14, h: 0.125, col: wheatLight },
+    { x: 0.11, z: -0.2, w: 0.15, h: 0.13, col: wheatRipe },
+    { x: 0.28, z: -0.2, w: 0.18, h: 0.145, col: wheatGold },
+    { x: 0.14, z: -0.08, w: 0.21, h: 0.135, col: wheatLight },
+    { x: 0.32, z: -0.08, w: 0.12, h: 0.12, col: wheatRipe },
+    // Передний план (две неровные полосы колосьев)
+    { x: -0.24, z: 0.2, w: 0.24, h: 0.14, col: wheatRipe },
+    { x: 0.01, z: 0.2, w: 0.22, h: 0.13, col: wheatGold },
+    { x: 0.25, z: 0.2, w: 0.22, h: 0.145, col: wheatLight },
+    { x: -0.21, z: 0.32, w: 0.28, h: 0.135, col: wheatGold },
+    { x: 0.06, z: 0.32, w: 0.2, h: 0.14, col: wheatRipe },
+    { x: 0.27, z: 0.32, w: 0.18, h: 0.125, col: wheatGold },
+  ];
+
+  for (const p of wheatPatches) {
+    m.add(box(p.w + 0.02, 0.018, 0.075, soilFurrow, p.x, 0.035, p.z));
+    m.add(box(p.w, p.h, 0.06, p.col, p.x, 0.035 + p.h * 0.5, p.z));
   }
 
-  for (const s of [{ x: -0.28, z: 0.02 }, { x: -0.15, z: 0.04 }]) {
-    m.add(cyl(0.035, 0.065, 0.16, 8, wheatGold, s.x, 0.1, s.z));
-    m.add(cyl(0.042, 0.042, 0.02, 8, oakWood, s.x, 0.11, s.z));
+  // 4. Сжатый участок стерни, пирамидки снопов и небольшая копна соломы
+  m.add(box(0.36, 0.014, 0.19, stubbleGold, -0.19, 0.034, 0.04));
+
+  for (const s of [
+    { x: -0.32, z: 0.01 },
+    { x: -0.22, z: 0.07 },
+    { x: -0.12, z: 0.02 },
+  ]) {
+    m.add(cyl(0.032, 0.058, 0.145, 8, wheatGold, s.x, 0.105, s.z));
+    m.add(cyl(0.038, 0.038, 0.016, 8, oakWood, s.x, 0.115, s.z));
+    m.add(cone(0.036, 0.038, 8, wheatRipe, s.x, 0.19, s.z));
   }
 
-  m.add(box(0.03, 0.34, 0.03, darkWood, 0.3, 0.19, 0.25));
-  m.add(box(0.24, 0.045, 0.045, 0x2563eb, 0.3, 0.25, 0.25));
-  m.add(box(0.08, 0.11, 0.055, 0x1d4ed8, 0.3, 0.22, 0.25));
-  m.add(box(0.075, 0.075, 0.075, 0xfde047, 0.3, 0.33, 0.25));
-  m.add(cyl(0.11, 0.11, 0.015, 10, wheatGold, 0.3, 0.37, 0.25));
-  m.add(cone(0.065, 0.06, 10, wheatRipe, 0.3, 0.4, 0.25));
+  // Копна обмолоченной соломы с деревянным шестом (справа в центре)
+  m.add(cyl(0.07, 0.09, 0.11, 10, wheatRipe, 0.29, 0.08, 0.06));
+  m.add(cone(0.075, 0.09, 10, wheatGold, 0.29, 0.18, 0.06));
+  m.add(cyl(0.01, 0.012, 0.25, 6, darkWood, 0.29, 0.145, 0.06));
 
-  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, darkWood, oakWood, 0.028, 0.12, 0.08, Array.of(0.06, 0.105), 0.016));
+  // 5. Деревянная тележка со снопами и жёрнов-каток у сарая
+  m.add(box(0.16, 0.055, 0.11, warmTimber, 0.06, 0.085, 0.05));
+  m.add(box(0.14, 0.045, 0.09, wheatLight, 0.06, 0.13, 0.05));
+  for (const oz of [-0.015, 0.115]) {
+    const wheel = cyl(0.042, 0.042, 0.016, 10, darkWood, 0.06, 0.068, oz);
+    wheel.rotation.x = Math.PI / 2;
+    m.add(wheel);
+  }
+  m.add(box(0.1, 0.012, 0.012, darkWood, -0.05, 0.07, 0.025));
+  m.add(box(0.1, 0.012, 0.012, darkWood, -0.05, 0.07, 0.075));
+
+  const roller = cyl(0.032, 0.032, 0.11, 10, lightStone, -0.06, 0.06, -0.07);
+  roller.rotation.z = Math.PI / 2;
+  m.add(roller);
+
+  // 6. Деревенский плетень по периметру
+  m.add(
+    fenceBox(
+      FENCE_POSTS,
+      FENCE_RAILS,
+      darkWood,
+      oakWood,
+      0.028,
+      0.12,
+      0.08,
+      Array.of(0.06, 0.105),
+      0.016,
+    ),
+  );
   return m;
 }
 
@@ -107,7 +196,19 @@ function buildIndustrialGrainFarm() {
   m.add(cyl(0.04, 0.045, 0.09, 8, 0xfef3c7, -0.13, 0.09, -0.1));
   m.add(cyl(0.04, 0.045, 0.09, 8, 0xf8fafc, -0.05, 0.09, -0.1));
 
-  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, iron, steel, 0.024, 0.12, 0.08, Array.of(0.06, 0.105), 0.014));
+  m.add(
+    fenceBox(
+      FENCE_POSTS,
+      FENCE_RAILS,
+      iron,
+      steel,
+      0.024,
+      0.12,
+      0.08,
+      Array.of(0.06, 0.105),
+      0.014,
+    ),
+  );
   return m;
 }
 
@@ -125,7 +226,10 @@ function buildModernGrainFarm() {
 
   m.add(box(0.88, 0.03, 0.88, soilDark, 0, 0.015, 0));
 
-  for (const [sx, h] of [[-0.31, 0.52], [-0.14, 0.46]]) {
+  for (const [sx, h] of [
+    [-0.31, 0.52],
+    [-0.14, 0.46],
+  ]) {
     m.add(cyl(0.075, 0.075, h, 14, zinc, sx, h / 2 + 0.03, -0.28));
     m.add(cone(0.088, 0.1, 14, 0x0284c7, sx, h + 0.08, -0.28));
   }
@@ -158,7 +262,19 @@ function buildModernGrainFarm() {
     m.add(frontWheel);
   }
 
-  m.add(fenceBox(FENCE_POSTS, FENCE_RAILS, steel, zinc, 0.024, 0.12, 0.08, Array.of(0.06, 0.105), 0.014));
+  m.add(
+    fenceBox(
+      FENCE_POSTS,
+      FENCE_RAILS,
+      steel,
+      zinc,
+      0.024,
+      0.12,
+      0.08,
+      Array.of(0.06, 0.105),
+      0.014,
+    ),
+  );
   return m;
 }
 
