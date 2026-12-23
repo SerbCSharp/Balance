@@ -135,6 +135,7 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.002,
     repairResource: "planks",
+    obsoleteAfterTech: "hydrogen_metallurgy",
     visualStages: [{ afterTech: "electrification", model: "modern" }],
     stageNames: [
       { afterTech: "electrification", nameKey: "paper_mill_modern" },
@@ -150,6 +151,7 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "cast_iron_goods",
+    obsoleteAfterTech: "hydrogen_metallurgy",
     visualStages: [{ afterTech: "electrification", model: "modern" }],
     stageNames: [
       { afterTech: "electrification", nameKey: "printing_press_modern" },
@@ -160,11 +162,20 @@ export const ERA2_BUILDINGS = {
     category: "science",
     buildCost: { bricks: 35, stone: 30, planks: 25, cast_iron_goods: 5 },
     inputs: { books: 2, bread: 2 },
+    modernInputs: {
+      afterTech: "hydrogen_metallurgy",
+      inputs: { microchips: 1, polymers: 1 },
+      outputs: { blueprints: 4 },
+    },
     outputs: { blueprints: 2 },
     workersRequired: 4,
     cycleTime: 15,
     wearRate: 0.001,
     repairResource: "bricks",
+    visualStages: [{ afterTech: "hydrogen_metallurgy", model: "futuristic" }],
+    stageNames: [
+      { afterTech: "hydrogen_metallurgy", nameKey: "university_futuristic" },
+    ],
   },
 
   // --- 4. ВЕНЕЦИАНСКОЕ СТЕКЛО И ОПТИКА ---
@@ -178,24 +189,40 @@ export const ERA2_BUILDINGS = {
     cycleTime: 8,
     wearRate: 0.002,
     repairResource: "planks",
-  },
-  glassworks: {
+    visualStages: [
+      { afterTech: "steam_power", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
+    stageNames: [
+      { afterTech: "electrification", nameKey: "sand_quarry_modern" },
+    ],
+  },    glassworks: {
     name: "Стеклодувная мастерская",
     category: "glass",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
     inputs: { sand: 3, charcoal: 2 },
-    modernInputs: {
-      afterTech: "coal_and_coking",
-      inputs: { sand: 3, coal: 2 },
-    },
+    modernInputs: [
+      {
+        afterTech: "coal_and_coking",
+        inputs: { sand: 3, coal: 2 },
+      },
+      {
+        afterTech: "hydrogen_metallurgy",
+        inputs: { sand: 3, hydrogen: 2 },
+      },
+    ],
     outputs: { glass: 2 },
     workersRequired: 3,
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "bricks",
-    visualStages: [{ afterTech: "coal_and_coking", model: "industrial" }],
+    visualStages: [
+      { afterTech: "coal_and_coking", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
     stageNames: [
       { afterTech: "coal_and_coking", nameKey: "glassworks_industrial" },
+      { afterTech: "electrification", nameKey: "glassworks_modern" },
     ],
   },
   optician: {

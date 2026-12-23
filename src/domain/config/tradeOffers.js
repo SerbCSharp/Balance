@@ -272,7 +272,13 @@ export const TRADING_PIER_OFFERS = [
     obsoleteAfterTech: "atmospheric_carbon_capture",
   },
 
-  // Сбыт устаревающих ископаемых Эпохи VI (кокс и нефть -> литий)
+  // Сбыт устаревающих инструментов, ископаемых и бумажных носителей (Эпохи V–VI -> литий)
+  {
+    id: "iron_tools_to_lithium",
+    give: { iron_tools: 8 },
+    receive: { lithium: 8 },
+    requiredTech: "robotics_and_composites",
+  },
   {
     id: "coke_to_lithium",
     give: { coke: 6 },
@@ -284,5 +290,17 @@ export const TRADING_PIER_OFFERS = [
     give: { oil: 6 },
     receive: { lithium: 10 },
     requiredTech: "atmospheric_carbon_capture",
+  },
+  {
+    id: "paper_to_lithium",
+    give: { paper: 8 },
+    receive: { lithium: 8 },
+    requiredTech: "hydrogen_metallurgy",
+  },
+  {
+    id: "books_to_lithium",
+    give: { books: 6 },
+    receive: { lithium: 10 },
+    requiredTech: "hydrogen_metallurgy",
   },
 ];

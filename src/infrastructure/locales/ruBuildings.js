@@ -8,6 +8,9 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    sand_quarry_modern: "Гидромеханизированный песчаный комплекс",
+    glassworks_modern: "Комбинат флоат-стекла",
+    university_futuristic: "Научный кампус",
     trading_pier_futuristic: "Автоматизированный морской хаб",
     coke_blast_furnace_futuristic: "Шахтная водородная печь",
     steam_sawmill_modern: "Деревообрабатывающий комбинат",
@@ -17,7 +20,6 @@ export const RU_BUILDINGS_LOCALE = {
     bakery_modern: "Хлебозавод",
     blacksmith_industrial: "Кузнечный цех",
     blacksmith_modern: "Инструментальный завод",
-    blacksmith_futuristic: "Водородно-плазменный цех",
     sheep_farm_modern: "Животноводческий комплекс",
     trading_pier_industrial: "Торговый порт",
     trading_pier_modern: "Грузовой терминал",
@@ -48,6 +50,12 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    sand_quarry_modern:
+      "Автоматизированный комплекс с роторным экскаватором, гидроклассификатором и силосами кварцевого песка.",
+    glassworks_modern:
+      "Электрифицированный комбинат листового и закалённого стекла без дымовых выбросов.",
+    university_futuristic:
+      "Цифровой научно-исследовательский кампус: моделирует чертежи на микрочипах и полимерах в удвоенном объёме.",
     trading_pier_futuristic:
       "Автономный водородный терминал с магнитным мостовым перегрузчиком для скоростных тримаранов.",
     coke_blast_furnace_futuristic:
@@ -108,8 +116,6 @@ export const RU_BUILDINGS_LOCALE = {
       "Промышленный кузнечный цех с механическим молотом для выпуска инструментов.",
     blacksmith_modern:
       "Электрифицированный инструментальный завод с гидравлическими прессами.",
-    blacksmith_futuristic:
-      "Автоматизированный цех инструментальной штамповки на водородном нагреве без кокса.",
     sheep_farm:
       "Разводит овец, давая шерсть для тканей и шкуры для пергамента или экспорта.",
     sheep_farm_modern:

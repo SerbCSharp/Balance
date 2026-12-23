@@ -25,6 +25,7 @@ const RESIDENTIAL_VARIANTS = new Set([
   "peasant_house",
   "burgher_house",
   "tenement_house",
+  "bio_residence",
 ]);
 
 function mergeStaticSubtree(root, protectedSet) {
@@ -115,7 +116,14 @@ function buildTemplate(type, seed) {
   const topHeight = builder(group, seed);
 
   const protectedSet = new Set();
+  const subRotors = Array.isArray(group.userData.rotor?.userData?.subRotors)
+    ? group.userData.rotor.userData.subRotors
+    : [];
+
   if (group.userData.rotor) protectedSet.add(group.userData.rotor);
+  for (const sub of subRotors) {
+    if (sub) protectedSet.add(sub);
+  }
   if (group.userData.shipGroup) protectedSet.add(group.userData.shipGroup);
 
   const dynamicRoots = new Set();
@@ -147,6 +155,8 @@ function buildTemplate(type, seed) {
     mergeStaticSubtree(subRoot, protectedSet);
   }
 
+  const subRotorSet = new Set(subRotors);
+
   group.traverse((child) => {
     if (child.isMesh) {
       if (child.geometry) child.geometry.userData.shared = true;
@@ -160,6 +170,7 @@ function buildTemplate(type, seed) {
     while (curr) {
       if (
         curr === group.userData.rotor ||
+        subRotorSet.has(curr) ||
         curr === group.userData.shipGroup
       ) {
         isDynamic = true;

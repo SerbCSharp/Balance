@@ -132,13 +132,20 @@ export class BuildingsView {
         }
       }
 
+      const isRotorActive = b.isProduction
+        ? b.status === "WORKING"
+        : b.effectiveStatus !== "PAUSED" &&
+          b.effectiveStatus !== "SHUTDOWN" &&
+          b.effectiveStatus !== "NO_POWER";
+
       if (
         group.userData.rotor &&
         group.userData._rotorVisible &&
-        b.status === "WORKING"
+        isRotorActive
       ) {
         const axis = group.userData.rotorAxis || "z";
-        const spin = dt * 1.8 * Math.max(0.3, b.efficiency);
+        const eff = b.isProduction ? Math.max(0.3, b.efficiency) : 0.85;
+        const spin = dt * 1.8 * eff;
         const subRotors = group.userData.rotor.userData?.subRotors;
         if (Array.isArray(subRotors) && subRotors.length > 0) {
           for (const sub of subRotors) {

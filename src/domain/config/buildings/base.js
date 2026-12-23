@@ -1,5 +1,5 @@
 export const BASE_BUILDINGS = {
-  warehouse: {
+warehouse: {
     name: "Амбар и Склад",
     category: "logistics",
     kind: "storage",
@@ -10,6 +10,7 @@ export const BASE_BUILDINGS = {
     visualStages: [
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
+      { afterTech: "hydrogen_metallurgy", model: "futuristic" },
     ],
   },
   market: {

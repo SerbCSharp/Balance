@@ -204,24 +204,23 @@ export const ERA1_BUILDINGS = {
     category: "metallurgy",
     buildCost: { bricks: 10, stone: 8 },
     inputs: { iron: 1, charcoal: 1 },
-    modernInputs: [
-      { afterTech: "steam_power", inputs: { iron: 1, coke: 1 } },
-      { afterTech: "hydrogen_metallurgy", inputs: { iron: 1, hydrogen: 1 } },
-    ],
+    modernInputs: {
+      afterTech: "steam_power",
+      inputs: { iron: 1, coke: 1 },
+    },
     outputs: { iron_tools: 2 },
     workersRequired: 2,
     cycleTime: 16,
     wearRate: 0.0025,
     repairResource: "iron",
+    obsoleteAfterTech: "robotics_and_composites",
     visualStages: [
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
-      { afterTech: "hydrogen_metallurgy", model: "futuristic" },
     ],
     stageNames: [
       { afterTech: "steam_power", nameKey: "blacksmith_industrial" },
       { afterTech: "electrification", nameKey: "blacksmith_modern" },
-      { afterTech: "hydrogen_metallurgy", nameKey: "blacksmith_futuristic" },
     ],
   },
 

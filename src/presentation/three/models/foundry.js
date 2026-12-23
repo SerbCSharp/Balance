@@ -113,26 +113,70 @@ function buildIndustrialFoundry() {
   return m;
 }
 
-function buildFuturisticFoundry() {
+function buildFuturisticFoundry(g) {
   const m = new THREE.Group();
   const concrete = 0x94a3b8;
+  const deckSlab = 0xcbd5e1;
   const wallWhite = 0xf8fafc;
-  const hydroCyan = 0x38bdf8;
+  const copper = 0xd97706;
+  const amber = 0xf59e0b;
   const deepCyan = 0x0284c7;
+  const hydroCyan = 0x38bdf8;
   const steel = 0x334155;
+  const darkIron = 0x1e293b;
 
-  m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
-  m.add(box(0.58, 0.42, 0.5, wallWhite, -0.13, 0.23, -0.12));
-  m.add(box(0.6, 0.045, 0.52, hydroCyan, -0.13, 0.428, -0.12, deepCyan));
+  // 1. Многоуровневая бетонная плита электроиндукционной литейной
+  m.add(box(0.92, 0.03, 0.92, concrete, 0, 0.015, 0));
+  m.add(box(0.86, 0.016, 0.86, deckSlab, 0, 0.034, 0));
 
-  m.add(cyl(0.13, 0.14, 0.48, 16, steel, 0.29, 0.27, -0.14));
-  m.add(cyl(0.142, 0.142, 0.04, 16, hydroCyan, 0.29, 0.34, -0.14, deepCyan));
+  // 2. Справа-сзади: ступенчатый корпус точного формования с медно-янтарным карнизом
+  m.add(box(0.46, 0.36, 0.46, wallWhite, 0.17, 0.22, -0.15));
+  m.add(box(0.48, 0.038, 0.48, copper, 0.17, 0.41, -0.15, amber));
+  m.add(box(0.28, 0.12, 0.28, wallWhite, 0.22, 0.49, -0.2));
+  m.add(box(0.3, 0.026, 0.3, deepCyan, 0.22, 0.56, -0.2));
 
-  m.add(box(0.54, 0.04, 0.2, steel, 0, 0.045, 0.31));
-  for (const px of [-0.14, 0.14]) {
-    const pipe = cyl(0.036, 0.036, 0.22, 12, 0xcbd5e1, px, 0.095, 0.31);
+  // Окно диспетчерской литейной
+  m.add(box(0.28, 0.13, 0.024, 0xbae6fd, 0.17, 0.24, 0.085, hydroCyan));
+
+  // 3. Слева-сзади: два открытых индукционных тигля с медными витками-соленоидами!
+  for (const tz of [-0.26, -0.02]) {
+    m.add(cyl(0.115, 0.125, 0.34, 16, darkIron, -0.25, 0.21, tz));
+    // Светящиеся медные катушки индуктора вокруг тиглей
+    for (const cy of [0.14, 0.23, 0.32]) {
+      m.add(cyl(0.13, 0.13, 0.024, 16, copper, -0.25, cy, tz, amber));
+    }
+    // Расплав внутри тигля
+    m.add(cyl(0.095, 0.095, 0.02, 14, amber, -0.25, 0.382, tz, 0xef4444));
+  }
+
+  // 4. Слева спереди: вращающаяся литейная карусель (rotor) с 4 изложницами
+  m.add(cyl(0.15, 0.16, 0.05, 18, steel, -0.23, 0.065, 0.27));
+  const rotor = new THREE.Group();
+  rotor.position.set(-0.23, 0.11, 0.27);
+  rotor.add(cyl(0.04, 0.04, 0.06, 12, copper, 0, 0.01, 0));
+  rotor.add(box(0.24, 0.02, 0.032, wallWhite, 0, 0.01, 0));
+  rotor.add(box(0.032, 0.02, 0.24, wallWhite, 0, 0.01, 0));
+  for (const [mx, mz] of [
+    [-0.1, 0],
+    [0.1, 0],
+    [0, -0.1],
+    [0, 0.1],
+  ]) {
+    rotor.add(box(0.05, 0.042, 0.05, darkIron, mx, 0.032, mz));
+  }
+  m.add(rotor);
+  g.userData.rotor = rotor;
+  g.userData.rotorAxis = "y";
+
+  // 5. Справа спереди: ванна закалки и готовые литые детали/трубы на платформе
+  m.add(box(0.42, 0.045, 0.22, steel, 0.19, 0.062, 0.28));
+  for (const px of [0.06, 0.28]) {
+    const pipe = cyl(0.036, 0.036, 0.18, 12, 0xcbd5e1, px, 0.115, 0.28);
     pipe.rotation.z = Math.PI / 2;
     m.add(pipe);
+    const band = cyl(0.04, 0.04, 0.03, 12, copper, px, 0.115, 0.28);
+    band.rotation.z = Math.PI / 2;
+    m.add(band);
   }
 
   return m;
@@ -141,7 +185,7 @@ function buildFuturisticFoundry() {
 export function buildFoundry(g) {
   const medieval = buildMedievalFoundry();
   const industrial = buildIndustrialFoundry();
-  const futuristic = buildFuturisticFoundry();
+  const futuristic = buildFuturisticFoundry(g);
   industrial.visible = false;
   futuristic.visible = false;
 

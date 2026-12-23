@@ -6,6 +6,9 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    sand_quarry_modern: "Hydromechanized Sand Complex",
+    glassworks_modern: "Float Glass Plant",
+    university_futuristic: "Research Campus",
     trading_pier_futuristic: "Automated Maritime Hub",
     coke_blast_furnace_futuristic: "Hydrogen Reduction Shaft Furnace",
     steam_sawmill_modern: "Automated Timber Mill",
@@ -33,7 +36,6 @@ export const EN_BUILDINGS_LOCALE = {
     blacksmith: "Blacksmith",
     blacksmith_industrial: "Forge Shop",
     blacksmith_modern: "Tool Factory",
-    blacksmith_futuristic: "Hydrogen-Plasma Tool Shop",
     sheep_farm: "Sheep Farm",
     sheep_farm_modern: "Livestock Complex",
     parchment_maker: "Parchment Workshop",
@@ -108,6 +110,12 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    sand_quarry_modern:
+      "Automated quarry complex with a bucket-wheel excavator, hydroclassifier, and quartz sand silos.",
+    glassworks_modern:
+      "Electrified flat and tempered glass complex operating without smokestacks.",
+    university_futuristic:
+      "Digital research campus simulating blueprints at double output using microchips and polymers.",
     trading_pier_futuristic:
       "Autonomous hydrogen port with a magnetic gantry bridge serving high-speed trimarans.",
     coke_blast_furnace_futuristic:
@@ -164,8 +172,6 @@ export const EN_BUILDINGS_LOCALE = {
       "Industrial forge shop with trip hammer for tool production.",
     blacksmith_modern:
       "Electrified tool factory with hydraulic stamping presses.",
-    blacksmith_futuristic:
-      "Automated tool stamping shop running on clean hydrogen heat without coke.",
     sheep_farm: "Raises sheep for wool and hides.",
     sheep_farm_modern: "Modern livestock complex producing wool and hides.",
     parchment_maker: "Cures hides into parchment for monastic scribes.",

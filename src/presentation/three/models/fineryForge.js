@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof, getGlassDomeMaterial } from "../meshPrimitives.js";
 
 function buildMedievalFineryForge(g) {
   const m = new THREE.Group();
@@ -39,23 +39,21 @@ function buildMedievalFineryForge(g) {
   axle.rotation.z = Math.PI / 2;
   m.add(axle);
 
-  const rotor = new THREE.Group();
-  rotor.position.set(0.28, 0.21, -0.04);
+  const medRotor = new THREE.Group();
+  medRotor.position.set(0.28, 0.21, -0.04);
   for (let i = 0; i < 8; i++) {
     const spoke = new THREE.Group();
     spoke.rotation.x = (i * Math.PI) / 4;
     spoke.add(box(0.03, 0.42, 0.02, oak, 0, 0, 0));
     spoke.add(box(0.12, 0.02, 0.06, plank, 0, 0.21, 0));
-    rotor.add(spoke);
+    medRotor.add(spoke);
   }
   for (const ox of [-0.045, 0.045]) {
     const rim = cyl(0.21, 0.21, 0.018, 16, beam, ox, 0, 0);
     rim.rotation.z = Math.PI / 2;
-    rotor.add(rim);
+    medRotor.add(rim);
   }
-  m.add(rotor);
-  g.userData.rotor = rotor;
-  g.userData.rotorAxis = "x";
+  m.add(medRotor);
 
   // 4. Хвостовой обжимной молот и наковальня (по центру спереди)
   m.add(cyl(0.075, 0.085, 0.13, 8, oak, -0.04, 0.09, 0.24));
@@ -74,7 +72,7 @@ function buildMedievalFineryForge(g) {
   m.add(box(0.16, 0.045, 0.11, 0xcbd5e1, 0.26, 0.075, 0.3));
   m.add(box(0.12, 0.04, 0.09, 0xe2e8f0, 0.26, 0.115, 0.3));
 
-  return m;
+  return { group: m, rotor: medRotor };
 }
 
 function buildIndustrialFineryForge() {
@@ -133,39 +131,90 @@ function buildIndustrialFineryForge() {
 function buildFuturisticFineryForge() {
   const m = new THREE.Group();
   const concrete = 0x94a3b8;
+  const deckSlab = 0xcbd5e1;
   const wallWhite = 0xf8fafc;
   const hydroCyan = 0x38bdf8;
   const deepCyan = 0x0284c7;
+  const ecoTeal = 0x14b8a6;
   const steel = 0x334155;
+  const darkIron = 0x1e293b;
 
-  m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
-  m.add(box(0.56, 0.4, 0.48, wallWhite, -0.14, 0.22, -0.13));
-  m.add(box(0.58, 0.04, 0.5, hydroCyan, -0.14, 0.405, -0.13, deepCyan));
+  // 1. Многоуровневая бетонная плита цеха водородного восстановления (DRI)
+  m.add(box(0.92, 0.03, 0.92, concrete, 0, 0.015, 0));
+  m.add(box(0.86, 0.016, 0.86, deckSlab, 0, 0.034, 0));
 
-  m.add(cyl(0.12, 0.14, 0.68, 18, steel, 0.28, 0.37, -0.14));
-  m.add(cyl(0.135, 0.135, 0.035, 18, hydroCyan, 0.28, 0.52, -0.14, deepCyan));
+  // 2. Слева-сзади: высокая башня-реактор прямого водородного восстановления с 3 галереями
+  m.add(cyl(0.15, 0.18, 0.76, 20, wallWhite, -0.22, 0.42, -0.17));
+  for (const py of [0.28, 0.52, 0.74]) {
+    m.add(cyl(0.19, 0.19, 0.024, 20, hydroCyan, -0.22, py, -0.17, deepCyan));
+  }
+  m.add(cone(0.16, 0.14, 20, deepCyan, -0.22, 0.87, -0.17));
 
-  m.add(box(0.52, 0.04, 0.2, steel, 0, 0.045, 0.3));
-  for (let row = 0; row < 2; row++) {
-    m.add(box(0.38, 0.032, 0.14, 0xe2e8f0, 0, 0.08 + row * 0.038, 0.3));
+  // 3. По центру-сзади: прозрачная колонна водородного регенератора и теплообменник
+  const glassMat = getGlassDomeMaterial(0xbae6fd, deepCyan);
+  m.add(cyl(0.065, 0.07, 0.04, 14, steel, 0.05, 0.06, -0.2));
+  m.add(cyl(0.068, 0.068, 0.035, 14, wallWhite, 0.05, 0.48, -0.2));
+  m.add(cyl(0.024, 0.024, 0.36, 10, hydroCyan, 0.05, 0.27, -0.2, deepCyan));
+  const col = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.058, 0.058, 0.38, 16),
+    glassMat,
+  );
+  col.position.set(0.05, 0.27, -0.2);
+  m.add(col);
+
+  const gasBridge = cyl(0.02, 0.02, 0.26, 10, hydroCyan, -0.08, 0.46, -0.18);
+  gasBridge.rotation.z = Math.PI / 2;
+  m.add(gasBridge);
+
+  // 4. Справа-сзади: низкий корпус сепарации брикетированного железа со скошенной кровлей
+  m.add(box(0.26, 0.3, 0.42, wallWhite, 0.29, 0.19, -0.16));
+  m.add(box(0.28, 0.032, 0.44, ecoTeal, 0.29, 0.35, -0.16, 0x0f766e));
+  m.add(box(0.16, 0.11, 0.024, 0xbae6fd, 0.29, 0.21, 0.055, hydroCyan));
+
+  // 5. Спереди: прокатно-обжимной стан с вращающимся ротором-валком (futRotor) и листы железа
+  m.add(box(0.76, 0.045, 0.24, steel, 0, 0.062, 0.27));
+  for (const dx of [-0.3, -0.06]) {
+    m.add(box(0.032, 0.2, 0.18, darkIron, dx, 0.18, 0.27));
+  }
+  m.add(box(0.28, 0.026, 0.18, hydroCyan, -0.18, 0.28, 0.27, deepCyan));
+
+  const futRotor = new THREE.Group();
+  futRotor.position.set(-0.18, 0.17, 0.27);
+  const roll = cyl(0.048, 0.048, 0.22, 14, hydroCyan, 0, 0, 0, deepCyan);
+  roll.rotation.z = Math.PI / 2;
+  futRotor.add(roll);
+  futRotor.add(box(0.23, 0.016, 0.11, darkIron, 0, 0, 0));
+  futRotor.add(box(0.23, 0.11, 0.016, darkIron, 0, 0, 0));
+  m.add(futRotor);
+
+  // Пакеты готового листового железа справа спереди
+  for (let row = 0; row < 3; row++) {
+    m.add(box(0.28, 0.028, 0.15, 0xe2e8f0, 0.2, 0.1 + row * 0.034, 0.27));
   }
 
-  return m;
+  return { group: m, rotor: futRotor };
 }
 
 export function buildFineryForge(g) {
-  const medieval = buildMedievalFineryForge(g);
+  const med = buildMedievalFineryForge(g);
   const industrial = buildIndustrialFineryForge();
-  const futuristic = buildFuturisticFineryForge();
+  const fut = buildFuturisticFineryForge();
   industrial.visible = false;
-  futuristic.visible = false;
+  fut.group.visible = false;
 
-  g.add(medieval, industrial, futuristic);
+  const rotor = new THREE.Group();
+  rotor.position.set(0, 0, 0);
+  rotor.userData.subRotors = Array.of(med.rotor, fut.rotor);
+  g.add(rotor);
+  g.userData.rotor = rotor;
+  g.userData.rotorAxis = "x";
+
+  g.add(med.group, industrial, fut.group);
   g.userData.eraModels = {
-    medieval,
+    medieval: med.group,
     industrial,
     modern: industrial,
-    futuristic,
+    futuristic: fut.group,
   };
   g.userData.eraChimneys = {
     medieval: [{ x: 0.02, y: 0.89, z: -0.22, color: "dark" }],

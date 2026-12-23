@@ -15,6 +15,7 @@
 
 ![Средневековое поселение](public/MiddleAges.PNG)
 ![Современный город](public/Modern.PNG)
+![Будущее](public/Future.PNG)
 
 ---
 

@@ -4,6 +4,7 @@ import { box, cyl } from "../meshPrimitives.js";
 export function buildDataCenter(g) {
   const concrete = 0x94a3b8;
   const darkHull = 0x1e293b;
+  const deepShaft = 0x090d16;
   const wallWhite = 0xf8fafc;
   const neonCyan = 0x38bdf8;
   const steel = 0x475569;
@@ -20,19 +21,20 @@ export function buildDataCenter(g) {
     g.add(box(0.035, 0.28, 0.025, neonCyan, dx, 0.24, 0.185, 0x0284c7));
   }
 
-  // 3. Крышные чиллеры системы жидкостного охлаждения с анимированными вентиляторами
+  // 3. Крышные чиллеры системы жидкостного охлаждения с контрастными вентиляторами
   g.add(box(0.48, 0.08, 0.38, steel, -0.1, 0.52, -0.1));
   const rotor = new THREE.Group();
-  // Кожух стоит на y = 0.565 (верх на 0.580), лопасти поднимаем на y = 0.588
-  rotor.position.set(-0.1, 0.588, -0.1);
+  rotor.position.set(-0.1, 0.59, -0.1);
   const subRotors = [];
 
   for (const dx of [-0.12, 0.12]) {
-    g.add(cyl(0.075, 0.075, 0.03, 12, darkHull, -0.1 + dx, 0.565, -0.1));
+    g.add(cyl(0.08, 0.08, 0.03, 14, darkHull, -0.1 + dx, 0.565, -0.1));
+    g.add(cyl(0.068, 0.068, 0.032, 14, deepShaft, -0.1 + dx, 0.567, -0.1));
     const fan = new THREE.Group();
     fan.position.set(dx, 0, 0);
-    fan.add(box(0.11, 0.012, 0.018, wallWhite, 0, 0, 0));
-    fan.add(box(0.018, 0.012, 0.11, wallWhite, 0, 0, 0));
+    fan.add(cyl(0.018, 0.018, 0.016, 10, neonCyan, 0, 0, 0));
+    fan.add(box(0.118, 0.012, 0.02, neonCyan, 0, 0, 0, 0x0284c7));
+    fan.add(box(0.02, 0.012, 0.118, neonCyan, 0, 0, 0, 0x0284c7));
     rotor.add(fan);
     subRotors.push(fan);
   }

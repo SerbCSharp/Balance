@@ -129,49 +129,22 @@ function buildModernBlacksmith() {
   return m;
 }
 
-function buildFuturisticBlacksmith() {
-  const m = new THREE.Group();
-  const concrete = 0x94a3b8;
-  const wallWhite = 0xf8fafc;
-  const hydroCyan = 0x38bdf8;
-  const deepCyan = 0x0284c7;
-  const steel = 0x1e293b;
-  m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
-  m.add(box(0.6, 0.4, 0.48, wallWhite, -0.12, 0.22, -0.14));
-  m.add(box(0.62, 0.04, 0.5, hydroCyan, -0.12, 0.405, -0.14, deepCyan));
-  m.add(box(0.4, 0.16, 0.025, 0xbae6fd, -0.12, 0.23, 0.105, hydroCyan));
-  for (const rz of [-0.26, -0.04]) {
-    m.add(cyl(0.07, 0.07, 0.44, 14, wallWhite, 0.31, 0.25, rz));
-    m.add(cyl(0.074, 0.074, 0.025, 14, hydroCyan, 0.31, 0.38, rz));
-  }
-  m.add(box(0.56, 0.04, 0.2, steel, 0, 0.045, 0.3));
-  for (const bx of [-0.18, 0, 0.18]) {
-    m.add(box(0.12, 0.08, 0.13, wallWhite, bx, 0.1, 0.3));
-    m.add(box(0.125, 0.015, 0.135, hydroCyan, bx, 0.115, 0.3));
-  }
-  return m;
-}
-
 export function buildBlacksmith(g) {
   const medieval = buildMedievalBlacksmith();
   const industrial = buildIndustrialBlacksmith();
   const modern = buildModernBlacksmith();
-  const futuristic = buildFuturisticBlacksmith();
   industrial.visible = false;
   modern.visible = false;
-  futuristic.visible = false;
-  g.add(medieval, industrial, modern, futuristic);
+  g.add(medieval, industrial, modern);
   g.userData.eraModels = {
     medieval,
     industrial,
     modern,
-    futuristic,
   };
   g.userData.eraChimneys = {
     medieval: [{ x: 0.26, y: 0.91, z: -0.14, color: "dark" }],
     industrial: [{ x: 0.31, y: 0.99, z: -0.18, color: "dark" }],
     modern: Array.of(),
-    futuristic: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
   g.userData.sparks = [{ x: 0.24, y: 0.22, z: 0.2, scale: 0.2 }];

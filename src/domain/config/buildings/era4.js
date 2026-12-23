@@ -24,6 +24,7 @@ export const ERA4_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.003,
     repairResource: "steel",
+    visualStages: [{ afterTech: "hydrogen_metallurgy", model: "futuristic" }],
   },
 
   // --- 2. НЕФТЕДОБЫЧА, НЕФТЕХИМИЯ И АВТОЛОГИСТИКА ---
