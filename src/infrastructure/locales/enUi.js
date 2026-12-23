@@ -197,6 +197,7 @@ export const EN_UI_LOCALE = {
     steamer: "Steel Steamer",
     cargo_ship: "Diesel Freighter",
     container_ship: "Container Ship",
+    hydro_trimaran: "Hydrogen Trimaran",
   },
   transports: {
     wagon: "Covered Wagons",
@@ -212,6 +213,12 @@ export const EN_UI_LOCALE = {
     lithium: "Lithium Deposit",
   },
   ui: {
+    hkDemolish: "Toggle demolish mode (buildings & roads)",
+    toastDemolishMode: "🗑️ Demolish mode: LMB to remove, RMB / D to exit",
+    demolishTarget: "Demolish: {name}",
+    inspBtnDemolish: "🗑️ Demolish",
+    inspDemolishHint: "Demolish this building (50% resource refund)",
+
     prosperity: "Prosperity",
     prosperityTip:
       "Citizen living standard: {pct}%\nResearch speed bonus: +{res}%\nProduction speed bonus: +{prod}%\nSupply houses with books, glass & microchips via markets",

@@ -13,13 +13,14 @@ export class BuildingInspectorView extends BaseView {
   constructor(
     gameState,
     rootContainer,
-    { onBuildingChanged, onNotify, onRequestMove } = {},
+    { onBuildingChanged, onNotify, onRequestMove, onRequestDemolish } = {},
   ) {
     super("div", "building-inspector", "hidden");
     this.state = gameState;
     this.onBuildingChanged = onBuildingChanged;
     this.onNotify = onNotify;
     this.onRequestMove = onRequestMove;
+    this.onRequestDemolish = onRequestDemolish;
     this.inspectedBuildingId = null;
     this.movingBuildingId = null;
 
@@ -54,6 +55,12 @@ export class BuildingInspectorView extends BaseView {
       const b = this.state.buildings.get(this.inspectedBuildingId);
       if (!b) return;
 
+      const demolishBtn = e.target.closest("#btn-demolish-building");
+      if (demolishBtn) {
+        this.onRequestDemolish?.(b.id);
+        return;
+      }
+
       const moveBtn = e.target.closest("#btn-move-building");
       if (moveBtn) {
         this.onRequestMove?.(b.id);
@@ -63,7 +70,7 @@ export class BuildingInspectorView extends BaseView {
       const pauseBtn = e.target.closest("#btn-toggle-building-pause");
       if (pauseBtn && b.isProduction) {
         b.togglePause();
-        this.render();
+        this.render(true);
         if (this.onBuildingChanged) this.onBuildingChanged(b);
         return;
       }
@@ -72,7 +79,7 @@ export class BuildingInspectorView extends BaseView {
       if (autoBtn && b.kind === "pier") {
         b.toggleAutoTrade(autoBtn.dataset.offer);
         if (this.onBuildingChanged) this.onBuildingChanged(b);
-        this.render();
+        this.render(true);
         return;
       }
 
@@ -91,7 +98,7 @@ export class BuildingInspectorView extends BaseView {
             );
           }
           if (this.onBuildingChanged) this.onBuildingChanged(b);
-          this.render();
+          this.render(true);
         } else if (this.onNotify) {
           const errMsg = res.errorKey ? t(res.errorKey) : res.error;
           if (errMsg) this.onNotify(errMsg, true);
@@ -102,7 +109,7 @@ export class BuildingInspectorView extends BaseView {
 
   setMovingBuildingId(buildingId) {
     this.movingBuildingId = buildingId || null;
-    this.render();
+    this.render(true);
   }
 
   open(buildingId) {
@@ -113,10 +120,10 @@ export class BuildingInspectorView extends BaseView {
     }
     this.el.classList.remove("hidden");
     this.bodyEl._lastHtml = "";
-    this.render();
+    this.render(true);
   }
 
-  render() {
+  render(force = false) {
     if (!this.inspectedBuildingId) return;
 
     const b = this.state.buildings.get(this.inspectedBuildingId);
@@ -126,7 +133,11 @@ export class BuildingInspectorView extends BaseView {
     }
 
     this.titleEl.textContent = getBuildingName(b.type, b.config.name);
-    const isMoving = this.movingBuildingId === b.id;
+
+    if (!force && this.bodyEl.querySelector("button:hover")) {
+      return;
+    }
+
     if (b.kind === "pier") {
       const statusBox = this.bodyEl.querySelector("#pier-status-box");
       const offersBox = this.bodyEl.querySelector("#pier-offers-box");
@@ -134,10 +145,7 @@ export class BuildingInspectorView extends BaseView {
         const prevList = offersBox.querySelector(".trade-offers-list");
         const scrollTop = prevList ? prevList.scrollTop : 0;
         const { shutdownThreshold } = this.state.balanceConfig.maintenance;
-        this.patchContent(
-          statusBox,
-          renderPierTopSection(this.state, b, isMoving),
-        );
+        this.patchContent(statusBox, renderPierTopSection(this.state, b));
         const changed = this.patchContent(
           offersBox,
           renderTradingPierOffers(this.state, b, shutdownThreshold),
@@ -149,11 +157,9 @@ export class BuildingInspectorView extends BaseView {
         return;
       }
     }
+
     const bodyScroll = this.bodyEl.scrollTop;
-    this.patchContent(
-      this.bodyEl,
-      renderInspectorBody(this.state, b, isMoving),
-    );
+    this.patchContent(this.bodyEl, renderInspectorBody(this.state, b));
     this.bodyEl.scrollTop = bodyScroll;
   }
 }

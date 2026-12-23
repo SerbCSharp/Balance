@@ -42,41 +42,51 @@ const tools = new ToolController(gameState, {
 
 let renderer = null;
 
-const hud = new HudController(gameState, (tool) => tools.selectTool(tool), {
-  settings: initialSettings,
-  onUpdateSettings: (patch) => {
-    const updated = SaveLoadService.updateSettings(patch);
-    SaveLoadService.save(gameState);
-    return updated;
-  },
-  onExportFile: () => {
-    const res = SaveLoadService.exportToFile(gameState);
-    if (res.ok) {
-      hud.showToast(t("toastFileSaved"), false);
-    } else if (res.errorKey) {
-      hud.showToast(t(res.errorKey, res.errorParams), true);
+const hud = new HudController(
+  gameState,
+  (tool) => {
+    if (tool.mode === "DEMOLISH_ONE") {
+      tools.demolishBuildingById(tool.buildingId);
+      return;
     }
+    tools.selectTool(tool);
   },
-  onImportFile: async (file) => {
-    const res = await SaveLoadService.importFromFile(gameState, file);
-    if (res.ok) {
+  {
+    settings: initialSettings,
+    onUpdateSettings: (patch) => {
+      const updated = SaveLoadService.updateSettings(patch);
+      SaveLoadService.save(gameState);
+      return updated;
+    },
+    onExportFile: () => {
+      const res = SaveLoadService.exportToFile(gameState);
+      if (res.ok) {
+        hud.showToast(t("toastFileSaved"), false);
+      } else if (res.errorKey) {
+        hud.showToast(t(res.errorKey, res.errorParams), true);
+      }
+    },
+    onImportFile: async (file) => {
+      const res = await SaveLoadService.importFromFile(gameState, file);
+      if (res.ok) {
+        window.location.reload();
+      } else if (res.errorKey) {
+        hud.showToast(t(res.errorKey, res.errorParams), true);
+      }
+    },
+    onReset: () => {
+      SaveLoadService.clearSave();
       window.location.reload();
-    } else if (res.errorKey) {
-      hud.showToast(t(res.errorKey, res.errorParams), true);
-    }
+    },
+    onBuildingChanged: () => {
+      SaveLoadService.save(gameState);
+      hud.update();
+    },
+    onLocateBuilding: (building) => {
+      renderer?.focusOnTile(building.x, building.y);
+    },
   },
-  onReset: () => {
-    SaveLoadService.clearSave();
-    window.location.reload();
-  },
-  onBuildingChanged: () => {
-    SaveLoadService.save(gameState);
-    hud.update();
-  },
-  onLocateBuilding: (building) => {
-    renderer?.focusOnTile(building.x, building.y);
-  },
-});
+);
 
 renderer = new ThreeRenderer(canvas, gameState, tools.getInputHandlers());
 

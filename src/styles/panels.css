@@ -52,6 +52,7 @@
   gap: 6px;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 #pier-status-box {
@@ -82,14 +83,21 @@
 
 .insp-actions-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
 }
 
-.insp-actions-row .insp-pause-btn,
-.insp-actions-row .insp-move-btn {
+.insp-actions-row .insp-pause-btn {
   margin-top: 0;
-  flex: 1;
+  flex: 1 1 100%;
+}
+
+.insp-actions-row .insp-move-btn,
+.insp-actions-row .insp-demolish-btn {
+  margin-top: 0;
+  flex: 1 1 calc(50% - 3px);
+  min-width: 0;
 }
 
 .insp-pause-btn,
@@ -126,6 +134,29 @@
 
 .insp-pause-btn.resumed:hover {
   background: #15803d;
+}
+
+.insp-demolish-btn {
+  margin-top: 6px;
+  width: 100%;
+  background: rgba(127, 29, 29, 0.85);
+  color: #fecaca;
+  border: 1px solid #991b1b;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.insp-demolish-btn:hover {
+  background: #991b1b;
+  border-color: #ef4444;
+  color: #ffffff;
 }
 
 /* Кнопки морского бартера и переключатель автоторговли на причале */

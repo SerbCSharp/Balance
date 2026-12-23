@@ -3,7 +3,12 @@ import {
   CLUSTER_BONUS,
   FERTILIZER_BONUS,
 } from "../../domain/services/clusterRules.js";
-import { t, getDepositName } from "../../infrastructure/i18n.js";
+import {
+  t,
+  getDepositName,
+  getBuildingName,
+  getRoadName,
+} from "../../infrastructure/i18n.js";
 
 export class TileHintBadgeView extends BaseView {
   constructor(rootContainer = document.body) {
@@ -18,11 +23,39 @@ export class TileHintBadgeView extends BaseView {
     }
 
     const tile = gameState.grid.getTile(hoverTile.x, hoverTile.y);
+    if (!tile) {
+      this.hide();
+      return;
+    }
+
+    if (currentTool?.mode === "DEMOLISH") {
+      if (tile.buildingId) {
+        const b = gameState.buildings.get(tile.buildingId);
+        const name = b
+          ? getBuildingName(b.type, b.config.name)
+          : tile.buildingId;
+        this.#showBadge(screenPos, `🗑️ ${t("demolishTarget", { name })}`, {
+          warn: true,
+        });
+        return;
+      }
+      if (tile.roadType) {
+        const roadCfg = gameState.balanceConfig.roads[tile.roadType];
+        const name = getRoadName(tile.roadType, roadCfg?.name || tile.roadType);
+        this.#showBadge(screenPos, `🗑️ ${t("demolishTarget", { name })}`, {
+          warn: true,
+        });
+        return;
+      }
+      this.hide();
+      return;
+    }
+
     const movingId =
       currentTool?.mode === "MOVE" ? currentTool.movingBuildingId : null;
-    const isMovingSelf = movingId && tile?.buildingId === movingId;
+    const isMovingSelf = movingId && tile.buildingId === movingId;
 
-    if (!tile || (tile.buildingId && !isMovingSelf) || tile.roadType) {
+    if ((tile.buildingId && !isMovingSelf) || tile.roadType) {
       this.hide();
       return;
     }
@@ -33,9 +66,13 @@ export class TileHintBadgeView extends BaseView {
       return;
     }
 
-    this.el.textContent = info.text;
-    this.el.classList.toggle("warn", Boolean(info.warn));
-    this.el.classList.toggle("good", Boolean(info.good));
+    this.#showBadge(screenPos, info.text, info);
+  }
+
+  #showBadge(screenPos, text, { warn = false, good = false } = {}) {
+    this.el.textContent = text;
+    this.el.classList.toggle("warn", Boolean(warn));
+    this.el.classList.toggle("good", Boolean(good));
     this.el.style.left = `${screenPos.x + 16}px`;
     this.el.style.top = `${screenPos.y + 16}px`;
     this.el.classList.remove("hidden");
@@ -65,7 +102,7 @@ export class TileHintBadgeView extends BaseView {
     }
 
     if (cfg && buildingType) {
-      const parts = [];
+      const parts = Array.of();
       let good = false;
       let warn = false;
 

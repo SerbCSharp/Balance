@@ -3,6 +3,7 @@ import {
   buildMedievalPierModel,
   buildIndustrialPierModel,
   buildModernPierModel,
+  buildFuturisticPierModel,
 } from "./pierModels.js";
 import {
   buildCogModel,
@@ -10,6 +11,7 @@ import {
   buildSteamerModel,
   buildCargoShipModel,
   buildContainerShipModel,
+  buildHydroTrimaranModel,
 } from "./shipModels.js";
 
 export function buildTradingPier(g) {
@@ -18,21 +20,24 @@ export function buildTradingPier(g) {
   const deckWood = 0xb45309;
   const sailCream = 0xfef3c7;
 
-  // 1. Конструкция самого пирса: средневековый -> индустриальный -> современный бетонный
+  // 1. Конструкция самого пирса: средневековый -> индустриальный -> современный -> автономный хаб
   const medievalPier = buildMedievalPierModel();
   const industrialPier = buildIndustrialPierModel();
   const modernPier = buildModernPierModel();
+  const futuristicPier = buildFuturisticPierModel();
   industrialPier.visible = false;
   modernPier.visible = false;
+  futuristicPier.visible = false;
 
-  g.add(medievalPier, industrialPier, modernPier);
+  g.add(medievalPier, industrialPier, modernPier, futuristicPier);
   g.userData.eraModels = {
     medieval: medievalPier,
     industrial: industrialPier,
     modern: modernPier,
+    futuristic: futuristicPier,
   };
 
-  // 2. Корабль у края пирса: когг -> каракка -> пароход -> сухогруз -> контейнеровоз
+  // 2. Корабль у края пирса: когг -> каракка -> пароход -> сухогруз -> контейнеровоз -> водородный тримаран
   const shipGroup = new THREE.Group();
   shipGroup.position.set(0.52, -0.18, 2.05);
 
@@ -46,11 +51,13 @@ export function buildTradingPier(g) {
   const steamerGroup = buildSteamerModel(deckWood);
   const cargoShipGroup = buildCargoShipModel();
   const containerShipGroup = buildContainerShipModel();
+  const hydroTrimaranGroup = buildHydroTrimaranModel();
 
   carrackGroup.visible = false;
   steamerGroup.visible = false;
   cargoShipGroup.visible = false;
   containerShipGroup.visible = false;
+  hydroTrimaranGroup.visible = false;
 
   shipGroup.add(
     cogGroup,
@@ -58,6 +65,7 @@ export function buildTradingPier(g) {
     steamerGroup,
     cargoShipGroup,
     containerShipGroup,
+    hydroTrimaranGroup,
   );
   g.add(shipGroup);
 
@@ -68,7 +76,8 @@ export function buildTradingPier(g) {
     steamer: steamerGroup,
     cargo_ship: cargoShipGroup,
     container_ship: containerShipGroup,
+    hydro_trimaran: hydroTrimaranGroup,
   };
 
-  return 0.72;
+  return 0.78;
 }

@@ -40,6 +40,11 @@ export class HudController {
         if (!b || b.kind === "monument") return;
         this.selectTool("MOVE", b.type, b.id);
       },
+      onRequestDemolish: (buildingId) => {
+        const b = this.state.buildings.get(buildingId);
+        if (!b) return;
+        this.onSelectTool({ mode: "DEMOLISH_ONE", buildingId: b.id });
+      },
       onNotify: (msg, err) => this.showToast(msg, err),
     });
     this.techModal = new TechTreeModalView(

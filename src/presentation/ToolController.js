@@ -47,6 +47,21 @@ export class ToolController {
     this.renderer?.setCameraRotateEnabled(tool.mode !== "ROAD");
   }
 
+  toggleDemolishMode() {
+    if (this.currentTool.mode === "DEMOLISH") {
+      this.hud?.selectTool("NONE", null);
+    } else {
+      this.hud?.selectTool("DEMOLISH", null);
+      this.hud?.showToast(t("toastDemolishMode"), false);
+    }
+  }
+
+  demolishBuildingById(buildingId) {
+    const b = this.state.buildings.get(buildingId);
+    if (!b) return;
+    this.#executeDemolishAt(b.x, b.y);
+  }
+
   startMovingBuilding(buildingId) {
     const b = this.state.buildings.get(buildingId);
     if (!b || b.kind === "monument") return;
@@ -85,7 +100,7 @@ export class ToolController {
     }
 
     const canAfford =
-      this.currentTool.mode === "MOVE"
+      this.currentTool.mode === "MOVE" || this.currentTool.mode === "DEMOLISH"
         ? true
         : BuildCommand.canAffordTool(this.state, this.currentTool);
 
@@ -129,6 +144,10 @@ export class ToolController {
         }
         if (e.code === "KeyM" && this.hud?.inspectedBuildingId) {
           this.startMovingBuilding(this.hud.inspectedBuildingId);
+          return;
+        }
+        if (e.code === "KeyD") {
+          this.toggleDemolishMode();
         }
       },
       { signal: this.abortController.signal },
@@ -195,10 +214,34 @@ export class ToolController {
     }
   }
 
+  #executeDemolishAt(x, y) {
+    const tile = this.state.grid.getTile(x, y);
+    const wasInspected =
+      tile && tile.buildingId === this.hud?.inspectedBuildingId;
+
+    const result = DemolishCommand.execute(this.state, x, y);
+    if (result.ok) {
+      if (wasInspected) this.hud?.inspectBuilding(null);
+      this.onStateChanged?.();
+      const refundPct = Math.round(
+        this.state.balanceConfig.demolishRefundRatio * 100,
+      );
+      this.hud?.showToast(t("toastDemolished", { pct: refundPct }), false);
+    } else {
+      const errMsg = this.#resolveError(result);
+      if (errMsg) this.hud?.showToast(errMsg, true);
+    }
+  }
+
   #handleLeftClick(x, y) {
     if (this.currentTool.mode === "NONE") {
       const tile = this.state.grid.getTile(x, y);
       this.hud?.inspectBuilding(tile?.buildingId || null);
+      return;
+    }
+
+    if (this.currentTool.mode === "DEMOLISH") {
+      this.#executeDemolishAt(x, y);
       return;
     }
 
@@ -240,7 +283,7 @@ export class ToolController {
     }
   }
 
-  #handleRightClick(x, y) {
+  #handleRightClick() {
     if (this.roadDrag) {
       this.roadDrag = null;
       if (this.renderer) {
@@ -264,18 +307,8 @@ export class ToolController {
       return;
     }
 
-    const tile = this.state.grid.getTile(x, y);
-    const wasInspected =
-      tile && tile.buildingId === this.hud?.inspectedBuildingId;
-
-    const result = DemolishCommand.execute(this.state, x, y);
-    if (result.ok) {
-      if (wasInspected) this.hud?.inspectBuilding(null);
-      this.onStateChanged?.();
-      const refundPct = Math.round(
-        this.state.balanceConfig.demolishRefundRatio * 100,
-      );
-      this.hud?.showToast(t("toastDemolished", { pct: refundPct }), false);
+    if (this.hud?.inspectedBuildingId) {
+      this.hud.inspectBuilding(null);
     }
   }
 }

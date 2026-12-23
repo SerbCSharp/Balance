@@ -88,6 +88,45 @@ export class PlacementPreviewView {
     const tile = this.grid.getTile(x, y);
     const groundY = tile.isBeach ? 0.22 : 0.25;
 
+    if (selectedTool?.mode === "DEMOLISH") {
+      this.ghostGroup.visible = false;
+      if (!tile.isLand) {
+        this.hoverMesh.visible = false;
+        return;
+      }
+
+      if (tile.buildingId) {
+        const b = gameState?.buildings?.get(tile.buildingId);
+        const cx = b ? b.x : x;
+        const cy = b ? b.y : y;
+        const fp = b?.config?.footprint || 1;
+        const bTile = this.grid.getTile(cx, cy);
+        const bGroundY = bTile?.isBeach ? 0.22 : 0.25;
+        this.hoverMesh.visible = true;
+        this.hoverMesh.scale.set(fp, 1, fp);
+        this.hoverMesh.position.set(cx + 0.5, bGroundY + 0.025, cy + 0.5);
+        this.hoverMat.color.setHex(0xef4444);
+        this.hoverMat.opacity = 0.52;
+        return;
+      }
+
+      if (tile.roadType) {
+        this.hoverMesh.visible = true;
+        this.hoverMesh.scale.set(1, 1, 1);
+        this.hoverMesh.position.set(x + 0.5, groundY + 0.025, y + 0.5);
+        this.hoverMat.color.setHex(0xef4444);
+        this.hoverMat.opacity = 0.52;
+        return;
+      }
+
+      this.hoverMesh.visible = true;
+      this.hoverMesh.scale.set(1, 1, 1);
+      this.hoverMesh.position.set(x + 0.5, groundY + 0.018, y + 0.5);
+      this.hoverMat.color.setHex(0xf87171);
+      this.hoverMat.opacity = 0.2;
+      return;
+    }
+
     if (!selectedTool || selectedTool.mode === "NONE" || !selectedTool.id) {
       this.ghostGroup.visible = false;
       if (!tile.isLand) {

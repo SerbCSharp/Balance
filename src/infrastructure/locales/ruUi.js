@@ -98,6 +98,7 @@ export const RU_UI_LOCALE = {
     steamer: "Стальной пароход",
     cargo_ship: "Дизельный сухогруз",
     container_ship: "Контейнеровоз",
+    hydro_trimaran: "Водородный тримаран",
   },
 
   transports: {
@@ -107,6 +108,11 @@ export const RU_UI_LOCALE = {
   },
 
   ui: {
+    hkDemolish: "Режим сноса построек и дорог",
+    toastDemolishMode: "🗑️ Режим сноса: ЛКМ — снести, ПКМ / D — выход",
+    demolishTarget: "Снести: {name}",
+    inspBtnDemolish: "🗑️ Снести",
+    inspDemolishHint: "Снести эту постройку (возврат 50% ресурсов)",
     prosperity: "Благополучие",
     prosperityTip:
       "Уровень жизни горожан: {pct}%\nБонус к науке: +{res}%\nБонус к производству: +{prod}%\nСнабжайте дома книгами, стеклом и микрочипами через рынки",

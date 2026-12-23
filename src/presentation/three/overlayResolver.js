@@ -1,8 +1,12 @@
 import { CLUSTER_RADIUS } from "../../domain/services/clusterRules.js";
-import { getBuildingKind } from "../../domain/services/buildingKind.js";
+import {
+  getBuildingKind,
+  isProductionConfig,
+  resolveBuildingInputs,
+  resolveBuildingOutputs,
+} from "../../domain/services/buildingKind.js";
 import { checkBuildingTilePlacement } from "../../domain/services/buildingPlacementRules.js";
 import { MoveBuildingCommand } from "../../application/commands/MoveBuildingCommand.js";
-import { findNearestWithinRadius } from "../../domain/services/spatialQuery.js";
 
 function resolveRadiusHighlightColor(cfg) {
   const kind = getBuildingKind(cfg);
@@ -25,23 +29,47 @@ function findMatchingTiles(grid, predicate) {
   return tiles;
 }
 
-function findCoveringDroneHub(gameState, x, y, excludeBuildingId = null) {
-  if (x === null || y === null) return null;
-  const shutdownThreshold =
-    gameState.balanceConfig.maintenance?.shutdownThreshold ?? 25;
+function findSupplierClusterTiles(gameState, cfg, excludeBuildingId = null) {
+  if (!isProductionConfig(cfg)) return Array.of();
 
-  const hit = findNearestWithinRadius(
-    gameState.getWarehouses(),
-    x,
-    y,
-    (w) => gameState.getBuildingServiceRadius(w),
-    (w) =>
-      w.id !== excludeBuildingId &&
-      Boolean(w.config?.isDroneHub) &&
-      w.condition >= shutdownThreshold,
+  const inputIds = Object.keys(
+    resolveBuildingInputs(cfg, gameState.unlockedTechs),
   );
+  if (inputIds.length === 0) return Array.of();
 
-  return hit ? hit.item : null;
+  const suppliers = Array.of();
+  for (const other of gameState.buildings.values()) {
+    if (other.id === excludeBuildingId) continue;
+    if (!other.isProduction || other.isPaused) continue;
+
+    const activeOut = resolveBuildingOutputs(
+      other.config,
+      gameState.unlockedTechs,
+    );
+    const hasMatchingOutput = inputIds.some(
+      (res) => (activeOut?.[res] || other.config.outputs?.[res] || 0) > 0,
+    );
+    if (hasMatchingOutput) {
+      suppliers.push(other);
+    }
+  }
+
+  if (suppliers.length === 0) return Array.of();
+
+  const radiusSq = CLUSTER_RADIUS * CLUSTER_RADIUS;
+  return findMatchingTiles(gameState.grid, (tile, x, y) => {
+    if (!tile.isLand) return false;
+    const isFree =
+      tile.buildingId === null ||
+      (excludeBuildingId !== null && tile.buildingId === excludeBuildingId);
+    if (!isFree) return false;
+
+    return suppliers.some((sup) => {
+      const dx = x - sup.x;
+      const dy = y - sup.y;
+      return dx * dx + dy * dy <= radiusSq;
+    });
+  });
 }
 
 function resolveBuildingPlacementOverlay(
@@ -125,40 +153,17 @@ function resolveBuildingPlacementOverlay(
     };
   }
 
-  if (hoverX !== null && hoverY !== null) {
-    const supplier = gameState.findNearbySupplier(
-      cfg,
-      hoverX,
-      hoverY,
-      movingBuildingId,
-    );
-    if (supplier) {
-      return {
-        type: "circle",
-        x: supplier.x,
-        y: supplier.y,
-        radius: CLUSTER_RADIUS,
-        color: 0x4ade80,
-      };
-    }
-
-    if (kind !== "residential") {
-      const droneHub = findCoveringDroneHub(
-        gameState,
-        hoverX,
-        hoverY,
-        movingBuildingId,
-      );
-      if (droneHub) {
-        return {
-          type: "circle",
-          x: droneHub.x,
-          y: droneHub.y,
-          radius: gameState.getBuildingServiceRadius(droneHub),
-          color: 0x06b6d4,
-        };
-      }
-    }
+  const clusterTiles = findSupplierClusterTiles(
+    gameState,
+    cfg,
+    movingBuildingId,
+  );
+  if (clusterTiles.length > 0) {
+    return {
+      type: "tiles",
+      color: 0x4ade80,
+      tiles: clusterTiles,
+    };
   }
 
   return null;
@@ -196,11 +201,12 @@ export function resolveHighlightOverlay(
 
   if (inspectedBuildingId) {
     const inspected = gameState.buildings.get(inspectedBuildingId);
+    if (!inspected) return null;
+
     if (
-      inspected &&
-      (inspected.kind === "market" ||
-        inspected.kind === "storage" ||
-        inspected.config?.serviceRadius)
+      inspected.kind === "market" ||
+      inspected.kind === "storage" ||
+      inspected.config?.serviceRadius
     ) {
       return {
         type: "circle",
@@ -208,6 +214,19 @@ export function resolveHighlightOverlay(
         y: inspected.y,
         radius: gameState.getBuildingServiceRadius(inspected),
         color: resolveRadiusHighlightColor(inspected.config),
+      };
+    }
+
+    const clusterTiles = findSupplierClusterTiles(
+      gameState,
+      inspected.config,
+      inspected.id,
+    );
+    if (clusterTiles.length > 0) {
+      return {
+        type: "tiles",
+        color: 0x4ade80,
+        tiles: clusterTiles,
       };
     }
   }

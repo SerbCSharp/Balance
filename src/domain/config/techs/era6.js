@@ -15,7 +15,16 @@ export const ERA6_TECHS = {
       },
       researchTime: 380,
     },
-    effects: [{ type: "UNLOCK_BUILDING", target: "electrolyzer_plant" }],
+    effects: [
+      { type: "UNLOCK_BUILDING", target: "electrolyzer_plant" },
+      {
+        type: "FLEET_UPGRADE",
+        shipTier: "hydro_trimaran",
+        shipAwayDuration: 5,
+        shipDockDuration: 15,
+        tradeVolumeMultiplier: 25,
+      },
+    ],
   },
   atmospheric_carbon_capture: {
     id: "atmospheric_carbon_capture",

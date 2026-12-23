@@ -281,10 +281,12 @@ export const ERA1_BUILDINGS = {
     visualStages: [
       { afterTech: "bessemer_steel", model: "industrial" },
       { afterTech: "petrochemistry", model: "modern" },
+      { afterTech: "hydrogen_metallurgy", model: "futuristic" },
     ],
     stageNames: [
       { afterTech: "bessemer_steel", nameKey: "trading_pier_industrial" },
       { afterTech: "petrochemistry", nameKey: "trading_pier_modern" },
+      { afterTech: "hydrogen_metallurgy", nameKey: "trading_pier_futuristic" },
     ],
     tradeOffers: TRADING_PIER_OFFERS,
     wearRate: 0.002,

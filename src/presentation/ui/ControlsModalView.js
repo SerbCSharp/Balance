@@ -7,6 +7,7 @@ const CONTROLS_KEYS = [
   { key: "+ / −", descKey: "hkSpeed" },
   { key: "R", descKey: "hkRotate" },
   { key: "M", descKey: "hkMove" },
+  { key: "D", descKey: "hkDemolish" },
   { key: "Esc", descKey: "hkEsc" },
 ];
 

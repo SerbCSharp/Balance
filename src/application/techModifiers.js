@@ -4,6 +4,7 @@ const SHIP_TIER_ORDER = [
   "steamer",
   "cargo_ship",
   "container_ship",
+  "hydro_trimaran",
 ];
 
 const TRANSPORT_TIER_ORDER = [

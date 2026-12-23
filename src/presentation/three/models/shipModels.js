@@ -306,11 +306,11 @@ export function buildContainerShipModel() {
   const hullBlack = 0x0f172a;
   const hullTrim = 0x334155;
   const keelRed = 0x991b1b;
-  const deckSteel = 0x475569;
+  const deckSteel = 0x47556;
+  9;
   const cabinWhite = 0xf8fafc;
   const funnelTeal = 0x0d9488;
   const containerColors = [0xdc2626, 0x0284c7, 0xeab308, 0x16a34a, 0xea580c];
-
   // 1. Крупный океанский корпус контейнеровоза с бульбовым носом
   const lowerHull = createShipHullMesh(1.88, 0.44, 0.12, keelRed);
   lowerHull.position.set(0, -0.02, 0);
@@ -350,5 +350,63 @@ export function buildContainerShipModel() {
   // 4. Дымовая труба энергоустановки на корме
   ship.add(box(0.095, 0.24, 0.15, funnelTeal, 0, 0.66, -0.76));
   ship.add(box(0.1, 0.045, 0.155, hullBlack, 0, 0.77, -0.76));
+  return ship;
+}
+export function buildHydroTrimaranModel() {
+  const ship = new THREE.Group();
+  const hullWhite = 0xf8fafc;
+  const hullDark = 0x1e293b;
+  const keelCarbon = 0x0f172a;
+  const hydroCyan = 0x38bdf8;
+  const deepCyan = 0x0284c7;
+  const ecoTeal = 0x14b8a6;
+  // 1. Главный центральный волнопронзающий корпус тримарана
+  const lowerMain = createShipHullMesh(1.94, 0.32, 0.11, keelCarbon);
+  lowerMain.position.set(0, -0.02, 0);
+  ship.add(lowerMain);
+  const upperMain = createShipHullMesh(2.02, 0.36, 0.14, hullWhite);
+  upperMain.position.set(0, 0.08, 0);
+  ship.add(upperMain);
+  const deckMain = createShipHullMesh(1.88, 0.28, 0.02, hullDark);
+  deckMain.position.set(0, 0.215, 0);
+  ship.add(deckMain);
+  // 2. Два боковых поплавка-аутригера тримарана с несущими крыльями-мостами
+  for (const sx of [-0.25, 0.25]) {
+    const outriggerLower = createShipHullMesh(1.24, 0.1, 0.09, keelCarbon);
+    outriggerLower.position.set(sx, -0.01, -0.14);
+    ship.add(outriggerLower);
+    const outriggerUpper = createShipHullMesh(1.3, 0.12, 0.09, hullWhite);
+    outriggerUpper.position.set(sx, 0.07, -0.14);
+    ship.add(outriggerUpper);
+    // Светящаяся бирюзовая полоса вдоль борта аутригера
+    ship.add(box(0.126, 0.018, 0.9, hydroCyan, sx, 0.12, -0.14, deepCyan));
+  }
+  // Поперечные аэродинамические мосты-крылья, соединяющие корпуса
+  for (const bz of [0.16, -0.34]) {
+    ship.add(box(0.56, 0.032, 0.16, hullWhite, 0, 0.175, bz));
+    ship.add(box(0.58, 0.014, 0.17, hydroCyan, 0, 0.194, bz, deepCyan));
+  }
+  // 3. Герметичные композитные грузовые капсулы на центральной палубе
+  for (const [cz, col] of [
+    [0.52, hullWhite],
+    [0.26, ecoTeal],
+    [0.0, hullWhite],
+    [-0.26, ecoTeal],
+  ]) {
+    ship.add(box(0.22, 0.11, 0.21, col, 0, 0.28, cz));
+    ship.add(box(0.23, 0.018, 0.22, hydroCyan, 0, 0.34, cz, deepCyan));
+  }
+  // 4. Обтекаемый модуль автопилота (без капитанской рубки и дымовой трубы)
+  ship.add(box(0.26, 0.15, 0.34, hullWhite, 0, 0.3, -0.62));
+  ship.add(box(0.24, 0.055, 0.14, 0xbae6fd, 0, 0.36, -0.49, hydroCyan));
+  // Жёсткий парус-крыло генерации и стабилизации на корме
+  ship.add(box(0.024, 0.42, 0.16, hullWhite, 0, 0.56, -0.68));
+  ship.add(box(0.03, 0.4, 0.025, hydroCyan, 0, 0.56, -0.6, deepCyan));
+  // Водородные водометы на корме
+  for (const jx of [-0.08, 0.08]) {
+    const jet = cyl(0.035, 0.042, 0.12, 12, hullDark, jx, 0.12, -0.94);
+    jet.rotation.x = Math.PI / 2;
+    ship.add(jet);
+  }
   return ship;
 }

@@ -8,6 +8,7 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    trading_pier_futuristic: "Автоматизированный морской хаб",
     coke_blast_furnace_futuristic: "Шахтная водородная печь",
     steam_sawmill_modern: "Деревообрабатывающий комбинат",
     lumberjack_industrial: "Лесозаготовительный участок",
@@ -33,7 +34,6 @@ export const RU_BUILDINGS_LOCALE = {
     optician_modern: "Оптико-механический завод",
     saltpeter_works_modern: "Цех синтеза селитры",
     powder_mill_industrial: "Пороховой завод",
-    steam_engine_works_futuristic: "Завод водородных агрегатов",
     steelworks_futuristic: "Электродуговой сталецех",
     oil_refinery_futuristic: "Комбинат синтетических полимеров",
     silicon_plant_futuristic: "Водородный кремниевый реактор",
@@ -48,6 +48,8 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    trading_pier_futuristic:
+      "Автономный водородный терминал с магнитным мостовым перегрузчиком для скоростных тримаранов.",
     coke_blast_furnace_futuristic:
       "Шахтная печь прямого восстановления железной руды водородом без кокса и выбросов.",
     steam_sawmill_modern:
@@ -160,8 +162,6 @@ export const RU_BUILDINGS_LOCALE = {
       "Мощная доменная печь на коксе с повышенным выходом чугуна.",
     steam_engine_works:
       "Собирает паровые машины для сталелитейных цехов и электростанций.",
-    steam_engine_works_futuristic:
-      "Собирает силовые агрегаты на водородной термообработке без кокса и дыма.",
     steelworks: "Выплавляет бессемеровскую сталь из чугуна и кокса.",
     steelworks_futuristic:
       "Безуглеродная электродуговая плавка стали в водородной среде.",
