@@ -1,18 +1,19 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
 function buildMedievalWeaverManufactory() {
-  // Архитектура II эпохи (Ренессанс — Флорентийская гильдия ткачей и красильщиков XVI века)
+  // Архитектура II эпохи (Ренессанс — Флорентийский цех ткачей Arte della Lana с лоджией и бельведером)
   const m = new THREE.Group();
   const stone = 0x64748b;
   const darkStone = 0x475569;
   const lightStone = 0x94a3b8;
   const travertine = 0xcbd5e1;
+  const marbleWhite = 0xf8fafc;
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
   const limePlaster = 0xfef3c7;
-  const stuccoGold = 0xfde68a;
+  const terracotta = 0xc2410c;
   const coppiTile = 0x9a3412;
   const clothCrimson = 0xb91c1c;
   const clothCobalt = 0x1d4ed8;
@@ -21,87 +22,103 @@ function buildMedievalWeaverManufactory() {
   const iron = 0x1e293b;
   const brass = 0xd97706;
 
-  // 1. Булыжный двор гильдейской мануфактуры с поребриком (верх y = 0.04)
+  // 1. Булыжный двор с каменным поребриком
   m.add(box(0.9, 0.03, 0.9, darkStone, 0, 0.015, 0));
   m.add(box(0.84, 0.01, 0.84, lightStone, 0, 0.035, 0));
 
-  // 2. Двухэтажный городской гильдейский дом ткачей с рустованным первым этажом (сзади)
-  const hx = 0.02;
-  const hz = -0.17;
+  // 2. Широкий корпус мануфактуры с открытой арочной лоджией на 1-м этаже (сзади, скат на зрителя)
+  const hx = -0.06;
+  const hz = -0.19;
 
-  // Каменный цоколь и первый этаж с угловым рустом (y = 0.04..0.32)
-  m.add(box(0.66, 0.055, 0.42, darkStone, hx, 0.068, hz));
-  m.add(box(0.62, 0.22, 0.38, lightStone, hx, 0.205, hz));
+  // Каменный стилобат (y = 0.04..0.09)
+  m.add(box(0.62, 0.05, 0.36, darkStone, hx, 0.065, hz));
 
-  // Угловой каменный руст на всех 4 углах нижнего этажа
-  for (let row = 0; row < 4; row++) {
-    const ry = 0.12 + row * 0.05;
-    const isLongX = row % 2 === 0;
-    const qw = isLongX ? 0.088 : 0.056;
-    const qd = isLongX ? 0.056 : 0.088;
-    const ox = 0.314 - qw / 2;
-    const oz = 0.194 - qd / 2;
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        m.add(box(qw, 0.042, qd, travertine, hx + sx * ox, ry, hz + sz * oz));
-      }
+  // Задняя стена и боковые устои открытой лоджии (y = 0.09..0.28)
+  m.add(box(0.58, 0.19, 0.04, limePlaster, hx, 0.185, hz - 0.14));
+  for (const dx of [hx - 0.27, hx + 0.27]) {
+    m.add(box(0.045, 0.19, 0.3, travertine, dx, 0.185, hz));
+  }
+  // Тосканские колонны с базами и капителями вдоль фасада лоджии
+  for (const cx of [hx - 0.14, hx + 0.02, hx + 0.16]) {
+    m.add(cyl(0.017, 0.021, 0.19, 10, marbleWhite, cx, 0.185, hz + 0.14));
+    m.add(box(0.044, 0.014, 0.044, travertine, cx, 0.096, hz + 0.14));
+    m.add(box(0.046, 0.015, 0.046, travertine, cx, 0.274, hz + 0.14));
+  }
+  // Арочные перемычки над колоннами и дверь в глубине галереи
+  m.add(box(0.58, 0.028, 0.04, travertine, hx, 0.288, hz + 0.14));
+  m.add(box(0.105, 0.175, 0.022, oakWood, hx + 0.09, 0.175, hz - 0.115));
+
+  // Межэтажный карниз marcapiano (y = 0.295..0.32)
+  m.add(box(0.63, 0.026, 0.38, travertine, hx, 0.308, hz));
+
+  // Второй этаж: тёплая терракотово-охристая штукатурка с пилястрами (y = 0.32..0.50)
+  m.add(box(0.58, 0.18, 0.34, 0xfde68a, hx, 0.41, hz));
+  for (const px of [hx - 0.275, hx - 0.09, hx + 0.09, hx + 0.275]) {
+    m.add(box(0.028, 0.18, 0.024, travertine, px, 0.41, hz + 0.168));
+  }
+  for (const wx of [hx - 0.18, hx, hx + 0.18]) {
+    m.add(box(0.09, 0.1, 0.022, travertine, wx, 0.41, hz + 0.172));
+    m.add(box(0.068, 0.078, 0.026, 0xfef08a, wx, 0.41, hz + 0.175, 0xf59e0b));
+  }
+
+  // 3. Характерный флорентийский сушильный этаж-бельведер (altana) с сукном на перекладинах (y = 0.50..0.64)
+  m.add(box(0.61, 0.022, 0.37, travertine, hx, 0.511, hz));
+  for (const px of [hx - 0.27, hx - 0.09, hx + 0.09, hx + 0.27]) {
+    for (const pz of [hz - 0.15, hz + 0.15]) {
+      m.add(box(0.024, 0.125, 0.024, darkWood, px, 0.58, pz));
     }
   }
-
-  // Межэтажный пояс marcapiano и светлый ткацкий этаж второго яруса (y = 0.32..0.54)
-  m.add(box(0.65, 0.026, 0.41, travertine, hx, 0.328, hz));
-  m.add(box(0.6, 0.19, 0.36, limePlaster, hx, 0.436, hz));
-  m.add(box(0.64, 0.024, 0.4, travertine, hx, 0.542, hz));
-
-  // Окованная дверь по центру (не перекрыта ткацким станком!) и два окна первого яруса
-  m.add(box(0.115, 0.19, 0.024, oakWood, hx - 0.02, 0.19, hz + 0.192));
-  for (const hy of [0.14, 0.24]) {
-    m.add(box(0.1, 0.012, 0.028, iron, hx - 0.02, hy, hz + 0.194));
-  }
-  for (const wx of [hx - 0.2, hx + 0.18]) {
-    m.add(box(0.095, 0.095, 0.022, travertine, wx, 0.21, hz + 0.192));
-    m.add(box(0.072, 0.072, 0.026, 0xfef08a, wx, 0.21, hz + 0.195, 0xf59e0b));
+  // Жерди и развешанные на просушке полотна цветного сукна
+  m.add(box(0.56, 0.014, 0.014, warmTimber, hx, 0.615, hz + 0.15));
+  for (const [cx, col] of [
+    [hx - 0.18, clothCrimson],
+    [hx, clothCobalt],
+    [hx + 0.18, clothGold],
+  ]) {
+    m.add(box(0.11, 0.088, 0.01, col, cx, 0.568, hz + 0.152));
   }
 
-  // Три больших окна верхнего ткацкого зала для максимального освещения станков (без крестов)
-  for (const wx of [hx - 0.18, hx, hx + 0.18]) {
-    m.add(box(0.105, 0.11, 0.022, travertine, wx, 0.438, hz + 0.182));
-    m.add(box(0.082, 0.088, 0.026, 0xfef08a, wx, 0.438, hz + 0.185, 0xf59e0b));
-    m.add(box(0.118, 0.014, 0.03, stone, wx, 0.378, hz + 0.184));
+  // Поперечная терракотовая кровля coppi с широким свесом на консолях
+  const mainRoof = pitchedRoof(0.42, 0.16, 0.64, coppiTile, hx, 0.645, hz);
+  mainRoof.rotation.y = Math.PI / 2;
+  m.add(mainRoof);
+  m.add(box(0.66, 0.026, 0.026, darkWood, hx, 0.805, hz));
+
+  // 4. Угловая гильдейская башня с шатровой кровлей и шпилем (справа-сзади, создаёт асимметрию)
+  const tx = 0.32;
+  const tz = -0.22;
+  m.add(box(0.18, 0.78, 0.24, limePlaster, tx, 0.43, tz));
+  for (const dx of [tx - 0.082, tx + 0.082]) {
+    for (const dz of [tz - 0.112, tz + 0.112]) {
+      m.add(box(0.024, 0.78, 0.024, travertine, dx, 0.43, dz));
+    }
   }
+  m.add(box(0.2, 0.024, 0.26, travertine, tx, 0.83, tz));
+  m.add(box(0.075, 0.095, 0.022, travertine, tx, 0.72, tz + 0.122));
+  m.add(box(0.054, 0.074, 0.026, 0xfef08a, tx, 0.72, tz + 0.125, 0xf59e0b));
 
-  // 3. Терракотовая кровля coppi с глубоким выносом на деревянных консолях и чердачной сушильней
-  m.add(pitchedRoof(0.7, 0.22, 0.46, coppiTile, hx, 0.554, hz));
-  m.add(box(0.034, 0.034, 0.48, darkWood, hx, 0.774, hz));
-  for (const cx of [hx - 0.24, hx - 0.08, hx + 0.08, hx + 0.24]) {
-    m.add(box(0.02, 0.028, 0.055, darkWood, cx, 0.54, hz + 0.2));
-  }
+  const towerCap = cone(0.165, 0.19, 4, terracotta, tx, 0.935, tz);
+  towerCap.rotation.y = Math.PI / 4;
+  m.add(towerCap);
+  m.add(cyl(0.008, 0.012, 0.08, 8, brass, tx, 1.06, tz));
 
-  // Слуховой чердачный люк со шкивом и свисающим полотном сукна на проветривании
-  m.add(box(0.11, 0.09, 0.09, stuccoGold, hx, 0.64, hz + 0.19));
-  m.add(pitchedRoof(0.14, 0.055, 0.11, coppiTile, hx, 0.685, hz + 0.19));
-  m.add(box(0.068, 0.08, 0.012, clothCrimson, hx, 0.59, hz + 0.238));
-
-  // Цеховая вывеска гильдии ткачей на кованом кронштейне слева
-  m.add(box(0.11, 0.016, 0.016, iron, hx - 0.34, 0.46, hz + 0.21));
-  const guildSign = cyl(0.04, 0.04, 0.016, 12, brass, hx - 0.37, 0.405, hz + 0.23);
+  // Цеховая вывеска гильдии ткачей на кованом кронштейне
+  m.add(box(0.1, 0.015, 0.015, iron, -0.39, 0.46, hz + 0.18));
+  const guildSign = cyl(0.038, 0.038, 0.015, 12, brass, -0.42, 0.405, hz + 0.2);
   guildSign.rotation.z = Math.PI / 2;
   m.add(guildSign);
 
-  // 4. Живая анимация: большое прядильно-мотальное колесо (medRotor) и ткацкий стан (слева спереди)
+  // 5. Живая анимация: большое прядильно-мотальное колесо (medRotor) и ткацкий стан (слева спереди)
   const wheelX = -0.3;
   const wheelZ = 0.2;
 
-  // Станина прялки и стойки оси колеса
   m.add(box(0.09, 0.024, 0.22, darkWood, wheelX, 0.052, wheelZ));
   for (const sx of [wheelX - 0.028, wheelX + 0.028]) {
     m.add(box(0.016, 0.17, 0.02, oakWood, sx, 0.145, wheelZ - 0.03));
   }
-  // Веретённый блок спереди
   m.add(box(0.018, 0.12, 0.018, oakWood, wheelX, 0.12, wheelZ + 0.085));
   m.add(cyl(0.018, 0.018, 0.045, 8, clothCream, wheelX, 0.175, wheelZ + 0.085));
 
-  // Вращающееся прядильное колесо со спицами (medRotor, ось X)
   const medRotor = new THREE.Group();
   medRotor.position.set(wheelX, 0.2, wheelZ - 0.03);
   const rim = cyl(0.095, 0.095, 0.018, 16, oakWood, 0, 0, 0);
@@ -111,7 +128,7 @@ function buildMedievalWeaverManufactory() {
   medRotor.add(box(0.012, 0.012, 0.18, darkWood, 0, 0, 0));
   m.add(medRotor);
 
-  // Горизонтальный деревянный ткацкий станок рядом с прялкой (по центру-слева спереди)
+  // Горизонтальный деревянный ткацкий станок
   const loomX = -0.11;
   const loomZ = 0.24;
   for (const dx of [loomX - 0.075, loomX + 0.075]) {
@@ -120,11 +137,10 @@ function buildMedievalWeaverManufactory() {
     }
   }
   m.add(box(0.17, 0.02, 0.19, oakWood, loomX, 0.275, loomZ));
-  // Натянутая основа и вытканное красное полотно на стане
   m.add(box(0.13, 0.012, 0.15, clothCrimson, loomX, 0.165, loomZ));
   m.add(box(0.145, 0.028, 0.028, clothCream, loomX, 0.165, loomZ - 0.075));
 
-  // 5. Красильные чаны с индиго и кошенилью + бракеражный прилавок с рулонами ткани (справа спереди)
+  // 6. Красильные чаны и прилавок с рулонами ткани (справа спереди)
   for (const [vx, vz, dyeCol] of [
     [0.14, 0.12, clothCobalt],
     [0.29, 0.12, clothCrimson],
@@ -136,7 +152,6 @@ function buildMedievalWeaverManufactory() {
     m.add(cyl(0.048, 0.048, 0.008, 12, dyeCol, vx, 0.148, vz));
   }
 
-  // Прилавок с готовыми рулонами шёлка и сукна (справа спереди)
   m.add(box(0.28, 0.08, 0.14, oakWood, 0.22, 0.078, 0.3));
   m.add(box(0.3, 0.018, 0.16, darkWood, 0.22, 0.125, 0.3));
 
@@ -263,6 +278,5 @@ export function buildWeaverManufactory(g) {
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
-
-  return 0.98;
+  return 1.1;
 }

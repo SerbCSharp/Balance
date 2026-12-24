@@ -2,89 +2,162 @@ import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
 function buildMedievalSandQuarry() {
+  // Архитектура II эпохи (Ренессанс — Венецианский карьер и промывочный двор кварцевого песка XVI века)
   const m = new THREE.Group();
-  const beam = 0x451a03;
-  const oak = 0x78350f;
-  const plank = 0x92400e;
+  const darkWood = 0x451a03;
+  const oakWood = 0x78350f;
+  const warmTimber = 0x92400e;
+  const plankGold = 0xb45309;
+  const sandGround = 0xca8a04;
   const sandBank = 0xeab308;
   const sandMid = 0xfacc15;
-  const quartzSand = 0xfef9c3;
+  const quartzWhite = 0xfef9c3;
+  const pureQuartz = 0xffffff;
+  const stone = 0x64748b;
+  const darkStone = 0x475569;
+  const travertine = 0xcbd5e1;
+  const coppiTile = 0xb91c1c;
+  const waterDeep = 0x0369a1;
+  const waterBright = 0x38bdf8;
+  const iron = 0x1e293b;
+  const brass = 0xd97706;
 
-  // 1. Песчаная площадка выработки
-  m.add(box(0.88, 0.03, 0.88, 0xca8a04, 0, 0.015, 0));
+  // 1. Песчано-гравийная площадка выработки (верх на y = 0.03, края ±0.45)
+  m.add(box(0.9, 0.03, 0.9, sandGround, 0, 0.015, 0));
+  // Внутренний вытоптанный двор строго внутри платформы (x: ±0.425, z: -0.18..+0.425, верх y = 0.038)
+  m.add(box(0.85, 0.008, 0.605, 0xa16207, 0, 0.034, 0.1225));
 
-  // 2. Террасный песчаный борт (задний план)
-  m.add(box(0.84, 0.3, 0.4, sandBank, 0, 0.165, -0.22));
-  m.add(box(0.56, 0.24, 0.28, sandMid, -0.12, 0.4, -0.26));
-  m.add(box(0.32, 0.18, 0.22, sandBank, -0.22, 0.58, -0.28));
+  // 2. U-образный многоуровневый кварцевый уступ (все грани и углы разведены без пересечений)
+  // Задняя стена уступа: x = -0.43..+0.43, z = -0.42..-0.18, низ на y = 0.03
+  m.add(box(0.86, 0.34, 0.24, sandBank, 0, 0.2, -0.3));
+  m.add(box(0.6, 0.26, 0.2, sandMid, -0.1, 0.5, -0.315));
+  m.add(box(0.36, 0.2, 0.16, sandBank, -0.18, 0.73, -0.33));
 
-  // Светлая кварцевая жила на срезе забоя
-  m.add(box(0.42, 0.22, 0.055, quartzSand, -0.1, 0.15, -0.01));
-  m.add(box(0.26, 0.14, 0.055, 0xfef08a, -0.14, 0.32, -0.1));
+  // Левое и правое крылья песчаного борта: внешние края x = ±0.42 (не совпадают с ±0.43 и ±0.425)
+  m.add(box(0.21, 0.28, 0.22, sandMid, -0.315, 0.17, -0.06));
+  m.add(box(0.16, 0.18, 0.17, sandBank, -0.32, 0.4, -0.085));
+  m.add(box(0.14, 0.16, 0.03, quartzWhite, -0.315, 0.18, 0.055));
 
-  // Дощатая крепь, чтобы склон не осыпался
-  for (const dx of [-0.32, -0.1, 0.12]) {
-    m.add(box(0.028, 0.25, 0.032, beam, dx, 0.145, 0.025));
+  m.add(box(0.21, 0.26, 0.21, sandBank, 0.315, 0.16, -0.065));
+  m.add(box(0.16, 0.16, 0.16, sandMid, 0.31, 0.37, -0.09));
+  m.add(box(0.14, 0.14, 0.03, quartzWhite, 0.315, 0.17, 0.045));
+
+  // Центральный срез чистого кварцевого песка: z = -0.19..-0.075 (спереди строго за подпорной стенкой)
+  m.add(box(0.38, 0.24, 0.115, quartzWhite, -0.03, 0.15, -0.1325));
+  m.add(box(0.26, 0.14, 0.095, pureQuartz, -0.06, 0.34, -0.165));
+
+  // Ренессансная каменная подпорная стенка с контрфорсами: z = -0.073..-0.037, низ на y = 0.038
+  m.add(box(0.41, 0.11, 0.036, stone, -0.03, 0.093, -0.055));
+  m.add(box(0.43, 0.02, 0.046, travertine, -0.03, 0.158, -0.055));
+  for (const cx of [-0.21, -0.03, 0.15]) {
+    m.add(box(0.036, 0.135, 0.054, travertine, cx, 0.1055, -0.048));
   }
-  for (const py of [0.1, 0.2]) {
-    m.add(box(0.48, 0.03, 0.024, plank, -0.1, py, 0.03));
-  }
 
-  // 3. Наклонный грохот (сито) на козлах + отвал гальки и просеянный песок
-  for (const dx of [-0.02, 0.18]) {
-    m.add(box(0.024, 0.22, 0.024, beam, dx, 0.125, 0.12));
-    m.add(box(0.024, 0.1, 0.024, beam, dx, 0.065, 0.28));
+  // 3. Гидропромывочный лоток и каменный отстойник для очистки кварца (справа в центре)
+  const washX = 0.28;
+  const washZ = 0.075;
+
+  m.add(box(0.21, 0.072, 0.17, darkStone, washX, 0.074, washZ));
+  m.add(box(0.23, 0.018, 0.19, travertine, washX, 0.119, washZ));
+  m.add(box(0.15, 0.016, 0.12, waterDeep, washX, 0.114, washZ));
+  m.add(box(0.11, 0.012, 0.085, waterBright, washX, 0.121, washZ));
+
+  for (const dz of [-0.14, -0.035]) {
+    m.add(box(0.024, 0.21, 0.024, darkWood, washX, 0.143, dz));
   }
-  const screenFrame = box(0.24, 0.022, 0.26, oak, 0.08, 0.16, 0.2);
+  const chute = box(0.09, 0.024, 0.22, oakWood, washX, 0.235, -0.085);
+  chute.rotation.x = 0.34;
+  m.add(chute);
+  const waterStream = box(
+    0.052,
+    0.016,
+    0.21,
+    waterBright,
+    washX,
+    0.247,
+    -0.085,
+  );
+  waterStream.rotation.x = 0.34;
+  m.add(waterStream);
+
+  // 4. Наклонный ренессансный грохот (сито) и конус белоснежного промытого кварца
+  const scrX = 0.065;
+  const scrZ = 0.17;
+  for (const dx of [-0.08, 0.08]) {
+    m.add(box(0.022, 0.21, 0.022, darkWood, scrX + dx, 0.143, scrZ - 0.06));
+    m.add(box(0.022, 0.095, 0.022, darkWood, scrX + dx, 0.0855, scrZ + 0.08));
+  }
+  const screenFrame = box(0.2, 0.022, 0.24, oakWood, scrX, 0.18, scrZ + 0.01);
   screenFrame.rotation.x = 0.52;
   m.add(screenFrame);
-
-  const meshGrid = box(0.18, 0.028, 0.2, 0x94a3b8, 0.08, 0.162, 0.2);
+  const meshGrid = box(0.15, 0.028, 0.19, brass, scrX, 0.183, scrZ + 0.01);
   meshGrid.rotation.x = 0.52;
   m.add(meshGrid);
 
-  // Конус просеянного кварцевого песка под ситом и галька спереди
-  m.add(box(0.2, 0.07, 0.16, quartzSand, 0.08, 0.055, 0.19));
-  m.add(box(0.13, 0.05, 0.11, 0xffffff, 0.08, 0.1, 0.19));
-  m.add(box(0.18, 0.045, 0.09, 0x64748b, 0.08, 0.042, 0.35));
+  m.add(box(0.18, 0.062, 0.15, quartzWhite, scrX, 0.069, scrZ + 0.01));
+  m.add(box(0.11, 0.046, 0.1, pureQuartz, scrX, 0.116, scrZ + 0.01));
 
-  // 4. Деревянные сходни, тачка и лопата (слева спереди)
-  const ramp = box(0.12, 0.018, 0.32, plank, -0.34, 0.045, 0.22);
-  ramp.rotation.x = 0.1;
-  m.add(ramp);
+  // 5. Живая анимация: поворотный ворот-подъёмник (medRotor) с бадьёй песка
+  const wX = -0.155;
+  const wZ = 0.06;
+  for (const dx of [-0.068, 0.068]) {
+    m.add(box(0.022, 0.235, 0.022, darkWood, wX + dx, 0.1555, wZ));
+  }
+  m.add(box(0.17, 0.022, 0.026, darkWood, wX, 0.28, wZ));
 
-  m.add(box(0.14, 0.075, 0.15, plank, -0.18, 0.085, 0.3));
-  m.add(box(0.11, 0.045, 0.12, quartzSand, -0.18, 0.132, 0.3));
-  const wheel = cyl(0.036, 0.036, 0.02, 10, beam, -0.18, 0.052, 0.2);
-  wheel.rotation.z = Math.PI / 2;
-  m.add(wheel);
-  m.add(box(0.016, 0.016, 0.2, beam, -0.22, 0.075, 0.34));
-  m.add(box(0.016, 0.016, 0.2, beam, -0.14, 0.075, 0.34));
+  const medRotor = new THREE.Group();
+  medRotor.position.set(wX, 0.235, wZ);
+  const drum = cyl(0.022, 0.022, 0.125, 10, oakWood, 0, 0, 0);
+  drum.rotation.z = Math.PI / 2;
+  medRotor.add(drum);
+  const ropeCoil = cyl(0.028, 0.028, 0.055, 10, warmTimber, 0, 0, 0);
+  ropeCoil.rotation.z = Math.PI / 2;
+  medRotor.add(ropeCoil);
 
-  m.add(box(0.045, 0.065, 0.014, 0x94a3b8, -0.28, 0.065, 0.11));
-  const shovel = box(0.016, 0.22, 0.016, oak, -0.28, 0.17, 0.13);
-  shovel.rotation.x = 0.24;
-  m.add(shovel);
+  const flyRim = cyl(0.062, 0.062, 0.015, 14, darkWood, 0.082, 0, 0);
+  flyRim.rotation.z = Math.PI / 2;
+  medRotor.add(flyRim);
+  medRotor.add(box(0.015, 0.116, 0.013, oakWood, 0.082, 0, 0));
+  medRotor.add(box(0.015, 0.013, 0.116, oakWood, 0.082, 0, 0));
+  m.add(medRotor);
 
-  // 5. Навес и мешки сухого песка для стеклодувов (справа)
-  for (const dx of [0.22, 0.42]) {
-    for (const dz of [0.06, 0.38]) {
-      m.add(box(0.026, 0.28, 0.026, beam, dx, 0.16, dz));
+  m.add(box(0.01, 0.105, 0.01, iron, wX, 0.175, wZ));
+  m.add(cyl(0.036, 0.03, 0.062, 10, warmTimber, wX, 0.1, wZ));
+  m.add(cyl(0.032, 0.032, 0.012, 10, pureQuartz, wX, 0.132, wZ));
+
+  // 6. Ренессансный каменный навес-пакгауз с черепичной крышей coppi и мешками песка (справа спереди)
+  // Подиум z = 0.19..0.41 (не совпадает ни с бассейном z = 0.17, ни с краем двора z = 0.425)
+  const sx = 0.29;
+  const sz = 0.3;
+  m.add(box(0.25, 0.028, 0.22, travertine, sx, 0.052, sz));
+  for (const dx of [sx - 0.095, sx + 0.095]) {
+    for (const dz of [sz - 0.085, sz + 0.085]) {
+      m.add(box(0.028, 0.245, 0.028, travertine, dx, 0.1885, dz));
     }
   }
-  m.add(pitchedRoof(0.28, 0.11, 0.38, oak, 0.32, 0.3, 0.22));
-  m.add(box(0.18, 0.024, 0.28, beam, 0.32, 0.042, 0.22));
+  m.add(pitchedRoof(0.29, 0.11, 0.26, coppiTile, sx, 0.311, sz));
+  m.add(box(0.026, 0.026, 0.28, darkWood, sx, 0.421, sz));
 
-  for (const [sx, sz] of [
-    [0.28, 0.14],
-    [0.36, 0.16],
-    [0.29, 0.27],
-    [0.36, 0.29],
+  for (const [bx, bz] of [
+    [sx - 0.045, sz - 0.038],
+    [sx + 0.045, sz - 0.038],
+    [sx - 0.045, sz + 0.042],
+    [sx + 0.045, sz + 0.042],
   ]) {
-    m.add(cyl(0.04, 0.046, 0.11, 8, quartzSand, sx, 0.105, sz));
+    m.add(cyl(0.036, 0.042, 0.092, 8, pureQuartz, bx, 0.112, bz));
+    m.add(cyl(0.039, 0.039, 0.011, 8, oakWood, bx, 0.137, bz));
   }
 
-  return m;
+  // 7. Одноколёсная тачка с кварцем (слева спереди, без пересечения с гравийной подложкой)
+  m.add(box(0.14, 0.068, 0.14, plankGold, -0.26, 0.092, 0.29));
+  m.add(box(0.11, 0.04, 0.11, pureQuartz, -0.26, 0.136, 0.29));
+  const wheel = cyl(0.034, 0.034, 0.02, 10, darkWood, -0.26, 0.072, 0.195);
+  wheel.rotation.z = Math.PI / 2;
+  m.add(wheel);
+  m.add(box(0.016, 0.016, 0.19, darkWood, -0.3, 0.085, 0.33));
+  m.add(box(0.016, 0.016, 0.19, darkWood, -0.22, 0.085, 0.33));
+
+  return { group: m, rotor: medRotor };
 }
 
 function buildIndustrialSandQuarry() {
@@ -98,10 +171,8 @@ function buildIndustrialSandQuarry() {
   const timber = 0x78350f;
   const brass = 0xd97706;
 
-  // 1. Площадка парового песчаного карьера
   m.add(box(0.88, 0.03, 0.88, 0x92400e, 0, 0.015, 0));
 
-  // 2. Уступчатый песчаный обрыв с рельсовой полкой и шпунтовой крепью
   m.add(box(0.84, 0.32, 0.4, sandBank, 0, 0.175, -0.22));
   m.add(box(0.58, 0.24, 0.28, sandMid, -0.1, 0.42, -0.26));
   m.add(box(0.4, 0.22, 0.055, quartzSand, -0.12, 0.16, -0.01));
@@ -111,7 +182,6 @@ function buildIndustrialSandQuarry() {
   }
   m.add(box(0.48, 0.032, 0.028, steel, -0.12, 0.22, 0.032));
 
-  // 3. Паровой драглайн / лебёдка с вертикальным котлом и дымовой трубой (справа-сзади)
   m.add(box(0.24, 0.05, 0.26, iron, 0.28, 0.045, -0.12));
   m.add(box(0.2, 0.18, 0.22, brick, 0.28, 0.15, -0.12));
   m.add(pitchedRoof(0.24, 0.08, 0.26, steel, 0.28, 0.24, -0.12));
@@ -122,7 +192,6 @@ function buildIndustrialSandQuarry() {
   boom.rotation.z = 0.55;
   m.add(boom);
 
-  // 4. Сортировочная башня с виброгрохотом и жёлобом (по центру-слева)
   for (const dx of [-0.28, -0.06]) {
     for (const dz of [0.1, 0.3]) {
       m.add(box(0.03, 0.32, 0.03, timber, dx, 0.18, dz));
@@ -133,11 +202,9 @@ function buildIndustrialSandQuarry() {
   chute.rotation.x = 0.42;
   m.add(chute);
 
-  // Конус просеянного кварцевого песка под жёлобом
   m.add(box(0.24, 0.08, 0.16, quartzSand, -0.17, 0.06, 0.35));
   m.add(box(0.14, 0.05, 0.11, 0xffffff, -0.17, 0.115, 0.35));
 
-  // 5. Вагонетка на узкоколейке с отборным песком (справа спереди)
   for (let z = 0.08; z <= 0.4; z += 0.065) {
     m.add(box(0.22, 0.014, 0.022, timber, 0.24, 0.032, z));
   }
@@ -163,70 +230,54 @@ function buildModernSandQuarry(g) {
   const sandBank = 0xeab308;
   const quartzSand = 0xfef9c3;
 
-  // 1. Многоуровневая бетонная площадка гидромеханизированного комплекса
   m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
 
-  // 2. Разрабатываемый кварцевый уступ и зумпф гидроразмыва (слева-сзади)
   m.add(box(0.46, 0.34, 0.42, sandBank, -0.2, 0.19, -0.21));
   m.add(box(0.32, 0.22, 0.3, 0xfacc15, -0.25, 0.45, -0.25));
   m.add(box(0.34, 0.2, 0.055, quartzSand, -0.2, 0.17, 0.015));
 
-  // Водный зумпф-отстойник с бетонным бордюром перед уступом (слева в центре)
   m.add(box(0.38, 0.055, 0.24, deckSlab, -0.22, 0.045, 0.15));
   m.add(box(0.32, 0.02, 0.18, brightCyan, -0.22, 0.068, 0.15, accentBlue));
 
-  // 3. Роторный ковшовый экскаватор с анимированным колесом на стреле!
-  // Гусеничная тележка и поворотная платформа (слева спереди)
   m.add(box(0.22, 0.045, 0.18, darkIron, -0.24, 0.048, 0.33));
   m.add(box(0.18, 0.09, 0.15, wallWhite, -0.24, 0.11, 0.33));
   m.add(box(0.19, 0.025, 0.16, accentAmber, -0.24, 0.16, 0.33));
-  // Остеклённая кабина оператора
   m.add(box(0.08, 0.075, 0.08, 0xbae6fd, -0.18, 0.19, 0.36, brightCyan));
 
-  // Ажурная стрела роторного экскаватора, направленная в кварцевый уступ
   const boom = box(0.042, 0.34, 0.048, accentAmber, -0.24, 0.24, 0.18);
   boom.rotation.x = -0.78;
   m.add(boom);
 
-  // Вращающееся роторное колесо с 8 ковшами на конце стрелы (крутится по X)
-  const rotor = new THREE.Group();
-  rotor.position.set(-0.24, 0.34, 0.05);
+  const modRotor = new THREE.Group();
+  modRotor.position.set(-0.24, 0.34, 0.05);
 
   const hub = cyl(0.028, 0.028, 0.06, 12, darkIron, 0, 0, 0);
   hub.rotation.z = Math.PI / 2;
-  rotor.add(hub);
+  modRotor.add(hub);
 
   const rim = cyl(0.095, 0.095, 0.022, 16, steel, 0, 0, 0);
   rim.rotation.z = Math.PI / 2;
-  rotor.add(rim);
+  modRotor.add(rim);
 
   for (let i = 0; i < 8; i++) {
     const spoke = new THREE.Group();
     spoke.rotation.x = (i * Math.PI) / 4;
     spoke.add(box(0.016, 0.19, 0.016, steel, 0, 0, 0));
     spoke.add(box(0.052, 0.032, 0.038, accentAmber, 0, 0.105, 0));
-    rotor.add(spoke);
+    modRotor.add(spoke);
   }
-  m.add(rotor);
-  g.userData.rotor = rotor;
-  g.userData.rotorAxis = "x";
-
-  // 4. Многоярусная башня гидроклассификации и обезвоживания песка (по центру-сзади)
+  m.add(modRotor);
   for (const dx of [0.04, 0.2]) {
     for (const dz of [-0.34, -0.14]) {
       m.add(box(0.026, 0.56, 0.026, steel, dx, 0.3, dz));
     }
   }
-  // Две технологические площадки-мостика и перила
   for (const py of [0.32, 0.56]) {
     m.add(box(0.22, 0.022, 0.26, deckSlab, 0.12, py, -0.24));
   }
-  // Конический гидроциклон-сепаратор и спиральный классификатор
   m.add(cyl(0.075, 0.075, 0.18, 16, wallWhite, 0.12, 0.66, -0.24));
   m.add(cone(0.075, 0.14, 16, accentBlue, 0.12, 0.5, -0.24));
   m.add(cyl(0.08, 0.08, 0.022, 16, brightCyan, 0.12, 0.75, -0.24, accentBlue));
-
-  // Пульпопровод от зумпфа на вершину гидроклассификатора
   const slurryPipe = cyl(
     0.016,
     0.016,
@@ -240,22 +291,15 @@ function buildModernSandQuarry(g) {
   slurryPipe.rotation.x = 0.62;
   slurryPipe.rotation.z = -0.52;
   m.add(slurryPipe);
-
-  // 5. Два высоких белоснежных силоса осушенного кварцевого песка с верхней галереей (справа-сзади)
   for (const sz of [-0.3, -0.08]) {
     m.add(cyl(0.082, 0.082, 0.66, 18, wallWhite, 0.34, 0.35, sz));
     m.add(cone(0.092, 0.1, 18, accentBlue, 0.34, 0.73, sz));
     m.add(cyl(0.086, 0.086, 0.022, 18, brightCyan, 0.34, 0.54, sz, accentBlue));
   }
-  // Верхняя переходная галерея сушильного конвейера с классификатора на силосы
   m.add(box(0.28, 0.055, 0.14, steel, 0.23, 0.68, -0.19));
-
-  // 6. Крытый ленточный конвейер отгрузки и терминал выдачи кварца (справа спереди)
   const outConveyor = box(0.085, 0.045, 0.34, steel, 0.34, 0.16, 0.14);
   outConveyor.rotation.x = -0.28;
   m.add(outConveyor);
-
-  // Бункер-дозатор и паллеты с герметичными контейнерами кварцевого песка
   m.add(box(0.36, 0.045, 0.22, steel, 0.18, 0.048, 0.31));
   for (const [bx, by, col] of [
     [0.08, 0.105, wallWhite],
@@ -265,25 +309,28 @@ function buildModernSandQuarry(g) {
     m.add(box(0.13, 0.065, 0.15, col, bx, by, 0.31));
     m.add(box(0.135, 0.015, 0.155, accentBlue, bx, by, 0.31));
   }
-
-  // Компактный модуль автоматики и контроля влажности песка (по центру спереди)
   m.add(box(0.16, 0.18, 0.16, wallWhite, -0.05, 0.11, 0.33));
   m.add(box(0.17, 0.025, 0.17, accentBlue, -0.05, 0.205, 0.33));
   m.add(box(0.09, 0.065, 0.02, 0xbae6fd, -0.05, 0.13, 0.412, brightCyan));
-
-  return m;
+  return { group: m, rotor: modRotor };
 }
 export function buildSandQuarry(g) {
-  const medieval = buildMedievalSandQuarry();
+  const med = buildMedievalSandQuarry();
   const industrial = buildIndustrialSandQuarry();
   const modern = buildModernSandQuarry(g);
   industrial.visible = false;
-  modern.visible = false;
-  g.add(medieval, industrial, modern);
+  modern.group.visible = false;
+  const rotor = new THREE.Group();
+  rotor.position.set(0, 0, 0);
+  rotor.userData.subRotors = Array.of(med.rotor, modern.rotor);
+  g.add(rotor);
+  g.userData.rotor = rotor;
+  g.userData.rotorAxis = "x";
+  g.add(med.group, industrial, modern.group);
   g.userData.eraModels = {
-    medieval,
+    medieval: med.group,
     industrial,
-    modern,
+    modern: modern.group,
   };
   g.userData.eraChimneys = {
     medieval: Array.of(),
