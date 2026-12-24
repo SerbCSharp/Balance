@@ -215,6 +215,8 @@ function cloneTemplateGroup(templateGroup) {
     }
   }
   if (srcData.rotorAxis) dstData.rotorAxis = srcData.rotorAxis;
+  if (srcData.rotorMode) dstData.rotorMode = srcData.rotorMode;
+  if (srcData.rotorAmp) dstData.rotorAmp = srcData.rotorAmp;
 
   if (srcData.shipGroup) {
     dstData.shipGroup = nodeMap.get(srcData.shipGroup) || null;

@@ -146,14 +146,28 @@ export class BuildingsView {
         const axis = group.userData.rotorAxis || "z";
         const eff = b.isProduction ? Math.max(0.3, b.efficiency) : 0.85;
         const spin = dt * 1.8 * eff;
-        const subRotors = group.userData.rotor.userData?.subRotors;
-        if (Array.isArray(subRotors) && subRotors.length > 0) {
-          for (const sub of subRotors) {
-            sub.rotation[axis] += spin;
-            sub.updateMatrix();
+
+        if (group.userData.rotorMode === "reciprocating") {
+          const rObj = group.userData.rotor;
+          if (rObj.userData._basePos === undefined) {
+            rObj.userData._basePos = rObj.position[axis];
+            rObj.userData._phase = 0;
           }
+          rObj.userData._phase += spin * 3.4;
+          const amp = group.userData.rotorAmp || 0.05;
+          rObj.position[axis] =
+            rObj.userData._basePos + Math.sin(rObj.userData._phase) * amp;
+          rObj.rotation.z = Math.sin(rObj.userData._phase) * 0.08;
         } else {
-          group.userData.rotor.rotation[axis] += spin;
+          const subRotors = group.userData.rotor.userData?.subRotors;
+          if (Array.isArray(subRotors) && subRotors.length > 0) {
+            for (const sub of subRotors) {
+              sub.rotation[axis] += spin;
+              sub.updateMatrix();
+            }
+          } else {
+            group.userData.rotor.rotation[axis] += spin;
+          }
         }
       }
 

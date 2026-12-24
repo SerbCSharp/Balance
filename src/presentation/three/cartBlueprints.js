@@ -46,7 +46,7 @@ export const CART_GEOMETRIES = {
   handWheelSpokeV: ["box", 0.022, 0.088, 0.01],
   handWheelSpokeH: ["box", 0.022, 0.01, 0.088],
 
-  // Варианты груза (общие для ручной тележки и парового грузовика)
+  // Варианты груза (общие для тележек и фургона)
   cargoCrate: ["box", 0.096, 0.056, 0.125],
   cargoCrateBand: ["box", 0.102, 0.012, 0.131],
   cargoLog: ["cylX", 0.02, 0.02, 0.155, 7],
@@ -60,20 +60,18 @@ export const CART_GEOMETRIES = {
   cargoBarrel: ["cylX", 0.032, 0.032, 0.125, 10],
   cargoBarrelBand: ["cylX", 0.034, 0.034, 0.012, 10],
 
-  // Крытый фургон (wagon — Эпоха II)
+  // Открытый дощатый фургон (wagon — Эпоха II)
   wagonChassis: ["box", 0.15, 0.02, 0.28],
-  wagonBedFloor: ["box", 0.168, 0.016, 0.27],
-  wagonSideWall: ["box", 0.014, 0.052, 0.27],
-  wagonEndWall: ["box", 0.168, 0.052, 0.014],
-  wagonRibPost: ["box", 0.016, 0.062, 0.014],
+  wagonBedFloor: ["box", 0.168, 0.016, 0.22],
+  wagonSideRail: ["box", 0.013, 0.016, 0.22],
+  wagonEndRail: ["box", 0.168, 0.016, 0.013],
+  wagonRibPost: ["box", 0.015, 0.062, 0.015],
   wagonSeat: ["box", 0.15, 0.022, 0.042],
   wagonSeatBack: ["box", 0.15, 0.028, 0.012],
   wagonFootboard: ["box", 0.14, 0.012, 0.035],
   wagonToolBox: ["box", 0.024, 0.036, 0.075],
   wagonLantern: ["box", 0.02, 0.026, 0.02],
   wagonAxle: ["cylZ", 0.009, 0.009, 0.185, 6],
-  canopy: ["canopy", 0.082, 0.225, 10],
-  canopyHoop: ["canopy", 0.085, 0.012, 10],
   wagonFrontRim: ["cylZ", 0.044, 0.044, 0.02, 12],
   wagonFrontInner: ["cylZ", 0.033, 0.033, 0.022, 12],
   wagonRearRim: ["cylZ", 0.058, 0.058, 0.022, 12],

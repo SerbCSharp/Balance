@@ -250,7 +250,7 @@ export function buildCargoShipModel() {
   const hullBlue = 0x1e3a8a;
   const hullTrim = 0x334155;
   const keelRed = 0x991b1b;
-  const deckSteel = 0x47556;
+  const deckSteel = 0x475569;
   const cabinWhite = 0xf8fafc;
   const funnelBlue = 0x0284c7;
   const hatchRed = 0xb91c1c;
@@ -306,7 +306,7 @@ export function buildContainerShipModel() {
   const hullBlack = 0x0f172a;
   const hullTrim = 0x334155;
   const keelRed = 0x991b1b;
-  const deckSteel = 0x47556;
+  const deckSteel = 0x475569;
   9;
   const cabinWhite = 0xf8fafc;
   const funnelTeal = 0x0d9488;
