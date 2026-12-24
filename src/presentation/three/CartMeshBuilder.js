@@ -76,7 +76,7 @@ export class CartMeshBuilder {
       return this.#buildHandcart(isLoaded, resourceId);
     }
     if (bp.customBuilder === "wagon") {
-      return this.#buildWagon(isLoaded);
+      return this.#buildWagon(isLoaded, resourceId);
     }
     if (bp.customBuilder === "steam_truck") {
       return this.#buildSteamTruck(bp, isLoaded, resourceId);
@@ -152,7 +152,7 @@ export class CartMeshBuilder {
     return group;
   }
 
-  #buildWagon(isLoaded) {
+  #buildWagon(isLoaded, resourceId) {
     const group = new THREE.Group();
     const bodyGroup = new THREE.Group();
     group.add(bodyGroup);
@@ -173,41 +173,32 @@ export class CartMeshBuilder {
       this.#addMesh(group, "wagonHub", "iron", [wx, 0.058, -0.085]);
     }
 
-    // 2. Дощатый кузов с решётчатыми стойками и боковым ящиком для припасов
+    // 2. Открытый дощатый кузов с решётчатыми бортами (как у ручной тележки)
     const floorY = 0.074;
-    this.#addMesh(
-      bodyGroup,
-      "wagonBedFloor",
-      "plank",
-      [0, floorY, -0.005],
-      true,
-    );
+    const bedZ = -0.03;
+    this.#addMesh(bodyGroup, "wagonBedFloor", "plank", [0, floorY, bedZ], true);
 
     for (const sx of [-0.077, 0.077]) {
-      this.#addMesh(
-        bodyGroup,
-        "wagonSideWall",
-        "body",
-        [sx, floorY + 0.032, -0.005],
-        true,
-      );
-      for (const rz of [-0.11, -0.04, 0.03, 0.1]) {
-        this.#addMesh(bodyGroup, "wagonRibPost", "darkWood", [
-          sx,
-          floorY + 0.036,
-          rz,
-        ]);
+      for (const rz of [-0.133, -0.064, 0.004, 0.073]) {
+        this.#addMesh(
+          bodyGroup,
+          "wagonRibPost",
+          "darkWood",
+          [sx, floorY + 0.035, rz],
+          true,
+        );
+      }
+      for (const ry of [floorY + 0.024, floorY + 0.052]) {
+        this.#addMesh(bodyGroup, "wagonSideRail", "body", [sx, ry, bedZ], true);
       }
     }
 
-    // Задний борт
-    this.#addMesh(
-      bodyGroup,
-      "wagonEndWall",
-      "body",
-      [0, floorY + 0.032, -0.133],
-      true,
-    );
+    // Передний и задний дощатые борта с просветами
+    for (const ez of [-0.133, 0.073]) {
+      for (const ry of [floorY + 0.024, floorY + 0.052]) {
+        this.#addMesh(bodyGroup, "wagonEndRail", "body", [0, ry, ez], true);
+      }
+    }
 
     // Боковой инструментальный ящик слева
     this.#addMesh(
@@ -242,27 +233,13 @@ export class CartMeshBuilder {
       0.125,
     ]);
 
-    // 4. Брезентовый тент с деревянными обручами-дугами
-    const tentScaleY = isLoaded ? 1.08 : 0.9;
-    const tentY = floorY + 0.054;
-    const tentZ = -0.022;
-
-    const canopyMesh = this.#addMesh(
-      bodyGroup,
-      "canopy",
-      isLoaded ? "canvas" : "canvasShadow",
-      [0, tentY, tentZ],
-      true,
-    );
-    canopyMesh.scale.y = tentScaleY;
-
-    for (const hz of [-0.12, -0.055, 0.01, 0.075]) {
-      const hoop = this.#addMesh(bodyGroup, "canopyHoop", "darkWood", [
-        0,
-        tentY,
-        hz,
-      ]);
-      hoop.scale.y = tentScaleY;
+    // 4. Видимый груз в открытом кузове фургона
+    if (isLoaded || resourceId) {
+      const cargoGroup = new THREE.Group();
+      this.#addCargoToBed(cargoGroup, 0, 0, resourceId);
+      cargoGroup.scale.set(1.24, 1.15, 1.26);
+      cargoGroup.position.set(0, floorY + 0.008, bedZ);
+      bodyGroup.add(cargoGroup);
     }
 
     return group;
@@ -335,6 +312,7 @@ export class CartMeshBuilder {
       [0, bedFloorY + 0.032, bedZ - 0.071],
       true,
     );
+
     // 5. Массивные литые колёса со ступицами
     for (const wx of [-0.092, 0.092]) {
       this.#addMesh(group, "truckFrontWheel", "iron", [wx, 0.046, 0.11], true);

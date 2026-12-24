@@ -78,36 +78,77 @@ function createLateenSailMesh(length, height, color) {
 
 export function buildCogModel(darkWood, oakWood, deckWood, sailCream) {
   const cog = new THREE.Group();
+  const trimGold = 0xf59e0b;
+  const hanseRed = 0xdc2626;
+  const iron = 0x1e293b;
 
-  const lowerHull = createShipHullMesh(0.84, 0.28, 0.11, darkWood);
+  // 1. Клинкерный корпус когга с высоким надводным бортом и привальным брусом
+  const lowerHull = createShipHullMesh(0.86, 0.29, 0.11, darkWood);
   lowerHull.position.set(0, -0.02, 0);
   cog.add(lowerHull);
 
-  const upperHull = createShipHullMesh(0.9, 0.32, 0.08, oakWood);
+  const upperHull = createShipHullMesh(0.92, 0.34, 0.085, oakWood);
   upperHull.position.set(0, 0.08, 0);
   cog.add(upperHull);
 
-  const deck = createShipHullMesh(0.8, 0.24, 0.02, deckWood);
-  deck.position.set(0, 0.155, 0);
+  // Выступающий привальный пояс (бархоут)
+  const wale = createShipHullMesh(0.95, 0.36, 0.022, darkWood);
+  wale.position.set(0, 0.152, 0);
+  cog.add(wale);
+
+  const deck = createShipHullMesh(0.82, 0.25, 0.02, deckWood);
+  deck.position.set(0, 0.16, 0);
   cog.add(deck);
 
-  cog.add(box(0.22, 0.09, 0.2, 0x92400e, 0, 0.21, -0.28));
-  cog.add(box(0.16, 0.06, 0.14, 0x92400e, 0, 0.195, 0.28));
+  // 2. Высокий кормовой и носовой боевые «замки» (кастели) с зубчатыми парапетами
+  cog.add(box(0.24, 0.1, 0.22, 0x92400e, 0, 0.22, -0.29));
+  cog.add(box(0.25, 0.018, 0.23, trimGold, 0, 0.275, -0.29));
+  for (const dx of [-0.1, 0, 0.1]) {
+    cog.add(box(0.045, 0.024, 0.02, darkWood, dx, 0.292, -0.39));
+    cog.add(box(0.045, 0.024, 0.02, darkWood, dx, 0.292, -0.19));
+  }
 
-  const bowsprit = cyl(0.012, 0.018, 0.28, 8, darkWood, 0, 0.24, 0.46);
+  cog.add(box(0.18, 0.075, 0.16, 0x92400e, 0, 0.205, 0.29));
+  cog.add(box(0.19, 0.016, 0.17, trimGold, 0, 0.248, 0.29));
+
+  // Руль на ахтерштевне (корме) и бушприт спереди
+  cog.add(box(0.022, 0.22, 0.07, darkWood, 0, 0.09, -0.44));
+  const bowsprit = cyl(0.012, 0.018, 0.3, 8, darkWood, 0, 0.25, 0.47);
   bowsprit.rotation.x = Math.PI / 2 - 0.35;
   cog.add(bowsprit);
 
-  cog.add(box(0.13, 0.07, 0.14, 0xf59e0b, 0, 0.2, 0.02));
+  // 3. Палубный трюмный люк с бочонками и навесная шлюпка-ял сбоку
+  cog.add(box(0.15, 0.075, 0.16, trimGold, 0, 0.205, 0.02));
+  cog.add(cyl(0.026, 0.026, 0.08, 8, oakWood, -0.08, 0.195, -0.08));
+  cog.add(cyl(0.026, 0.026, 0.08, 8, darkWood, 0.08, 0.195, -0.08));
 
-  cog.add(cyl(0.018, 0.024, 0.76, 8, darkWood, 0, 0.52, 0.03));
-  cog.add(box(0.44, 0.02, 0.02, darkWood, 0, 0.74, 0.05));
+  // 4. Грот-мачта с «вороньим гнездом» (марсом), вантами, геральдическим парусом и вымпелом
+  cog.add(cyl(0.018, 0.025, 0.82, 8, darkWood, 0, 0.55, 0.03));
+  cog.add(cyl(0.058, 0.044, 0.045, 10, oakWood, 0, 0.81, 0.03));
+  cog.add(cyl(0.062, 0.062, 0.012, 10, iron, 0, 0.832, 0.03));
 
-  const sail = createCurvedSailMesh(0.4, 0.34, sailCream);
-  sail.position.set(0, 0.56, 0.055);
+  // Ванты (боковые снасти, держащие мачту)
+  for (const [sx, rot] of [
+    [-0.085, -0.22],
+    [0.085, 0.22],
+  ]) {
+    const shroud = box(0.008, 0.62, 0.008, iron, sx, 0.48, 0.03);
+    shroud.rotation.z = rot;
+    cog.add(shroud);
+  }
+
+  // Рея и пузатый прямой парус с ганзейским крестом
+  cog.add(box(0.46, 0.022, 0.022, darkWood, 0, 0.75, 0.05));
+  const sail = createCurvedSailMesh(0.42, 0.36, sailCream);
+  sail.position.set(0, 0.56, 0.058);
   cog.add(sail);
 
-  cog.add(box(0.012, 0.035, 0.14, 0xdc2626, 0, 0.9, -0.04));
+  // Красный ганзейский крест на парусе
+  cog.add(box(0.045, 0.24, 0.018, hanseRed, 0, 0.56, 0.088));
+  cog.add(box(0.2, 0.042, 0.018, hanseRed, 0, 0.56, 0.088));
+
+  // Длинный алый вымпел на топе мачты
+  cog.add(box(0.012, 0.038, 0.16, hanseRed, 0, 0.94, -0.05));
 
   return cog;
 }
@@ -255,59 +296,46 @@ export function buildCargoShipModel() {
   const funnelBlue = 0x0284c7;
   const hatchRed = 0xb91c1c;
   const craneYellow = 0xeab308;
-
   const lowerHull = createShipHullMesh(1.64, 0.4, 0.11, keelRed);
   lowerHull.position.set(0, -0.02, 0);
   ship.add(lowerHull);
-
   const upperHull = createShipHullMesh(1.72, 0.44, 0.15, hullBlue);
   upperHull.position.set(0, 0.08, 0);
   ship.add(upperHull);
-
   const deck = createShipHullMesh(1.6, 0.37, 0.02, deckSteel);
   deck.position.set(0, 0.225, 0);
   ship.add(deck);
-
   ship.add(box(0.28, 0.07, 0.3, hullTrim, 0, 0.26, 0.62));
-
   for (const hz of [0.35, 0.08, -0.19]) {
     ship.add(box(0.26, 0.055, 0.21, hatchRed, 0, 0.255, hz));
     ship.add(box(0.27, 0.015, 0.22, hullTrim, 0, 0.285, hz));
   }
-
   for (const cz of [0.215, -0.055]) {
     ship.add(cyl(0.032, 0.038, 0.22, 10, craneYellow, 0, 0.34, cz));
     const jib = box(0.026, 0.026, 0.32, craneYellow, 0, 0.48, cz + 0.12);
     jib.rotation.x = -0.35;
     ship.add(jib);
   }
-
   ship.add(box(0.34, 0.14, 0.34, cabinWhite, 0, 0.3, -0.52));
   ship.add(box(0.3, 0.11, 0.26, cabinWhite, 0, 0.425, -0.52));
   ship.add(box(0.42, 0.075, 0.14, cabinWhite, 0, 0.515, -0.46));
   ship.add(box(0.38, 0.03, 0.016, 0x38bdf8, 0, 0.52, -0.388, 0x0284c7));
   ship.add(box(0.44, 0.018, 0.16, hullTrim, 0, 0.56, -0.46));
-
   ship.add(cyl(0.01, 0.015, 0.16, 6, hullTrim, 0, 0.64, -0.46));
   ship.add(box(0.11, 0.014, 0.018, cabinWhite, 0, 0.71, -0.46));
-
   ship.add(box(0.09, 0.22, 0.14, funnelBlue, 0, 0.58, -0.62));
   ship.add(box(0.095, 0.045, 0.145, 0x0f172a, 0, 0.68, -0.62));
-
   for (const sx of [-0.19, 0.19]) {
     ship.add(box(0.045, 0.035, 0.14, 0xf97316, sx, 0.38, -0.56));
   }
-
   return ship;
 }
-
 export function buildContainerShipModel() {
   const ship = new THREE.Group();
   const hullBlack = 0x0f172a;
   const hullTrim = 0x334155;
   const keelRed = 0x991b1b;
   const deckSteel = 0x475569;
-  9;
   const cabinWhite = 0xf8fafc;
   const funnelTeal = 0x0d9488;
   const containerColors = [0xdc2626, 0x0284c7, 0xeab308, 0x16a34a, 0xea580c];

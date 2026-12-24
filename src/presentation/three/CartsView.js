@@ -92,7 +92,9 @@ export class CartsView {
       }
 
       const hasResCargo =
-        transportTier === "handcart" || transportTier === "steam_truck";
+        transportTier === "handcart" ||
+        transportTier === "wagon" ||
+        transportTier === "steam_truck";
       const resKey = hasResCargo ? `:${d.resourceId || ""}` : "";
       const variantKey = isDrone
         ? `drone:${d.direction}`

@@ -1,63 +1,149 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
 export function buildMedievalPierModel() {
   const pier = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
+  const warmTimber = 0x92400e;
   const deckWood = 0xb45309;
   const stoneGray = 0x64748b;
-  const lightWall = 0xf8fafc;
+  const lightStone = 0x94a3b8;
+  const lightWall = 0xfef3c7;
   const roofBlue = 0x1d4ed8;
+  const roofDark = 0x1e3a8a;
+  const iron = 0x1e293b;
+  const brass = 0xd97706;
 
-  // 1. Береговая таможенная площадка
-  pier.add(box(0.86, 0.04, 0.46, stoneGray, 0, 0.02, -0.22));
+  // 1. Береговая каменная таможенная набережная с поребриком
+  pier.add(box(0.88, 0.045, 0.48, stoneGray, 0, 0.0225, -0.22));
+  pier.add(box(0.9, 0.018, 0.04, lightStone, 0, 0.052, 0.01));
 
-  // 2. Таможенный фахверковый склад на берегу
-  pier.add(box(0.46, 0.3, 0.36, lightWall, -0.16, 0.19, -0.24));
-  pier.add(box(0.48, 0.03, 0.38, darkWood, -0.16, 0.2, -0.24));
-  pier.add(box(0.48, 0.03, 0.38, darkWood, -0.16, 0.33, -0.24));
-  for (const dx of [-0.38, -0.16, 0.06]) {
+  // 2. Таможенный фахверковый пакгауз на берегу (слева-сзади)
+  const wx = -0.17;
+  const wz = -0.24;
+  pier.add(box(0.48, 0.05, 0.38, lightStone, wx, 0.068, wz));
+  pier.add(box(0.46, 0.31, 0.36, lightWall, wx, 0.245, wz));
+  pier.add(box(0.485, 0.028, 0.385, darkWood, wx, 0.245, wz));
+  pier.add(box(0.485, 0.028, 0.385, darkWood, wx, 0.395, wz));
+
+  for (const dx of [-0.39, -0.17, 0.05]) {
     for (const dz of [-0.41, -0.07]) {
-      pier.add(box(0.03, 0.3, 0.03, darkWood, dx, 0.19, dz));
+      pier.add(box(0.03, 0.32, 0.03, darkWood, dx, 0.245, dz));
     }
   }
 
-  pier.add(pitchedRoof(0.54, 0.22, 0.42, roofBlue, -0.16, 0.34, -0.24));
-  pier.add(box(0.03, 0.03, 0.44, darkWood, -0.16, 0.56, -0.24));
+  // Двускатная синяя кровля с причелинами и загрузочным чердачным люком
+  pier.add(pitchedRoof(0.54, 0.24, 0.42, roofBlue, wx, 0.41, wz));
+  pier.add(box(0.034, 0.034, 0.44, darkWood, wx, 0.65, wz));
 
-  pier.add(box(0.11, 0.2, 0.025, oakWood, -0.16, 0.14, -0.425));
-  pier.add(box(0.09, 0.09, 0.025, 0xfef08a, 0.08, 0.22, -0.24, 0xf59e0b));
+  for (const [sx, rot] of [
+    [-0.14, 0.78],
+    [0.14, -0.78],
+  ]) {
+    const barge = box(0.35, 0.022, 0.026, darkWood, wx + sx, 0.53, wz + 0.205);
+    barge.rotation.z = rot;
+    pier.add(barge);
+  }
 
-  // 3. Свайный деревянный пирс
-  for (const dx of [-0.15, 0.15]) {
-    for (const dz of [0.08, 0.47, 0.86, 1.25, 1.64]) {
+  // Чердачный люк с кран-балкой на фронтоне склада
+  pier.add(box(0.11, 0.11, 0.024, darkWood, wx, 0.49, wz + 0.205));
+  pier.add(box(0.086, 0.086, 0.028, oakWood, wx, 0.49, wz + 0.208));
+  pier.add(box(0.028, 0.028, 0.14, darkWood, wx, 0.59, wz + 0.25));
+
+  // Окованная дверь на берегу и окно со ставнями без крестов на правом торце
+  pier.add(box(0.12, 0.21, 0.025, oakWood, wx, 0.195, -0.425));
+  for (const hy of [0.15, 0.24]) {
+    pier.add(box(0.1, 0.014, 0.028, iron, wx, hy, -0.427));
+  }
+
+  pier.add(box(0.024, 0.095, 0.095, darkWood, 0.062, 0.29, wz));
+  pier.add(box(0.028, 0.072, 0.072, 0xfef08a, 0.065, 0.29, wz, 0xf59e0b));
+  for (const sz of [-0.056, 0.056]) {
+    pier.add(box(0.024, 0.082, 0.02, warmTimber, 0.064, 0.29, wz + sz));
+  }
+
+  // 3. Свайный деревянный пирс с диагональными схватками и дощатым настилом (до z = 2.28)
+  const pileZs = [0.08, 0.61, 1.14, 1.67, 2.2];
+  for (const dz of pileZs) {
+    for (const dx of [-0.15, 0.15]) {
       pier.add(cyl(0.03, 0.036, 0.38, 8, darkWood, dx, -0.11, dz));
     }
+    pier.add(box(0.38, 0.026, 0.032, oakWood, 0, 0.036, dz));
   }
 
-  pier.add(box(0.4, 0.04, 1.72, deckWood, 0, 0.065, 0.81));
-  pier.add(box(0.028, 0.03, 1.72, darkWood, -0.19, 0.095, 0.81));
-  pier.add(box(0.028, 0.03, 1.72, darkWood, 0.19, 0.095, 0.81));
+  // Отбойные причальные сваи-палы вдоль правого борта (где швартуется когг)
+  for (const dz of [1.3, 1.74, 2.16]) {
+    pier.add(cyl(0.026, 0.03, 0.34, 8, warmTimber, 0.215, -0.02, dz));
+  }
 
-  for (const dz of [0.85, 1.22, 1.56]) {
+  // Дощатый настил и колесоотбойные брусья по краям пирса
+  pier.add(box(0.4, 0.04, 2.28, deckWood, 0, 0.065, 1.09));
+  pier.add(box(0.028, 0.03, 2.28, darkWood, -0.19, 0.095, 1.09));
+  pier.add(box(0.028, 0.03, 2.28, darkWood, 0.19, 0.095, 1.09));
+
+  // Причальные кнехты
+  for (const dz of [1.36, 1.76, 2.14]) {
     pier.add(cyl(0.026, 0.03, 0.09, 8, darkWood, -0.16, 0.13, dz));
     pier.add(cyl(0.026, 0.03, 0.09, 8, darkWood, 0.16, 0.13, dz));
   }
 
-  // 4. Деревянный поворотный кран
-  pier.add(box(0.22, 0.08, 0.22, oakWood, 0.24, 0.08, -0.16));
-  pier.add(box(0.05, 0.52, 0.05, darkWood, 0.24, 0.34, -0.16));
+  // Сигнальный портовый маяк-фонарь на самом краю пирса (z = 2.18)
+  pier.add(box(0.03, 0.36, 0.03, darkWood, -0.15, 0.26, 2.18));
+  pier.add(box(0.08, 0.018, 0.018, iron, -0.12, 0.43, 2.18));
+  pier.add(box(0.048, 0.062, 0.048, 0xfef08a, -0.09, 0.385, 2.18, 0xf59e0b));
 
-  const boom = box(0.04, 0.04, 0.44, oakWood, 0.24, 0.54, 0.02);
-  boom.rotation.x = -0.32;
+  // 4. Исторический средневековый портовый кран со ступальным колесом и шатром (справа на берегу)
+  const cx = 0.24;
+  const cz = -0.16;
+  pier.add(box(0.24, 0.075, 0.24, oakWood, cx, 0.082, cz));
+  pier.add(box(0.056, 0.48, 0.056, darkWood, cx, 0.34, cz));
+
+  // Поворотный деревянный кожух-шатёр ступального колеса (как в средневековых портах Ганзы)
+  pier.add(box(0.18, 0.22, 0.22, warmTimber, cx, 0.34, cz));
+  pier.add(pitchedRoof(0.21, 0.11, 0.25, roofDark, cx, 0.45, cz));
+  // Выступающее сбоку ступальное колесо крана
+  const treadWheel = cyl(
+    0.095,
+    0.095,
+    0.04,
+    14,
+    deckWood,
+    cx + 0.102,
+    0.33,
+    cz,
+  );
+  treadWheel.rotation.z = Math.PI / 2;
+  pier.add(treadWheel);
+  const treadRim = cyl(0.105, 0.105, 0.02, 14, darkWood, cx + 0.102, 0.33, cz);
+  treadRim.rotation.z = Math.PI / 2;
+  pier.add(treadRim);
+
+  // Стрела крана с укосиной, талями и подвешенным тюком товара
+  const boom = box(0.042, 0.042, 0.44, oakWood, cx, 0.54, cz + 0.18);
+  boom.rotation.x = -0.34;
   pier.add(boom);
 
-  pier.add(box(0.012, 0.24, 0.012, 0x334155, 0.24, 0.46, 0.21));
-  pier.add(box(0.11, 0.1, 0.11, 0xf59e0b, 0.24, 0.3, 0.21));
+  const strut = box(0.03, 0.03, 0.24, warmTimber, cx, 0.43, cz + 0.12);
+  strut.rotation.x = -0.78;
+  pier.add(strut);
 
-  pier.add(cyl(0.042, 0.042, 0.11, 8, oakWood, -0.09, 0.14, 0.22));
-  pier.add(cyl(0.042, 0.042, 0.11, 8, 0x92400e, -0.09, 0.14, 0.34));
+  pier.add(box(0.012, 0.25, 0.012, iron, cx, 0.47, cz + 0.37));
+  pier.add(box(0.11, 0.1, 0.11, brass, cx, 0.3, cz + 0.37));
+  pier.add(box(0.118, 0.014, 0.118, darkWood, cx, 0.3, cz + 0.37));
+
+  // 5. Купеческие товары на пирсе: бочки с обручами, рулоны сукна и мешки зерна
+  for (const [bx, bz, col] of [
+    [-0.1, 0.22, oakWood],
+    [-0.1, 0.34, warmTimber],
+  ]) {
+    pier.add(cyl(0.042, 0.042, 0.11, 10, col, bx, 0.14, bz));
+    pier.add(cyl(0.045, 0.045, 0.012, 10, iron, bx, 0.11, bz));
+    pier.add(cyl(0.045, 0.045, 0.012, 10, iron, bx, 0.17, bz));
+  }
+
+  pier.add(cyl(0.04, 0.046, 0.1, 8, lightWall, -0.09, 0.135, 0.52));
+  pier.add(cyl(0.043, 0.043, 0.012, 8, oakWood, -0.09, 0.16, 0.52));
 
   return pier;
 }
@@ -171,7 +257,6 @@ export function buildModernPierModel() {
   for (const rx of [-0.16, 0.16]) {
     pier.add(box(0.02, 0.018, 1.66, iron, rx, 0.142, 0.86));
   }
-
   // 4. Высокий электрический портальный кран (XX век)
   const craneZ = 0.82;
   for (const lx of [-0.16, 0.16]) {
@@ -184,16 +269,13 @@ export function buildModernPierModel() {
   pier.add(box(0.38, 0.04, 0.34, steel, 0, 0.47, craneZ));
   pier.add(box(0.24, 0.17, 0.24, wallWhite, -0.02, 0.57, craneZ - 0.02));
   pier.add(box(0.11, 0.11, 0.1, 0xbae6fd, 0.08, 0.58, craneZ + 0.08, 0x38bdf8));
-
   // Длинная шарнирно-сочленённая стрела портального крана
   const boom = box(0.048, 0.048, 0.62, craneYellow, 0.12, 0.76, craneZ + 0.18);
   boom.rotation.x = -0.58;
   boom.rotation.y = 0.4;
   pier.add(boom);
-
   pier.add(box(0.012, 0.28, 0.012, iron, 0.25, 0.74, craneZ + 0.4));
   pier.add(box(0.14, 0.11, 0.16, blueAccent, 0.25, 0.56, craneZ + 0.4));
-
   // 5. Топливные резервуары бункеровки дизельных судов и мачта освещения на берегу
   for (const rz of [-0.28, -0.1]) {
     pier.add(cyl(0.075, 0.075, 0.22, 12, wallWhite, 0.31, 0.2, rz));
@@ -201,10 +283,8 @@ export function buildModernPierModel() {
   }
   pier.add(cyl(0.016, 0.022, 0.68, 8, steel, 0.38, 0.42, 0.04));
   pier.add(box(0.1, 0.03, 0.04, 0xfef08a, 0.35, 0.75, 0.04, 0xf59e0b));
-
   return pier;
 }
-
 export function buildFuturisticPierModel() {
   const pier = new THREE.Group();
   const concrete = 0x94a3b8;
@@ -213,17 +293,14 @@ export function buildFuturisticPierModel() {
   const darkHull = 0x0f172a;
   const hydroCyan = 0x38bdf8;
   const deepCyan = 0x0284c7;
-
   // 1. Композитно-бетонная набережная берегового терминала
   pier.add(box(0.92, 0.08, 0.54, concrete, 0, 0.04, -0.2));
   pier.add(box(0.9, 0.02, 0.52, wallWhite, 0, 0.085, -0.2));
-
   // 2. Автоматизированный логистический шлюз с панорамной ИИ-диспетчерской
   pier.add(box(0.58, 0.38, 0.42, wallWhite, -0.14, 0.28, -0.22));
   pier.add(box(0.6, 0.045, 0.44, hydroCyan, -0.14, 0.455, -0.22, deepCyan));
   pier.add(box(0.22, 0.24, 0.026, darkHull, -0.14, 0.21, -0.435));
   pier.add(box(0.18, 0.11, 0.026, 0xbae6fd, 0.155, 0.34, -0.22, hydroCyan));
-
   // 3. Обтекаемый композитный мол на магнитных опорах с неоновой направляющей
   for (const dz of [0.2, 0.72, 1.24, 1.72]) {
     pier.add(cyl(0.16, 0.2, 0.38, 16, steel, 0, -0.11, dz));
@@ -233,7 +310,6 @@ export function buildFuturisticPierModel() {
   for (const sx of [-0.265, 0.265]) {
     pier.add(box(0.025, 0.02, 1.82, hydroCyan, sx, 0.12, 0.86, deepCyan));
   }
-
   // 4. Автоматический портальный перегрузчик-мост (без кабины крановщика)
   const gantryZ = 0.92;
   for (const lx of [-0.23, 0.23]) {
@@ -247,7 +323,6 @@ export function buildFuturisticPierModel() {
   // Магнитный захват с герметичной грузовой капсулой
   pier.add(box(0.18, 0.04, 0.24, darkHull, 0.42, 0.63, gantryZ));
   pier.add(box(0.14, 0.1, 0.2, hydroCyan, 0.42, 0.54, gantryZ, deepCyan));
-
   // 5. Водородные заправочные колонки на берегу и маяк наведения
   for (const rz of [-0.28, -0.08]) {
     pier.add(cyl(0.075, 0.075, 0.28, 16, wallWhite, 0.32, 0.23, rz));
