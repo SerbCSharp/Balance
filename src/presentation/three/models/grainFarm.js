@@ -150,68 +150,146 @@ function buildMedievalGrainFarm() {
 }
 
 function buildIndustrialGrainFarm() {
+  // Стадия II эпохи (Ренессанс — Агрономия и плодосменный севооборот)
   const m = new THREE.Group();
+  const darkWood = 0x451a03;
+  const oakWood = 0x78350f;
+  const warmTimber = 0x92400e;
+  const plasterWall = 0xfef3c7;
+  const warmStucco = 0xfde68a;
+  const roofTerracotta = 0xb91c1c;
+  const roofDark = 0x991b1b;
+  const stone = 0x64748b;
+  const lightStone = 0x94a3b8;
   const soilDark = 0x713f12;
   const soilFurrow = 0x854d0e;
   const wheatGold = 0xfacc15;
   const wheatRipe = 0xeab308;
-  const steel = 0x64748b;
-  const iron = 0x1e293b;
-  const brick = 0x991b1b;
-  const timber = 0x78350f;
+  const cloverGreen = 0x65a30d;
+  const cloverLight = 0x84cc16;
+  const iron = 0x334155;
 
+  // 1. Вспаханная плодородная земля и мощёный дворик ренессансной усадьбы (с отступом от забора)
   m.add(box(0.88, 0.03, 0.88, soilDark, 0, 0.015, 0));
+  m.add(box(0.38, 0.012, 0.36, lightStone, -0.18, 0.034, -0.17));
 
-  m.add(cyl(0.11, 0.11, 0.48, 14, steel, -0.28, 0.27, -0.26));
-  m.add(cone(0.125, 0.12, 14, 0x334155, -0.28, 0.57, -0.26));
-  for (const hy of [0.18, 0.34, 0.48]) {
-    m.add(cyl(0.114, 0.114, 0.016, 14, iron, -0.28, hy, -0.26));
+  // 2. Ренессансный каменный амбар-вилла с аркадой и чердачной люкарной (чистый зазор от забора!)
+  const vx = -0.18;
+  const vz = -0.19;
+
+  // Каменный цоколь и первый ярус с арочной галереей
+  m.add(box(0.34, 0.05, 0.28, stone, vx, 0.048, vz));
+  m.add(box(0.32, 0.17, 0.04, plasterWall, vx, 0.155, vz - 0.11));
+  for (const dx of [-0.138, 0.138]) {
+    m.add(box(0.042, 0.17, 0.24, plasterWall, vx + dx, 0.155, vz));
+  }
+  // Колонны ренессансной аркады спереди и межэтажный каменный пояс
+  for (const dx of [-0.138, 0, 0.138]) {
+    m.add(box(0.036, 0.17, 0.036, lightStone, vx + dx, 0.155, vz + 0.108));
+  }
+  m.add(box(0.345, 0.026, 0.285, lightStone, vx, 0.252, vz));
+
+  // Второй зерновой этаж с оконцами в каменных наличниках без крестов
+  m.add(box(0.32, 0.14, 0.26, warmStucco, vx, 0.335, vz));
+  m.add(box(0.345, 0.024, 0.285, stone, vx, 0.415, vz));
+  for (const dx of [-0.075, 0.075]) {
+    m.add(box(0.064, 0.072, 0.022, stone, vx + dx, 0.335, vz + 0.132));
+    m.add(
+      box(0.044, 0.05, 0.026, 0xfef08a, vx + dx, 0.335, vz + 0.135, 0xf59e0b),
+    );
   }
 
-  m.add(box(0.22, 0.2, 0.22, brick, -0.1, 0.13, -0.27));
-  m.add(pitchedRoof(0.26, 0.09, 0.26, 0x334155, -0.1, 0.23, -0.27));
+  // Терракотовая ренессансная крыша с причелинами и слуховой люкарной
+  m.add(pitchedRoof(0.38, 0.18, 0.32, roofTerracotta, vx, 0.427, vz));
+  m.add(box(0.028, 0.028, 0.34, darkWood, vx, 0.607, vz));
 
-  for (let z = -0.32; z <= 0.06; z += 0.12) {
-    m.add(box(0.38, 0.02, 0.08, soilFurrow, 0.2, 0.035, z));
-    m.add(box(0.36, 0.14, 0.065, wheatGold, 0.2, 0.105, z));
+  for (const [sx, rot] of [
+    [-0.095, 0.74],
+    [0.095, -0.74],
+  ]) {
+    const barge = box(0.25, 0.02, 0.024, darkWood, vx + sx, 0.515, vz + 0.156);
+    barge.rotation.z = rot;
+    m.add(barge);
   }
 
-  for (let z = 0.18; z <= 0.33; z += 0.13) {
-    m.add(box(0.74, 0.02, 0.08, soilFurrow, -0.02, 0.035, z));
-    m.add(box(0.72, 0.14, 0.065, wheatRipe, -0.02, 0.105, z));
+  // Слуховая люкарна на крыше
+  m.add(box(0.085, 0.075, 0.085, plasterWall, vx, 0.505, vz + 0.145));
+  m.add(pitchedRoof(0.11, 0.052, 0.105, roofDark, vx, 0.542, vz + 0.145));
+
+  // Под открытой аркадой — мешки с отборным зерном
+  for (const [sx, sz, h] of [
+    [-0.24, -0.16, 0.095],
+    [-0.12, -0.16, 0.09],
+  ]) {
+    m.add(cyl(0.034, 0.04, h, 8, plasterWall, sx, 0.075 + h * 0.5, sz));
+    m.add(cyl(0.037, 0.037, 0.011, 8, oakWood, sx, 0.075 + h * 0.72, sz));
   }
 
-  m.add(box(0.18, 0.07, 0.14, 0xdc2626, -0.24, 0.09, 0.02));
-  m.add(box(0.12, 0.06, 0.1, timber, -0.24, 0.14, 0.02));
-  for (const dz of [-0.05, 0.09]) {
-    const wheel = cyl(0.055, 0.055, 0.02, 10, iron, -0.24, 0.075, dz);
+  // 3. Каменный колодец с кованым воротом и оросительный каменный лоток-арык (по центру)
+  const wx = 0.06;
+  const wz = -0.25;
+  m.add(cyl(0.064, 0.072, 0.095, 12, lightStone, wx, 0.075, wz));
+  m.add(cyl(0.048, 0.048, 0.01, 12, 0x0ea5e9, wx, 0.125, wz));
+  for (const dz of [-0.058, 0.058]) {
+    m.add(box(0.018, 0.17, 0.018, darkWood, wx, 0.19, wz + dz));
+  }
+  m.add(pitchedRoof(0.14, 0.062, 0.15, roofDark, wx, 0.275, wz));
+
+  // Каменный оросительный арык с водой вдоль поля
+  m.add(box(0.052, 0.032, 0.36, lightStone, 0.06, 0.042, -0.02));
+  m.add(box(0.026, 0.036, 0.34, 0x38bdf8, 0.06, 0.044, -0.02));
+
+  // 4. Плодосменный севооборот: чередование спелой пшеницы и кормового клевера
+  for (let z = -0.32; z <= 0.06; z += 0.125) {
+    m.add(box(0.28, 0.02, 0.08, soilFurrow, 0.24, 0.035, z));
+    m.add(box(0.26, 0.15, 0.065, wheatGold, 0.24, 0.11, z));
+  }
+
+  m.add(box(0.34, 0.02, 0.08, soilFurrow, -0.2, 0.035, 0.18));
+  m.add(box(0.32, 0.1, 0.065, cloverGreen, -0.2, 0.085, 0.18));
+
+  m.add(box(0.35, 0.02, 0.08, soilFurrow, 0.19, 0.035, 0.18));
+  m.add(box(0.33, 0.155, 0.065, wheatRipe, 0.19, 0.112, 0.18));
+
+  m.add(box(0.34, 0.02, 0.08, soilFurrow, -0.2, 0.035, 0.32));
+  m.add(box(0.32, 0.15, 0.065, wheatGold, -0.2, 0.11, 0.32));
+
+  m.add(box(0.35, 0.02, 0.08, soilFurrow, 0.19, 0.035, 0.32));
+  m.add(box(0.33, 0.105, 0.065, cloverLight, 0.19, 0.088, 0.32));
+
+  // 5. Агрономическая зубовая борона и двуколка с мешками зерна
+  m.add(box(0.12, 0.014, 0.1, oakWood, -0.27, 0.052, 0.04));
+  for (const dx of [-0.31, -0.27, -0.23]) {
+    for (const dz of [0.01, 0.04, 0.07]) {
+      m.add(box(0.01, 0.022, 0.01, iron, dx, 0.038, dz));
+    }
+  }
+
+  m.add(box(0.14, 0.055, 0.1, warmTimber, -0.09, 0.085, 0.04));
+  m.add(cyl(0.032, 0.038, 0.08, 8, plasterWall, -0.12, 0.145, 0.04));
+  m.add(cyl(0.032, 0.038, 0.08, 8, 0xf8fafc, -0.06, 0.145, 0.04));
+  for (const oz of [-0.02, 0.1]) {
+    const wheel = cyl(0.042, 0.042, 0.016, 10, darkWood, -0.09, 0.068, oz);
     wheel.rotation.x = Math.PI / 2;
     m.add(wheel);
   }
-  const reel = cyl(0.04, 0.04, 0.16, 8, 0xd97706, -0.12, 0.09, 0.02);
-  reel.rotation.x = Math.PI / 2;
-  m.add(reel);
 
-  m.add(box(0.18, 0.02, 0.12, timber, -0.09, 0.04, -0.1));
-  m.add(cyl(0.04, 0.045, 0.09, 8, 0xfef3c7, -0.13, 0.09, -0.1));
-  m.add(cyl(0.04, 0.045, 0.09, 8, 0xf8fafc, -0.05, 0.09, -0.1));
-
+  // 6. Каменно-деревянная ограда усадьбы по периметру
   m.add(
     fenceBox(
       FENCE_POSTS,
       FENCE_RAILS,
-      iron,
-      steel,
-      0.024,
-      0.12,
-      0.08,
-      Array.of(0.06, 0.105),
-      0.014,
+      stone,
+      oakWood,
+      0.032,
+      0.13,
+      0.085,
+      Array.of(0.065, 0.11),
+      0.016,
     ),
   );
   return m;
 }
-
 function buildModernGrainFarm() {
   const m = new THREE.Group();
   const soilDark = 0x713f12;
@@ -223,9 +301,7 @@ function buildModernGrainFarm() {
   const iron = 0x1e293b;
   const wallWhite = 0xf8fafc;
   const tractorGreen = 0x15803d;
-
   m.add(box(0.88, 0.03, 0.88, soilDark, 0, 0.015, 0));
-
   for (const [sx, h] of [
     [-0.31, 0.52],
     [-0.14, 0.46],
@@ -233,35 +309,28 @@ function buildModernGrainFarm() {
     m.add(cyl(0.075, 0.075, h, 14, zinc, sx, h / 2 + 0.03, -0.28));
     m.add(cone(0.088, 0.1, 14, 0x0284c7, sx, h + 0.08, -0.28));
   }
-
   m.add(box(0.24, 0.2, 0.2, wallWhite, -0.22, 0.13, -0.11));
   m.add(pitchedRoof(0.27, 0.08, 0.23, 0x0284c7, -0.22, 0.23, -0.11));
-
   for (let z = -0.32; z <= 0.06; z += 0.12) {
     m.add(box(0.4, 0.02, 0.08, soilFurrow, 0.19, 0.035, z));
     m.add(box(0.38, 0.14, 0.065, wheatGold, 0.19, 0.105, z));
   }
-
   for (let z = 0.18; z <= 0.33; z += 0.13) {
     m.add(box(0.74, 0.02, 0.08, soilFurrow, -0.02, 0.035, z));
     m.add(box(0.72, 0.14, 0.065, wheatRipe, -0.02, 0.105, z));
   }
-
   m.add(box(0.14, 0.065, 0.09, tractorGreen, -0.22, 0.09, 0.05));
   m.add(cyl(0.01, 0.012, 0.08, 6, iron, -0.18, 0.15, 0.05));
   m.add(box(0.09, 0.1, 0.095, 0xbae6fd, -0.28, 0.125, 0.05, 0x38bdf8));
   m.add(box(0.1, 0.016, 0.105, wallWhite, -0.28, 0.18, 0.05));
-
   for (const dz of [-0.005, 0.105]) {
     const rearWheel = cyl(0.048, 0.048, 0.026, 12, iron, -0.28, 0.075, dz);
     rearWheel.rotation.x = Math.PI / 2;
     m.add(rearWheel);
-
     const frontWheel = cyl(0.032, 0.032, 0.02, 10, iron, -0.17, 0.06, dz);
     frontWheel.rotation.x = Math.PI / 2;
     m.add(frontWheel);
   }
-
   m.add(
     fenceBox(
       FENCE_POSTS,
@@ -277,20 +346,17 @@ function buildModernGrainFarm() {
   );
   return m;
 }
-
 export function buildGrainFarm(g) {
   const medieval = buildMedievalGrainFarm();
   const industrial = buildIndustrialGrainFarm();
   const modern = buildModernGrainFarm();
   industrial.visible = false;
   modern.visible = false;
-
   g.add(medieval, industrial, modern);
   g.userData.eraModels = {
     medieval,
     industrial,
     modern,
   };
-
   return 0.65;
 }
