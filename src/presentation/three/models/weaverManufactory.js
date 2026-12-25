@@ -1,8 +1,39 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  cone,
+  pitchedRoof,
+  romanArch,
+  renaissanceColumn,
+  pedimentWindow,
+  tiledRoof,
+} from "../meshPrimitives.js";
+
+function addWeaverQuoins(
+  parent,
+  cornerX,
+  cornerZ,
+  dirX,
+  dirZ,
+  startY,
+  rows,
+  stepY,
+  color,
+) {
+  for (let row = 0; row < rows; row++) {
+    const ry = startY + row * stepY;
+    const isLongX = row % 2 === 0;
+    const qw = isLongX ? 0.062 : 0.044;
+    const qd = isLongX ? 0.044 : 0.062;
+    const cx = cornerX - dirX * (qw / 2);
+    const cz = cornerZ - dirZ * (qd / 2);
+    parent.add(box(qw, stepY * 0.72, qd, color, cx, ry, cz));
+  }
+}
 
 function buildMedievalWeaverManufactory() {
-  // Архитектура II эпохи (Ренессанс — Флорентийский цех ткачей Arte della Lana с лоджией и бельведером)
+  // Архитектура II эпохи (Ренессанс — Флорентийский цех ткачей Arte della Lana с арочной лоджией и бельведером, Группа А)
   const m = new THREE.Group();
   const stone = 0x64748b;
   const darkStone = 0x475569;
@@ -13,6 +44,7 @@ function buildMedievalWeaverManufactory() {
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
   const limePlaster = 0xfef3c7;
+  const warmStucco = 0xfde68a;
   const terracotta = 0xc2410c;
   const coppiTile = 0x9a3412;
   const clothCrimson = 0xb91c1c;
@@ -22,89 +54,161 @@ function buildMedievalWeaverManufactory() {
   const iron = 0x1e293b;
   const brass = 0xd97706;
 
-  // 1. Булыжный двор с каменным поребриком
+  // 1. Булыжный двор мануфактуры с каменным поребриком
   m.add(box(0.9, 0.03, 0.9, darkStone, 0, 0.015, 0));
   m.add(box(0.84, 0.01, 0.84, lightStone, 0, 0.035, 0));
 
-  // 2. Широкий корпус мануфактуры с открытой арочной лоджией на 1-м этаже (сзади, скат на зрителя)
-  const hx = -0.06;
+  // 2. Главный корпус мануфактуры с монолитной арочной лоджией на 1-м этаже (сзади)
+  const hx = -0.07;
   const hz = -0.19;
 
   // Каменный стилобат (y = 0.04..0.09)
   m.add(box(0.62, 0.05, 0.36, darkStone, hx, 0.065, hz));
 
-  // Задняя стена и боковые устои открытой лоджии (y = 0.09..0.28)
-  m.add(box(0.58, 0.19, 0.04, limePlaster, hx, 0.185, hz - 0.14));
+  // Задняя стена и боковые устои лоджии (внешние грани: hx ± 0.296, hz ± 0.15)
+  m.add(box(0.58, 0.22, 0.04, limePlaster, hx, 0.2, hz - 0.13));
   for (const dx of [hx - 0.27, hx + 0.27]) {
-    m.add(box(0.045, 0.19, 0.3, travertine, dx, 0.185, hz));
+    m.add(box(0.052, 0.22, 0.3, limePlaster, dx, 0.2, hz));
   }
-  // Тосканские колонны с базами и капителями вдоль фасада лоджии
-  for (const cx of [hx - 0.14, hx + 0.02, hx + 0.16]) {
-    m.add(cyl(0.017, 0.021, 0.19, 10, marbleWhite, cx, 0.185, hz + 0.14));
-    m.add(box(0.044, 0.014, 0.044, travertine, cx, 0.096, hz + 0.14));
-    m.add(box(0.046, 0.015, 0.046, travertine, cx, 0.274, hz + 0.14));
+
+  // Перевязанный угловой руст строго на внешних углах 1-го этажа (выступает на 8 мм за стену)
+  addWeaverQuoins(
+    m,
+    hx - 0.304,
+    hz - 0.158,
+    -1,
+    -1,
+    0.125,
+    3,
+    0.062,
+    travertine,
+  );
+  addWeaverQuoins(
+    m,
+    hx - 0.304,
+    hz + 0.158,
+    -1,
+    1,
+    0.125,
+    3,
+    0.062,
+    travertine,
+  );
+  addWeaverQuoins(
+    m,
+    hx + 0.304,
+    hz - 0.158,
+    1,
+    -1,
+    0.125,
+    3,
+    0.062,
+    travertine,
+  );
+  addWeaverQuoins(m, hx + 0.304, hz + 0.158, 1, 1, 0.125, 3, 0.062, travertine);
+
+  // Классические ренессансные колонны и 4 полуциркульные арки лоджии до самого карниза
+  const colXs = [hx - 0.244, hx - 0.122, hx, hx + 0.122, hx + 0.244];
+  for (let i = 1; i < colXs.length - 1; i++) {
+    m.add(
+      renaissanceColumn(
+        0.015,
+        0.148,
+        marbleWhite,
+        colXs[i],
+        0.09,
+        hz + 0.14,
+        travertine,
+      ),
+    );
   }
-  // Арочные перемычки над колоннами и дверь в глубине галереи
-  m.add(box(0.58, 0.028, 0.04, travertine, hx, 0.288, hz + 0.14));
-  m.add(box(0.105, 0.175, 0.022, oakWood, hx + 0.09, 0.175, hz - 0.115));
+  for (let i = 0; i < colXs.length - 1; i++) {
+    const midX = (colXs[i] + colXs[i + 1]) / 2;
+    m.add(
+      romanArch(
+        0.045,
+        0.017,
+        0.032,
+        limePlaster,
+        midX,
+        0.238,
+        hz + 0.14,
+        marbleWhite,
+      ),
+    );
+  }
 
-  // Межэтажный карниз marcapiano (y = 0.295..0.32)
-  m.add(box(0.63, 0.026, 0.38, travertine, hx, 0.308, hz));
+  // Дверь мастерской в глубине галереи
+  m.add(box(0.105, 0.175, 0.022, oakWood, hx + 0.08, 0.175, hz - 0.105));
 
-  // Второй этаж: тёплая терракотово-охристая штукатурка с пилястрами (y = 0.32..0.50)
-  m.add(box(0.58, 0.18, 0.34, 0xfde68a, hx, 0.41, hz));
+  // Межэтажный карниз marcapiano (y = 0.30..0.326)
+  m.add(box(0.63, 0.026, 0.38, travertine, hx, 0.313, hz));
+
+  // Второй этаж: тёплая штукатурка с пилястрами и окнами с треугольными сандриками (y = 0.326..0.51)
+  m.add(box(0.58, 0.184, 0.34, warmStucco, hx, 0.418, hz));
   for (const px of [hx - 0.275, hx - 0.09, hx + 0.09, hx + 0.275]) {
-    m.add(box(0.028, 0.18, 0.024, travertine, px, 0.41, hz + 0.168));
+    m.add(box(0.026, 0.184, 0.024, travertine, px, 0.418, hz + 0.168));
   }
   for (const wx of [hx - 0.18, hx, hx + 0.18]) {
-    m.add(box(0.09, 0.1, 0.022, travertine, wx, 0.41, hz + 0.172));
-    m.add(box(0.068, 0.078, 0.026, 0xfef08a, wx, 0.41, hz + 0.175, 0xf59e0b));
+    m.add(pedimentWindow(0.064, 0.08, wx, 0.418, hz + 0.174));
   }
 
-  // 3. Характерный флорентийский сушильный этаж-бельведер (altana) с сукном на перекладинах (y = 0.50..0.64)
-  m.add(box(0.61, 0.022, 0.37, travertine, hx, 0.511, hz));
+  // 3. Характерный флорентийский сушильный этаж-бельведер (altana) с сукном под перекладиной (без Z-fighting)
+  m.add(box(0.61, 0.022, 0.37, travertine, hx, 0.521, hz));
   for (const px of [hx - 0.27, hx - 0.09, hx + 0.09, hx + 0.27]) {
     for (const pz of [hz - 0.15, hz + 0.15]) {
-      m.add(box(0.024, 0.125, 0.024, darkWood, px, 0.58, pz));
+      m.add(box(0.024, 0.125, 0.024, darkWood, px, 0.59, pz));
     }
   }
-  // Жерди и развешанные на просушке полотна цветного сукна
-  m.add(box(0.56, 0.014, 0.014, warmTimber, hx, 0.615, hz + 0.15));
+  m.add(box(0.56, 0.014, 0.014, warmTimber, hx, 0.625, hz + 0.15));
   for (const [cx, col] of [
     [hx - 0.18, clothCrimson],
     [hx, clothCobalt],
     [hx + 0.18, clothGold],
   ]) {
-    m.add(box(0.11, 0.088, 0.01, col, cx, 0.568, hz + 0.152));
+    m.add(box(0.11, 0.084, 0.01, col, cx, 0.574, hz + 0.15));
   }
 
-  // Поперечная терракотовая кровля coppi с широким свесом на консолях
-  const mainRoof = pitchedRoof(0.42, 0.16, 0.64, coppiTile, hx, 0.645, hz);
+  // Поперечная рельефная терракотовая кровля coppi
+  const mainRoof = tiledRoof(
+    0.41,
+    0.15,
+    0.61,
+    terracotta,
+    coppiTile,
+    hx,
+    0.652,
+    hz,
+  );
   mainRoof.rotation.y = Math.PI / 2;
   m.add(mainRoof);
-  m.add(box(0.66, 0.026, 0.026, darkWood, hx, 0.805, hz));
 
-  // 4. Угловая гильдейская башня с шатровой кровлей и шпилем (справа-сзади, создаёт асимметрию)
+  // 4. Угловая гильдейская башня с гладкой штукатуркой, межэтажным поясом и окнами (без руста)
   const tx = 0.32;
-  const tz = -0.22;
-  m.add(box(0.18, 0.78, 0.24, limePlaster, tx, 0.43, tz));
-  for (const dx of [tx - 0.082, tx + 0.082]) {
-    for (const dz of [tz - 0.112, tz + 0.112]) {
-      m.add(box(0.024, 0.78, 0.024, travertine, dx, 0.43, dz));
-    }
-  }
-  m.add(box(0.2, 0.024, 0.26, travertine, tx, 0.83, tz));
-  m.add(box(0.075, 0.095, 0.022, travertine, tx, 0.72, tz + 0.122));
-  m.add(box(0.054, 0.074, 0.026, 0xfef08a, tx, 0.72, tz + 0.125, 0xf59e0b));
+  const tz = -0.21;
+  m.add(box(0.21, 0.05, 0.27, darkStone, tx, 0.065, tz));
+  m.add(box(0.19, 0.75, 0.25, limePlaster, tx, 0.465, tz));
+  m.add(box(0.205, 0.022, 0.265, travertine, tx, 0.313, tz));
+  m.add(box(0.205, 0.022, 0.265, travertine, tx, 0.58, tz));
+  m.add(box(0.215, 0.026, 0.275, travertine, tx, 0.845, tz));
 
-  const towerCap = cone(0.165, 0.19, 4, terracotta, tx, 0.935, tz);
+  m.add(pedimentWindow(0.056, 0.078, tx, 0.73, tz + 0.128));
+  m.add(box(0.058, 0.076, 0.02, travertine, tx, 0.73, tz - 0.126));
+  m.add(box(0.04, 0.058, 0.024, 0xfef08a, tx, 0.73, tz - 0.128, 0xf59e0b));
+
+  for (const wy of [0.45, 0.73]) {
+    m.add(box(0.02, 0.076, 0.062, travertine, tx + 0.096, wy, tz));
+    m.add(box(0.024, 0.058, 0.044, 0xfef08a, tx + 0.098, wy, tz, 0xf59e0b));
+  }
+
+  const towerCap = cone(0.17, 0.19, 4, terracotta, tx, 0.948, tz);
   towerCap.rotation.y = Math.PI / 4;
   m.add(towerCap);
-  m.add(cyl(0.008, 0.012, 0.08, 8, brass, tx, 1.06, tz));
+  m.add(cyl(0.008, 0.012, 0.08, 8, brass, tx, 1.073, tz));
 
   // Цеховая вывеска гильдии ткачей на кованом кронштейне
-  m.add(box(0.1, 0.015, 0.015, iron, -0.39, 0.46, hz + 0.18));
-  const guildSign = cyl(0.038, 0.038, 0.015, 12, brass, -0.42, 0.405, hz + 0.2);
+  m.add(box(0.1, 0.015, 0.015, iron, -0.39, 0.47, hz + 0.18));
+  const guildSign = cyl(0.038, 0.038, 0.015, 12, brass, -0.42, 0.415, hz + 0.2);
   guildSign.rotation.z = Math.PI / 2;
   m.add(guildSign);
 
@@ -113,7 +217,7 @@ function buildMedievalWeaverManufactory() {
   const wheelZ = 0.2;
 
   m.add(box(0.09, 0.024, 0.22, darkWood, wheelX, 0.052, wheelZ));
-  for (const sx of [wheelX - 0.028, wheelX + 0.028]) {
+  for (const sx of [wheelX - 0.032, wheelX + 0.032]) {
     m.add(box(0.016, 0.17, 0.02, oakWood, sx, 0.145, wheelZ - 0.03));
   }
   m.add(box(0.018, 0.12, 0.018, oakWood, wheelX, 0.12, wheelZ + 0.085));
@@ -121,6 +225,9 @@ function buildMedievalWeaverManufactory() {
 
   const medRotor = new THREE.Group();
   medRotor.position.set(wheelX, 0.2, wheelZ - 0.03);
+  const wheelAxle = cyl(0.01, 0.01, 0.08, 8, iron, 0, 0, 0);
+  wheelAxle.rotation.z = Math.PI / 2;
+  medRotor.add(wheelAxle);
   const rim = cyl(0.095, 0.095, 0.018, 16, oakWood, 0, 0, 0);
   rim.rotation.z = Math.PI / 2;
   medRotor.add(rim);
@@ -128,7 +235,7 @@ function buildMedievalWeaverManufactory() {
   medRotor.add(box(0.012, 0.012, 0.18, darkWood, 0, 0, 0));
   m.add(medRotor);
 
-  // Горизонтальный деревянный ткацкий станок
+  // Горизонтальный деревянный ткацкий стан
   const loomX = -0.11;
   const loomZ = 0.24;
   for (const dx of [loomX - 0.075, loomX + 0.075]) {
@@ -229,20 +336,16 @@ function buildModernWeaverManufactory() {
   const clothWhite = 0xf1f5f9;
 
   m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
-
   m.add(box(0.74, 0.46, 0.5, wallLight, -0.03, 0.25, -0.12));
   m.add(box(0.76, 0.045, 0.52, accentBlue, -0.03, 0.46, -0.12));
   m.add(pitchedRoof(0.78, 0.14, 0.54, steel, -0.03, 0.485, -0.12));
-
   for (const dx of [-0.24, 0.18]) {
     m.add(box(0.2, 0.13, 0.025, 0xbae6fd, dx, 0.31, 0.135, 0x38bdf8));
   }
-
   for (const lx of [-0.24, -0.02]) {
     m.add(box(0.18, 0.13, 0.16, steel, lx, 0.095, 0.26));
     m.add(box(0.16, 0.025, 0.14, accentBlue, lx, 0.165, 0.26));
   }
-
   m.add(box(0.26, 0.03, 0.18, steel, 0.25, 0.045, 0.27));
   for (const [rx, ry, col] of [
     [0.19, 0.09, clothBlue],
@@ -253,17 +356,14 @@ function buildModernWeaverManufactory() {
     roll.rotation.x = Math.PI / 2;
     m.add(roll);
   }
-
   return m;
 }
-
 export function buildWeaverManufactory(g) {
   const med = buildMedievalWeaverManufactory();
   const industrial = buildIndustrialWeaverManufactory();
   const modern = buildModernWeaverManufactory();
   industrial.visible = false;
   modern.visible = false;
-
   g.add(med.group, industrial, modern);
   g.userData.rotor = med.rotor;
   g.userData.rotorAxis = "x";

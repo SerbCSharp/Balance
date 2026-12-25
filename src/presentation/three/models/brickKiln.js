@@ -1,299 +1,379 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  cone,
+  pitchedRoof,
+  romanArch,
+  tiledRoof,
+} from "../meshPrimitives.js";
+
+const _archGlowGeoCache = new Map();
+
+/** Единый бесшовный арочный проём огня (одним мешем без стыка между низом и сводом) */
+function solidArchGlow(innerR, legH, depth, color, emissive, x, y, z) {
+  const key = `arch_glow_${innerR}_${legH}_${depth}`;
+  let geo = _archGlowGeoCache.get(key);
+  if (!geo) {
+    const shape = new THREE.Shape();
+    shape.moveTo(-innerR, 0);
+    shape.lineTo(-innerR, legH);
+    shape.absarc(0, legH, innerR, Math.PI, 0, true);
+    shape.lineTo(innerR, 0);
+    shape.closePath();
+
+    geo = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: false,
+      curveSegments: 14,
+    });
+    geo.translate(0, 0, -depth / 2);
+    _archGlowGeoCache.set(key, geo);
+  }
+
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    emissive,
+    emissiveIntensity: 0.55,
+    roughness: 0.35,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  return mesh;
+}
 
 function buildMedievalBrickKiln() {
+  // Стадия I эпохи (Средневековая напольная обжиговая печь-горн)
   const m = new THREE.Group();
-  const brick = 0xb91c1c;
-  const darkBrick = 0x7f1d1d;
-  const clay = 0xd97706;
-  const wetClay = 0xb45309;
+  const groundClay = 0x78350f;
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
-  const warmTimber = 0x92400e;
+  const brick = 0x991b1b;
+  const darkBrick = 0x7f1d1d;
+  const freshBrick = 0xdc2626;
+  const rawClay = 0xb45309;
   const stone = 0x64748b;
   const lightStone = 0x94a3b8;
-  const iron = 0x1e293b;
+  const fireOrange = 0xf97316;
+  const fireGold = 0xfef08a;
+  const iron = 0x334155;
 
-  // 1. Земляной глиняный двор с мощёным пятачком у печи
-  m.add(box(0.88, 0.03, 0.88, 0x78716c, 0, 0.015, 0));
-  m.add(box(0.46, 0.01, 0.48, stone, 0.17, 0.034, -0.1));
+  m.add(box(0.88, 0.03, 0.88, groundClay, 0, 0.015, 0));
 
-  // 2. Сводчатая печь обжига кирпича с контрфорсами (справа-сзади)
-  const kx = 0.2;
-  const kz = -0.14;
+  const kx = -0.14;
+  const kz = -0.15;
+  m.add(box(0.5, 0.06, 0.44, stone, kx, 0.055, kz));
 
-  m.add(box(0.4, 0.07, 0.44, stone, kx, 0.06, kz));
-  m.add(box(0.36, 0.24, 0.4, brick, kx, 0.21, kz));
+  m.add(cyl(0.2, 0.22, 0.2, 12, brick, kx, 0.185, kz));
+  m.add(cyl(0.228, 0.228, 0.014, 12, iron, kx, 0.215, kz));
+  m.add(cyl(0.215, 0.215, 0.014, 12, iron, kx, 0.265, kz));
 
-  // Свод печи (слегка выступает спереди/сзади, чтобы не мерцать)
-  const vault = cyl(0.182, 0.182, 0.408, 16, darkBrick, kx, 0.33, kz);
-  vault.rotation.x = Math.PI / 2;
-  m.add(vault);
+  m.add(cone(0.205, 0.19, 12, darkBrick, kx, 0.38, kz));
+  m.add(cyl(0.068, 0.088, 0.26, 10, brick, kx, 0.54, kz));
+  m.add(cyl(0.095, 0.095, 0.024, 10, lightStone, kx, 0.675, kz));
+  m.add(cyl(0.052, 0.052, 0.01, 10, 0x0f172a, kx, 0.688, kz));
 
-  // Боковые каменные контрфорсы, удерживающие свод от распора
-  for (const dx of [kx - 0.195, kx + 0.195]) {
-    for (const dz of [kz - 0.12, kz + 0.12]) {
-      m.add(box(0.036, 0.28, 0.055, lightStone, dx, 0.19, dz));
+  // Топочное устье с полуциркульной аркой и единым бесшовным оранжевым жаром
+  m.add(
+    romanArch(0.052, 0.022, 0.06, brick, kx, 0.145, kz + 0.195, lightStone),
+  );
+  m.add(
+    solidArchGlow(
+      0.051,
+      0.06,
+      0.05,
+      fireOrange,
+      fireGold,
+      kx,
+      0.085,
+      kz + 0.194,
+    ),
+  );
+
+  // Навес-сушилка для сырцового кирпича
+  const sx = 0.26;
+  const sz = -0.18;
+  for (const dx of [sx - 0.11, sx + 0.11]) {
+    for (const dz of [sz - 0.11, sz + 0.11]) {
+      m.add(box(0.022, 0.26, 0.022, darkWood, dx, 0.155, dz));
+    }
+  }
+  const shedRoof = box(0.29, 0.018, 0.28, oakWood, sx, 0.29, sz);
+  shedRoof.rotation.z = -0.16;
+  m.add(shedRoof);
+
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 2; col++) {
+      m.add(
+        box(
+          0.075,
+          0.028,
+          0.16,
+          rawClay,
+          sx - 0.045 + col * 0.09,
+          0.045 + row * 0.036,
+          sz,
+        ),
+      );
     }
   }
 
-  // Пылающее устье топки с заслонкой
-  m.add(box(0.2, 0.16, 0.03, stone, kx, 0.18, kz + 0.205));
-  m.add(box(0.13, 0.11, 0.035, 0xf97316, kx, 0.165, kz + 0.208, 0xef4444));
-  m.add(box(0.08, 0.07, 0.04, 0xfef08a, kx, 0.15, kz + 0.211, 0xf59e0b));
-
-  // Вытяжная труба на своде печи
-  m.add(box(0.15, 0.14, 0.15, darkBrick, kx, 0.54, kz - 0.08));
-  m.add(box(0.12, 0.18, 0.12, brick, kx, 0.69, kz - 0.08));
-  m.add(box(0.16, 0.03, 0.16, stone, kx, 0.79, kz - 0.08));
-
-  // 3. Деревянный сушильный навес со стеллажами сырца (слева-сзади)
-  const sx = -0.22;
-  const sz = -0.16;
-
-  for (const dx of [sx - 0.15, sx + 0.15]) {
-    for (const dz of [sz - 0.16, sz + 0.16]) {
-      m.add(box(0.028, 0.34, 0.028, darkWood, dx, 0.2, dz));
+  m.add(box(0.22, 0.02, 0.14, oakWood, -0.22, 0.13, 0.26));
+  for (const dx of [-0.31, -0.13]) {
+    for (const dz of [0.21, 0.31]) {
+      m.add(box(0.02, 0.1, 0.02, darkWood, dx, 0.075, dz));
     }
   }
-  m.add(pitchedRoof(0.36, 0.12, 0.38, oakWood, sx, 0.37, sz));
-  m.add(box(0.028, 0.028, 0.4, darkWood, sx, 0.49, sz));
+  m.add(box(0.09, 0.035, 0.07, rawClay, -0.25, 0.158, 0.26));
+  m.add(box(0.06, 0.025, 0.045, darkWood, -0.16, 0.152, 0.26));
 
-  // Две полки сушилки со свежесформованным глиняным сырцом
-  for (const ry of [0.13, 0.24]) {
-    m.add(box(0.28, 0.018, 0.28, warmTimber, sx, ry, sz));
-    for (const bx of [sx - 0.075, sx + 0.01, sx + 0.095]) {
-      m.add(box(0.06, 0.028, 0.1, clay, bx, ry + 0.024, sz - 0.06));
-      m.add(box(0.06, 0.028, 0.1, wetClay, bx, ry + 0.024, sz + 0.06));
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 2; col++) {
+      m.add(
+        box(
+          0.085,
+          0.032,
+          0.15,
+          freshBrick,
+          0.16 + col * 0.1,
+          0.046 + row * 0.038,
+          0.25,
+        ),
+      );
     }
   }
-
-  // 4. Формовочный стол с деревянной рамкой-опокой и творилом для глины (слева спереди)
-  m.add(box(0.22, 0.08, 0.16, oakWood, -0.25, 0.07, 0.2));
-  m.add(box(0.24, 0.018, 0.18, darkWood, -0.25, 0.118, 0.2));
-  // Комок сырой глины и деревянная форма для кирпича на столе
-  m.add(box(0.08, 0.045, 0.08, wetClay, -0.3, 0.15, 0.2));
-  m.add(box(0.075, 0.026, 0.11, warmTimber, -0.19, 0.14, 0.2));
-  m.add(box(0.055, 0.028, 0.09, clay, -0.19, 0.142, 0.2));
-
-  // Бочка с водой для смачивания форм
-  m.add(cyl(0.038, 0.036, 0.095, 10, oakWood, -0.09, 0.078, 0.16));
-  m.add(cyl(0.041, 0.041, 0.011, 10, iron, -0.09, 0.055, 0.16));
-  m.add(cyl(0.041, 0.041, 0.011, 10, iron, -0.09, 0.1, 0.16));
-
-  // 5. Паллета с обожжённым красным кирпичом и поленница дров (справа спереди)
-  m.add(box(0.26, 0.022, 0.18, darkWood, 0.24, 0.042, 0.28));
-  for (const [bx, by, bz] of [
-    [0.17, 0.085, 0.24],
-    [0.31, 0.085, 0.24],
-    [0.17, 0.085, 0.32],
-    [0.31, 0.085, 0.32],
-    [0.24, 0.148, 0.28],
-  ]) {
-    m.add(box(0.115, 0.06, 0.068, brick, bx, by, bz));
-  }
-
-  // Поленница дров для топки печи (по центру спереди)
-  m.add(box(0.18, 0.1, 0.13, warmTimber, -0.02, 0.08, 0.33));
-  m.add(box(0.2, 0.018, 0.15, darkWood, -0.02, 0.14, 0.33));
 
   return m;
 }
 
 function buildIndustrialBrickKiln() {
-  // Стадия II эпохи (Ренессанс — Крупная кирпично-черепичная мануфактура XVI века)
+  // Стадия II эпохи (Ренессанс — Итальянская многокамерная обжиговая печь fornace XVI века)
   const m = new THREE.Group();
-  const brick = 0xb91c1c;
-  const darkBrick = 0x7f1d1d;
-  const clay = 0xd97706;
-  const wetClay = 0xb45309;
+  const groundStone = 0x57534e;
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
+  const freshCut = 0xfde68a;
+  const brick = 0x991b1b;
+  const darkBrick = 0x7f1d1d;
+  const freshBrick = 0xdc2626;
+  const rawClay = 0xb45309;
   const limePlaster = 0xfef3c7;
-  const coppiTile = 0x9a3412;
+  const coppiTile = 0xb91c1c;
+  const coppiDark = 0x991b1b;
   const stone = 0x64748b;
-  const lightStone = 0x94a3b8;
   const travertine = 0xcbd5e1;
+  const fireOrange = 0xf97316;
+  const fireGold = 0xfef08a;
   const iron = 0x1e293b;
 
-  // 1. Булыжный двор мануфактуры с каменным поребриком
-  m.add(box(0.9, 0.03, 0.9, stone, 0, 0.015, 0));
-  m.add(box(0.84, 0.01, 0.84, lightStone, 0, 0.035, 0));
+  // 1. Утрамбованный производственный двор обжиговой печи
+  m.add(box(0.88, 0.03, 0.88, groundStone, 0, 0.015, 0));
 
-  // 2. Монументальный двухъярусный корпус обжиговой мануфактуры (справа-сзади, конёк на y = 0.82)
-  const kx = 0.19;
-  const kz = -0.14;
+  // 2. Массивная двухкамерная кирпичная печь с контрфорсами и железными стяжками
+  const kx = -0.14;
+  const kz = -0.15;
 
-  // Каменный цоколь и первый обжиговой ярус (y = 0.04..0.38)
-  m.add(box(0.48, 0.06, 0.46, stone, kx, 0.065, kz));
-  m.add(box(0.44, 0.28, 0.42, brick, kx, 0.235, kz));
+  // Цоколь из грубого бутового камня (y = 0.03..0.09)
+  m.add(box(0.56, 0.06, 0.45, stone, kx, 0.06, kz));
+  // Основной кирпичный массив печи (y = 0.09..0.38)
+  m.add(box(0.5, 0.29, 0.4, brick, kx, 0.235, kz));
 
-  // Ступенчатые кирпичные контрфорсы и железные стяжные ленты против распора свода (вместо руста)
-  for (const dx of [kx - 0.232, kx + 0.232]) {
-    for (const dz of [kz - 0.13, kz + 0.13]) {
-      m.add(box(0.036, 0.28, 0.055, darkBrick, dx, 0.235, dz));
+  // Массивные кирпичные контрфорсы по бокам и между топками
+  for (const bx of [kx - 0.245, kx, kx + 0.245]) {
+    m.add(box(0.048, 0.29, 0.43, darkBrick, bx, 0.235, kz));
+    m.add(box(0.056, 0.022, 0.445, stone, bx, 0.382, kz));
+  }
+
+  // Кирпичный пояс карниза и свод печи (y = 0.38..0.445)
+  m.add(box(0.53, 0.024, 0.43, darkBrick, kx, 0.392, kz));
+  m.add(box(0.46, 0.045, 0.36, darkBrick, kx, 0.425, kz));
+
+  // Две сводчатые топки с единым бесшовным оранжевым жаром по всей высоте арки
+  for (const dx of [kx - 0.118, kx + 0.118]) {
+    for (const px of [dx - 0.062, dx + 0.062]) {
+      m.add(box(0.022, 0.1, 0.034, darkBrick, px, 0.14, kz + 0.205));
+    }
+    m.add(
+      romanArch(0.051, 0.022, 0.034, brick, dx, 0.19, kz + 0.205, travertine),
+    );
+    m.add(
+      solidArchGlow(
+        0.05,
+        0.1,
+        0.026,
+        fireOrange,
+        fireGold,
+        dx,
+        0.09,
+        kz + 0.202,
+      ),
+    );
+  }
+
+  // Железные стяжные обручи-бандажи печи подняты выше арок топок
+  for (const hy of [0.285, 0.345]) {
+    m.add(box(0.556, 0.014, 0.446, iron, kx, hy, kz));
+  }
+
+  // 3. Высокая восьмигранная кирпичная дымовая труба с карнизом и чёрным устьем дымохода
+  m.add(box(0.19, 0.12, 0.19, darkBrick, kx, 0.5, kz - 0.06));
+  m.add(cyl(0.066, 0.088, 0.48, 8, brick, kx, 0.78, kz - 0.06));
+  m.add(cyl(0.096, 0.096, 0.026, 8, travertine, kx, 1.03, kz - 0.06));
+  m.add(cyl(0.088, 0.088, 0.035, 8, darkBrick, kx, 1.06, kz - 0.06));
+  m.add(cyl(0.052, 0.052, 0.01, 8, 0x0f172a, kx, 1.08, kz - 0.06));
+
+  // 4. Крытый сушильный сарай с рельефной терракотовой кровлей coppi для сырцового кирпича (справа-сзади)
+  const sx = 0.27;
+  const sz = -0.17;
+  m.add(box(0.24, 0.022, 0.3, stone, sx, 0.041, sz));
+  for (const dx of [sx - 0.105, sx + 0.105]) {
+    for (const dz of [sz - 0.125, sz + 0.125]) {
+      m.add(box(0.022, 0.25, 0.022, darkWood, dx, 0.175, dz));
     }
   }
-  for (const hy of [0.16, 0.31]) {
-    m.add(box(0.452, 0.014, 0.432, iron, kx, hy, kz));
-  }
+  m.add(pitchedRoof(0.22, 0.09, 0.26, limePlaster, sx, 0.3, sz));
+  m.add(tiledRoof(0.26, 0.105, 0.31, coppiTile, coppiDark, sx, 0.3, sz));
 
-  // Межэтажный каменный пояс marcapiano и верхний тёплый сушильный ярус (y = 0.39..0.60)
-  m.add(box(0.47, 0.028, 0.45, travertine, kx, 0.39, kz));
-  m.add(box(0.43, 0.19, 0.41, limePlaster, kx, 0.498, kz));
-  m.add(box(0.46, 0.026, 0.44, stone, kx, 0.605, kz));
-
-  // Проветриваемые окна верхнего сушильного яруса (без крестов)
-  for (const wx of [kx - 0.11, kx + 0.11]) {
-    m.add(box(0.088, 0.1, 0.022, travertine, wx, 0.5, kz + 0.207));
-    m.add(box(0.064, 0.076, 0.026, 0xfef08a, wx, 0.5, kz + 0.21, 0xf59e0b));
-    m.add(box(0.102, 0.014, 0.03, stone, wx, 0.446, kz + 0.209));
-  }
-
-  // Высокая двускатная черепичная кровля с резными консолями (коньковый брус на y = 0.82)
-  m.add(pitchedRoof(0.52, 0.2, 0.5, coppiTile, kx, 0.62, kz));
-  m.add(box(0.034, 0.034, 0.52, darkWood, kx, 0.82, kz));
-  for (const cx of [kx - 0.18, kx, kx + 0.18]) {
-    m.add(box(0.022, 0.028, 0.055, darkWood, cx, 0.606, kz + 0.22));
-  }
-
-  // Два пылающих топочных устья в каменных порталах
-  for (const fx of [kx - 0.105, kx + 0.105]) {
-    m.add(box(0.125, 0.15, 0.028, travertine, fx, 0.18, kz + 0.214));
-    m.add(box(0.082, 0.1, 0.032, 0xf97316, fx, 0.165, kz + 0.218, 0xef4444));
-    m.add(box(0.05, 0.065, 0.036, 0xfef08a, fx, 0.152, kz + 0.221, 0xf59e0b));
-  }
-
-  // Две высокие кирпичные трубы с тосканскими искрогасителями (верх на y = 1.03)
-  for (const tx of [0.11, 0.31]) {
-    m.add(box(0.11, 0.36, 0.11, darkBrick, tx, 0.78, -0.23));
-    m.add(box(0.145, 0.024, 0.145, travertine, tx, 0.96, -0.23));
-    m.add(box(0.13, 0.045, 0.13, brick, tx, 0.992, -0.23));
-    m.add(box(0.15, 0.022, 0.15, travertine, tx, 1.025, -0.23));
-  }
-
-  // 3. Высокая ренессансная сушильная галерея tettoia на каменных столбах (слева-сзади, конёк на y = 0.69)
-  const sx = -0.23;
-  const sz = -0.15;
-
-  for (const dx of [sx - 0.15, sx + 0.15]) {
-    for (const dz of [sz - 0.17, sz + 0.17]) {
-      m.add(box(0.036, 0.48, 0.036, travertine, dx, 0.275, dz));
-    }
-  }
-  m.add(pitchedRoof(0.38, 0.16, 0.42, coppiTile, sx, 0.515, sz));
-  m.add(box(0.03, 0.03, 0.44, darkWood, sx, 0.675, sz));
-
-  // Три яруса сушильных полок со свежесформованным глиняным сырцом
-  for (const ry of [0.14, 0.26, 0.38]) {
-    m.add(box(0.28, 0.018, 0.3, warmTimber, sx, ry, sz));
-    for (const bx of [sx - 0.075, sx + 0.01, sx + 0.095]) {
-      m.add(box(0.06, 0.028, 0.11, clay, bx, ry + 0.024, sz - 0.065));
-      m.add(box(0.06, 0.028, 0.11, wetClay, bx, ry + 0.024, sz + 0.065));
+  // Стеллажи с сырцовым кирпичом под навесом
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 2; col++) {
+      m.add(
+        box(
+          0.072,
+          0.026,
+          0.19,
+          rawClay,
+          sx - 0.045 + col * 0.09,
+          0.065 + row * 0.042,
+          sz,
+        ),
+      );
     }
   }
 
-  // 4. Живой глиномяльный ворот (indRotor) для промешивания глины (слева спереди)
-  const mixX = -0.26;
-  const mixZ = 0.25;
-  m.add(cyl(0.095, 0.105, 0.095, 14, oakWood, mixX, 0.085, mixZ));
-  m.add(cyl(0.108, 0.108, 0.014, 14, iron, mixX, 0.065, mixZ));
-  m.add(cyl(0.085, 0.085, 0.012, 14, wetClay, mixX, 0.135, mixZ));
+  // 5. Формовочный стол с глиной, поленница дров для топки и штабель готового кирпича (спереди)
+  const tx = -0.25;
+  const tz = 0.24;
+  m.add(box(0.22, 0.02, 0.14, oakWood, tx, 0.135, tz));
+  for (const dx of [tx - 0.09, tx + 0.09]) {
+    for (const dz of [tz - 0.05, tz + 0.05]) {
+      m.add(box(0.02, 0.105, 0.02, darkWood, dx, 0.082, dz));
+    }
+  }
+  m.add(box(0.085, 0.036, 0.068, rawClay, tx - 0.04, 0.163, tz));
+  m.add(box(0.062, 0.024, 0.046, darkWood, tx + 0.05, 0.157, tz));
 
-  const indRotor = new THREE.Group();
-  indRotor.position.set(mixX, 0.165, mixZ);
-  indRotor.add(cyl(0.016, 0.018, 0.11, 8, darkWood, 0, -0.01, 0));
-  indRotor.add(box(0.22, 0.016, 0.016, oakWood, 0.025, 0.036, 0));
-  indRotor.add(box(0.012, 0.075, 0.012, warmTimber, 0.125, -0.002, 0));
-  m.add(indRotor);
-
-  // 5. Формовочный стол с двойной опокой и бочка с водой (по центру спереди)
-  m.add(box(0.18, 0.08, 0.14, oakWood, -0.04, 0.078, 0.24));
-  m.add(box(0.2, 0.018, 0.16, darkWood, -0.04, 0.125, 0.24));
-  m.add(box(0.075, 0.026, 0.1, warmTimber, -0.04, 0.148, 0.24));
-  m.add(box(0.055, 0.028, 0.08, clay, -0.04, 0.15, 0.24));
-
-  m.add(cyl(0.036, 0.034, 0.095, 10, oakWood, 0.09, 0.085, 0.16));
-  m.add(cyl(0.038, 0.038, 0.011, 10, iron, 0.09, 0.06, 0.16));
-  m.add(cyl(0.038, 0.038, 0.011, 10, iron, 0.09, 0.11, 0.16));
-
-  // 6. Паллета с обожжённым красным кирпичом (справа спереди)
-  m.add(box(0.27, 0.022, 0.19, darkWood, 0.25, 0.048, 0.28));
-  for (const [bx, by, bz] of [
-    [0.18, 0.09, 0.238],
-    [0.32, 0.09, 0.238],
-    [0.18, 0.09, 0.322],
-    [0.32, 0.09, 0.322],
-    [0.25, 0.152, 0.28],
-  ]) {
-    m.add(box(0.118, 0.06, 0.068, brick, bx, by, bz));
+  // Поленница сухих дров для обжига (по центру спереди)
+  const wx = -0.02;
+  const wz = 0.25;
+  m.add(box(0.15, 0.014, 0.16, darkWood, wx, 0.037, wz));
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const lx = wx - 0.045 + col * 0.045 + (row % 2) * 0.008;
+      const ly = 0.062 + row * 0.036;
+      const log = cyl(0.018, 0.018, 0.14, 8, warmTimber, lx, ly, wz);
+      log.rotation.x = Math.PI / 2;
+      m.add(log);
+      const cut = cyl(0.014, 0.014, 0.144, 8, freshCut, lx, ly, wz);
+      cut.rotation.x = Math.PI / 2;
+      m.add(cut);
+    }
   }
 
-  return { group: m, rotor: indRotor };
-}
-
-function buildModernBrickKiln() {
-  const m = new THREE.Group();
-  const asphalt = 0x64748b;
-  const concrete = 0xcbd5e1;
-  const wallWhite = 0xf8fafc;
-  const accentOrange = 0xea580c;
-  const steel = 0x334155;
-  const brick = 0xb91c1c;
-
-  m.add(box(0.88, 0.03, 0.88, asphalt, 0, 0.015, 0));
-
-  m.add(box(0.76, 0.34, 0.38, wallWhite, 0, 0.19, -0.18));
-  m.add(box(0.78, 0.04, 0.4, accentOrange, 0, 0.35, -0.18));
-  m.add(pitchedRoof(0.8, 0.12, 0.42, steel, 0, 0.37, -0.18));
-
-  for (const dx of [-0.22, 0.0, 0.22]) {
-    m.add(box(0.14, 0.09, 0.025, 0xbae6fd, dx, 0.24, 0.015, 0x38bdf8));
+  // Штабель обожжённого красного кирпича на деревянном поддоне и тачка справа спереди
+  m.add(box(0.22, 0.016, 0.18, darkWood, 0.24, 0.038, 0.22));
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 2; col++) {
+      m.add(
+        box(
+          0.085,
+          0.03,
+          0.15,
+          freshBrick,
+          0.19 + col * 0.1,
+          0.061 + row * 0.036,
+          0.22,
+        ),
+      );
+    }
   }
 
-  m.add(box(0.18, 0.18, 0.18, steel, 0.26, 0.11, -0.35));
-  m.add(cyl(0.042, 0.055, 0.72, 12, concrete, 0.26, 0.56, -0.35));
-  m.add(cyl(0.046, 0.046, 0.06, 12, accentOrange, 0.26, 0.86, -0.35));
-
-  m.add(box(0.28, 0.07, 0.18, steel, -0.24, 0.06, 0.25));
-  m.add(cyl(0.065, 0.075, 0.24, 12, accentOrange, -0.24, 0.21, 0.25));
-  m.add(box(0.14, 0.04, 0.14, 0xb45309, -0.24, 0.34, 0.25));
-
-  for (const [px, pz] of [
-    [0.12, 0.26],
-    [0.31, 0.26],
-  ]) {
-    m.add(box(0.16, 0.022, 0.18, concrete, px, 0.04, pz));
-    m.add(box(0.14, 0.065, 0.15, brick, px, 0.085, pz));
-    m.add(box(0.14, 0.065, 0.15, 0xdc2626, px, 0.155, pz));
-  }
+  // Деревянная одноколёсная тачка с кирпичами (правый передний угол)
+  const bx = 0.24;
+  const bz = 0.36;
+  m.add(box(0.13, 0.042, 0.085, oakWood, bx, 0.072, bz));
+  m.add(box(0.095, 0.024, 0.065, freshBrick, bx, 0.102, bz));
+  const barrowWheel = cyl(0.034, 0.034, 0.014, 10, iron, bx - 0.082, 0.064, bz);
+  barrowWheel.rotation.x = Math.PI / 2;
+  m.add(barrowWheel);
 
   return m;
 }
 
+function buildModernBrickKiln() {
+  const m = new THREE.Group();
+  const concrete = 0x64748b;
+  const darkConcrete = 0x475569;
+  const steel = 0x334155;
+  const brickWall = 0x991b1b;
+  const freshBrick = 0xdc2626;
+  const fireOrange = 0xf97316;
+  const fireGold = 0xfef08a;
+  const palletWood = 0x92400e;
+
+  m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
+
+  m.add(box(0.76, 0.34, 0.42, brickWall, -0.02, 0.2, -0.14));
+  m.add(box(0.78, 0.04, 0.44, steel, -0.02, 0.38, -0.14));
+
+  for (const dx of [-0.28, -0.11, 0.07, 0.24]) {
+    m.add(box(0.035, 0.36, 0.45, darkConcrete, dx, 0.2, -0.14));
+  }
+
+  for (const dx of [-0.19, 0.15]) {
+    m.add(box(0.11, 0.13, 0.025, fireOrange, dx, 0.13, 0.075, fireGold));
+  }
+
+  m.add(cyl(0.045, 0.062, 0.62, 12, steel, 0.28, 0.68, -0.22));
+  m.add(cyl(0.068, 0.068, 0.024, 12, darkConcrete, 0.28, 0.98, -0.22));
+
+  m.add(box(0.72, 0.02, 0.14, steel, -0.02, 0.07, 0.18));
+  for (let i = 0; i < 4; i++) {
+    m.add(box(0.09, 0.055, 0.1, freshBrick, -0.28 + i * 0.16, 0.11, 0.18));
+  }
+  for (const px of [-0.18, 0.14]) {
+    m.add(box(0.18, 0.018, 0.16, palletWood, px, 0.04, 0.34));
+    m.add(box(0.15, 0.12, 0.13, freshBrick, px, 0.11, 0.34));
+  }
+  return m;
+}
 export function buildBrickKiln(g) {
-  const medieval = buildMedievalBrickKiln();
-  const ind = buildIndustrialBrickKiln();
+  const med = buildMedievalBrickKiln();
+  const industrial = buildIndustrialBrickKiln();
   const modern = buildModernBrickKiln();
-  ind.group.visible = false;
+  industrial.visible = false;
   modern.visible = false;
-  g.add(medieval, ind.group, modern);
-  g.userData.rotor = ind.rotor;
-  g.userData.rotorAxis = "y";
+  g.add(med, industrial, modern);
   g.userData.eraModels = {
-    medieval,
-    industrial: ind.group,
+    medieval: med,
+    industrial,
     modern,
   };
   g.userData.eraChimneys = {
-    medieval: [{ x: 0.2, y: 0.83, z: -0.22, color: "dark" }],
+    medieval: [{ x: -0.14, y: 0.72, z: -0.15, color: "dark" }],
+    industrial: [{ x: -0.14, y: 1.12, z: -0.21, color: "dark" }],
+    modern: [{ x: 0.28, y: 1.02, z: -0.22, color: "light" }],
+  };
+  g.userData.eraSparks = {
+    medieval: [{ x: -0.14, y: 0.14, z: 0.06, spread: 0.04, height: 0.26 }],
     industrial: [
-      { x: 0.14, y: 0.99, z: -0.22, color: "dark" },
-      { x: 0.34, y: 0.99, z: -0.22, color: "dark" },
+      { x: -0.258, y: 0.15, z: 0.06, spread: 0.04, height: 0.28 },
+      { x: -0.022, y: 0.15, z: 0.06, spread: 0.04, height: 0.28 },
     ],
-    modern: [{ x: 0.26, y: 0.96, z: -0.35, color: "light" }],
+    modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
-  return 0.98;
+  g.userData.sparks = g.userData.eraSparks.medieval;
+  return 1.14;
 }

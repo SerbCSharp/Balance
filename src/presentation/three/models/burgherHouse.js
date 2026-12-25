@@ -124,13 +124,14 @@ export function buildBurgherHouse(g, seed = 0) {
     }
   }
 
-  // 4. Тосканская дымовая труба с искрогасителем
+  // 4. Тосканская дымовая труба с искрогасителем и устьем дымохода
   const chimX = hx + 0.22 * dir;
   const chimZ = -0.22;
   g.add(box(0.11, 0.34, 0.11, 0x991b1b, chimX, 0.92, chimZ));
   g.add(box(0.145, 0.024, 0.145, travertine, chimX, 1.09, chimZ));
   g.add(box(0.13, 0.045, 0.13, 0x7f1d1d, chimX, 1.12, chimZ));
   g.add(box(0.155, 0.024, 0.155, travertine, chimX, 1.15, chimZ));
+  g.add(box(0.088, 0.01, 0.088, 0x0f172a, chimX, 1.163, chimZ));
 
   // 5. Арочный парадный портал входа с каменными пилонами и замковым камнем
   const doorX = hx - 0.155 * dir;

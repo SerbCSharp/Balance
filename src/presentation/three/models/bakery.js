@@ -1,5 +1,11 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  pitchedRoof,
+  romanArch,
+  tiledRoof,
+} from "../meshPrimitives.js";
 
 function buildMedievalBakery() {
   const m = new THREE.Group();
@@ -106,10 +112,11 @@ function buildMedievalBakery() {
   m.add(peelHandle);
   m.add(box(0.055, 0.065, 0.012, warmTimber, 0.12, 0.08, 0.14));
 
-  // Ступенчатая кирпичная дымовая труба печи
+  // Ступенчатая кирпичная дымовая труба печи с устьем дымохода
   m.add(box(0.17, 0.26, 0.17, darkBrick, ox, 0.52, oz - 0.06));
   m.add(box(0.13, 0.22, 0.13, brickColor, ox, 0.76, oz - 0.06));
   m.add(box(0.17, 0.034, 0.17, stone, ox, 0.88, oz - 0.06));
+  m.add(box(0.095, 0.01, 0.095, 0x0f172a, ox, 0.898, oz - 0.06));
 
   // 5. Торговый прилавок с козырьком и свежей выпечкой (спереди)
   const awning = box(0.36, 0.024, 0.2, roofDark, -0.12, 0.36, 0.24);
@@ -150,7 +157,7 @@ function buildMedievalBakery() {
 }
 
 function buildIndustrialBakery() {
-  // Стадия II эпохи (Ренессанс — Итальянская тоскано-венецианская пекарня XVI века)
+  // Стадия II эпохи (Ренессанс — Городская ремесленная пекарня-лавка XVI века, Группа Б)
   const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
@@ -177,193 +184,199 @@ function buildIndustrialBakery() {
   const bx = -0.08;
   const bz = -0.1;
 
-  // 2. Первый этаж: массивный каменный цоколь с угловым рустом (quoins) на всех 4 углах
+  // 2. Первый этаж: каменный цоколь и ремесленная кладка с аккуратным угловым рустом (y = 0.04..0.365)
   m.add(box(0.64, 0.055, 0.48, rustStone, bx, 0.068, bz));
-  m.add(box(0.6, 0.245, 0.44, lightStone, bx, 0.218, bz));
+  m.add(box(0.6, 0.27, 0.44, lightStone, bx, 0.23, bz));
 
-  // Угловой руст (чередующиеся длинные и короткие квадры строго на 4 углах)
   for (let row = 0; row < 4; row++) {
-    const ry = 0.125 + row * 0.056;
+    const ry = 0.13 + row * 0.062;
     const isLongX = row % 2 === 0;
-    const qw = isLongX ? 0.092 : 0.058;
-    const qd = isLongX ? 0.058 : 0.092;
+    const qw = isLongX ? 0.068 : 0.046;
+    const qd = isLongX ? 0.046 : 0.068;
     const ox = 0.304 - qw / 2;
     const oz = 0.224 - qd / 2;
 
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
-        m.add(box(qw, 0.046, qd, travertine, bx + sx * ox, ry, bz + sz * oz));
+        m.add(box(qw, 0.048, qd, travertine, bx + sx * ox, ry, bz + sz * oz));
       }
     }
   }
 
-  // 3. Главный портал (полуциркульная каменная арка без наложения граней у двери)
-  const archX = bx + 0.02;
+  // 3. Ремесленный арочный портал пекарни (целиком под карнизом marcapiano, без протыкания 2-го этажа!)
+  const archX = bx + 0.01;
   const frontZ = bz + 0.22;
 
-  // Вертикальные каменные пилоны арки (y = 0.09..0.21)
-  m.add(box(0.034, 0.125, 0.036, travertine, archX - 0.165, 0.152, frontZ + 0.008));
-  m.add(box(0.034, 0.125, 0.036, travertine, archX + 0.165, 0.152, frontZ + 0.008));
+  // Вертикальные каменные пилоны проёма (y = 0.095..0.215)
+  m.add(
+    box(0.032, 0.12, 0.034, travertine, archX - 0.145, 0.155, frontZ + 0.01),
+  );
+  m.add(
+    box(0.032, 0.12, 0.034, travertine, archX + 0.145, 0.155, frontZ + 0.01),
+  );
 
-  // Верхняя полуциркульная дуга арки
-  const archTopGeo = new THREE.CylinderGeometry(0.182, 0.182, 0.036, 18, 1, false, 0, Math.PI);
-  archTopGeo.rotateZ(Math.PI / 2);
-  archTopGeo.rotateY(Math.PI / 2);
-  const archRing = new THREE.Mesh(archTopGeo, new THREE.MeshStandardMaterial({ color: travertine, roughness: 0.78 }));
-  archRing.position.set(archX, 0.21, frontZ + 0.008);
-  m.add(archRing);
+  // Монолитная полуциркульная каменная арка с замковым камнем (верх на y = 0.215 + 0.129 + 0.03 = 0.374 <= карниза)
+  m.add(
+    romanArch(
+      0.129,
+      0.032,
+      0.034,
+      lightStone,
+      archX,
+      0.215,
+      frontZ + 0.01,
+      travertine,
+    ),
+  );
 
-  // Полукруглая деревянная фрамуга-тимпан утоплена глубже, чтобы не пересекать дверь (frontZ + 0.003)
-  const tympanumGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.016, 18, 1, false, 0, Math.PI);
+  // Полукруглая деревянная фрамуга и тёмная глубина лавки
+  const tympanumGeo = new THREE.CylinderGeometry(
+    0.127,
+    0.127,
+    0.014,
+    18,
+    1,
+    false,
+    0,
+    Math.PI,
+  );
   tympanumGeo.rotateZ(Math.PI / 2);
   tympanumGeo.rotateY(Math.PI / 2);
-  const tympanum = new THREE.Mesh(tympanumGeo, new THREE.MeshStandardMaterial({ color: darkWood, roughness: 0.88 }));
-  tympanum.position.set(archX, 0.21, frontZ + 0.003);
+  const tympanum = new THREE.Mesh(
+    tympanumGeo,
+    new THREE.MeshStandardMaterial({ color: darkWood, roughness: 0.88 }),
+  );
+  tympanum.position.set(archX, 0.215, frontZ + 0.002);
   m.add(tympanum);
+  m.add(box(0.258, 0.12, 0.016, 0x1e293b, archX, 0.155, frontZ + 0.002));
 
-  // Ниша проёма под фрамугой
-  m.add(box(0.296, 0.125, 0.018, 0x1e293b, archX, 0.152, frontZ + 0.002));
-
-  // Клинчатый замковый камень (keystone) строго в вершине серой каменной дуги
-  m.add(box(0.042, 0.048, 0.044, 0xf8fafc, archX, 0.368, frontZ + 0.014));
-
-  // Деление арки на две зоны: узкая окованная дверь слева (frontZ + 0.017) + широкое окно выдачи справа
-  const doorX = archX - 0.095;
-  m.add(box(0.096, 0.185, 0.022, oakWood, doorX, 0.185, frontZ + 0.017));
-  for (const hy of [0.138, 0.235]) {
-    m.add(box(0.082, 0.012, 0.026, iron, doorX, hy, frontZ + 0.019));
+  // Окованная дверь пекаря слева и каменный импост
+  const doorX = archX - 0.082;
+  m.add(box(0.088, 0.165, 0.022, oakWood, doorX, 0.178, frontZ + 0.015));
+  for (const hy of [0.135, 0.22]) {
+    m.add(box(0.076, 0.011, 0.026, iron, doorX, hy, frontZ + 0.017));
   }
-  // Каменный вертикальный импост, разделяющий дверь и окно выдачи
-  m.add(box(0.022, 0.21, 0.036, travertine, archX - 0.035, 0.195, frontZ + 0.014));
+  m.add(
+    box(0.02, 0.185, 0.034, travertine, archX - 0.028, 0.188, frontZ + 0.012),
+  );
 
-  // 4. Трансформируемый двустворчатый прилавок внутри окна выдачи
-  const winX = archX + 0.068;
-  const winW = 0.185;
-  m.add(box(winW, 0.022, 0.06, warmTimber, winX, 0.17, frontZ + 0.012));
+  // 4. Откидной деревянный прилавок и верхняя ставня-козырёк окна выдачи
+  const winX = archX + 0.056;
+  const winW = 0.148;
+  m.add(box(winW, 0.02, 0.055, warmTimber, winX, 0.162, frontZ + 0.012));
 
   // Нижняя откидная створка-прилавок + 2 деревянные укосины
-  m.add(box(winW + 0.01, 0.018, 0.095, oakWood, winX, 0.163, frontZ + 0.068));
-  for (const ux of [winX - 0.068, winX + 0.068]) {
-    const brace = box(0.014, 0.082, 0.014, darkWood, ux, 0.128, frontZ + 0.048);
+  m.add(box(winW + 0.008, 0.016, 0.088, oakWood, winX, 0.156, frontZ + 0.064));
+  for (const ux of [winX - 0.052, winX + 0.052]) {
+    const brace = box(0.013, 0.076, 0.013, darkWood, ux, 0.122, frontZ + 0.044);
     brace.rotation.x = 0.62;
     m.add(brace);
   }
 
-  // Верхняя створка-козырёк под углом 38° и две кованые железные тяги к кладке над аркой
-  const flapTop = box(winW + 0.01, 0.016, 0.105, warmTimber, winX, 0.295, frontZ + 0.06);
-  flapTop.rotation.x = 0.66;
+  // Верхняя створка-козырёк под углом ниже пяты арки (не врезается в свод!)
+  const flapTop = box(
+    winW + 0.008,
+    0.015,
+    0.092,
+    warmTimber,
+    winX,
+    0.258,
+    frontZ + 0.054,
+  );
+  flapTop.rotation.x = 0.62;
   m.add(flapTop);
-  for (const tx of [winX - 0.072, winX + 0.072]) {
-    const tieRod = box(0.008, 0.105, 0.008, iron, tx, 0.34, frontZ + 0.065);
+  for (const tx of [winX - 0.056, winX + 0.056]) {
+    const tieRod = box(0.007, 0.082, 0.007, iron, tx, 0.292, frontZ + 0.056);
     tieRod.rotation.x = -0.68;
     m.add(tieRod);
   }
 
-  // 5. Верхний ярус: каменный пояс marcapiano, известковая штукатурка со сколами кирпича
-  m.add(box(0.63, 0.028, 0.47, travertine, bx, 0.355, bz));
-  m.add(box(0.58, 0.19, 0.42, limePlaster, bx, 0.464, bz));
+  // 5. Верхний жилой ярус пекаря: каменный пояс marcapiano и чистая известковая штукатурка (без сандриков)
+  m.add(box(0.63, 0.028, 0.47, travertine, bx, 0.378, bz));
+  m.add(box(0.58, 0.195, 0.42, limePlaster, bx, 0.49, bz));
+  m.add(box(0.61, 0.022, 0.45, travertine, bx, 0.598, bz));
 
-  // Обнажённая кирпичная кладка в местах сколов штукатурки
-  m.add(box(0.11, 0.065, 0.012, brickColor, bx - 0.21, 0.43, bz + 0.208));
-  m.add(box(0.09, 0.055, 0.012, darkBrick, bx + 0.22, 0.5, bz + 0.208));
-
-  // Два окна верхнего яруса с каменными наличниками и подоконниками (без крестов)
+  // Простые ремесленные окна в каменных рамах с подоконниками
   for (const wx of [bx - 0.13, bx + 0.14]) {
-    m.add(box(0.092, 0.1, 0.022, travertine, wx, 0.465, bz + 0.212));
-    m.add(box(0.068, 0.076, 0.026, 0xfef08a, wx, 0.465, bz + 0.215, 0xf59e0b));
-    m.add(box(0.106, 0.014, 0.03, rustStone, wx, 0.412, bz + 0.214));
+    m.add(box(0.088, 0.096, 0.022, travertine, wx, 0.49, bz + 0.212));
+    m.add(box(0.066, 0.074, 0.026, 0xfef08a, wx, 0.49, bz + 0.215, 0xf59e0b));
+    m.add(box(0.102, 0.013, 0.03, rustStone, wx, 0.438, bz + 0.214));
   }
-  // 6. Крыша с большим выносом на резных деревянных консолях и желобчатой черепицей coppi
-  m.add(pitchedRoof(0.7, 0.24, 0.54, coppiTile, bx, 0.562, bz));
-  m.add(box(0.036, 0.036, 0.56, darkWood, bx, 0.802, bz));
-  // Резные деревянные консоли-балки под глубоким выносом кровли
-  for (const cx of [bx - 0.26, bx - 0.13, bx, bx + 0.13, bx + 0.26]) {
-    m.add(box(0.022, 0.032, 0.065, darkWood, cx, 0.548, bz + 0.235));
+
+  // 6. Рельефная черепичная кровля coppi со светлыми тимпанами и деревянными консолями
+  m.add(pitchedRoof(0.584, 0.2, 0.424, limePlaster, bx, 0.609, bz));
+  m.add(tiledRoof(0.7, 0.24, 0.54, coppiTile, coppiDark, bx, 0.609, bz));
+  for (const cx of [bx - 0.25, bx - 0.125, bx, bx + 0.125, bx + 0.25]) {
+    m.add(box(0.02, 0.028, 0.06, darkWood, cx, 0.582, bz + 0.232));
   }
-  // 7. Массивная кирпичная труба печи сзади с тосканским расширением-искрогасителем
+
+  // 7. Массивная кирпичная труба печи сзади с тосканским искрогасителем и устьем дымохода
   const chX = 0.25;
   const chZ = -0.24;
   m.add(box(0.24, 0.42, 0.24, brickColor, chX, 0.25, chZ));
   m.add(box(0.2, 0.46, 0.2, darkBrick, chX, 0.68, chZ));
-  // Тосканско-венецианское расширение-искрогаситель в верхней части трубы
   m.add(box(0.25, 0.03, 0.25, travertine, chX, 0.91, chZ));
   m.add(box(0.23, 0.065, 0.23, brickColor, chX, 0.955, chZ));
   m.add(box(0.26, 0.026, 0.26, travertine, chX, 0.998, chZ));
-  // 8. Пропсы для «оживления» сцены: вывеска, хлеб на прилавке, лопата, мешки, поленница и бочка
-  // Кованый кронштейн с завитком и подвесной золочёный крендель/каравай
-  m.add(box(0.12, 0.016, 0.016, iron, bx - 0.31, 0.44, bz + 0.24));
-  m.add(box(0.016, 0.055, 0.016, iron, bx - 0.27, 0.415, bz + 0.24));
+  m.add(box(0.15, 0.01, 0.15, 0x0f172a, chX, 1.012, chZ));
+
+  // 8. Ремесленные детали двора: вывеска гильдии, хлеб на прилавке, лопата, мешки, поленница с опорами и дежа
+  m.add(box(0.12, 0.016, 0.016, iron, bx - 0.31, 0.46, bz + 0.24));
+  m.add(box(0.016, 0.055, 0.016, iron, bx - 0.27, 0.435, bz + 0.24));
   const guildSign = cyl(
-    0.044,
-    0.044,
+    0.042,
+    0.042,
     0.016,
     12,
     brass,
     bx - 0.34,
-    0.385,
+    0.405,
     bz + 0.27,
   );
   guildSign.rotation.z = Math.PI / 2;
   m.add(guildSign);
-  // Выкладка хлеба на откидном прилавке: льняная ткань, плетёная корзина, караваи с надрезом и лепёшки
+
+  // Выкладка хлеба на откидном прилавке
   m.add(
-    box(0.11, 0.008, 0.075, linenCloth, winX - 0.03, 0.181, frontZ + 0.068),
+    box(0.095, 0.008, 0.07, linenCloth, winX - 0.024, 0.172, frontZ + 0.064),
   );
-  for (const lx of [winX - 0.052, winX - 0.008]) {
-    m.add(cyl(0.02, 0.023, 0.018, 10, breadGold, lx, 0.193, frontZ + 0.066));
-    m.add(box(0.024, 0.006, 0.005, breadCrust, lx, 0.203, frontZ + 0.066));
-    m.add(box(0.005, 0.006, 0.024, breadCrust, lx, 0.203, frontZ + 0.066));
+  for (const lx of [winX - 0.042, winX - 0.006]) {
+    m.add(cyl(0.017, 0.02, 0.016, 10, breadGold, lx, 0.183, frontZ + 0.062));
+    m.add(box(0.02, 0.005, 0.004, breadCrust, lx, 0.192, frontZ + 0.062));
   }
-  // Плетёная лозовая корзина с бубликами/лепёшками справа на прилавке
   m.add(
-    cyl(
-      0.032,
-      0.025,
-      0.032,
-      8,
-      warmTimber,
-      winX + 0.055,
-      0.193,
-      frontZ + 0.072,
-    ),
+    cyl(0.028, 0.022, 0.03, 8, warmTimber, winX + 0.046, 0.183, frontZ + 0.068),
   );
   m.add(
-    cyl(
-      0.026,
-      0.026,
-      0.014,
-      8,
-      breadCrust,
-      winX + 0.055,
-      0.212,
-      frontZ + 0.072,
-    ),
+    cyl(0.023, 0.023, 0.013, 8, breadCrust, winX + 0.046, 0.2, frontZ + 0.068),
   );
-  // Длинная деревянная лопата пекаря (pala) с обугленным краем и кочерга у входа
+
+  // Лопата пекаря (pala) и кочерга у входа
   const palaShaft = box(
     0.012,
     0.27,
     0.012,
     oakWood,
-    doorX - 0.075,
+    doorX - 0.072,
     0.19,
-    frontZ + 0.035,
+    frontZ + 0.032,
   );
   palaShaft.rotation.z = 0.14;
   m.add(palaShaft);
-  m.add(box(0.05, 0.058, 0.01, darkWood, doorX - 0.092, 0.075, frontZ + 0.035));
+  m.add(box(0.05, 0.058, 0.01, darkWood, doorX - 0.089, 0.075, frontZ + 0.032));
   const poker = box(
     0.009,
     0.23,
     0.009,
     iron,
-    doorX - 0.115,
+    doorX - 0.112,
     0.165,
-    frontZ + 0.035,
+    frontZ + 0.032,
   );
   poker.rotation.z = 0.12;
   m.add(poker);
-  // Мешки из грубой мешковины с белой мучной пылью (слева от входа)
+
+  // Мешки с мукой слева
   for (const [sx, sz, h, col] of [
     [-0.34, 0.18, 0.11, limePlaster],
     [-0.33, 0.29, 0.1, linenCloth],
@@ -371,8 +384,12 @@ function buildIndustrialBakery() {
     m.add(cyl(0.044, 0.052, h, 8, col, sx, 0.04 + h * 0.5, sz));
     m.add(cyl(0.047, 0.047, 0.011, 8, oakWood, sx, 0.04 + h * 0.72, sz));
   }
-  // Поленница сухих круглых дров под навесом сбоку (справа) и глиняный кувшин
+
+  // Поленница сухих дров под навесом на деревянных стойках (справа)
   m.add(box(0.18, 0.016, 0.2, darkWood, 0.31, 0.05, 0.02));
+  for (const dz of [-0.08, 0.12]) {
+    m.add(box(0.02, 0.16, 0.02, darkWood, 0.39, 0.12, dz));
+  }
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 3; col++) {
       const lx = 0.26 + col * 0.05 + (row % 2) * 0.012;
@@ -388,28 +405,32 @@ function buildIndustrialBakery() {
   const woodShelter = box(0.21, 0.018, 0.24, coppiDark, 0.31, 0.22, 0.02);
   woodShelter.rotation.z = -0.22;
   m.add(woodShelter);
-  // Пожарная дубовая бочка с водой (потемневшая от влаги у основания) и глиняный кувшин
-  m.add(cyl(0.042, 0.044, 0.045, 10, darkWood, 0.17, 0.062, 0.25));
-  m.add(cyl(0.043, 0.042, 0.075, 10, oakWood, 0.17, 0.122, 0.25));
-  m.add(cyl(0.045, 0.045, 0.011, 10, iron, 0.17, 0.09, 0.25));
-  m.add(cyl(0.045, 0.045, 0.011, 10, iron, 0.17, 0.145, 0.25));
-  m.add(cyl(0.036, 0.036, 0.008, 10, 0x0ea5e9, 0.17, 0.162, 0.25));
-  // Глиняный кувшин рядом с бочкой
-  m.add(cyl(0.02, 0.026, 0.055, 8, coppiTile, 0.1, 0.068, 0.27));
-  // Живая деталь (indRotor): деревянная тестомесильная дежа с вращающимся воротом (справа спереди)
-  const mixX = 0.31;
-  const mixZ = 0.28;
+
+  // Пожарная дубовая бочка с водой (сдвинута левее, вне радиуса ворота месилки) и глиняный кувшин
+  m.add(cyl(0.042, 0.044, 0.045, 10, darkWood, 0.135, 0.062, 0.23));
+  m.add(cyl(0.043, 0.042, 0.075, 10, oakWood, 0.135, 0.122, 0.23));
+  m.add(cyl(0.045, 0.045, 0.011, 10, iron, 0.135, 0.09, 0.23));
+  m.add(cyl(0.045, 0.045, 0.011, 10, iron, 0.135, 0.145, 0.23));
+  m.add(cyl(0.036, 0.036, 0.008, 10, 0x0ea5e9, 0.135, 0.162, 0.23));
+  m.add(cyl(0.02, 0.026, 0.055, 8, coppiTile, 0.075, 0.068, 0.26));
+
+    // Тестомесильная дежа с длинной удобной рукоятью ворота (справа спереди, свободный ход по кругу)
+  const mixX = 0.32;
+  const mixZ = 0.3;
   m.add(cyl(0.075, 0.07, 0.1, 12, oakWood, mixX, 0.09, mixZ));
   m.add(cyl(0.078, 0.078, 0.012, 12, iron, mixX, 0.065, mixZ));
   m.add(cyl(0.066, 0.066, 0.01, 12, limePlaster, mixX, 0.142, mixZ));
   const indRotor = new THREE.Group();
   indRotor.position.set(mixX, 0.17, mixZ);
-  indRotor.add(cyl(0.013, 0.015, 0.11, 8, darkWood, 0, -0.01, 0));
-  indRotor.add(box(0.18, 0.015, 0.015, oakWood, 0.025, 0.035, 0));
-  indRotor.add(box(0.012, 0.072, 0.012, warmTimber, 0.105, -0.002, 0));
+  indRotor.add(cyl(0.013, 0.015, 0.125, 8, darkWood, 0, -0.005, 0));
+  indRotor.add(box(0.165, 0.015, 0.015, oakWood, 0.024, 0.05, 0));
+  indRotor.add(box(0.013, 0.105, 0.013, warmTimber, 0.098, 0.002, 0));
   m.add(indRotor);
+
+
   return { group: m, rotor: indRotor };
 }
+
 function buildModernBakery() {
   const m = new THREE.Group();
   const asphalt = 0x64748b;

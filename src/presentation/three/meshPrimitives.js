@@ -368,3 +368,67 @@ export function tiledRoof(w, h, d, roofColor, ridgeColor, x = 0, y = 0, z = 0) {
   g.position.set(x, y, z);
   return g;
 }
+
+/**
+ * Рельефное деревянное водяное колесо с двумя ободами, спицами и радиальными лопатками (ось вращения X).
+ * @param {number} radius Радиус обода колеса
+ * @param {number} width Ширина лопаток (расстояние между внешними плоскостями ободьев)
+ * @param {number} rimColor Цвет дубовых ободьев
+ * @param {number} spokeColor Цвет спиц и ступицы
+ * @param {number} paddleColor Цвет лопаток-черпаков
+ * @param {number} x Позиция X
+ * @param {number} y Позиция Y
+ * @param {number} z Позиция Z
+ * @param {number} [bladeCount=8] Количество лопаток
+ * @param {number} [hubColor=0x1e293b] Цвет железной ступицы
+ */
+export function waterWheel(
+  radius,
+  width,
+  rimColor,
+  spokeColor,
+  paddleColor,
+  x,
+  y,
+  z,
+  bladeCount = 8,
+  hubColor = 0x1e293b,
+) {
+  const g = new THREE.Group();
+  const halfSpan = Math.max(0.01, width * 0.5 - 0.006);
+
+  // Два параллельных деревянных обода и крестовины спиц
+  for (const ox of [-halfSpan, halfSpan]) {
+    const rim = cyl(radius, radius, 0.014, 18, rimColor, ox, 0, 0);
+    rim.rotation.z = Math.PI / 2;
+    g.add(rim);
+    g.add(box(0.012, radius * 1.92, 0.014, spokeColor, ox, 0, 0));
+    g.add(box(0.012, 0.014, radius * 1.92, spokeColor, ox, 0, 0));
+  }
+
+  // Железная ступица по центру колеса
+  const hub = cyl(0.024, 0.024, width + 0.008, 10, hubColor, 0, 0, 0);
+  hub.rotation.z = Math.PI / 2;
+  g.add(hub);
+
+  // Радиальные деревянные лопатки-черпаки по окружности
+  const paddleR = radius * 0.97;
+  const paddleDepth = Math.max(0.024, radius * 0.3);
+  for (let i = 0; i < bladeCount; i++) {
+    const a = (i * Math.PI * 2) / bladeCount;
+    const paddle = box(
+      width,
+      0.012,
+      paddleDepth,
+      paddleColor,
+      0,
+      Math.cos(a) * paddleR,
+      Math.sin(a) * paddleR,
+    );
+    paddle.rotation.x = -a;
+    g.add(paddle);
+  }
+
+  g.position.set(x, y, z);
+  return g;
+}
