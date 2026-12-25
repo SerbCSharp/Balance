@@ -251,6 +251,12 @@ function cloneTemplateGroup(templateGroup) {
   if (srcData.sparks) {
     dstData.sparks = srcData.sparks.map((s) => ({ ...s }));
   }
+  if (srcData.eraSparks) {
+    dstData.eraSparks = {};
+    for (const [k, list] of Object.entries(srcData.eraSparks)) {
+      dstData.eraSparks[k] = list.map((s) => ({ ...s }));
+    }
+  }
 
   clonedGroup.userData = dstData;
   return clonedGroup;

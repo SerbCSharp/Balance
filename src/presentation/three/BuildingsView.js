@@ -123,6 +123,12 @@ export class BuildingsView {
               group.userData.eraChimneys.medieval ||
               [];
           }
+          if (group.userData.eraSparks) {
+            group.userData.sparks =
+              group.userData.eraSparks[effectiveStage] ||
+              group.userData.eraSparks.medieval ||
+              [];
+          }
           if (group.userData.rotor) {
             group.userData._rotorVisible = isRotorChainVisible(
               group.userData.rotor,
