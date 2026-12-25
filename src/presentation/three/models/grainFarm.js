@@ -1,5 +1,15 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof, fenceBox } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  cone,
+  pitchedRoof,
+  fenceBox,
+  romanArch,
+  renaissanceColumn,
+  pedimentWindow,
+  tiledRoof,
+} from "../meshPrimitives.js";
 
 const FENCE_POSTS = [
   [-0.41, -0.41],
@@ -150,146 +160,189 @@ function buildMedievalGrainFarm() {
 }
 
 function buildIndustrialGrainFarm() {
-  // Стадия II эпохи (Ренессанс — Агрономия и плодосменный севооборот)
+  // Стадия II эпохи (Ренессанс — Историческое сельское хозяйство XVI века: плодосмен, орошение и полевой стан)
   const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
-  const plasterWall = 0xfef3c7;
-  const warmStucco = 0xfde68a;
-  const roofTerracotta = 0xb91c1c;
-  const roofDark = 0x991b1b;
-  const stone = 0x64748b;
-  const lightStone = 0x94a3b8;
+  const thatchStraw = 0xd97706;
+  const thatchLight = 0xeab308;
+  const sackCloth = 0xfef3c7;
+  const fieldStone = 0x78716c;
+  const warmStone = 0xa8a29e;
   const soilDark = 0x713f12;
   const soilFurrow = 0x854d0e;
+  const stubbleColor = 0xb45309;
   const wheatGold = 0xfacc15;
   const wheatRipe = 0xeab308;
   const cloverGreen = 0x65a30d;
   const cloverLight = 0x84cc16;
+  const waterBlue = 0x0284c7;
+  const waterLight = 0x38bdf8;
   const iron = 0x334155;
 
-  // 1. Вспаханная плодородная земля и мощёный дворик ренессансной усадьбы (с отступом от забора)
+  // 1. Вспаханная земля с утоптанным током для обмолота (слева-сзади)
   m.add(box(0.88, 0.03, 0.88, soilDark, 0, 0.015, 0));
-  m.add(box(0.38, 0.012, 0.36, lightStone, -0.18, 0.034, -0.17));
+  m.add(box(0.34, 0.01, 0.34, 0x78716c, -0.22, 0.033, -0.19));
 
-  // 2. Ренессансный каменный амбар-вилла с аркадой и чердачной люкарной (чистый зазор от забора!)
-  const vx = -0.18;
-  const vz = -0.19;
+  // 2. Низкий полевой навес из жердей под соломенной крышей (сдвинут левее на sx = -0.24, правый свес до x = -0.07)
+  const sx = -0.24;
+  const sz = -0.22;
 
-  // Каменный цоколь и первый ярус с арочной галереей
-  m.add(box(0.34, 0.05, 0.28, stone, vx, 0.048, vz));
-  m.add(box(0.32, 0.17, 0.04, plasterWall, vx, 0.155, vz - 0.11));
-  for (const dx of [-0.138, 0.138]) {
-    m.add(box(0.042, 0.17, 0.24, plasterWall, vx + dx, 0.155, vz));
+  m.add(box(0.28, 0.022, 0.24, oakWood, sx, 0.045, sz));
+
+  for (const dx of [-0.125, 0, 0.125]) {
+    for (const dz of [-0.105, 0.105]) {
+      m.add(cyl(0.013, 0.015, 0.19, 6, darkWood, sx + dx, 0.14, sz + dz));
+    }
   }
-  // Колонны ренессансной аркады спереди и межэтажный каменный пояс
-  for (const dx of [-0.138, 0, 0.138]) {
-    m.add(box(0.036, 0.17, 0.036, lightStone, vx + dx, 0.155, vz + 0.108));
-  }
-  m.add(box(0.345, 0.026, 0.285, lightStone, vx, 0.252, vz));
+  m.add(box(0.26, 0.14, 0.016, warmTimber, sx, 0.125, sz - 0.105));
+  m.add(box(0.016, 0.14, 0.21, warmTimber, sx - 0.125, 0.125, sz));
 
-  // Второй зерновой этаж с оконцами в каменных наличниках без крестов
-  m.add(box(0.32, 0.14, 0.26, warmStucco, vx, 0.335, vz));
-  m.add(box(0.345, 0.024, 0.285, stone, vx, 0.415, vz));
-  for (const dx of [-0.075, 0.075]) {
-    m.add(box(0.064, 0.072, 0.022, stone, vx + dx, 0.335, vz + 0.132));
-    m.add(
-      box(0.044, 0.05, 0.026, 0xfef08a, vx + dx, 0.335, vz + 0.135, 0xf59e0b),
-    );
-  }
+  // Толстая двускатная соломенная крыша (ширина 0.34 -> края от -0.41 до -0.07)
+  m.add(pitchedRoof(0.34, 0.145, 0.28, thatchStraw, sx, 0.245, sz));
+  m.add(pitchedRoof(0.31, 0.13, 0.26, thatchLight, sx, 0.249, sz));
+  const ridgePole = cyl(0.013, 0.013, 0.3, 6, darkWood, sx, 0.39, sz);
+  ridgePole.rotation.x = Math.PI / 2;
+  m.add(ridgePole);
 
-  // Терракотовая ренессансная крыша с причелинами и слуховой люкарной
-  m.add(pitchedRoof(0.38, 0.18, 0.32, roofTerracotta, vx, 0.427, vz));
-  m.add(box(0.028, 0.028, 0.34, darkWood, vx, 0.607, vz));
-
-  for (const [sx, rot] of [
-    [-0.095, 0.74],
-    [0.095, -0.74],
+  // Перевязанные холщовые мешки с зерном и плетёная корзина под навесом
+  for (const [mx, mz, h] of [
+    [-0.29, -0.24, 0.095],
+    [-0.21, -0.25, 0.09],
+    [-0.25, -0.18, 0.085],
   ]) {
-    const barge = box(0.25, 0.02, 0.024, darkWood, vx + sx, 0.515, vz + 0.156);
-    barge.rotation.z = rot;
-    m.add(barge);
+    m.add(cyl(0.032, 0.038, h, 8, sackCloth, mx, 0.056 + h * 0.5, mz));
+    m.add(cyl(0.035, 0.035, 0.01, 8, oakWood, mx, 0.056 + h * 0.72, mz));
   }
+  m.add(cyl(0.04, 0.03, 0.058, 8, warmTimber, -0.14, 0.084, -0.19));
 
-  // Слуховая люкарна на крыше
-  m.add(box(0.085, 0.075, 0.085, plasterWall, vx, 0.505, vz + 0.145));
-  m.add(pitchedRoof(0.11, 0.052, 0.105, roofDark, vx, 0.542, vz + 0.145));
-
-  // Под открытой аркадой — мешки с отборным зерном
-  for (const [sx, sz, h] of [
-    [-0.24, -0.16, 0.095],
-    [-0.12, -0.16, 0.09],
-  ]) {
-    m.add(cyl(0.034, 0.04, h, 8, plasterWall, sx, 0.075 + h * 0.5, sz));
-    m.add(cyl(0.037, 0.037, 0.011, 8, oakWood, sx, 0.075 + h * 0.72, sz));
-  }
-
-  // 3. Каменный колодец с кованым воротом и оросительный каменный лоток-арык (по центру)
-  const wx = 0.06;
+  // 3. Открытый каменный полевой колодец с «журавлём» (точное сочленение по вектору коромысла)
+  const wx = 0.07;
   const wz = -0.25;
-  m.add(cyl(0.064, 0.072, 0.095, 12, lightStone, wx, 0.075, wz));
-  m.add(cyl(0.048, 0.048, 0.01, 12, 0x0ea5e9, wx, 0.125, wz));
-  for (const dz of [-0.058, 0.058]) {
-    m.add(box(0.018, 0.17, 0.018, darkWood, wx, 0.19, wz + dz));
-  }
-  m.add(pitchedRoof(0.14, 0.062, 0.15, roofDark, wx, 0.275, wz));
 
-  // Каменный оросительный арык с водой вдоль поля
-  m.add(box(0.052, 0.032, 0.36, lightStone, 0.06, 0.042, -0.02));
-  m.add(box(0.026, 0.036, 0.34, 0x38bdf8, 0.06, 0.044, -0.02));
+  // Каменный сруб с открытой водой наверху
+  m.add(cyl(0.062, 0.07, 0.09, 10, fieldStone, wx, 0.072, wz));
+  m.add(cyl(0.066, 0.066, 0.014, 10, warmStone, wx, 0.121, wz));
+  m.add(cyl(0.048, 0.048, 0.008, 10, waterBlue, wx, 0.126, wz));
 
-  // 4. Плодосменный севооборот: чередование спелой пшеницы и кормового клевера
+  // Стойка-рогатина слева от колодца
+  const pivotX = wx - 0.085;
+  const pivotY = 0.235;
+  m.add(
+    cyl(
+      0.013,
+      0.017,
+      pivotY - 0.03,
+      6,
+      darkWood,
+      pivotX,
+      (pivotY + 0.03) / 2,
+      wz,
+    ),
+  );
+
+  // Коромысло журавля: tilt < 0 поднимает длинное правое плечо над колодцем и опускает левое с противовесом
+  const tilt = -0.42;
+  const dirX = -Math.sin(tilt); // > 0 (вправо, к колодцу)
+  const dirY = Math.cos(tilt); // > 0 (вверх)
+  const shortArm = 0.085; // длина плеча к противовесу (влево-вниз)
+  const longArm = 0.145; // длина плеча к бадье (вправо-вверх, точно над центром колодца)
+
+  const beamLen = shortArm + longArm;
+  const beamCenterOffset = (longArm - shortArm) / 2;
+  const craneBeam = cyl(
+    0.007,
+    0.011,
+    beamLen,
+    6,
+    oakWood,
+    pivotX + dirX * beamCenterOffset,
+    pivotY + dirY * beamCenterOffset,
+    wz,
+  );
+  craneBeam.rotation.z = tilt;
+  m.add(craneBeam);
+
+  // Камень-противовес строго на левом конце коромысла (вдали от навеса)
+  const weightX = pivotX - dirX * shortArm;
+  const weightY = pivotY - dirY * shortArm;
+  m.add(box(0.03, 0.032, 0.03, fieldStone, weightX, weightY - 0.014, wz));
+
+  // Тонкая верёвка и бадья строго на правом конце коромысла над водой колодца
+  const tipX = pivotX + dirX * longArm;
+  const tipY = pivotY + dirY * longArm;
+  const ropeLen = 0.105;
+  m.add(cyl(0.003, 0.003, ropeLen, 4, darkWood, tipX, tipY - ropeLen / 2, wz));
+  m.add(
+    cyl(0.018, 0.015, 0.032, 8, warmTimber, tipX, tipY - ropeLen - 0.014, wz),
+  );
+
+  // Земляной оросительный арык с водой от колодца вдоль грядок
+  m.add(box(0.048, 0.022, 0.42, fieldStone, wx, 0.034, 0.02));
+  m.add(box(0.024, 0.026, 0.4, waterLight, wx, 0.036, 0.02));
+
+  // 4. Агрономический плодосмен (4 клина с чистой межой от колодца и арыка)
   for (let z = -0.32; z <= 0.06; z += 0.125) {
-    m.add(box(0.28, 0.02, 0.08, soilFurrow, 0.24, 0.035, z));
-    m.add(box(0.26, 0.15, 0.065, wheatGold, 0.24, 0.11, z));
+    m.add(box(0.24, 0.018, 0.075, soilFurrow, 0.255, 0.034, z));
+    m.add(box(0.22, 0.135, 0.058, wheatGold, 0.255, 0.102, z));
   }
 
-  m.add(box(0.34, 0.02, 0.08, soilFurrow, -0.2, 0.035, 0.18));
-  m.add(box(0.32, 0.1, 0.065, cloverGreen, -0.2, 0.085, 0.18));
+  m.add(box(0.33, 0.018, 0.075, soilFurrow, -0.2, 0.034, 0.18));
+  m.add(box(0.31, 0.085, 0.06, cloverGreen, -0.2, 0.076, 0.18));
 
-  m.add(box(0.35, 0.02, 0.08, soilFurrow, 0.19, 0.035, 0.18));
-  m.add(box(0.33, 0.155, 0.065, wheatRipe, 0.19, 0.112, 0.18));
+  m.add(box(0.33, 0.018, 0.075, soilFurrow, 0.2, 0.034, 0.18));
+  m.add(box(0.31, 0.14, 0.06, wheatRipe, 0.2, 0.104, 0.18));
 
-  m.add(box(0.34, 0.02, 0.08, soilFurrow, -0.2, 0.035, 0.32));
-  m.add(box(0.32, 0.15, 0.065, wheatGold, -0.2, 0.11, 0.32));
+  m.add(box(0.33, 0.018, 0.075, soilFurrow, -0.2, 0.034, 0.31));
+  m.add(box(0.31, 0.135, 0.06, wheatGold, -0.2, 0.102, 0.31));
 
-  m.add(box(0.35, 0.02, 0.08, soilFurrow, 0.19, 0.035, 0.32));
-  m.add(box(0.33, 0.105, 0.065, cloverLight, 0.19, 0.088, 0.32));
+  m.add(box(0.33, 0.018, 0.075, soilFurrow, 0.2, 0.034, 0.31));
+  m.add(box(0.31, 0.09, 0.06, cloverLight, 0.2, 0.078, 0.31));
 
-  // 5. Агрономическая зубовая борона и двуколка с мешками зерна
-  m.add(box(0.12, 0.014, 0.1, oakWood, -0.27, 0.052, 0.04));
-  for (const dx of [-0.31, -0.27, -0.23]) {
+  // 5. Сжатая полоса со снопами, зубовая борона и крестьянская двуколка
+  m.add(box(0.28, 0.012, 0.13, stubbleColor, -0.18, 0.032, 0.03));
+  for (const [bx, bz] of [
+    [-0.28, 0.01],
+    [-0.21, 0.05],
+  ]) {
+    m.add(cyl(0.028, 0.048, 0.125, 8, wheatGold, bx, 0.094, bz));
+    m.add(cyl(0.034, 0.034, 0.014, 8, oakWood, bx, 0.104, bz));
+    m.add(cone(0.032, 0.034, 8, wheatRipe, bx, 0.17, bz));
+  }
+
+  m.add(box(0.11, 0.014, 0.095, oakWood, -0.11, 0.052, 0.04));
+  for (const dx of [-0.145, -0.11, -0.075]) {
     for (const dz of [0.01, 0.04, 0.07]) {
-      m.add(box(0.01, 0.022, 0.01, iron, dx, 0.038, dz));
+      m.add(box(0.009, 0.022, 0.009, iron, dx, 0.038, dz));
     }
   }
 
-  m.add(box(0.14, 0.055, 0.1, warmTimber, -0.09, 0.085, 0.04));
-  m.add(cyl(0.032, 0.038, 0.08, 8, plasterWall, -0.12, 0.145, 0.04));
-  m.add(cyl(0.032, 0.038, 0.08, 8, 0xf8fafc, -0.06, 0.145, 0.04));
-  for (const oz of [-0.02, 0.1]) {
-    const wheel = cyl(0.042, 0.042, 0.016, 10, darkWood, -0.09, 0.068, oz);
+  m.add(box(0.13, 0.05, 0.095, warmTimber, -0.02, 0.082, 0.17));
+  m.add(cyl(0.03, 0.036, 0.075, 8, sackCloth, -0.02, 0.138, 0.17));
+  for (const oz of [0.115, 0.225]) {
+    const wheel = cyl(0.04, 0.04, 0.015, 10, darkWood, -0.02, 0.066, oz);
     wheel.rotation.x = Math.PI / 2;
     m.add(wheel);
   }
 
-  // 6. Каменно-деревянная ограда усадьбы по периметру
+  // 6. Деревенский плетень на необработанных кольях по периметру участка
   m.add(
     fenceBox(
       FENCE_POSTS,
       FENCE_RAILS,
-      stone,
+      darkWood,
       oakWood,
-      0.032,
-      0.13,
-      0.085,
-      Array.of(0.065, 0.11),
+      0.028,
+      0.125,
+      0.082,
+      Array.of(0.062, 0.108),
       0.016,
     ),
   );
   return m;
 }
+
 function buildModernGrainFarm() {
   const m = new THREE.Group();
   const soilDark = 0x713f12;
