@@ -53,7 +53,9 @@ export function findNearbyFertilizerFactory(
       !other.isPaused &&
       Array.isArray(other.config?.boostsBuildingTypes) &&
       other.config.boostsBuildingTypes.includes(buildingType) &&
-      (!requireWorking || other.status === "WORKING"),
+      (!requireWorking ||
+        other.status === "WORKING" ||
+        other.status === "OUTPUT_FULL"),
   );
 
   return hit ? hit.item : null;
