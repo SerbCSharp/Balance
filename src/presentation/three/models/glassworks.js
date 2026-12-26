@@ -5,41 +5,9 @@ import {
   cone,
   pitchedRoof,
   romanArch,
+  solidArchGlow,
   tiledRoof,
 } from "../meshPrimitives.js";
-
-const _glassGlowGeoCache = new Map();
-
-function solidArchGlow(innerR, legH, depth, color, emissive, x, y, z) {
-  const key = `glass_glow_${innerR}_${legH}_${depth}`;
-  let geo = _glassGlowGeoCache.get(key);
-  if (!geo) {
-    const shape = new THREE.Shape();
-    shape.moveTo(-innerR, 0);
-    shape.lineTo(-innerR, legH);
-    shape.absarc(0, legH, innerR, Math.PI, 0, true);
-    shape.lineTo(innerR, 0);
-    shape.closePath();
-
-    geo = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      curveSegments: 14,
-    });
-    geo.translate(0, 0, -depth / 2);
-    _glassGlowGeoCache.set(key, geo);
-  }
-
-  const mat = new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity: 0.55,
-    roughness: 0.35,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x, y, z);
-  return mesh;
-}
 
 function buildMedievalGlassworks() {
   // Архитектура II эпохи (Ренессанс — Муранская стеклодувная мастерская fornace da vetro XVI века, Группа Б)
@@ -165,6 +133,7 @@ function buildMedievalGlassworks() {
       fx,
       0.095,
       fz + 0.143,
+      0.55,
     ),
   );
 

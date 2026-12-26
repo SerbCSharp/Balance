@@ -255,7 +255,6 @@ export class SaveLoadService {
     this.isResetting = true;
     try {
       localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(SETTINGS_KEY);
       return { ok: true };
     } catch {
       return { ok: false };

@@ -27,6 +27,18 @@ export class SimulationLoop {
     let remaining = Math.floor(Math.max(0, seconds || 0));
     if (remaining <= 0) return false;
 
+    const coarseThreshold = 600;
+    if (remaining > coarseThreshold) {
+      let coarseRemaining = remaining - coarseThreshold;
+      const coarseStep = Math.max(step, 5.0);
+      while (coarseRemaining > 0) {
+        const dt = Math.min(coarseStep, coarseRemaining);
+        this.update(dt);
+        coarseRemaining -= dt;
+      }
+      remaining = coarseThreshold;
+    }
+
     while (remaining > 0) {
       const dt = Math.min(step, remaining);
       this.update(dt);

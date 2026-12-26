@@ -5,41 +5,9 @@ import {
   cone,
   pitchedRoof,
   romanArch,
+  solidArchGlow,
   waterWheel,
 } from "../meshPrimitives.js";
-
-const _blastGlowGeoCache = new Map();
-
-function solidArchGlow(innerR, legH, depth, color, emissive, x, y, z) {
-  const key = `blast_glow_${innerR}_${legH}_${depth}`;
-  let geo = _blastGlowGeoCache.get(key);
-  if (!geo) {
-    const shape = new THREE.Shape();
-    shape.moveTo(-innerR, 0);
-    shape.lineTo(-innerR, legH);
-    shape.absarc(0, legH, innerR, Math.PI, 0, true);
-    shape.lineTo(innerR, 0);
-    shape.closePath();
-
-    geo = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      curveSegments: 14,
-    });
-    geo.translate(0, 0, -depth / 2);
-    _blastGlowGeoCache.set(key, geo);
-  }
-
-  const mat = new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity: 0.35,
-    roughness: 0.4,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x, y, z);
-  return mesh;
-}
 
 function buildMedievalBlastFurnace() {
   // Архитектура II эпохи (Ренессанс — Валлонско-итальянская доменная печь altoforno XVI века, Группа В)
@@ -101,8 +69,22 @@ function buildMedievalBlastFurnace() {
   for (const px of [fx - 0.068, fx + 0.068]) {
     m.add(box(0.024, 0.1, 0.036, lightStone, px, 0.13, frontZ + 0.006));
   }
-  m.add(romanArch(0.056, 0.024, 0.036, stone, fx, 0.18, frontZ + 0.006, travertine));
-  m.add(solidArchGlow(0.055, 0.1, 0.028, fireOrange, fireOrange, fx, 0.08, frontZ + 0.004));
+  m.add(
+    romanArch(0.056, 0.024, 0.036, stone, fx, 0.18, frontZ + 0.006, travertine),
+  );
+  m.add(
+    solidArchGlow(
+      0.055,
+      0.1,
+      0.028,
+      fireOrange,
+      fireOrange,
+      fx,
+      0.08,
+      frontZ + 0.004,
+      0.35,
+    ),
+  );
 
   // 3. Приподнятый водовод-акведук, верхнебойное колесо и дутьевые мехи сбоку печи (слева)
   const wheelX = -0.33;

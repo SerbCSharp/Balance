@@ -15,15 +15,16 @@ export class MoveBuildingCommand {
     const oldY = building.y;
 
     gameState.grid.removeBuilding(oldX, oldY, footprint);
-    const check = checkBuildingTilePlacement(
-      gameState.grid,
-      building.config,
-      targetX,
-      targetY,
-    );
-    gameState.grid.placeBuilding(oldX, oldY, building.id, footprint);
-
-    return check;
+    try {
+      return checkBuildingTilePlacement(
+        gameState.grid,
+        building.config,
+        targetX,
+        targetY,
+      );
+    } finally {
+      gameState.grid.placeBuilding(oldX, oldY, building.id, footprint);
+    }
   }
 
   static execute(gameState, buildingId, targetX, targetY, rotation = null) {

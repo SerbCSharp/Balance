@@ -15,8 +15,13 @@ function getCachedGeometry(key, factory) {
   return geo;
 }
 
-function getStandardMaterial(color, roughness = 0.9, emissive = 0x000000) {
-  const key = `${color}_${roughness}_${emissive}`;
+function getStandardMaterial(
+  color,
+  roughness = 0.9,
+  emissive = 0x000000,
+  emissiveIntensity = 0.45,
+) {
+  const key = `${color}_${roughness}_${emissive}_${emissiveIntensity}`;
   let mat = materialCache.get(key);
   if (!mat) {
     const baseColor = new THREE.Color(color);
@@ -28,7 +33,7 @@ function getStandardMaterial(color, roughness = 0.9, emissive = 0x000000) {
       color: baseColor,
       roughness,
       emissive,
-      emissiveIntensity: emissive ? 0.45 : 0,
+      emissiveIntensity: emissive ? emissiveIntensity : 0,
     });
     mat.userData.shared = true;
     materialCache.set(key, mat);
@@ -152,6 +157,7 @@ export function fenceBox(
   }
   return g;
 }
+
 /** Полуциркульная ренессансная арка без Z-fighting на внутреннем своде */
 export function romanArch(
   innerR,
@@ -226,6 +232,44 @@ export function romanArch(
   return g;
 }
 
+/** Единый бесшовный арочный проём огня (одним мешем без стыка между низом и сводом) */
+export function solidArchGlow(
+  innerR,
+  legH,
+  depth,
+  color,
+  emissive,
+  x = 0,
+  y = 0,
+  z = 0,
+  emissiveIntensity = 0.45,
+) {
+  const geo = getCachedGeometry(
+    `solid_arch_glow_${innerR}_${legH}_${depth}`,
+    () => {
+      const shape = new THREE.Shape();
+      shape.moveTo(-innerR, 0);
+      shape.lineTo(-innerR, legH);
+      shape.absarc(0, legH, innerR, Math.PI, 0, true);
+      shape.lineTo(innerR, 0);
+      shape.closePath();
+
+      const extrude = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: false,
+        curveSegments: 14,
+      });
+      extrude.translate(0, 0, -depth / 2);
+      return extrude;
+    },
+  );
+
+  const mat = getStandardMaterial(color, 0.38, emissive, emissiveIntensity);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  return mesh;
+}
+
 /** Классическая колонна с базой, стволом с энтазисом и капителью */
 export function renaissanceColumn(
   radius,
@@ -241,13 +285,10 @@ export function renaissanceColumn(
   const capH = 0.018;
   const shaftH = Math.max(0.02, height - baseH - capH);
 
-  // Плинт и база
   g.add(box(radius * 2.7, baseH, radius * 2.7, trimColor, 0, baseH / 2, 0));
-  // Ствол колонны (чуть сужается кверху)
   g.add(
     cyl(radius * 0.86, radius, shaftH, 12, color, 0, baseH + shaftH / 2, 0),
   );
-  // Капитель (эхин + абака)
   g.add(
     cyl(
       radius * 1.35,
@@ -356,14 +397,12 @@ export function tiledRoof(w, h, d, roofColor, ridgeColor, x = 0, y = 0, z = 0) {
       g.add(rib);
     }
   }
-
   g.position.set(x, y, z);
   return g;
 }
-
 /**
- * Ажурное спицованное водяное колесо с двумя сегментными ободами, радиальными спицами и лопатками (ось вращения X).
- */
+• Ажурное спицованное водяное колесо с двумя сегментными ободами, радиальными спицами и лопатками (ось вращения X).
+*/
 export function waterWheel(
   radius,
   width,
@@ -380,8 +419,6 @@ export function waterWheel(
   const halfSpan = Math.max(0.01, width * 0.5 - 0.008);
   const rimThick = Math.max(0.014, radius * 0.11);
   const spokeCount = 8;
-
-  // 1. Два сегментированных деревянных обода с открытыми просветами внутри
   const segCount = 16;
   const segLen = (2 * Math.PI * radius) / segCount + 0.004;
   for (const ox of [-halfSpan, halfSpan]) {
@@ -400,8 +437,6 @@ export function waterWheel(
       g.add(seg);
     }
   }
-
-  // 2. Радиальные спицы с обеих сторон
   const spokeLen = Math.max(0.02, radius - rimThick);
   for (const ox of [-halfSpan, halfSpan]) {
     for (let i = 0; i < spokeCount; i++) {
@@ -419,8 +454,6 @@ export function waterWheel(
       g.add(spoke);
     }
   }
-
-  // 3. Радиальные лопатки-черпаки между ободьями
   const paddleR = radius - rimThick * 0.65;
   const paddleDepth = Math.max(0.024, radius * 0.19);
   for (let i = 0; i < bladeCount; i++) {
@@ -437,12 +470,9 @@ export function waterWheel(
     paddle.rotation.x = a;
     g.add(paddle);
   }
-
-  // 4. Железная ступица по центру колеса
   const hub = cyl(0.024, 0.024, width + 0.014, 10, hubColor, 0, 0, 0);
   hub.rotation.z = Math.PI / 2;
   g.add(hub);
-
   g.position.set(x, y, z);
   return g;
 }

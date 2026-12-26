@@ -5,41 +5,9 @@ import {
   cone,
   pitchedRoof,
   romanArch,
+  solidArchGlow,
   tiledRoof,
 } from "../meshPrimitives.js";
-
-const _foundryGlowGeoCache = new Map();
-
-function solidArchGlow(innerR, legH, depth, color, emissive, x, y, z) {
-  const key = `foundry_glow_${innerR}_${legH}_${depth}`;
-  let geo = _foundryGlowGeoCache.get(key);
-  if (!geo) {
-    const shape = new THREE.Shape();
-    shape.moveTo(-innerR, 0);
-    shape.lineTo(-innerR, legH);
-    shape.absarc(0, legH, innerR, Math.PI, 0, true);
-    shape.lineTo(innerR, 0);
-    shape.closePath();
-
-    geo = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      curveSegments: 14,
-    });
-    geo.translate(0, 0, -depth / 2);
-    _foundryGlowGeoCache.set(key, geo);
-  }
-
-  const mat = new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity: 0.35,
-    roughness: 0.4,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x, y, z);
-  return mesh;
-}
 
 function buildMedievalFoundry() {
   // Архитектура II эпохи (Ренессанс — Пушечный и колокололитейный двор fonderia XVI века, Группа В)
@@ -173,6 +141,7 @@ function buildMedievalFoundry() {
       fx,
       0.08,
       ovenFrontZ + 0.004,
+      0.35,
     ),
   );
 

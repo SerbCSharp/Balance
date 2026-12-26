@@ -72,6 +72,21 @@ export class ServiceRadiusOverlay {
     this.scene.add(this.selectionGroup);
   }
 
+  dispose() {
+    this.scene.remove(this.mesh, this.selectionGroup);
+    this.mesh.geometry.dispose();
+    this.material.dispose();
+
+    const disposedGeos = new Set();
+    for (const bar of this.selectionGroup.children) {
+      if (bar.geometry && !disposedGeos.has(bar.geometry)) {
+        disposedGeos.add(bar.geometry);
+        bar.geometry.dispose();
+      }
+    }
+    this.selectionMat.dispose();
+  }
+
   updateSelectedTile(x, y, dt = 0.016, footprint = 1) {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.selectionGroup.visible = false;

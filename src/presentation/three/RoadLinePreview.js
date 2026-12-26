@@ -63,10 +63,29 @@ export class RoadLinePreview {
     this.scene.add(this.tilesMesh, this.ghostsGroup);
   }
 
+  #clearGhosts() {
+    while (this.ghostsGroup.children.length > 0) {
+      const child = this.ghostsGroup.children[0];
+      this.ghostsGroup.remove(child);
+      child.traverse((c) => {
+        if (c.geometry && !c.geometry.userData?.shared) c.geometry.dispose();
+        if (c.material) c.material.dispose();
+      });
+    }
+    this._lastLineKey = "";
+  }
+
   hide() {
+    this.#clearGhosts();
     this.tilesMesh.visible = false;
     this.ghostsGroup.visible = false;
-    this._lastLineKey = "";
+  }
+
+  dispose() {
+    this.#clearGhosts();
+    this.scene.remove(this.tilesMesh, this.ghostsGroup);
+    this.tilesMesh.geometry.dispose();
+    this.tilesMesh.material.dispose();
   }
 
   update(items) {
@@ -84,16 +103,9 @@ export class RoadLinePreview {
       this.ghostsGroup.visible = true;
       return true;
     }
-    this._lastLineKey = key;
 
-    while (this.ghostsGroup.children.length > 0) {
-      const child = this.ghostsGroup.children[0];
-      this.ghostsGroup.remove(child);
-      child.traverse((c) => {
-        if (c.geometry && !c.geometry.userData?.shared) c.geometry.dispose();
-        if (c.material) c.material.dispose();
-      });
-    }
+    this.#clearGhosts();
+    this._lastLineKey = key;
 
     const previewSet = new Set(
       items.filter((it) => it.valid).map((it) => `${it.x},${it.y}`),

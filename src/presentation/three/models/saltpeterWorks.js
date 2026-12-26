@@ -4,41 +4,9 @@ import {
   cyl,
   pitchedRoof,
   romanArch,
+  solidArchGlow,
   tiledRoof,
 } from "../meshPrimitives.js";
-
-const _saltGlowGeoCache = new Map();
-
-function solidArchGlow(innerR, legH, depth, color, emissive, x, y, z) {
-  const key = `salt_glow_${innerR}_${legH}_${depth}`;
-  let geo = _saltGlowGeoCache.get(key);
-  if (!geo) {
-    const shape = new THREE.Shape();
-    shape.moveTo(-innerR, 0);
-    shape.lineTo(-innerR, legH);
-    shape.absarc(0, legH, innerR, Math.PI, 0, true);
-    shape.lineTo(innerR, 0);
-    shape.closePath();
-
-    geo = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      curveSegments: 14,
-    });
-    geo.translate(0, 0, -depth / 2);
-    _saltGlowGeoCache.set(key, geo);
-  }
-
-  const mat = new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity: 0.35,
-    roughness: 0.4,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x, y, z);
-  return mesh;
-}
 
 function buildMedievalSaltpeterWorks() {
   // Архитектура II эпохи (Ренессанс — Селитряная варница XVI века по трактатам Бирингуччо и Агриколы, Группа В)
@@ -147,6 +115,7 @@ function buildMedievalSaltpeterWorks() {
       fx,
       0.07,
       fz + 0.114,
+      0.35,
     ),
   );
 

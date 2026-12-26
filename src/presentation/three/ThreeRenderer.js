@@ -99,6 +99,7 @@ export class ThreeRenderer {
   dispose() {
     this.abortController.abort();
     this.input?.destroy();
+    this.previewView?.dispose();
     this.smokeView?.dispose();
     this.cartsView?.dispose();
     this.buildingsView?.dispose();

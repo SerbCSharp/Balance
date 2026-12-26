@@ -5,42 +5,9 @@ import {
   cone,
   pitchedRoof,
   romanArch,
+  solidArchGlow,
   tiledRoof,
 } from "../meshPrimitives.js";
-
-const _archGlowGeoCache = new Map();
-
-/** Единый бесшовный арочный проём огня (одним мешем без стыка между низом и сводом) */
-function solidArchGlow(innerR, legH, depth, color, emissive, x, y, z) {
-  const key = `arch_glow_${innerR}_${legH}_${depth}`;
-  let geo = _archGlowGeoCache.get(key);
-  if (!geo) {
-    const shape = new THREE.Shape();
-    shape.moveTo(-innerR, 0);
-    shape.lineTo(-innerR, legH);
-    shape.absarc(0, legH, innerR, Math.PI, 0, true);
-    shape.lineTo(innerR, 0);
-    shape.closePath();
-
-    geo = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      curveSegments: 14,
-    });
-    geo.translate(0, 0, -depth / 2);
-    _archGlowGeoCache.set(key, geo);
-  }
-
-  const mat = new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity: 0.55,
-    roughness: 0.35,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x, y, z);
-  return mesh;
-}
 
 function buildMedievalBrickKiln() {
   // Стадия I эпохи (Средневековая напольная обжиговая печь-горн)
@@ -87,6 +54,7 @@ function buildMedievalBrickKiln() {
       kx,
       0.085,
       kz + 0.194,
+      0.55,
     ),
   );
 
@@ -207,6 +175,7 @@ function buildIndustrialBrickKiln() {
         dx,
         0.09,
         kz + 0.202,
+        0.55,
       ),
     );
   }
@@ -348,6 +317,7 @@ function buildModernBrickKiln() {
   }
   return m;
 }
+
 export function buildBrickKiln(g) {
   const med = buildMedievalBrickKiln();
   const industrial = buildIndustrialBrickKiln();

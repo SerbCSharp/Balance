@@ -4,42 +4,10 @@ import {
   cyl,
   pitchedRoof,
   romanArch,
+  solidArchGlow,
   tiledRoof,
   waterWheel,
 } from "../meshPrimitives.js";
-
-const _forgeGlowGeoCache = new Map();
-
-function solidArchGlow(innerR, legH, depth, color, emissive, x, y, z) {
-  const key = `forge_glow_${innerR}_${legH}_${depth}`;
-  let geo = _forgeGlowGeoCache.get(key);
-  if (!geo) {
-    const shape = new THREE.Shape();
-    shape.moveTo(-innerR, 0);
-    shape.lineTo(-innerR, legH);
-    shape.absarc(0, legH, innerR, Math.PI, 0, true);
-    shape.lineTo(innerR, 0);
-    shape.closePath();
-
-    geo = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      curveSegments: 14,
-    });
-    geo.translate(0, 0, -depth / 2);
-    _forgeGlowGeoCache.set(key, geo);
-  }
-
-  const mat = new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity: 0.35,
-    roughness: 0.4,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x, y, z);
-  return mesh;
-}
 
 function buildMedievalFineryForge() {
   // Архитектура II эпохи (Ренессанс — Водяная молотовая кузница и кричный горн ferriera XVI века, Группа В)
@@ -84,11 +52,33 @@ function buildMedievalFineryForge() {
   const frontZ = hz + 0.19;
   const doorX = hx - 0.1;
   m.add(box(0.13, 0.02, 0.055, lightStone, doorX, 0.045, frontZ + 0.02));
-  m.add(romanArch(0.04, 0.02, 0.028, lightStone, doorX, 0.185, frontZ + 0.008, darkStone));
+  m.add(
+    romanArch(
+      0.04,
+      0.02,
+      0.028,
+      lightStone,
+      doorX,
+      0.185,
+      frontZ + 0.008,
+      darkStone,
+    ),
+  );
   m.add(box(0.08, 0.14, 0.024, oakWood, doorX, 0.115, frontZ + 0.006));
 
   m.add(box(0.092, 0.088, 0.02, lightStone, hx + 0.11, 0.18, frontZ + 0.006));
-  m.add(box(0.07, 0.066, 0.024, 0xfef08a, hx + 0.11, 0.18, frontZ + 0.009, 0xf59e0b));
+  m.add(
+    box(
+      0.07,
+      0.066,
+      0.024,
+      0xfef08a,
+      hx + 0.11,
+      0.18,
+      frontZ + 0.009,
+      0xf59e0b,
+    ),
+  );
 
   // Верхний фахверковый вытяжной ярус с жалюзийными продухами (y = 0.28..0.44)
   m.add(box(0.53, 0.022, 0.41, darkWood, hx, 0.291, hz));
@@ -101,7 +91,15 @@ function buildMedievalFineryForge() {
   for (const wx of [hx - 0.115, hx + 0.115]) {
     m.add(box(0.082, 0.084, 0.018, darkWood, wx, 0.372, hz + 0.187));
     for (let slat = -1; slat <= 1; slat++) {
-      const louvre = box(0.066, 0.012, 0.022, warmTimber, wx, 0.372 + slat * 0.022, hz + 0.19);
+      const louvre = box(
+        0.066,
+        0.012,
+        0.022,
+        warmTimber,
+        wx,
+        0.372 + slat * 0.022,
+        hz + 0.19,
+      );
       louvre.rotation.x = 0.35;
       m.add(louvre);
     }
@@ -155,19 +153,52 @@ function buildMedievalFineryForge() {
   const forgeZ = 0.23;
   m.add(box(0.18, 0.17, 0.16, brick, forgeX, 0.115, forgeZ));
   m.add(box(0.2, 0.02, 0.18, travertine, forgeX, 0.205, forgeZ));
-  m.add(romanArch(0.036, 0.016, 0.028, brick, forgeX, 0.125, forgeZ + 0.075, travertine));
-  m.add(solidArchGlow(0.035, 0.06, 0.022, fireOrange, fireOrange, forgeX, 0.065, forgeZ + 0.074));
+  m.add(
+    romanArch(
+      0.036,
+      0.016,
+      0.028,
+      brick,
+      forgeX,
+      0.125,
+      forgeZ + 0.075,
+      travertine,
+    ),
+  );
+  m.add(
+    solidArchGlow(
+      0.035,
+      0.06,
+      0.022,
+      fireOrange,
+      fireOrange,
+      forgeX,
+      0.065,
+      forgeZ + 0.074,
+      0.35,
+    ),
+  );
 
   const anvilX = 0.08;
   const anvilZ = 0.24;
   m.add(cyl(0.048, 0.054, 0.085, 10, oakWood, anvilX, 0.072, anvilZ));
   m.add(box(0.09, 0.042, 0.048, iron, anvilX, 0.135, anvilZ));
-  m.add(box(0.045, 0.018, 0.028, fireOrange, anvilX, 0.164, anvilZ, fireOrange));
+  m.add(
+    box(0.045, 0.018, 0.028, fireOrange, anvilX, 0.164, anvilZ, fireOrange),
+  );
 
   for (const pz of [anvilZ - 0.045, anvilZ + 0.045]) {
     m.add(box(0.02, 0.19, 0.02, darkWood, anvilX + 0.085, 0.125, pz));
   }
-  const hammerBeam = box(0.18, 0.022, 0.024, warmTimber, anvilX + 0.04, 0.22, anvilZ);
+  const hammerBeam = box(
+    0.18,
+    0.022,
+    0.024,
+    warmTimber,
+    anvilX + 0.04,
+    0.22,
+    anvilZ,
+  );
   hammerBeam.rotation.z = -0.18;
   m.add(hammerBeam);
   m.add(box(0.042, 0.055, 0.042, iron, anvilX, 0.215, anvilZ));
@@ -295,4 +326,3 @@ export function buildFineryForge(g) {
   g.userData.sparks = g.userData.eraSparks.medieval;
   return 1.04;
 }
-

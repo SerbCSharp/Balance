@@ -46,11 +46,33 @@ export class PlacementPreviewView {
     this._ghostCacheKey = "";
   }
 
+  #clearGhost() {
+    while (this.ghostGroup.children.length > 0) {
+      const child = this.ghostGroup.children[0];
+      this.ghostGroup.remove(child);
+      child.traverse((c) => {
+        if (c.geometry && !c.geometry.userData?.shared) c.geometry.dispose();
+        if (c.material) c.material.dispose();
+      });
+    }
+    this._ghostCacheKey = "";
+  }
+
+  dispose() {
+    this.#clearGhost();
+    this.roadLinePreview.dispose();
+    this.radiusOverlay.dispose();
+    this.scene.remove(this.hoverMesh, this.ghostGroup);
+    this.hoverMesh.geometry.dispose();
+    this.hoverMat.dispose();
+  }
+
   updateRoadLinePreview(items) {
     const active = this.roadLinePreview.update(items);
     if (active) {
       this.hoverMesh.visible = false;
       this.ghostGroup.visible = false;
+      this.#clearGhost();
     }
   }
 
@@ -82,6 +104,7 @@ export class PlacementPreviewView {
     if (x === null || y === null || !this.grid.isInside(x, y)) {
       this.hoverMesh.visible = false;
       this.ghostGroup.visible = false;
+      this.#clearGhost();
       return;
     }
 
@@ -90,6 +113,7 @@ export class PlacementPreviewView {
 
     if (selectedTool?.mode === "DEMOLISH") {
       this.ghostGroup.visible = false;
+      this.#clearGhost();
       if (!tile.isLand) {
         this.hoverMesh.visible = false;
         return;
@@ -129,6 +153,7 @@ export class PlacementPreviewView {
 
     if (!selectedTool || selectedTool.mode === "NONE" || !selectedTool.id) {
       this.ghostGroup.visible = false;
+      this.#clearGhost();
       if (!tile.isLand) {
         this.hoverMesh.visible = false;
         return;
@@ -220,16 +245,8 @@ export class PlacementPreviewView {
     }
 
     if (this._ghostCacheKey === cacheKey) return;
+    this.#clearGhost();
     this._ghostCacheKey = cacheKey;
-
-    while (this.ghostGroup.children.length > 0) {
-      const child = this.ghostGroup.children[0];
-      this.ghostGroup.remove(child);
-      child.traverse((c) => {
-        if (c.geometry && !c.geometry.userData?.shared) c.geometry.dispose();
-        if (c.material) c.material.dispose();
-      });
-    }
 
     let previewObj = null;
 
