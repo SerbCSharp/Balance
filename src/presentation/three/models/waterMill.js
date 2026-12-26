@@ -1,245 +1,439 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof, waterWheel } from "../meshPrimitives.js";
 
-function addMillShutterWindow(parent, x, y, z, frameColor, shutterColor) {
-  parent.add(box(0.095, 0.095, 0.022, frameColor, x, y, z));
-  parent.add(box(0.072, 0.072, 0.026, 0xfef08a, x, y, z + 0.002, 0xf59e0b));
-  parent.add(box(0.022, 0.082, 0.024, shutterColor, x - 0.052, y, z + 0.002));
-  parent.add(box(0.022, 0.082, 0.024, shutterColor, x + 0.052, y, z + 0.002));
+function addWoodWindow(parent, w, h, x, y, z, frameColor, rotY = 0) {
+  const win = new THREE.Group();
+  win.position.set(x, y, z);
+  win.rotation.y = rotY;
+
+  win.add(box(w + 0.016, h + 0.016, 0.014, frameColor, 0, 0, 0.007));
+  win.add(box(w, h, 0.014, 0xfef08a, 0, 0, 0.011, 0xf59e0b));
+  win.add(box(w + 0.004, 0.008, 0.014, frameColor, 0, 0, 0.015));
+  win.add(box(0.008, h + 0.004, 0.014, frameColor, 0, 0, 0.015));
+
+  parent.add(win);
+}
+
+function addBoulder(parent, x, y, z, sx, sy, sz, color, rotY = 0) {
+  const rock = box(sx, sy, sz, color, x, y + sy * 0.45, z);
+  rock.rotation.y = rotY;
+  parent.add(rock);
+}
+
+function buildHorizontalClapboardRoof(
+  spanZ,
+  height,
+  lengthX,
+  roofColor,
+  boardTrimColor,
+  ridgeColor,
+  x,
+  y,
+  z,
+) {
+  const roof = new THREE.Group();
+  roof.position.set(x, y, z);
+
+  const base = pitchedRoof(spanZ, height, lengthX, roofColor, 0, 0, 0);
+  base.rotation.y = Math.PI / 2;
+  roof.add(base);
+
+  // Узкий аккуратный коньковый брус (такой же ширины 0.018, как у крестьянского дома)
+  roof.add(
+    box(lengthX + 0.012, 0.016, 0.018, ridgeColor, 0, height + 0.004, 0),
+  );
+
+  const slopeAngle = Math.atan2(height, spanZ / 2);
+  const rows = 4;
+  for (let i = 1; i <= rows; i++) {
+    const t = i / (rows + 1);
+    const ry = height * (1 - t) + 0.004;
+    const offsetZ = (spanZ / 2) * t + 0.006;
+
+    for (const side of [-1, 1]) {
+      const board = box(
+        lengthX + 0.008,
+        0.01,
+        0.014,
+        boardTrimColor,
+        0,
+        ry,
+        side * offsetZ,
+      );
+      board.rotation.x = side * slopeAngle;
+      roof.add(board);
+    }
+  }
+
+  return roof;
 }
 
 export function buildWaterMill(g) {
-  const darkWood = 0x451a03;
-  const oakWood = 0x78350f;
-  const warmTimber = 0x92400e;
-  const plankGold = 0xb45309;
-  const plasterWall = 0xfef3c7;
-  const roofSlate = 0x334155;
-  const roofDark = 0x1e293b;
-  const stone = 0x64748b;
-  const darkStone = 0x475569;
-  const lightStone = 0x94a3b8;
+  const darkOak = 0x451a03;
+  const weatheredOak = 0x78350f;
+  const lightTimber = 0xd97706;
+  const warmBoard = 0xb45309;
+  const roofShingle = 0x7c2d12;
+  const roofRidge = 0x451a03;
+  const stoneWall = 0x64748b;
+  const stoneDark = 0x475569;
+  const stoneLight = 0x94a3b8;
+  const earthBank = 0x713f12;
+  const waterBlue = 0x0284c7;
+  const waterFoam = 0x7dd3fc;
+  const foliageDark = 0x3f6212;
+  const foliageGreen = 0x4d7c0f;
+  const foliageLight = 0x65a30d;
   const iron = 0x1e293b;
-  const brass = 0xd97706;
-  const waterDeep = 0x0369a1;
-  const waterBright = 0x38bdf8;
-  const foamWhite = 0xe0f2fe;
 
-  // 1. Двор слева и мельничный канал с каменными берегами справа
-  g.add(box(0.5025, 0.03, 0.88, lightStone, -0.18875, 0.015, 0));
-  g.add(box(0.305, 0.022, 0.88, waterDeep, 0.26, 0.011, 0));
-  g.add(box(0.045, 0.095, 0.88, darkStone, 0.085, 0.0475, 0));
-  g.add(box(0.045, 0.095, 0.88, darkStone, 0.435, 0.0475, 0));
+  // 1. Земляная площадка двора (верх на y = 0.03) и узкий каменный канал
+  g.add(box(0.88, 0.03, 0.88, earthBank, 0, 0.015, 0));
 
-  // Каменная запруда сзади со шлюзовым затвором, струя воды и пена в канале
-  g.add(box(0.3, 0.145, 0.14, stone, 0.26, 0.0725, -0.365));
-  g.add(box(0.28, 0.016, 0.12, waterBright, 0.26, 0.152, -0.365));
-  // Шлюзовой деревянный ворот на плотине
-  for (const sx of [0.16, 0.36]) {
-    g.add(box(0.024, 0.34, 0.024, darkWood, sx, 0.28, -0.35));
-  }
-  g.add(box(0.24, 0.024, 0.024, darkWood, 0.26, 0.44, -0.35));
-  g.add(box(0.14, 0.16, 0.018, oakWood, 0.26, 0.24, -0.35));
+  g.add(box(0.62, 0.024, 0.17, stoneDark, 0.12, 0.042, 0.08));
+  g.add(box(0.6, 0.028, 0.11, waterBlue, 0.12, 0.044, 0.08));
 
-  // Струя воды, падающая с лотка на верхние ковши колеса, и пена внизу
-  g.add(box(0.11, 0.26, 0.05, waterBright, 0.26, 0.34, 0.01));
-  g.add(box(0.085, 0.24, 0.056, foamWhite, 0.26, 0.33, 0.012));
-  g.add(box(0.25, 0.016, 0.22, foamWhite, 0.26, 0.028, 0.13));
-  g.add(box(0.21, 0.014, 0.16, waterBright, 0.26, 0.025, 0.24));
+  // Приподнятый берег плотины справа
+  g.add(box(0.32, 0.15, 0.39, earthBank, 0.28, 0.105, -0.195));
+  g.add(box(0.32, 0.02, 0.39, foliageGreen, 0.28, 0.19, -0.195));
 
-  // 2. Мостик с перилами через мельничный канал
-  const bridgeZ = 0.36;
-  g.add(box(0.34, 0.022, 0.12, oakWood, 0.26, 0.106, bridgeZ));
-  for (const bz of [bridgeZ - 0.05, bridgeZ + 0.05]) {
-    for (const bx of [0.12, 0.26, 0.4]) {
-      g.add(box(0.018, 0.075, 0.018, darkWood, bx, 0.15, bz));
-    }
-    g.add(box(0.32, 0.016, 0.016, darkWood, 0.26, 0.185, bz));
-  }
+  // 2. Высокий основной корпус (левая стена на x = -0.22, правая на x = +0.20)
+  const mx = -0.01;
+  const mz = -0.17;
+  const mw = 0.42;
+  const md = 0.38;
 
-  // 3. Подводящий деревянный лоток на опорах (верхнебойный водовод)
-  for (const dz of [-0.36, -0.14]) {
-    g.add(box(0.03, 0.44, 0.03, darkWood, 0.185, 0.22, dz));
-    g.add(box(0.03, 0.44, 0.03, darkWood, 0.335, 0.22, dz));
-    g.add(box(0.19, 0.028, 0.032, darkWood, 0.26, 0.42, dz));
-  }
-  const flume = new THREE.Group();
-  flume.position.set(0.26, 0.46, -0.2);
-  flume.rotation.x = 0.09;
-  flume.add(box(0.164, 0.024, 0.46, oakWood, 0, 0, 0));
-  flume.add(box(0.022, 0.06, 0.46, darkWood, -0.071, 0.042, 0));
-  flume.add(box(0.022, 0.06, 0.46, darkWood, 0.071, 0.042, 0));
-  flume.add(box(0.116, 0.024, 0.45, waterBright, 0, 0.024, 0));
-  for (const fz of [-0.15, 0.15]) {
-    flume.add(box(0.176, 0.092, 0.014, iron, 0, 0.03, fz));
-  }
-  flume.add(box(0.116, 0.09, 0.014, darkWood, 0, 0.082, -0.18));
-  flume.add(box(0.016, 0.1, 0.016, brass, 0, 0.165, -0.18));
-  g.add(flume);
-
-  // 4. Каменный подклет (жерновой этаж) и фахверковый амбарный ярус
-  const mx = -0.15;
-  const mz = -0.06;
-
-  g.add(box(0.46, 0.25, 0.56, stone, mx, 0.14, mz));
-  for (const dx of [-0.37, 0.07]) {
-    for (const dz of [-0.31, 0.19]) {
-      g.add(box(0.045, 0.26, 0.055, darkStone, dx, 0.14, dz));
+  // Каменный первый этаж (y = 0.03..0.32)
+  g.add(box(mw, 0.29, md, stoneWall, mx, 0.175, mz));
+  for (const bx of [mx - mw / 2 + 0.012, mx + mw / 2 - 0.012]) {
+    for (const bz of [mz - md / 2 + 0.012, mz + md / 2 - 0.012]) {
+      g.add(box(0.042, 0.292, 0.042, stoneDark, bx, 0.176, bz));
     }
   }
-  g.add(box(0.49, 0.034, 0.59, darkStone, mx, 0.275, mz));
+  // Каменный пояс-отлив (y = 0.32..0.342)
+  g.add(box(mw + 0.036, 0.022, md + 0.036, stoneLight, mx, 0.331, mz));
 
-  g.add(box(0.47, 0.26, 0.57, plasterWall, mx, 0.42, mz));
-  g.add(box(0.495, 0.03, 0.595, darkWood, mx, 0.55, mz));
-  for (const dx of [-0.375, -0.15, 0.075]) {
-    for (const dz of [-0.335, 0.215]) {
-      g.add(box(0.034, 0.27, 0.034, darkWood, dx, 0.42, dz));
+  // Деревянный второй этаж (y = 0.342..0.546)
+  g.add(box(mw - 0.008, 0.204, md - 0.008, lightTimber, mx, 0.444, mz));
+  for (const dx of [mx - mw / 2 + 0.008, mx + mw / 2 - 0.008]) {
+    for (const dz of [mz - md / 2 + 0.008, mz + md / 2 - 0.008]) {
+      g.add(box(0.028, 0.204, 0.028, weatheredOak, dx, 0.444, dz));
     }
   }
+  // Верхний венец под крышей (y = 0.546..0.566)
+  g.add(box(mw + 0.024, 0.02, md + 0.024, weatheredOak, mx, 0.556, mz));
 
-  // Окна со ставнями без крестов (спереди и сбоку)
-  addMillShutterWindow(g, -0.26, 0.43, 0.225, darkWood, plankGold);
+  // Окна на переднем фасаде
+  addWoodWindow(
+    g,
+    0.066,
+    0.076,
+    mx - 0.06,
+    0.45,
+    mz + md / 2 - 0.004,
+    darkOak,
+    0,
+  );
+  addWoodWindow(
+    g,
+    0.066,
+    0.076,
+    mx + 0.11,
+    0.45,
+    mz + md / 2 - 0.004,
+    darkOak,
+    0,
+  );
 
-  g.add(box(0.024, 0.095, 0.095, darkWood, -0.388, 0.43, -0.06));
-  g.add(box(0.028, 0.072, 0.072, 0xfef08a, -0.39, 0.43, -0.06, 0xf59e0b));
+  // Крыша основного корпуса (y = 0.566)
+  g.add(
+    buildHorizontalClapboardRoof(
+      md + 0.08,
+      0.3,
+      mw + 0.07,
+      roofShingle,
+      roofRidge,
+      darkOak,
+      mx,
+      0.566,
+      mz,
+    ),
+  );
 
-  // 5. Крыша, мезонин и ветровые доски (причелины) на переднем фронтоне
-  g.add(pitchedRoof(0.55, 0.34, 0.64, roofSlate, mx, 0.56, mz));
-  g.add(box(0.038, 0.038, 0.66, darkWood, mx, 0.9, mz));
-  for (const [sx, rot] of [
-    [-0.29, 0.88],
-    [-0.01, -0.88],
-  ]) {
-    const barge = box(0.43, 0.024, 0.028, darkWood, sx, 0.735, 0.255);
-    barge.rotation.z = rot;
-    g.add(barge);
+  // Чердачное окно на левом фронтоне основного корпуса
+  addWoodWindow(g, 0.064, 0.082, mx - mw / 2, 0.675, mz, darkOak, -Math.PI / 2);
+
+  // 3. Нижний левый амбар-пристройка
+  const ax = -0.32;
+  const az = -0.14;
+  const aw = 0.2;
+  const ad = 0.34;
+  const frontAnnexZ = az + ad / 2;
+
+  g.add(box(aw, 0.16, ad, stoneWall, ax, 0.11, az));
+  g.add(box(aw + 0.016, 0.018, ad + 0.032, stoneLight, ax - 0.008, 0.199, az));
+
+  g.add(box(aw - 0.004, 0.148, ad - 0.006, warmBoard, ax - 0.002, 0.282, az));
+  for (const dz of [az - ad / 2 + 0.008, az + ad / 2 - 0.008]) {
+    g.add(
+      box(0.022, 0.148, 0.022, weatheredOak, ax - aw / 2 + 0.006, 0.282, dz),
+    );
   }
 
-  g.add(box(0.14, 0.13, 0.16, plasterWall, -0.28, 0.68, -0.06));
-  const dormerRoof = pitchedRoof(
-    0.18,
-    0.08,
-    0.18,
-    roofDark,
-    -0.28,
-    0.745,
-    -0.06,
+  g.add(
+    buildHorizontalClapboardRoof(
+      ad + 0.06,
+      0.17,
+      aw + 0.025,
+      roofShingle,
+      roofRidge,
+      darkOak,
+      ax - 0.012,
+      0.356,
+      az,
+    ),
   );
-  dormerRoof.rotation.y = Math.PI / 2;
-  g.add(dormerRoof);
-  g.add(box(0.024, 0.065, 0.065, 0xfef08a, -0.352, 0.68, -0.06, 0xf59e0b));
+  addWoodWindow(g, 0.046, 0.052, ax - aw / 2, 0.425, az, darkOak, -Math.PI / 2);
 
-  // 6. Засыпной люк, кран-балка и мешок зерна на тросе
-  g.add(box(0.15, 0.15, 0.026, darkWood, -0.06, 0.43, 0.225));
-  g.add(box(0.12, 0.12, 0.03, oakWood, -0.06, 0.43, 0.228));
-  g.add(box(0.036, 0.036, 0.19, darkWood, -0.06, 0.68, 0.29));
-  const pulley = cyl(0.024, 0.024, 0.02, 10, iron, -0.06, 0.65, 0.36);
-  pulley.rotation.z = Math.PI / 2;
-  g.add(pulley);
-  g.add(box(0.012, 0.14, 0.012, iron, -0.06, 0.57, 0.36));
-  g.add(cyl(0.038, 0.044, 0.095, 8, plasterWall, -0.06, 0.47, 0.36));
-  g.add(cyl(0.041, 0.041, 0.012, 8, oakWood, -0.06, 0.495, 0.36));
+  // Входная дубовая дверь на переднем фасаде пристройки
+  const doorX = -0.33;
+  g.add(box(0.096, 0.19, 0.016, darkOak, doorX, 0.235, frontAnnexZ + 0.01));
+  g.add(
+    box(0.078, 0.174, 0.012, lightTimber, doorX, 0.235, frontAnnexZ + 0.016),
+  );
 
-  // 7. Помост, окованные двери, запасные жёрнова и мешки с мукой
-  g.add(box(0.42, 0.05, 0.16, plankGold, -0.16, 0.055, 0.305));
-  g.add(box(0.16, 0.028, 0.065, oakWood, -0.26, 0.044, 0.42));
-
-  for (const pz of [0.24, 0.37]) {
-    g.add(box(0.018, 0.09, 0.018, darkWood, 0.035, 0.125, pz));
+  // Площадка крыльца и 4 деревянные ступени с перилами
+  g.add(
+    box(0.115, 0.11, 0.088, weatheredOak, doorX, 0.085, frontAnnexZ + 0.048),
+  );
+  for (let s = 0; s < 4; s++) {
+    g.add(
+      box(
+        0.1,
+        0.024,
+        0.04,
+        lightTimber,
+        doorX,
+        0.115 - s * 0.024,
+        frontAnnexZ + 0.104 + s * 0.034,
+      ),
+    );
   }
-  g.add(box(0.018, 0.016, 0.15, darkWood, 0.035, 0.165, 0.305));
-
-  g.add(box(0.16, 0.185, 0.022, oakWood, -0.26, 0.1725, 0.226));
-  g.add(box(0.016, 0.185, 0.026, darkWood, -0.26, 0.1725, 0.228));
-  for (const hy of [0.13, 0.215]) {
-    g.add(box(0.13, 0.014, 0.028, iron, -0.26, hy, 0.228));
-  }
-  const canopy = box(0.22, 0.022, 0.1, roofDark, -0.26, 0.28, 0.26);
-  canopy.rotation.x = 0.22;
-  g.add(canopy);
-
-  // Запасные каменные жёрнова у стены подклета
-  const millstoneBig = cyl(
-    0.11,
-    0.11,
-    0.045,
-    16,
-    lightStone,
-    -0.39,
-    0.14,
-    -0.02,
-  );
-  millstoneBig.rotation.z = Math.PI / 2 - 0.16;
-  g.add(millstoneBig);
-  const millstoneHole = cyl(
-    0.028,
-    0.028,
-    0.052,
-    10,
-    darkStone,
-    -0.39,
-    0.14,
-    -0.02,
-  );
-  millstoneHole.rotation.z = Math.PI / 2 - 0.16;
-  g.add(millstoneHole);
-
-  const millstoneSmall = cyl(
-    0.075,
-    0.075,
-    0.038,
-    14,
-    stone,
-    -0.395,
-    0.105,
-    -0.18,
-  );
-  millstoneSmall.rotation.z = Math.PI / 2 - 0.22;
-  g.add(millstoneSmall);
-
-  // Мешки с мукой и зерном на помосте
-  for (const [sx, sz, h, col] of [
-    [-0.03, 0.3, 0.11, 0xffffff],
-    [-0.12, 0.33, 0.1, plasterWall],
-    [-0.05, 0.36, 0.095, 0xfde68a],
-  ]) {
-    g.add(cyl(0.044, 0.052, h, 8, col, sx, 0.082 + h * 0.5, sz));
-    g.add(cyl(0.047, 0.047, 0.012, 8, oakWood, sx, 0.082 + h * 0.72, sz));
+  for (const rx of [doorX - 0.046, doorX + 0.046]) {
+    g.add(box(0.014, 0.1, 0.014, darkOak, rx, 0.18, frontAnnexZ + 0.082));
+    g.add(box(0.014, 0.09, 0.014, darkOak, rx, 0.088, frontAnnexZ + 0.212));
+    const rail = box(
+      0.014,
+      0.014,
+      0.17,
+      darkOak,
+      rx,
+      0.18,
+      frontAnnexZ + 0.147,
+    );
+    rail.rotation.x = 0.55;
+    g.add(rail);
   }
 
-  // 8. Массивный дубовый вал и наливное водяное колесо с корытцами-ковшами (rotor)
-  const axle = cyl(0.042, 0.042, 0.3, 10, darkWood, 0.17, 0.23, 0.02);
-  axle.rotation.z = Math.PI / 2;
-  g.add(axle);
-  const axleBand = cyl(0.046, 0.046, 0.02, 10, iron, 0.15, 0.23, 0.02);
-  axleBand.rotation.z = Math.PI / 2;
-  g.add(axleBand);
+  // Валуны и куст у каменного цоколя правее лестницы
+  addBoulder(g, -0.22, 0.03, 0.095, 0.082, 0.055, 0.072, stoneLight, 0.4);
+  addBoulder(g, -0.14, 0.03, 0.115, 0.068, 0.045, 0.062, stoneDark, -0.5);
+  g.add(cone(0.065, 0.115, 8, foliageGreen, -0.15, 0.108, 0.055));
+  g.add(cone(0.05, 0.09, 8, foliageLight, -0.19, 0.092, 0.075));
+
+  // 4. Ажурное спицованное водяное колесо на отцентрованном каменном быке
+  const wheelX = 0.03;
+  const wheelY = 0.215;
+  const wheelZ = 0.075;
+
+  g.add(box(0.085, 0.17, 0.08, stoneWall, wheelX, 0.115, wheelZ + 0.072));
+  g.add(box(0.095, 0.02, 0.09, stoneDark, wheelX, 0.205, wheelZ + 0.072));
+
+  const mainShaft = cyl(0.024, 0.024, 0.21, 10, darkOak, wheelX, wheelY, 0.015);
+  mainShaft.rotation.x = Math.PI / 2;
+  g.add(mainShaft);
 
   const rotor = new THREE.Group();
-  rotor.position.set(0.26, 0.23, 0.02);
-  for (let i = 0; i < 10; i++) {
-    const spoke = new THREE.Group();
-    spoke.rotation.x = (i * Math.PI) / 5;
-    spoke.add(box(0.035, 0.52, 0.024, oakWood, 0, 0, 0));
-    // Корытце-ковш наливного колеса
-    const bucket = box(0.145, 0.022, 0.072, plankGold, 0, 0.255, 0.012);
-    bucket.rotation.x = 0.28;
-    spoke.add(bucket);
-    rotor.add(spoke);
-  }
-  for (const ox of [-0.06, 0.06]) {
-    const rim = cyl(0.26, 0.26, 0.022, 18, darkWood, ox, 0, 0);
-    rim.rotation.z = Math.PI / 2;
-    rotor.add(rim);
-
-    const innerRim = cyl(0.21, 0.21, 0.018, 18, warmTimber, ox, 0, 0);
-    innerRim.rotation.z = Math.PI / 2;
-    rotor.add(innerRim);
-  }
+  rotor.position.set(wheelX, wheelY, wheelZ);
+  const wheelMesh = waterWheel(
+    0.185,
+    0.096,
+    lightTimber,
+    darkOak,
+    weatheredOak,
+    0,
+    0,
+    0,
+    12,
+    iron,
+  );
+  wheelMesh.rotation.y = Math.PI / 2;
+  rotor.add(wheelMesh);
 
   g.add(rotor);
   g.userData.rotor = rotor;
-  g.userData.rotorAxis = "x";
+  g.userData.rotorAxis = "z";
 
-  return 0.96;
+  // 5. Ажурная деревянная эстакада-акведук с X-раскосами и перилами
+  const flumeY = 0.395;
+  const flumeZ = 0.055;
+  const flumeStartX = 0.01;
+  const flumeEndX = 0.41;
+  const flumeLen = flumeEndX - flumeStartX;
+  const flumeMidX = (flumeStartX + flumeEndX) / 2;
+
+  g.add(box(flumeLen, 0.026, 0.1, weatheredOak, flumeMidX, flumeY, flumeZ));
+  g.add(
+    box(
+      flumeLen - 0.01,
+      0.012,
+      0.064,
+      waterBlue,
+      flumeMidX,
+      flumeY + 0.019,
+      flumeZ,
+    ),
+  );
+
+  for (const pz of [flumeZ - 0.044, flumeZ + 0.044]) {
+    g.add(box(flumeLen, 0.012, 0.012, darkOak, flumeMidX, flumeY + 0.068, pz));
+    for (let px = flumeStartX + 0.02; px <= flumeEndX; px += 0.065) {
+      g.add(box(0.012, 0.068, 0.012, darkOak, px, flumeY + 0.034, pz));
+    }
+  }
+
+  const bayXs = [0.16, 0.24, 0.32, 0.4];
+  for (const bx of bayXs) {
+    for (const bz of [flumeZ - 0.038, flumeZ + 0.038]) {
+      g.add(box(0.016, 0.22, 0.016, darkOak, bx, 0.28, bz));
+    }
+  }
+  for (let i = 0; i < bayXs.length - 1; i++) {
+    const midX = (bayXs[i] + bayXs[i + 1]) / 2;
+    const diag1 = box(
+      0.011,
+      0.2,
+      0.011,
+      weatheredOak,
+      midX,
+      0.285,
+      flumeZ + 0.038,
+    );
+    diag1.rotation.z = 0.42;
+    g.add(diag1);
+
+    const diag2 = box(
+      0.011,
+      0.2,
+      0.011,
+      weatheredOak,
+      midX,
+      0.285,
+      flumeZ + 0.038,
+    );
+    diag2.rotation.z = -0.42;
+    g.add(diag2);
+  }
+
+  // 6. Деревянный мостик плотины и два аккуратных водослива в канал
+  g.add(box(0.28, 0.02, 0.09, weatheredOak, 0.29, 0.205, 0.06));
+  for (const px of [0.17, 0.25, 0.33, 0.41]) {
+    g.add(box(0.012, 0.06, 0.012, darkOak, px, 0.235, 0.098));
+  }
+  g.add(box(0.28, 0.011, 0.011, darkOak, 0.29, 0.26, 0.098));
+
+  g.add(box(0.045, 0.14, 0.08, stoneDark, 0.29, 0.11, 0.07));
+  for (const fx of [0.22, 0.35]) {
+    g.add(box(0.085, 0.135, 0.016, waterBlue, fx, 0.115, 0.082));
+    g.add(box(0.058, 0.135, 0.012, waterFoam, fx, 0.115, 0.096));
+  }
+
+  // 7. Раскидистое лиственное дерево на правом дальнем берегу
+  const treeX = 0.33;
+  const treeZ = -0.27;
+  const baseTreeY = 0.2;
+
+  g.add(cyl(0.016, 0.028, 0.28, 8, darkOak, treeX, baseTreeY + 0.14, treeZ));
+
+  const branchLeft = cyl(
+    0.009,
+    0.014,
+    0.15,
+    6,
+    darkOak,
+    treeX - 0.045,
+    baseTreeY + 0.25,
+    treeZ + 0.02,
+  );
+  branchLeft.rotation.z = 0.55;
+  branchLeft.rotation.x = 0.2;
+  g.add(branchLeft);
+
+  const branchRight = cyl(
+    0.009,
+    0.014,
+    0.14,
+    6,
+    darkOak,
+    treeX + 0.045,
+    baseTreeY + 0.24,
+    treeZ - 0.02,
+  );
+  branchRight.rotation.z = -0.52;
+  g.add(branchRight);
+
+  const crownSpecs = [
+    {
+      x: 0.0,
+      y: 0.34,
+      z: 0.0,
+      r: 0.115,
+      sx: 1.15,
+      sy: 0.9,
+      sz: 1.1,
+      col: foliageGreen,
+    },
+    {
+      x: -0.065,
+      y: 0.31,
+      z: 0.035,
+      r: 0.09,
+      sx: 1.05,
+      sy: 0.85,
+      sz: 1.0,
+      col: foliageDark,
+    },
+    {
+      x: 0.06,
+      y: 0.3,
+      z: -0.025,
+      r: 0.088,
+      sx: 1.0,
+      sy: 0.85,
+      sz: 1.05,
+      col: foliageLight,
+    },
+    {
+      x: 0.01,
+      y: 0.4,
+      z: 0.015,
+      r: 0.082,
+      sx: 1.1,
+      sy: 0.8,
+      sz: 1.05,
+      col: foliageLight,
+    },
+  ];
+  for (const c of crownSpecs) {
+    const geo = new THREE.IcosahedronGeometry(c.r, 1);
+    const mat = new THREE.MeshStandardMaterial({
+      color: c.col,
+      roughness: 0.88,
+    });
+    const cluster = new THREE.Mesh(geo, mat);
+    cluster.position.set(treeX + c.x, baseTreeY + c.y, treeZ + c.z);
+    cluster.scale.set(c.sx, c.sy, c.sz);
+    cluster.rotation.set(c.x * 10, c.z * 12, 0);
+    g.add(cluster);
+  }
+  return 0.92;
 }

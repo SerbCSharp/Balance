@@ -296,15 +296,7 @@ export function pedimentWindow(
   g.add(box(w + 0.04, 0.014, 0.034, pedimentColor, 0, -h / 2 - 0.012, 0.006));
   g.add(box(w + 0.042, 0.012, 0.034, frameColor, 0, h / 2 + 0.014, 0.006));
   g.add(
-    pitchedRoof(
-      w + 0.044,
-      0.026,
-      0.032,
-      pedimentColor,
-      0,
-      h / 2 + 0.02,
-      0.006,
-    ),
+    pitchedRoof(w + 0.044, 0.026, 0.032, pedimentColor, 0, h / 2 + 0.02, 0.006),
   );
 
   g.position.set(x, y, z);
@@ -370,17 +362,7 @@ export function tiledRoof(w, h, d, roofColor, ridgeColor, x = 0, y = 0, z = 0) {
 }
 
 /**
- * Рельефное деревянное водяное колесо с двумя ободами, спицами и радиальными лопатками (ось вращения X).
- * @param {number} radius Радиус обода колеса
- * @param {number} width Ширина лопаток (расстояние между внешними плоскостями ободьев)
- * @param {number} rimColor Цвет дубовых ободьев
- * @param {number} spokeColor Цвет спиц и ступицы
- * @param {number} paddleColor Цвет лопаток-черпаков
- * @param {number} x Позиция X
- * @param {number} y Позиция Y
- * @param {number} z Позиция Z
- * @param {number} [bladeCount=8] Количество лопаток
- * @param {number} [hubColor=0x1e293b] Цвет железной ступицы
+ * Ажурное спицованное водяное колесо с двумя сегментными ободами, радиальными спицами и лопатками (ось вращения X).
  */
 export function waterWheel(
   radius,
@@ -391,43 +373,75 @@ export function waterWheel(
   x,
   y,
   z,
-  bladeCount = 8,
+  bladeCount = 12,
   hubColor = 0x1e293b,
 ) {
   const g = new THREE.Group();
-  const halfSpan = Math.max(0.01, width * 0.5 - 0.006);
+  const halfSpan = Math.max(0.01, width * 0.5 - 0.008);
+  const rimThick = Math.max(0.014, radius * 0.11);
+  const spokeCount = 8;
 
-  // Два параллельных деревянных обода и крестовины спиц
+  // 1. Два сегментированных деревянных обода с открытыми просветами внутри
+  const segCount = 16;
+  const segLen = (2 * Math.PI * radius) / segCount + 0.004;
   for (const ox of [-halfSpan, halfSpan]) {
-    const rim = cyl(radius, radius, 0.014, 18, rimColor, ox, 0, 0);
-    rim.rotation.z = Math.PI / 2;
-    g.add(rim);
-    g.add(box(0.012, radius * 1.92, 0.014, spokeColor, ox, 0, 0));
-    g.add(box(0.012, 0.014, radius * 1.92, spokeColor, ox, 0, 0));
+    for (let i = 0; i < segCount; i++) {
+      const a = (i * Math.PI * 2) / segCount;
+      const seg = box(
+        0.014,
+        rimThick,
+        segLen,
+        rimColor,
+        ox,
+        Math.cos(a) * (radius - rimThick * 0.5),
+        Math.sin(a) * (radius - rimThick * 0.5),
+      );
+      seg.rotation.x = a;
+      g.add(seg);
+    }
   }
 
-  // Железная ступица по центру колеса
-  const hub = cyl(0.024, 0.024, width + 0.008, 10, hubColor, 0, 0, 0);
-  hub.rotation.z = Math.PI / 2;
-  g.add(hub);
+  // 2. Радиальные спицы с обеих сторон
+  const spokeLen = Math.max(0.02, radius - rimThick);
+  for (const ox of [-halfSpan, halfSpan]) {
+    for (let i = 0; i < spokeCount; i++) {
+      const a = (i * Math.PI * 2) / spokeCount;
+      const spoke = box(
+        0.01,
+        spokeLen,
+        0.011,
+        spokeColor,
+        ox,
+        Math.cos(a) * (spokeLen * 0.5),
+        Math.sin(a) * (spokeLen * 0.5),
+      );
+      spoke.rotation.x = a;
+      g.add(spoke);
+    }
+  }
 
-  // Радиальные деревянные лопатки-черпаки по окружности
-  const paddleR = radius * 0.97;
-  const paddleDepth = Math.max(0.024, radius * 0.3);
+  // 3. Радиальные лопатки-черпаки между ободьями
+  const paddleR = radius - rimThick * 0.65;
+  const paddleDepth = Math.max(0.024, radius * 0.19);
   for (let i = 0; i < bladeCount; i++) {
     const a = (i * Math.PI * 2) / bladeCount;
     const paddle = box(
-      width,
-      0.012,
+      width - 0.01,
       paddleDepth,
+      0.009,
       paddleColor,
       0,
       Math.cos(a) * paddleR,
       Math.sin(a) * paddleR,
     );
-    paddle.rotation.x = -a;
+    paddle.rotation.x = a;
     g.add(paddle);
   }
+
+  // 4. Железная ступица по центру колеса
+  const hub = cyl(0.024, 0.024, width + 0.014, 10, hubColor, 0, 0, 0);
+  hub.rotation.z = Math.PI / 2;
+  g.add(hub);
 
   g.position.set(x, y, z);
   return g;
