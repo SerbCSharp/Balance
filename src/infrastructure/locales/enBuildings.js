@@ -6,6 +6,10 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    market_renaissance: "Market Loggia",
+    market_industrial: "Covered Market Hall",
+    market_modern: "Shopping Center",
+    peasant_house_industrial: "Yeoman Homestead",
     sand_quarry_modern: "Hydromechanized Sand Complex",
     glassworks_modern: "Float Glass Plant",
     university_futuristic: "Research Campus",
@@ -110,18 +114,6 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
-    sand_quarry_modern:
-      "Automated quarry complex with a bucket-wheel excavator, hydroclassifier, and quartz sand silos.",
-    glassworks_modern:
-      "Electrified flat and tempered glass complex operating without smokestacks.",
-    university_futuristic:
-      "Digital research campus simulating blueprints at double output using microchips and polymers.",
-    trading_pier_futuristic:
-      "Autonomous hydrogen port with a magnetic gantry bridge serving high-speed trimarans.",
-    coke_blast_furnace_futuristic:
-      "Direct hydrogen iron-ore reduction shaft furnace producing pig iron without coke or emissions.",
-    steam_sawmill_modern:
-      "Electrified timber processing complex with cyclone dust extraction and automated sawlines.",
     warehouse:
       "Serves nearby buildings and increases global storage capacity for all goods.",
     truck_depot:
@@ -129,14 +121,24 @@ export const EN_BUILDINGS_LOCALE = {
     drone_hub:
       "Aerial logistics warehouse (×3 storage) delivering cargo directly by drone without roads.",
     market: "Supplies nearby houses with bread and clothes.",
+    market_renaissance:
+      "Renaissance stone market loggia with an arched weigh-house, tiered stone fountain, and orderly stalls.",
+    market_industrial:
+      "Covered brick market hall with a glass skylight and clock tower.",
+    market_modern:
+      "Modern shopping center supplying residents with consumer and comfort goods.",
     trading_pier:
       "Maritime port for manual and automated barter with visiting ships.",
     trading_pier_industrial:
       "Industrial port with steam crane for ocean-going merchant vessels.",
     trading_pier_modern:
       "Modern cargo terminal equipped for freighters and container ships.",
+    trading_pier_futuristic:
+      "Autonomous hydrogen port with a magnetic gantry bridge serving high-speed trimarans.",
     peasant_house:
       "Basic housing for 4 residents; consumes bread from a nearby market.",
+    peasant_house_industrial:
+      "Upgraded Renaissance farmstead with a masonry chimney, tiled roof, shuttered windows, and a separate barn.",
     burgher_house:
       "Townhouse for 10 residents; requires bread and clothes from a market.",
     tenement_house:
@@ -152,6 +154,8 @@ export const EN_BUILDINGS_LOCALE = {
       "Electrified timber complex; operates 30% faster when placed in a forest.",
     saw_pit: "Saws logs into wooden planks for construction.",
     steam_sawmill: "High-output steam-powered sawmill.",
+    steam_sawmill_modern:
+      "Electrified timber processing complex with cyclone dust extraction and automated sawlines.",
     quarry: "Quarries building stone from bedrock.",
     clay_pit: "Extracts clay for brickmaking.",
     brick_kiln: "Fires clay using wood into sturdy building bricks.",
@@ -201,9 +205,15 @@ export const EN_BUILDINGS_LOCALE = {
       "Offset printing house for high-volume book production.",
     university:
       "Produces scientific blueprints required for Era II–VI technologies.",
+    university_futuristic:
+      "Digital research campus simulating blueprints at double output using microchips and polymers.",
     sand_quarry: "Extracts quartz sand for glass and silicon production.",
+    sand_quarry_modern:
+      "Automated quarry complex with a bucket-wheel excavator, hydroclassifier, and quartz sand silos.",
     glassworks: "Melts sand and coal into glass.",
     glassworks_industrial: "Coal-fired industrial glass factory.",
+    glassworks_modern:
+      "Electrified flat and tempered glass complex operating without smokestacks.",
     optician: "Grinds precision optical lenses from glass and cast iron.",
     optician_modern: "Optical-mechanical plant manufacturing precision lenses.",
     saltpeter_works: "Boils wood ash to extract saltpeter.",
@@ -216,6 +226,8 @@ export const EN_BUILDINGS_LOCALE = {
     coal_mine: "Mines coal from a coal seam.",
     coking_plant: "Bakes coal into high-grade metallurgical coke.",
     coke_blast_furnace: "High-output coke-fired blast furnace for pig iron.",
+    coke_blast_furnace_futuristic:
+      "Direct hydrogen iron-ore reduction shaft furnace producing pig iron without coke or emissions.",
     steam_engine_works:
       "Assembles steam engines for steelworks and power plants.",
     steelworks: "Smelts Bessemer steel from pig iron and coke.",

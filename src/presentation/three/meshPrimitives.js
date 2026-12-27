@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { getTexturedMaterial } from "./proceduralTextures.js";
 
 const materialCache = new Map();
 const geometryCache = new Map();
@@ -61,14 +62,26 @@ export function getGlassDomeMaterial(color = 0xbae6fd, emissive = 0x0284c7) {
   return mat;
 }
 
-export function box(w, h, d, color, x = 0, y = 0, z = 0, emissive = 0x000000) {
+export function box(
+  w,
+  h,
+  d,
+  color,
+  x = 0,
+  y = 0,
+  z = 0,
+  emissive = 0x000000,
+  surfaceType = null,
+) {
   const geo = getCachedGeometry(`box_${w}_${h}_${d}`, () => {
     const g = new THREE.BoxGeometry(w, h, d);
     g.userData.isSmallDetail =
       Math.max(w, h, d) < 0.14 || Math.min(w, h, d) < 0.032;
     return g;
   });
-  const mat = getStandardMaterial(color, 0.9, emissive);
+  const mat = surfaceType
+    ? getTexturedMaterial(surfaceType, color)
+    : getStandardMaterial(color, 0.9, emissive);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
   return mesh;
@@ -97,7 +110,16 @@ export function cone(r, h, seg, color, x = 0, y = 0, z = 0) {
   return mesh;
 }
 
-export function pitchedRoof(w, h, d, color, x = 0, y = 0, z = 0) {
+export function pitchedRoof(
+  w,
+  h,
+  d,
+  color,
+  x = 0,
+  y = 0,
+  z = 0,
+  surfaceType = null,
+) {
   const geo = getCachedGeometry(`roof_${w}_${h}_${d}`, () => {
     const shape = new THREE.Shape();
     shape.moveTo(-w / 2, 0);
@@ -110,10 +132,25 @@ export function pitchedRoof(w, h, d, color, x = 0, y = 0, z = 0) {
       bevelEnabled: false,
     });
     g.translate(0, 0, -d / 2);
+
+    // Нормализуем UV для корректного наложения соломы/черепицы
+    const pos = g.attributes.position;
+    const uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uv[i * 2] = (pos.getZ(i) + d / 2) / Math.max(0.01, d);
+      uv[i * 2 + 1] = pos.getY(i) / Math.max(0.01, h);
+    }
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     return g;
   });
 
-  const mesh = new THREE.Mesh(geo, getStandardMaterial(color, 0.88));
+  const mat = surfaceType
+    ? getTexturedMaterial(surfaceType, color, {
+        roughness: 0.94,
+        bumpScale: 0.024,
+      })
+    : getStandardMaterial(color, 0.88);
+  const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
   return mesh;
 }

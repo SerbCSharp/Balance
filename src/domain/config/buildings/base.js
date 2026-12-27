@@ -1,5 +1,5 @@
 export const BASE_BUILDINGS = {
-warehouse: {
+  warehouse: {
     name: "Амбар и Склад",
     category: "logistics",
     kind: "storage",
@@ -25,8 +25,14 @@ warehouse: {
     wearRate: 0.0015,
     repairResource: "wood",
     visualStages: [
+      { afterTech: "improved_kilns_and_guilds", model: "renaissance" },
       { afterTech: "bessemer_steel", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
+    ],
+    stageNames: [
+      { afterTech: "improved_kilns_and_guilds", nameKey: "market_renaissance" },
+      { afterTech: "bessemer_steel", nameKey: "market_industrial" },
+      { afterTech: "electrification", nameKey: "market_modern" },
     ],
   },
   peasant_house: {
@@ -40,6 +46,15 @@ warehouse: {
     cycleTime: 24,
     wearRate: 0.0012,
     repairResource: "wood",
+    visualStages: [
+      { afterTech: "agronomy_and_windmills", model: "industrial" },
+    ],
+    stageNames: [
+      {
+        afterTech: "agronomy_and_windmills",
+        nameKey: "peasant_house_industrial",
+      },
+    ],
   },
   burgher_house: {
     name: "Бюргерский дом",

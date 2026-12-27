@@ -46,7 +46,9 @@ function mergeStaticSubtree(root, protectedSet) {
         ? node.geometry.toNonIndexed()
         : node.geometry.clone();
 
-      if (geo.attributes.uv) geo.deleteAttribute("uv");
+      if (!node.material.userData?.hasTexture && geo.attributes.uv) {
+        geo.deleteAttribute("uv");
+      }
 
       const relMatrix = invRootMatrix.clone().multiply(node.matrixWorld);
       geo.applyMatrix4(relMatrix);
