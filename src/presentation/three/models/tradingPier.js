@@ -30,6 +30,8 @@ export function buildTradingPier(g) {
   futuristicPier.visible = false;
 
   g.add(medievalPier, industrialPier, modernPier, futuristicPier);
+  g.userData.rotor = medievalPier.userData.rotor;
+  g.userData.rotorAxis = "x";
   g.userData.eraModels = {
     medieval: medievalPier,
     industrial: industrialPier,

@@ -26,10 +26,12 @@ export class GridView {
 
     const terrain = buildIslandTerrain(this.scene, this.grid);
     this.cloudTimeUniform = terrain?.cloudTimeUniform || null;
+    this.terrainMeshes = terrain?.meshes || [];
     this.depositGroups = buildNaturalZones(this.scene, this.grid);
 
     const ocean = buildStyledOcean(this.scene, this.grid);
     this.waterTimeUniform = ocean?.waterTimeUniform || null;
+    this.waterMesh = ocean?.waterMesh || null;
   }
 
   dispose() {
@@ -37,13 +39,39 @@ export class GridView {
     this.groundPlane.geometry.dispose();
     this.groundPlane.material.dispose();
 
+    for (const mesh of this.terrainMeshes) {
+      this.scene.remove(mesh);
+      mesh.geometry?.dispose();
+      mesh.material?.dispose();
+    }
+    this.terrainMeshes = [];
+
+    if (this.waterMesh) {
+      this.scene.remove(this.waterMesh);
+      this.waterMesh.geometry?.dispose();
+      this.waterMesh.material?.dispose();
+      this.waterMesh = null;
+    }
+
     for (const group of this.roadMeshes.values()) {
       this.scene.remove(group);
     }
     this.roadMeshes.clear();
 
+    const disposedGeos = new Set();
+    const disposedMats = new Set();
     for (const dep of this.depositGroups.values()) {
       this.scene.remove(dep);
+      dep.traverse((c) => {
+        if (c.geometry && !disposedGeos.has(c.geometry)) {
+          disposedGeos.add(c.geometry);
+          c.geometry.dispose();
+        }
+        if (c.material && !disposedMats.has(c.material)) {
+          disposedMats.add(c.material);
+          c.material.dispose();
+        }
+      });
     }
     this.depositGroups.clear();
 

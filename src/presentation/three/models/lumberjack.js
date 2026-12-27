@@ -1,6 +1,55 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
+/** Двускатная тёсовая крыша с горизонтальными рядами досок параллельно земле (без z-fighting) */
+function buildLogCabinClapboardRoof(
+  spanX,
+  height,
+  lengthZ,
+  roofColor,
+  boardTrimColor,
+  ridgeColor,
+  x,
+  y,
+  z,
+) {
+  const roof = new THREE.Group();
+  roof.position.set(x, y, z);
+
+  roof.add(pitchedRoof(spanX, height, lengthZ, roofColor, 0, 0, 0));
+  roof.add(box(0.02, 0.018, lengthZ + 0.016, ridgeColor, 0, height + 0.005, 0));
+
+  const halfSpan = spanX / 2;
+  const slopeLen = Math.hypot(halfSpan, height);
+  const slopeAngle = Math.atan2(height, halfSpan);
+  const nx = height / slopeLen;
+  const ny = halfSpan / slopeLen;
+  const normalOffset = 0.008;
+
+  const rows = 4;
+  for (let i = 1; i <= rows; i++) {
+    const t = i / (rows + 1);
+    const baseRx = halfSpan * t;
+    const baseRy = height * (1 - t);
+
+    for (const side of [-1, 1]) {
+      const board = box(
+        0.011,
+        0.011,
+        lengthZ + 0.008,
+        boardTrimColor,
+        side * (baseRx + nx * normalOffset),
+        baseRy + ny * normalOffset,
+        0,
+      );
+      board.rotation.z = -side * slopeAngle;
+      roof.add(board);
+    }
+  }
+
+  return roof;
+}
+
 function buildMedievalLumberjack() {
   const m = new THREE.Group();
   const darkWood = 0x451a03;
@@ -8,155 +57,190 @@ function buildMedievalLumberjack() {
   const logBark = 0x92400e;
   const warmTimber = 0xb45309;
   const freshCut = 0xfde68a;
-  const creamWood = 0xfef3c7;
   const roofShingle = 0x7c2d12;
   const stone = 0x64748b;
   const lightStone = 0x94a3b8;
   const iron = 0x334155;
 
-  // 1. Лесная площадка с утоптанной землёй и стружками
+  // 1. Лесная поляна с утоптанной землёй и россыпью свежих щепок (верх на y = 0.025)
   m.add(box(0.88, 0.025, 0.88, 0x78716c, 0, 0.0125, 0));
-  m.add(box(0.42, 0.012, 0.36, 0xca8a04, -0.16, 0.028, 0.2));
+  m.add(box(0.42, 0.01, 0.36, 0xca8a04, -0.15, 0.028, 0.2));
 
-  // 2. Каменный цоколь и бревенчатый сруб хижины («в чашу»)
-  const hx = -0.15;
-  const hz = -0.13;
-  m.add(box(0.46, 0.07, 0.44, stone, hx, 0.055, hz));
+  // 2. Бревенчатый сруб лесной избы «в чашу» на угловых валунах-подкладках
+  const hx = -0.16;
+  const hz = -0.14;
+  const frontZ = hz + 0.18;
 
-  // Горизонтальные венцы брёвен с выступающими на углах торцами
+  for (const dx of [-0.18, 0.18]) {
+    for (const dz of [-0.16, 0.16]) {
+      m.add(box(0.085, 0.036, 0.085, stone, hx + dx, 0.04, hz + dz));
+    }
+  }
+
+  m.add(box(0.38, 0.3, 0.34, oakWood, hx, 0.206, hz));
+
   const logRows = 5;
   for (let i = 0; i < logRows; i++) {
-    const ly = 0.115 + i * 0.062;
+    const ly = 0.086 + i * 0.06;
     const col = i % 2 === 0 ? logBark : warmTimber;
 
-    // Продольные брёвна (вдоль X)
-    for (const dz of [-0.18, 0.18]) {
-      const logX = cyl(0.032, 0.032, 0.48, 8, col, hx, ly, hz + dz);
+    for (const dz of [-0.175, 0.175]) {
+      const logX = cyl(0.03, 0.03, 0.46, 8, col, hx, ly, hz + dz);
       logX.rotation.z = Math.PI / 2;
       m.add(logX);
     }
-    // Поперечные брёвна (вдоль Z)
-    for (const dx of [-0.2, 0.2]) {
-      const logZ = cyl(0.032, 0.032, 0.46, 8, col, hx + dx, ly, hz);
+    for (const dx of [-0.195, 0.195]) {
+      const logZ = cyl(0.03, 0.03, 0.44, 8, col, hx + dx, ly, hz);
       logZ.rotation.x = Math.PI / 2;
       m.add(logZ);
     }
   }
 
-  // Внутренний сердечник сруба (чтобы не было щелей между брёвнами)
-  m.add(box(0.39, 0.31, 0.35, oakWood, hx, 0.245, hz));
-
-  // 3. Крутая тёсовая крыша, конёк, ветровые доски и каменная труба
-  m.add(pitchedRoof(0.54, 0.28, 0.5, roofShingle, hx, 0.4, hz));
-  m.add(box(0.038, 0.038, 0.52, darkWood, hx, 0.68, hz));
+  // 3. Крутая тёсовая крыша с горизонтальными рядами досок, причелинами и волоковым окошком
+  m.add(
+    buildLogCabinClapboardRoof(
+      0.52,
+      0.27,
+      0.48,
+      roofShingle,
+      darkWood,
+      darkWood,
+      hx,
+      0.362,
+      hz,
+    ),
+  );
 
   for (const [sx, rot] of [
-    [-0.145, 0.8],
-    [0.145, -0.8],
+    [-0.14, 0.8],
+    [0.14, -0.8],
   ]) {
-    const barge = box(0.38, 0.024, 0.028, darkWood, hx + sx, 0.545, hz + 0.242);
+    const barge = box(
+      0.36,
+      0.022,
+      0.024,
+      darkWood,
+      hx + sx,
+      0.502,
+      frontZ + 0.055,
+    );
     barge.rotation.z = rot;
     m.add(barge);
   }
 
-  // Дымоход из дикого камня сбоку
-  m.add(box(0.105, 0.3, 0.105, 0x475569, hx + 0.17, 0.55, hz - 0.09));
-  m.add(box(0.13, 0.028, 0.13, lightStone, hx + 0.17, 0.705, hz - 0.09));
+  // Волоковое дымовое окошко под коньком фронтона
+  m.add(box(0.064, 0.056, 0.016, darkWood, hx, 0.485, frontZ + 0.055));
+  m.add(box(0.044, 0.038, 0.014, 0x1e293b, hx, 0.485, frontZ + 0.06));
 
-  // Дверь с козырьком, ступенька и окошко
-  m.add(box(0.115, 0.21, 0.03, darkWood, hx - 0.07, 0.195, hz + 0.195));
-  m.add(box(0.16, 0.035, 0.09, lightStone, hx - 0.07, 0.04, hz + 0.24));
-  const doorCanopy = box(
-    0.18,
-    0.022,
-    0.1,
-    roofShingle,
-    hx - 0.07,
-    0.32,
-    hz + 0.24,
-  );
-  doorCanopy.rotation.x = 0.24;
-  m.add(doorCanopy);
+  // Низкая дубовая дверь, каменный порог и окошко
+  const doorX = hx - 0.085;
+  m.add(box(0.11, 0.195, 0.018, darkWood, doorX, 0.16, frontZ + 0.022));
+  m.add(box(0.09, 0.18, 0.014, warmTimber, doorX, 0.16, frontZ + 0.027));
+  m.add(box(0.15, 0.032, 0.08, lightStone, doorX, 0.04, frontZ + 0.06));
 
-  m.add(box(0.095, 0.095, 0.028, darkWood, hx + 0.09, 0.27, hz + 0.195));
+  const winX = hx + 0.095;
+  m.add(box(0.084, 0.082, 0.018, darkWood, winX, 0.225, frontZ + 0.022));
   m.add(
-    box(0.072, 0.072, 0.032, 0xfef08a, hx + 0.09, 0.27, hz + 0.197, 0xf59e0b),
+    box(0.062, 0.06, 0.014, 0xfef08a, winX, 0.225, frontZ + 0.027, 0xf59e0b),
   );
 
-  // 4. Боковой навес и козлы для распиловки бревна (слева спереди)
-  for (const dx of [-0.36, -0.05]) {
-    m.add(box(0.03, 0.31, 0.03, darkWood, dx, 0.17, 0.35));
+  // 4. Козлы с бревном под компактным навесом слева
+  for (const dx of [-0.37, -0.14]) {
+    m.add(box(0.026, 0.27, 0.026, darkWood, dx, 0.155, 0.35));
   }
-  const awning = box(0.38, 0.024, 0.32, oakWood, -0.205, 0.33, 0.21);
+  const awning = box(0.28, 0.02, 0.3, oakWood, -0.255, 0.295, 0.21);
   awning.rotation.x = 0.2;
   m.add(awning);
 
-  // Плотницкие козлы с бревном и двуручной пилой
-  for (const kx of [-0.3, -0.14]) {
-    m.add(box(0.022, 0.13, 0.022, darkWood, kx, 0.08, 0.23));
+  for (const kx of [-0.32, -0.18]) {
+    m.add(box(0.02, 0.12, 0.02, darkWood, kx, 0.08, 0.23));
   }
-  const workLog = cyl(0.032, 0.032, 0.28, 8, logBark, -0.22, 0.15, 0.23);
+  const workLog = cyl(0.03, 0.03, 0.25, 8, logBark, -0.25, 0.145, 0.23);
   workLog.rotation.z = Math.PI / 2;
   m.add(workLog);
-  const workLogCut = cyl(0.025, 0.025, 0.286, 8, freshCut, -0.22, 0.15, 0.23);
+  const workLogCut = cyl(0.024, 0.024, 0.256, 8, freshCut, -0.25, 0.145, 0.23);
   workLogCut.rotation.z = Math.PI / 2;
   m.add(workLogCut);
 
-  // Двуручная пила в распиле
-  m.add(box(0.012, 0.16, 0.036, lightStone, -0.2, 0.22, 0.23));
-  m.add(box(0.02, 0.02, 0.08, darkWood, -0.2, 0.3, 0.23));
-
-  // 5. Колода для рубки с воткнутым топором и точильный круг (по центру спереди)
-  m.add(cyl(0.068, 0.078, 0.13, 8, oakWood, 0.01, 0.085, 0.26));
-  m.add(cyl(0.062, 0.062, 0.01, 8, freshCut, 0.01, 0.152, 0.26));
-  const axeHandle = box(0.014, 0.15, 0.014, darkWood, -0.02, 0.21, 0.26);
+  // 5. Колода для колки дров с воткнутым топором (по центру спереди)
+  m.add(cyl(0.064, 0.074, 0.125, 8, oakWood, 0.01, 0.085, 0.27));
+  m.add(cyl(0.058, 0.058, 0.01, 8, freshCut, 0.01, 0.15, 0.27));
+  const axeHandle = box(0.014, 0.145, 0.014, darkWood, -0.02, 0.205, 0.27);
   axeHandle.rotation.z = 0.38;
   m.add(axeHandle);
-  m.add(box(0.045, 0.032, 0.012, iron, 0.01, 0.165, 0.26));
+  m.add(box(0.044, 0.03, 0.012, iron, 0.01, 0.162, 0.27));
 
-  // Точильный камень на деревянной раме
-  m.add(box(0.1, 0.09, 0.07, oakWood, 0.01, 0.065, 0.09));
-  const grindstone = cyl(0.055, 0.055, 0.024, 12, lightStone, 0.01, 0.13, 0.09);
-  grindstone.rotation.z = Math.PI / 2;
-  m.add(grindstone);
+  // 6. Живая анимация: вращающийся точильный круг на деревянной станине со стойками (без ярко-голубого блока и без моргания рукояти)
+  const grindX = 0.16;
+  const grindZ = 0.28;
+  m.add(box(0.12, 0.085, 0.085, oakWood, grindX, 0.067, grindZ));
+  // Две деревянные стойки подшипников вала по бокам станины
+  for (const sx of [grindX - 0.048, grindX + 0.048]) {
+    m.add(box(0.018, 0.065, 0.024, darkWood, sx, 0.14, grindZ));
+  }
 
-  // 6. Штабель строевых брёвен с прокладками и поленница колотых дров (справа)
-  m.add(box(0.32, 0.024, 0.44, darkWood, 0.29, 0.035, -0.2));
+  const medRotor = new THREE.Group();
+  medRotor.position.set(grindX, 0.165, grindZ);
+  const grindDisc = cyl(0.068, 0.068, 0.024, 16, lightStone, 0, 0, 0);
+  grindDisc.rotation.z = Math.PI / 2;
+  medRotor.add(grindDisc);
+  const grindAxle = cyl(0.011, 0.011, 0.135, 8, iron, 0, 0, 0);
+  grindAxle.rotation.z = Math.PI / 2;
+  medRotor.add(grindAxle);
+  // Железный кривошип (x = 0.066..0.078) и деревянная ручка стык-в-стык без пересечения (x = 0.078..0.112)
+  medRotor.add(box(0.012, 0.042, 0.012, iron, 0.072, 0.016, 0));
+  medRotor.add(box(0.034, 0.013, 0.013, warmTimber, 0.095, 0.031, 0));
+  m.add(medRotor);
+
+  // 7. Штабель строевых брёвен с прокладками (справа-сзади)
+  m.add(box(0.3, 0.022, 0.42, darkWood, 0.29, 0.034, -0.2));
   const logConfigs = [
-    [0.19, 0.075, -0.2],
-    [0.29, 0.075, -0.2],
-    [0.39, 0.075, -0.2],
-    [0.24, 0.15, -0.2],
-    [0.34, 0.15, -0.2],
-    [0.29, 0.225, -0.2],
+    [0.195, 0.072, -0.2],
+    [0.29, 0.072, -0.2],
+    [0.385, 0.072, -0.2],
+    [0.242, 0.144, -0.2],
+    [0.338, 0.144, -0.2],
+    [0.29, 0.216, -0.2],
   ];
   for (const [lx, ly, lz] of logConfigs) {
-    const log = cyl(0.042, 0.042, 0.42, 8, logBark, lx, ly, lz);
+    const log = cyl(0.04, 0.04, 0.4, 8, logBark, lx, ly, lz);
     log.rotation.x = Math.PI / 2;
     m.add(log);
 
-    const end1 = cyl(0.034, 0.034, 0.008, 8, freshCut, lx, ly, lz + 0.212);
+    const end1 = cyl(0.032, 0.032, 0.008, 8, freshCut, lx, ly, lz + 0.202);
     end1.rotation.x = Math.PI / 2;
     m.add(end1);
 
-    const end2 = cyl(0.034, 0.034, 0.008, 8, freshCut, lx, ly, lz - 0.212);
+    const end2 = cyl(0.032, 0.032, 0.008, 8, freshCut, lx, ly, lz - 0.202);
     end2.rotation.x = Math.PI / 2;
     m.add(end2);
   }
 
-  // Опорные колья по бокам штабеля
-  for (const dx of [0.13, 0.44]) {
-    for (const dz of [-0.36, -0.04]) {
-      m.add(box(0.026, 0.27, 0.026, darkWood, dx, 0.155, dz));
+  for (const dx of [0.14, 0.44]) {
+    for (const dz of [-0.35, -0.05]) {
+      m.add(box(0.024, 0.26, 0.024, darkWood, dx, 0.15, dz));
     }
   }
 
-  // Поленница колотых дров и связка хвороста справа спереди
-  m.add(box(0.085, 0.14, 0.24, warmTimber, 0.2, 0.09, 0.24));
-  m.add(box(0.085, 0.14, 0.24, creamWood, 0.3, 0.09, 0.24));
-  m.add(box(0.15, 0.04, 0.22, freshCut, 0.25, 0.18, 0.24));
+  // 8. Поленница из цилиндрических поленьев со светлыми торцами (справа спереди)
+  const pileX = 0.34;
+  const pileZ = 0.25;
+  m.add(box(0.16, 0.016, 0.22, darkWood, pileX, 0.033, pileZ));
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const px = pileX - 0.045 + col * 0.045 + (row % 2) * 0.008;
+      const py = 0.058 + row * 0.036;
+      const billet = cyl(0.018, 0.018, 0.19, 6, warmTimber, px, py, pileZ);
+      billet.rotation.x = Math.PI / 2;
+      m.add(billet);
 
-  return m;
+      const billetEnd = cyl(0.014, 0.014, 0.195, 6, freshCut, px, py, pileZ);
+      billetEnd.rotation.x = Math.PI / 2;
+      m.add(billetEnd);
+    }
+  }
+
+  return { group: m, rotor: medRotor };
 }
 
 function buildIndustrialLumberjack() {
@@ -223,7 +307,7 @@ function buildIndustrialLumberjack() {
   return m;
 }
 
-function buildModernLumberjack(g) {
+function buildModernLumberjack() {
   const m = new THREE.Group();
   const concrete = 0x64748b;
   const deckSlab = 0x94a3b8;
@@ -236,57 +320,39 @@ function buildModernLumberjack(g) {
   const bark = 0x78350f;
   const cutWood = 0xfde68a;
 
-  // 1. Бетонный двор лесопромышленного комплекса
   m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
-
-  // 2. Улучшенный многоуровневый корпус цеха лесопиления (слева-сзади)
   m.add(box(0.4, 0.05, 0.46, deckSlab, -0.19, 0.05, -0.11));
   m.add(box(0.38, 0.34, 0.44, wallLight, -0.19, 0.245, -0.11));
   m.add(box(0.4, 0.035, 0.46, accentGreen, -0.19, 0.415, -0.11));
-
-  // Вертикальные стальные колонны-пилястры на фасаде и торцах
   for (const dx of [-0.375, -0.19, -0.005]) {
     m.add(box(0.024, 0.36, 0.47, steel, dx, 0.245, -0.11));
   }
-
-  // Панорамные цеховые окна спереди с переплётом и козырёк над боковым шлюзом
   m.add(box(0.26, 0.13, 0.024, 0xbae6fd, -0.19, 0.28, 0.115, 0x38bdf8));
   m.add(box(0.016, 0.135, 0.03, steel, -0.19, 0.28, 0.118));
   m.add(box(0.14, 0.15, 0.022, steel, -0.26, 0.13, 0.115));
   m.add(box(0.18, 0.02, 0.07, accentGreen, -0.26, 0.215, 0.135));
-
-  // Двухскатная индустриальная кровля со световым коньковым фонарём
   m.add(pitchedRoof(0.44, 0.16, 0.5, steel, -0.19, 0.43, -0.11));
   m.add(box(0.16, 0.045, 0.34, iron, -0.19, 0.59, -0.11));
   m.add(box(0.14, 0.022, 0.36, 0xbae6fd, -0.19, 0.585, -0.11, 0x38bdf8));
   m.add(pitchedRoof(0.18, 0.04, 0.38, steel, -0.19, 0.615, -0.11));
-
-  // Циклон аспирации и стружкоудаления на заднем углу цеха + вращающийся турбо-вентилятор (rotor)
   m.add(cyl(0.045, 0.045, 0.16, 12, deckSlab, -0.34, 0.48, -0.26));
   m.add(cone(0.052, 0.09, 12, accentGreen, -0.34, 0.6, -0.26));
   const aspPipe = cyl(0.016, 0.016, 0.16, 8, steel, -0.26, 0.5, -0.26);
   aspPipe.rotation.z = Math.PI / 2;
   m.add(aspPipe);
-
-  // Вращающийся вентилятор системы аспирации на крыше цеха (rotor)
   m.add(cyl(0.05, 0.058, 0.035, 14, steel, -0.11, 0.52, -0.25));
   m.add(cyl(0.042, 0.042, 0.038, 14, iron, -0.11, 0.522, -0.25));
-  const rotor = new THREE.Group();
-  rotor.position.set(-0.11, 0.548, -0.25);
-  rotor.add(cyl(0.014, 0.014, 0.014, 8, wallLight, 0, 0, 0));
-  rotor.add(box(0.088, 0.008, 0.016, brightEmerald, 0, 0, 0, accentGreen));
-  rotor.add(box(0.016, 0.008, 0.088, brightEmerald, 0, 0, 0, accentGreen));
-  m.add(rotor);
-  g.userData.rotor = rotor;
-  g.userData.rotorAxis = "y";
-
-  // 3. Электрический распиловочный конвейер спереди слева
+  const modRotor = new THREE.Group();
+  modRotor.position.set(-0.11, 0.548, -0.25);
+  modRotor.add(cyl(0.014, 0.014, 0.014, 8, wallLight, 0, 0, 0));
+  modRotor.add(box(0.088, 0.008, 0.016, brightEmerald, 0, 0, 0, accentGreen));
+  modRotor.add(box(0.016, 0.008, 0.088, brightEmerald, 0, 0, 0, accentGreen));
+  m.add(modRotor);
   m.add(box(0.38, 0.06, 0.18, steel, -0.19, 0.05, 0.31));
   const activeLog = cyl(0.042, 0.042, 0.3, 8, bark, -0.2, 0.12, 0.31);
   activeLog.rotation.z = Math.PI / 2;
   m.add(activeLog);
   m.add(box(0.08, 0.16, 0.14, 0x0284c7, 0.06, 0.1, -0.25));
-  // 4. Козловой кран-штабелер и пирамида брёвен справа
   for (const dx of [0.13, 0.43]) {
     for (const dz of [-0.14, 0.26]) {
       m.add(box(0.028, 0.38, 0.028, gantryYellow, dx, 0.21, dz));
@@ -310,28 +376,40 @@ function buildModernLumberjack(g) {
     end.rotation.x = Math.PI / 2;
     m.add(end);
   }
-  // 5. Мачта ЛЭП у цеха
   m.add(cyl(0.015, 0.022, 0.56, 8, iron, 0.34, 0.3, -0.32));
   m.add(box(0.18, 0.02, 0.02, iron, 0.34, 0.56, -0.32));
-  return m;
+  return { group: m, rotor: modRotor };
 }
 export function buildLumberjack(g) {
-  const medieval = buildMedievalLumberjack();
+  const med = buildMedievalLumberjack();
   const industrial = buildIndustrialLumberjack();
-  const modern = buildModernLumberjack(g);
+  const mod = buildModernLumberjack();
   industrial.visible = false;
-  modern.visible = false;
-  g.add(medieval, industrial, modern);
+  mod.group.visible = false;
+  const modPivot = new THREE.Group();
+  modPivot.position.copy(mod.rotor.position);
+  modPivot.rotation.z = Math.PI / 2;
+  mod.rotor.position.set(0, 0, 0);
+  mod.rotor.rotation.z = -Math.PI / 2;
+  modPivot.add(mod.rotor);
+  mod.group.add(modPivot);
+  const rotor = new THREE.Group();
+  rotor.position.set(0, 0, 0);
+  rotor.userData.subRotors = Array.of(med.rotor, modPivot);
+  g.add(rotor);
+  g.userData.rotor = rotor;
+  g.userData.rotorAxis = "x";
+  g.add(med.group, industrial, mod.group);
   g.userData.eraModels = {
-    medieval,
+    medieval: med.group,
     industrial,
-    modern,
+    modern: mod.group,
   };
   g.userData.eraChimneys = {
-    medieval: [{ x: 0.02, y: 0.74, z: -0.22, color: "light" }],
+    medieval: Array.of(),
     industrial: [{ x: 0.02, y: 0.91, z: -0.26, color: "dark" }],
-    modern: [],
+    modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
-  return 0.92;
+  return 0.86;
 }

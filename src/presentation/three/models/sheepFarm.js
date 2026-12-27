@@ -19,14 +19,45 @@ const FENCE_RAILS = [
   [0.3, 0, 0.26, -0.4],
 ];
 
+function buildSheepBarnThatchedRoof(
+  w,
+  h,
+  d,
+  thatchColor,
+  ridgeColor,
+  poleColor,
+  x,
+  y,
+  z,
+) {
+  const roof = new THREE.Group();
+  roof.position.set(x, y, z);
+
+  roof.add(pitchedRoof(w, h, d, thatchColor, 0, 0, 0));
+  roof.add(box(0.018, 0.016, d + 0.012, ridgeColor, 0, h + 0.004, 0));
+
+  const slopeAngle = Math.atan2(h, w / 2);
+  for (const dz of [-d * 0.35, 0, d * 0.35]) {
+    const sparL = box(0.01, 0.15, 0.01, poleColor, -0.036, h - 0.02, dz);
+    sparL.rotation.z = -(Math.PI / 2 - slopeAngle);
+    roof.add(sparL);
+
+    const sparR = box(0.01, 0.15, 0.01, poleColor, 0.036, h - 0.02, dz);
+    sparR.rotation.z = Math.PI / 2 - slopeAngle;
+    roof.add(sparR);
+  }
+
+  return roof;
+}
+
 function buildMedievalSheepFarm() {
   const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const barnTimber = 0xb45309;
   const warmTimber = 0x92400e;
-  const plasterWall = 0xfef3c7;
-  const roofTerracotta = 0x9a3412;
+  const thatchColor = 0xd97706;
+  const thatchRidge = 0x92400e;
   const hayGold = 0xfacc15;
   const hayRipe = 0xeab308;
   const woolWhite = 0xf8fafc;
@@ -35,98 +66,101 @@ function buildMedievalSheepFarm() {
   const lightStone = 0x94a3b8;
   const iron = 0x334155;
 
-  // 1. Зелёный пастбищный луг и утоптанный пятачок у кошары
+  // 1. Зелёный пастбищный луг и утоптанный пятачок у кошары (верх на y = 0.03)
   m.add(box(0.88, 0.03, 0.88, meadowGreen, 0, 0.015, 0));
   m.add(box(0.56, 0.01, 0.48, 0x78716c, -0.14, 0.034, -0.16));
 
-  // 2. Фахверковая кошара (овчарный сарай) на каменном цоколе (слева-сзади)
+  // 2. Низкая бревенчато-дощатая кошара на валунном цоколе (слева-сзади)
   const bx = -0.18;
   const bz = -0.2;
 
-  m.add(box(0.46, 0.06, 0.42, stone, bx, 0.055, bz));
-  m.add(box(0.42, 0.28, 0.38, plasterWall, bx, 0.225, bz));
+  m.add(box(0.46, 0.055, 0.42, stone, bx, 0.055, bz));
+  m.add(box(0.42, 0.24, 0.38, warmTimber, bx, 0.202, bz));
 
-  // Горизонтальная обвязка и угловые столбы фахверка
-  m.add(box(0.445, 0.028, 0.405, darkWood, bx, 0.23, bz));
-  m.add(box(0.445, 0.028, 0.405, darkWood, bx, 0.36, bz));
+  // Угловые столбы и верхний венец сруба
+  m.add(box(0.445, 0.024, 0.405, darkWood, bx, 0.322, bz));
   for (const dx of [-0.38, -0.18, 0.02]) {
     for (const dz of [-0.38, -0.02]) {
-      m.add(box(0.032, 0.29, 0.032, darkWood, dx, 0.225, dz));
+      m.add(box(0.03, 0.25, 0.03, darkWood, dx, 0.205, dz));
     }
   }
 
-  // Черепичная крыша с причелинами и открытым сеновальным люком
-  m.add(pitchedRoof(0.5, 0.24, 0.44, roofTerracotta, bx, 0.37, bz));
-  m.add(box(0.032, 0.032, 0.46, darkWood, bx, 0.61, bz));
+  // Толстая соломенная крыша кошары с ветровыми жердями и сеновальным люком (вместо черепицы)
+  m.add(
+    buildSheepBarnThatchedRoof(
+      0.52,
+      0.24,
+      0.46,
+      thatchColor,
+      thatchRidge,
+      darkWood,
+      bx,
+      0.334,
+      bz,
+    ),
+  );
 
-  for (const [sx, rot] of [
-    [-0.125, 0.76],
-    [0.125, -0.76],
-  ]) {
-    const barge = box(0.34, 0.022, 0.026, darkWood, bx + sx, 0.49, bz + 0.215);
-    barge.rotation.z = rot;
-    m.add(barge);
-  }
-
-  // Чердачный люк сеновала со свисающим пучком сена
-  m.add(box(0.11, 0.1, 0.022, darkWood, bx, 0.455, bz + 0.212));
-  m.add(box(0.088, 0.08, 0.028, hayGold, bx, 0.455, bz + 0.215));
+  // Чердачный люк сеновала со свисающим сеном
+  m.add(box(0.105, 0.095, 0.018, darkWood, bx, 0.425, bz + 0.212));
+  m.add(box(0.084, 0.075, 0.022, hayGold, bx, 0.425, bz + 0.215));
 
   // Широкий низкий вход в кошару с приоткрытой дощатой створкой
-  m.add(box(0.16, 0.19, 0.024, 0x1e293b, bx, 0.175, bz + 0.192));
+  m.add(box(0.16, 0.175, 0.022, 0x1e293b, bx, 0.17, bz + 0.192));
   const gateLeaf = box(
     0.085,
-    0.18,
-    0.02,
-    warmTimber,
+    0.168,
+    0.018,
+    barnTimber,
     bx + 0.095,
-    0.175,
+    0.17,
     bz + 0.22,
   );
   gateLeaf.rotation.y = 0.55;
   m.add(gateLeaf);
 
   // 3. Стог зимнего сена на деревянном настиле с центральным шестом (справа-сзади)
-  m.add(cyl(0.145, 0.145, 0.02, 12, darkWood, 0.24, 0.04, -0.24));
-  m.add(cyl(0.12, 0.14, 0.17, 12, hayGold, 0.24, 0.13, -0.24));
-  m.add(cone(0.125, 0.13, 12, hayRipe, 0.24, 0.28, -0.24));
-  m.add(cyl(0.01, 0.012, 0.36, 8, darkWood, 0.24, 0.21, -0.24));
+  m.add(cyl(0.14, 0.14, 0.018, 12, darkWood, 0.24, 0.04, -0.24));
+  m.add(cyl(0.115, 0.135, 0.16, 12, hayGold, 0.24, 0.125, -0.24));
+  m.add(cone(0.12, 0.125, 12, hayRipe, 0.24, 0.268, -0.24));
+  m.add(cyl(0.01, 0.012, 0.34, 8, darkWood, 0.24, 0.2, -0.24));
 
-  // 4. Живая анимация: каменный колодец с вращающимся воротом и поильной колодой (справа)
+  // 4. Живая анимация: срубный колодец с воротом и поильной колодой (без пересечения рукояти со стойкой)
   const wellX = 0.27;
   const wellZ = -0.02;
-  m.add(cyl(0.068, 0.075, 0.09, 10, lightStone, wellX, 0.075, wellZ));
-  m.add(cyl(0.052, 0.052, 0.01, 10, 0x0ea5e9, wellX, 0.122, wellZ));
+  m.add(cyl(0.066, 0.072, 0.085, 10, lightStone, wellX, 0.072, wellZ));
+  m.add(cyl(0.05, 0.05, 0.01, 10, 0x0369a1, wellX, 0.116, wellZ));
 
   for (const dz of [-0.062, 0.062]) {
-    m.add(box(0.02, 0.18, 0.02, darkWood, wellX, 0.19, wellZ + dz));
+    m.add(box(0.018, 0.165, 0.018, darkWood, wellX, 0.18, wellZ + dz));
   }
-  m.add(pitchedRoof(0.15, 0.07, 0.17, oakWood, wellX, 0.28, wellZ));
+  m.add(pitchedRoof(0.145, 0.065, 0.165, oakWood, wellX, 0.262, wellZ));
 
-  // Вращающийся ворот колодца с рукоятью и верёвкой (medRotor)
+  // Вращающийся ворот колодца (medRotor): барабан внутри стоек, рукоять вынесена за переднюю стойку (z = +0.072..0.105)
   const medRotor = new THREE.Group();
-  medRotor.position.set(wellX, 0.21, wellZ);
-  const drum = cyl(0.016, 0.016, 0.13, 8, oakWood, 0, 0, 0);
+  medRotor.position.set(wellX, 0.2, wellZ);
+  const drum = cyl(0.015, 0.015, 0.115, 8, oakWood, 0, 0, 0);
   drum.rotation.x = Math.PI / 2;
   medRotor.add(drum);
-  const rope = cyl(0.022, 0.022, 0.05, 8, warmTimber, 0, 0, 0);
+  const rope = cyl(0.021, 0.021, 0.045, 8, warmTimber, 0, 0, 0);
   rope.rotation.x = Math.PI / 2;
   medRotor.add(rope);
-  // Коленчатая рукоять ворота
-  medRotor.add(box(0.012, 0.036, 0.012, iron, 0, 0.015, 0.072));
-  medRotor.add(box(0.012, 0.012, 0.032, warmTimber, 0, 0.032, 0.086));
+  // Ось выходит сквозь стойку (z = 0.062) до z = 0.082, откуда идёт кривошип
+  const axle = cyl(0.008, 0.008, 0.164, 6, iron, 0, 0, 0);
+  axle.rotation.x = Math.PI / 2;
+  medRotor.add(axle);
+  medRotor.add(box(0.011, 0.034, 0.011, iron, 0, 0.014, 0.082));
+  medRotor.add(box(0.011, 0.011, 0.028, warmTimber, 0, 0.028, 0.096));
   m.add(medRotor);
 
   // Выдолбленная дубовая поильная колода с водой рядом с колодцем
-  m.add(box(0.15, 0.055, 0.075, oakWood, 0.15, 0.055, 0.01));
-  m.add(box(0.12, 0.01, 0.05, 0x38bdf8, 0.15, 0.084, 0.01));
+  m.add(box(0.15, 0.052, 0.072, oakWood, 0.15, 0.054, 0.01));
+  m.add(box(0.12, 0.01, 0.048, 0x0369a1, 0.15, 0.082, 0.01));
 
   // 5. Настил стригалей с мешками настриженной шерсти и рулонами овчин (у угла кошары)
-  m.add(box(0.16, 0.02, 0.14, darkWood, 0.07, 0.04, -0.26));
-  m.add(cyl(0.044, 0.05, 0.11, 8, woolWhite, 0.06, 0.105, -0.28));
-  m.add(cyl(0.046, 0.046, 0.012, 8, oakWood, 0.06, 0.135, -0.28));
-  // Свёрнутая овечья шкура (овчина) рядом с мешком
-  const peltRoll = cyl(0.026, 0.026, 0.11, 8, barnTimber, 0.08, 0.075, -0.21);
+  m.add(box(0.16, 0.018, 0.14, darkWood, 0.07, 0.04, -0.26));
+  m.add(cyl(0.042, 0.048, 0.105, 8, woolWhite, 0.06, 0.102, -0.28));
+  m.add(cyl(0.044, 0.044, 0.011, 8, oakWood, 0.06, 0.13, -0.28));
+  const peltRoll = cyl(0.025, 0.025, 0.105, 8, barnTimber, 0.08, 0.072, -0.21);
   peltRoll.rotation.z = Math.PI / 2;
   m.add(peltRoll);
 
@@ -145,12 +179,11 @@ function buildMedievalSheepFarm() {
     ),
   );
 
-  m.add(box(0.18, 0.06, 0.08, oakWood, -0.24, 0.055, 0.26));
-  m.add(box(0.15, 0.04, 0.06, hayGold, -0.24, 0.095, 0.26));
+  m.add(box(0.18, 0.058, 0.078, oakWood, -0.24, 0.055, 0.26));
+  m.add(box(0.15, 0.038, 0.058, hayGold, -0.24, 0.092, 0.26));
 
-  // Воткнутый в землю пастуший посох-герлыга с крюком
-  m.add(cyl(0.008, 0.01, 0.28, 6, darkWood, -0.34, 0.16, 0.15));
-  m.add(box(0.032, 0.012, 0.012, iron, -0.325, 0.295, 0.15));
+  m.add(cyl(0.008, 0.01, 0.27, 6, darkWood, -0.34, 0.16, 0.15));
+  m.add(box(0.032, 0.012, 0.012, iron, -0.325, 0.29, 0.15));
 
   addFlock(m, woolWhite);
 
@@ -291,17 +324,32 @@ function addFlock(m, woolWhite) {
   ];
 
   for (const s of flock) {
-    const dirX = Math.cos(s.rot);
-    const dirZ = Math.sin(s.rot);
     const w = 0.14 * s.scale;
-    const h = 0.11 * s.scale;
+    const h = 0.1 * s.scale;
     const d = 0.095 * s.scale;
-    const bodyY = 0.045 + h * 0.5;
+    const legH = 0.032 * s.scale;
+    const bodyY = 0.03 + legH + h * 0.5;
 
     const sheep = new THREE.Group();
     sheep.position.set(s.x, bodyY, s.z);
     sheep.rotation.y = -s.rot;
 
+    // 4 ножки на траве (чтобы овцы не висели в воздухе)
+    for (const lx of [-w * 0.32, w * 0.32]) {
+      for (const lz of [-d * 0.3, d * 0.3]) {
+        sheep.add(
+          box(
+            0.016 * s.scale,
+            legH + 0.008,
+            0.016 * s.scale,
+            0x334155,
+            lx,
+            -h * 0.5 - legH * 0.5 + 0.004,
+            lz,
+          ),
+        );
+      }
+    }
     // Пушистое руно-туловище и хвостик
     sheep.add(box(w, h, d, woolWhite, 0, 0, 0));
     sheep.add(
@@ -315,7 +363,6 @@ function addFlock(m, woolWhite) {
         0,
       ),
     );
-
     // Голова и свисающие ушки
     const headX = w * 0.55;
     const headY = 0.02 * s.scale;
@@ -343,11 +390,9 @@ function addFlock(m, woolWhite) {
         ),
       );
     }
-
     m.add(sheep);
   }
 }
-
 export function buildSheepFarm(g) {
   const med = buildMedievalSheepFarm();
   const industrial = buildIndustrialSheepFarm();
@@ -362,5 +407,5 @@ export function buildSheepFarm(g) {
     industrial,
     modern,
   };
-  return 0.72;
+  return 0.68;
 }

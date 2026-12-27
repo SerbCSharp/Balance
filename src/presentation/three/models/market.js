@@ -1,11 +1,53 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 
-function addMarketShutterWindow(parent, x, y, z, frameColor, shutterColor) {
-  parent.add(box(0.088, 0.095, 0.022, frameColor, x, y, z));
-  parent.add(box(0.066, 0.073, 0.026, 0xfef08a, x, y, z + 0.002, 0xf59e0b));
-  parent.add(box(0.02, 0.082, 0.024, shutterColor, x - 0.048, y, z + 0.002));
-  parent.add(box(0.02, 0.082, 0.024, shutterColor, x + 0.048, y, z + 0.002));
+/** Двускатная тёсовая крыша с горизонтальными рядами досок параллельно земле */
+function buildMarketClapboardRoof(
+  spanX,
+  height,
+  lengthZ,
+  roofColor,
+  boardTrimColor,
+  ridgeColor,
+  x,
+  y,
+  z,
+) {
+  const roof = new THREE.Group();
+  roof.position.set(x, y, z);
+
+  roof.add(pitchedRoof(spanX, height, lengthZ, roofColor, 0, 0, 0));
+  roof.add(box(0.02, 0.018, lengthZ + 0.016, ridgeColor, 0, height + 0.005, 0));
+
+  const halfSpan = spanX / 2;
+  const slopeLen = Math.hypot(halfSpan, height);
+  const slopeAngle = Math.atan2(height, halfSpan);
+  const nx = height / slopeLen;
+  const ny = halfSpan / slopeLen;
+  const normalOffset = 0.008;
+
+  const rows = 4;
+  for (let i = 1; i <= rows; i++) {
+    const t = i / (rows + 1);
+    const baseRx = halfSpan * t;
+    const baseRy = height * (1 - t);
+
+    for (const side of [-1, 1]) {
+      const board = box(
+        0.011,
+        0.011,
+        lengthZ + 0.008,
+        boardTrimColor,
+        side * (baseRx + nx * normalOffset),
+        baseRy + ny * normalOffset,
+        0,
+      );
+      board.rotation.z = -side * slopeAngle;
+      roof.add(board);
+    }
+  }
+
+  return roof;
 }
 
 function addSlopedAwningStall(
@@ -16,30 +58,30 @@ function addSlopedAwningStall(
   stall.position.set(x, 0, z);
   stall.rotation.y = rotY;
 
-  stall.add(box(0.3, 0.1, 0.19, counterWood, 0, 0.088, 0));
-  stall.add(box(0.32, 0.018, 0.21, darkWood, 0, 0.146, 0));
+  stall.add(box(0.28, 0.095, 0.18, counterWood, 0, 0.085, 0));
+  stall.add(box(0.3, 0.016, 0.2, darkWood, 0, 0.14, 0));
 
-  for (const ox of [-0.135, 0.135]) {
-    stall.add(box(0.02, 0.29, 0.02, darkWood, ox, 0.185, -0.08));
-    stall.add(box(0.02, 0.22, 0.02, darkWood, ox, 0.15, 0.08));
+  for (const ox of [-0.125, 0.125]) {
+    stall.add(box(0.018, 0.27, 0.018, darkWood, ox, 0.175, -0.075));
+    stall.add(box(0.018, 0.21, 0.018, darkWood, ox, 0.145, 0.075));
   }
-  stall.add(box(0.29, 0.018, 0.018, darkWood, 0, 0.32, -0.08));
-  stall.add(box(0.29, 0.018, 0.018, darkWood, 0, 0.25, 0.08));
+  stall.add(box(0.27, 0.016, 0.016, darkWood, 0, 0.3, -0.075));
+  stall.add(box(0.27, 0.016, 0.016, darkWood, 0, 0.24, 0.075));
 
   const awning = new THREE.Group();
-  awning.position.set(0, 0.295, 0);
-  awning.rotation.x = 0.36;
+  awning.position.set(0, 0.28, 0);
+  awning.rotation.x = 0.34;
 
-  const stripes = [-0.1125, -0.0375, 0.0375, 0.1125];
+  const stripes = [-0.105, -0.035, 0.035, 0.105];
   stripes.forEach((sx, idx) => {
     const col = idx % 2 === 0 ? mainColor : stripeColor;
-    awning.add(box(0.075, 0.014, 0.23, col, sx, 0, 0));
+    awning.add(box(0.07, 0.014, 0.21, col, sx, 0, 0));
   });
   stall.add(awning);
 
   stripes.forEach((sx, idx) => {
     const col = idx % 2 === 0 ? mainColor : stripeColor;
-    stall.add(box(0.075, 0.03, 0.012, col, sx, 0.24, 0.106));
+    stall.add(box(0.07, 0.028, 0.012, col, sx, 0.23, 0.098));
   });
 
   if (buildGoods) {
@@ -55,210 +97,192 @@ function buildMedievalMarket() {
   const oakWood = 0x78350f;
   const timberWood = 0x92400e;
   const plankGold = 0xb45309;
+  const roofShingle = 0x7c2d12;
   const cobbleLight = 0xcbd5e1;
   const cobbleBorder = 0x94a3b8;
   const stoneGray = 0x64748b;
-  const wallCream = 0xfef3c7;
-  const roofRed = 0xb91c1c;
-  const roofDark = 0x991b1b;
   const iron = 0x334155;
   const brass = 0xf59e0b;
 
-  // 1. Мощёная рыночная площадь с каменным поребриком (верх брусчатки на y = 0.042)
+  // 1. Мощёная рыночная площадь с каменным поребриком (верх мостовой на y = 0.042)
   m.add(box(0.92, 0.03, 0.92, cobbleBorder, 0, 0.015, 0));
   m.add(box(0.84, 0.012, 0.84, cobbleLight, 0, 0.036, 0));
 
-  // 2. Купеческая торговая палата / Весовой лабаз (слева-сзади)
-  const hx = -0.22;
-  const hz = -0.23;
+  // 2. Открытый деревянный весовой павильон (торговый навес) на каменном подиуме (слева-сзади)
+  const hx = -0.2;
+  const hz = -0.22;
 
-  // Каменный цоколь (y = 0.042..0.082)
-  m.add(box(0.42, 0.04, 0.36, stoneGray, hx, 0.062, hz));
+  m.add(box(0.46, 0.035, 0.36, stoneGray, hx, 0.058, hz));
+  m.add(box(0.44, 0.14, 0.035, stoneGray, hx, 0.145, hz - 0.155));
 
-  // Стены и опоры открытой аркады строго от y = 0.082 до y = 0.260 (без пересечения с поясом)
-  m.add(box(0.4, 0.178, 0.04, stoneGray, hx, 0.171, hz - 0.15));
-  for (const dx of [-0.175, 0.175]) {
-    m.add(box(0.05, 0.178, 0.26, stoneGray, hx + dx, 0.171, hz));
-  }
-  for (const dx of [-0.175, 0, 0.175]) {
-    m.add(box(0.046, 0.178, 0.046, stoneGray, hx + dx, 0.171, hz + 0.145));
-  }
-
-  // Выступающий межэтажный каменный пояс-карниз (y = 0.260..0.294, шире стен со всех 4 сторон)
-  m.add(box(0.425, 0.034, 0.365, cobbleBorder, hx, 0.277, hz));
-
-  // Внутри открытой аркады — стол весовщика и латунные чашечные весы
-  m.add(box(0.24, 0.075, 0.13, oakWood, hx, 0.12, hz + 0.02));
-  m.add(cyl(0.008, 0.012, 0.09, 6, brass, hx + 0.04, 0.2, hz + 0.03));
-  m.add(box(0.07, 0.008, 0.008, brass, hx + 0.04, 0.235, hz + 0.03));
-
-  // Второй фахверковый этаж торговой палаты (y = 0.294..0.484, слегка нависает)
-  m.add(box(0.43, 0.19, 0.37, wallCream, hx, 0.389, hz));
-  m.add(box(0.45, 0.028, 0.39, darkWood, hx, 0.486, hz));
-  for (const dx of [-0.205, 0, 0.205]) {
-    for (const dz of [-0.175, 0.175]) {
-      m.add(box(0.03, 0.196, 0.03, darkWood, hx + dx, 0.392, hz + dz));
+  for (const dx of [-0.19, 0, 0.19]) {
+    for (const dz of [-0.15, 0.15]) {
+      m.add(box(0.028, 0.27, 0.028, darkWood, hx + dx, 0.21, hz + dz));
     }
   }
+  m.add(box(0.44, 0.024, 0.34, darkWood, hx, 0.352, hz));
 
-  // Окна второго этажа без крестов, с деревянными ставнями
-  for (const dx of [-0.105, 0.105]) {
-    addMarketShutterWindow(m, hx + dx, 0.39, hz + 0.186, darkWood, timberWood);
-  }
+  // Прилавок весовщика внутри павильона, латунные весы, сундук и мешок зерна
+  m.add(box(0.28, 0.085, 0.14, oakWood, hx - 0.02, 0.118, hz + 0.03));
+  m.add(box(0.3, 0.016, 0.16, darkWood, hx - 0.02, 0.165, hz + 0.03));
+  m.add(cyl(0.008, 0.012, 0.095, 6, brass, hx + 0.05, 0.215, hz + 0.04));
+  m.add(box(0.075, 0.008, 0.008, brass, hx + 0.05, 0.252, hz + 0.04));
 
-  // Черепичная крыша палаты с передними ветровыми досками и чердачным окошком
-  m.add(pitchedRoof(0.49, 0.24, 0.43, roofRed, hx, 0.498, hz));
-  m.add(box(0.032, 0.032, 0.45, darkWood, hx, 0.738, hz));
+  m.add(box(0.11, 0.085, 0.085, plankGold, hx - 0.11, 0.118, hz - 0.09));
+  m.add(cyl(0.036, 0.042, 0.09, 8, 0xfef3c7, hx + 0.12, 0.12, hz - 0.08));
+  m.add(cyl(0.039, 0.039, 0.01, 8, oakWood, hx + 0.12, 0.148, hz - 0.08));
+
+  // Крутая тёсовая крыша весового навеса с чистым деревянным коньком
+  m.add(
+    buildMarketClapboardRoof(
+      0.5,
+      0.22,
+      0.4,
+      roofShingle,
+      darkWood,
+      darkWood,
+      hx,
+      0.364,
+      hz,
+    ),
+  );
 
   for (const [sx, rot] of [
-    [-0.125, 0.78],
-    [0.125, -0.78],
+    [-0.13, 0.72],
+    [0.13, -0.72],
   ]) {
-    const barge = box(0.34, 0.022, 0.026, darkWood, hx + sx, 0.62, hz + 0.21);
+    const barge = box(0.32, 0.02, 0.024, darkWood, hx + sx, 0.478, hz + 0.195);
     barge.rotation.z = rot;
     m.add(barge);
   }
 
-  // Слуховое чердачное окошко на переднем фронтоне
-  m.add(box(0.068, 0.068, 0.022, darkWood, hx, 0.585, hz + 0.21));
-  m.add(box(0.048, 0.048, 0.026, oakWood, hx, 0.585, hz + 0.212));
-
-  // Башенка-сигнатурка с колоколом и вращающимся флюгером (rotor)
-  m.add(box(0.11, 0.14, 0.11, wallCream, hx, 0.76, hz - 0.08));
-  m.add(box(0.06, 0.08, 0.12, 0x1e293b, hx, 0.77, hz - 0.08));
-  m.add(cone(0.03, 0.055, 8, brass, hx, 0.77, hz - 0.08));
-  const bellCap = cone(0.085, 0.14, 4, roofDark, hx, 0.9, hz - 0.08);
-  bellCap.rotation.y = Math.PI / 4;
-  m.add(bellCap);
-
-  m.add(cyl(0.008, 0.012, 0.1, 6, iron, hx, 1.01, hz - 0.08));
-  const medRotor = new THREE.Group();
-  medRotor.position.set(hx, 1.05, hz - 0.08);
-  medRotor.add(box(0.09, 0.038, 0.008, brass, 0.042, 0, 0));
-  medRotor.add(box(0.01, 0.048, 0.01, iron, 0, 0, 0));
-  m.add(medRotor);
-
-  // 3. Круглый полосатый шатёр мануфактурщика (справа-сзади)
+  // 3. Круглый полосатый шатёр купца-мануфактурщика (справа-сзади)
   const tx = 0.24;
   const tz = -0.23;
-  m.add(cyl(0.165, 0.175, 0.03, 12, oakWood, tx, 0.057, tz));
+  m.add(cyl(0.16, 0.17, 0.028, 12, oakWood, tx, 0.056, tz));
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3;
     m.add(
       box(
         0.02,
-        0.26,
+        0.25,
         0.02,
         darkWood,
-        tx + Math.cos(a) * 0.145,
-        0.19,
-        tz + Math.sin(a) * 0.145,
+        tx + Math.cos(a) * 0.14,
+        0.185,
+        tz + Math.sin(a) * 0.14,
       ),
     );
   }
-  m.add(cone(0.195, 0.22, 12, 0x1d4ed8, tx, 0.43, tz));
-  m.add(cyl(0.185, 0.185, 0.026, 12, 0xf8fafc, tx, 0.32, tz));
-  m.add(cone(0.026, 0.07, 8, brass, tx, 0.57, tz));
+  m.add(cone(0.19, 0.21, 12, 0x1d4ed8, tx, 0.415, tz));
+  m.add(cyl(0.18, 0.18, 0.024, 12, 0xf8fafc, tx, 0.31, tz));
+  m.add(cone(0.024, 0.065, 8, brass, tx, 0.55, tz));
 
-  m.add(box(0.22, 0.085, 0.14, oakWood, tx, 0.105, tz + 0.03));
+  m.add(box(0.21, 0.08, 0.13, oakWood, tx, 0.1, tz + 0.025));
   for (const [rx, ry, col] of [
-    [-0.06, 0.168, 0xec4899],
-    [0.0, 0.168, 0x38bdf8],
-    [0.06, 0.168, 0xa855f7],
-    [-0.03, 0.205, 0xf59e0b],
-    [0.03, 0.205, 0x10b981],
+    [-0.055, 0.16, 0xdc2626],
+    [0.0, 0.16, 0x0284c7],
+    [0.055, 0.16, 0xd97706],
+    [-0.028, 0.195, 0xfef3c7],
+    [0.028, 0.195, 0x15803d],
   ]) {
-    const roll = cyl(0.02, 0.02, 0.12, 8, col, tx + rx, ry, tz + 0.03);
+    const roll = cyl(0.019, 0.019, 0.115, 8, col, tx + rx, ry, tz + 0.025);
     roll.rotation.x = Math.PI / 2;
     m.add(roll);
   }
 
-  // 4. Исторический рыночный крест / колодец на ступенчатом подиуме (по центру площади)
-  const fx = 0.06;
-  const fz = 0.05;
-  m.add(cyl(0.145, 0.155, 0.028, 8, stoneGray, fx, 0.056, fz));
-  m.add(cyl(0.115, 0.125, 0.085, 8, cobbleBorder, fx, 0.105, fz));
-  m.add(cyl(0.095, 0.095, 0.012, 8, 0x0ea5e9, fx, 0.145, fz, 0x0284c7));
+  // 4. Каменный рыночный колодец с крестом на ступенчатом подиуме (по центру площади)
+  const fx = 0.04;
+  const fz = 0.03;
+  m.add(cyl(0.135, 0.145, 0.026, 8, stoneGray, fx, 0.055, fz));
+  m.add(cyl(0.105, 0.115, 0.08, 8, cobbleBorder, fx, 0.1, fz));
+  m.add(cyl(0.088, 0.088, 0.01, 8, 0x0ea5e9, fx, 0.14, fz, 0x0284c7));
 
-  m.add(cyl(0.026, 0.036, 0.25, 8, stoneGray, fx, 0.23, fz));
-  m.add(box(0.11, 0.024, 0.024, stoneGray, fx, 0.31, fz));
-  m.add(cone(0.032, 0.075, 8, brass, fx, 0.385, fz));
+  m.add(cyl(0.024, 0.032, 0.23, 8, stoneGray, fx, 0.215, fz));
+  m.add(box(0.1, 0.022, 0.022, stoneGray, fx, 0.29, fz));
+  m.add(cone(0.028, 0.068, 8, brass, fx, 0.36, fz));
 
   // 5. Два открытых торговых прилавка с полосатыми тентами
   addSlopedAwningStall(m, {
     x: -0.24,
     z: 0.23,
-    rotY: 0.32,
+    rotY: 0.24,
     mainColor: 0xdc2626,
     stripeColor: 0xfef3c7,
     counterWood: oakWood,
     darkWood,
     buildGoods: (s) => {
-      s.add(box(0.095, 0.014, 0.11, plankGold, -0.085, 0.16, 0.01));
-      for (const bz of [-0.022, 0.028]) {
-        s.add(box(0.07, 0.03, 0.04, 0xd97706, -0.085, 0.18, bz));
+      s.add(box(0.09, 0.014, 0.105, plankGold, -0.08, 0.155, 0.01));
+      for (const bz of [-0.02, 0.026]) {
+        s.add(box(0.065, 0.028, 0.038, 0xd97706, -0.08, 0.175, bz));
       }
-      s.add(cyl(0.04, 0.03, 0.042, 8, timberWood, 0.01, 0.175, 0.01));
-      s.add(cyl(0.034, 0.034, 0.016, 8, 0xef4444, 0.01, 0.198, 0.01));
-      s.add(cyl(0.036, 0.042, 0.06, 8, 0xfef3c7, 0.095, 0.185, 0.01));
+      s.add(cyl(0.038, 0.028, 0.04, 8, timberWood, 0.01, 0.17, 0.01));
+      s.add(cyl(0.032, 0.032, 0.015, 8, 0xef4444, 0.01, 0.192, 0.01));
+      s.add(cyl(0.034, 0.04, 0.056, 8, 0xfef3c7, 0.09, 0.18, 0.01));
     },
   });
 
   addSlopedAwningStall(m, {
     x: 0.27,
-    z: 0.08,
-    rotY: -0.45,
+    z: 0.07,
+    rotY: -0.28,
     mainColor: 0xd97706,
     stripeColor: 0xfef08a,
     counterWood: timberWood,
     darkWood,
     buildGoods: (s) => {
       for (const [kx, col] of [
-        [-0.08, 0xb45309],
+        [-0.075, 0xb45309],
         [-0.01, 0x9a3412],
       ]) {
-        s.add(cyl(0.022, 0.032, 0.06, 8, col, kx, 0.185, 0.01));
-        s.add(cyl(0.026, 0.016, 0.022, 8, col, kx, 0.222, 0.01));
+        s.add(cyl(0.02, 0.03, 0.056, 8, col, kx, 0.178, 0.01));
+        s.add(cyl(0.024, 0.015, 0.02, 8, col, kx, 0.212, 0.01));
       }
-      s.add(cyl(0.034, 0.034, 0.075, 8, oakWood, 0.08, 0.192, 0.01));
-      s.add(cyl(0.037, 0.037, 0.012, 8, iron, 0.08, 0.192, 0.01));
+      s.add(cyl(0.032, 0.032, 0.07, 8, oakWood, 0.075, 0.185, 0.01));
+      s.add(cyl(0.035, 0.035, 0.011, 8, iron, 0.075, 0.185, 0.01));
     },
   });
 
-  // 6. Мешки с зерном, бочки и купеческая двуколка
-  m.add(cyl(0.038, 0.046, 0.095, 8, 0xfef3c7, 0.03, 0.09, -0.26));
-  m.add(cyl(0.041, 0.041, 0.012, 8, oakWood, 0.03, 0.118, -0.26));
-
+  // 6. Бочки, купеческая двуколка на оси и фонарный столб
   for (const [bx, bz] of [
-    [-0.03, 0.34],
-    [0.05, 0.36],
+    [-0.04, 0.33],
+    [0.04, 0.35],
   ]) {
-    m.add(cyl(0.04, 0.04, 0.115, 10, oakWood, bx, 0.1, bz));
-    m.add(cyl(0.043, 0.043, 0.012, 10, iron, bx, 0.07, bz));
-    m.add(cyl(0.043, 0.043, 0.012, 10, iron, bx, 0.13, bz));
+    m.add(cyl(0.038, 0.038, 0.11, 10, oakWood, bx, 0.097, bz));
+    m.add(cyl(0.041, 0.041, 0.011, 10, iron, bx, 0.068, bz));
+    m.add(cyl(0.041, 0.041, 0.011, 10, iron, bx, 0.126, bz));
   }
 
-  m.add(box(0.2, 0.07, 0.14, timberWood, 0.25, 0.115, 0.3));
-  m.add(box(0.21, 0.015, 0.15, darkWood, 0.25, 0.154, 0.3));
-  m.add(box(0.085, 0.055, 0.095, brass, 0.21, 0.182, 0.3));
-  m.add(cyl(0.036, 0.042, 0.075, 8, 0xfef3c7, 0.295, 0.188, 0.3));
+  const cartX = 0.24;
+  const cartZ = 0.31;
+  m.add(box(0.19, 0.065, 0.135, timberWood, cartX, 0.115, cartZ));
+  m.add(box(0.2, 0.014, 0.145, darkWood, cartX, 0.152, cartZ));
+  m.add(box(0.08, 0.05, 0.09, brass, cartX - 0.04, 0.178, cartZ));
+  m.add(cyl(0.034, 0.04, 0.07, 8, 0xfef3c7, cartX + 0.045, 0.184, cartZ));
 
-  for (const oz of [0.222, 0.378]) {
-    const wheel = cyl(0.052, 0.052, 0.018, 12, darkWood, 0.25, 0.092, oz);
+  const axle = cyl(0.01, 0.01, 0.185, 8, iron, cartX, 0.09, cartZ);
+  axle.rotation.x = Math.PI / 2;
+  m.add(axle);
+
+  for (const oz of [cartZ - 0.08, cartZ + 0.08]) {
+    const wheel = cyl(0.05, 0.05, 0.016, 12, darkWood, cartX, 0.09, oz);
     wheel.rotation.x = Math.PI / 2;
     m.add(wheel);
-    const hub = cyl(0.016, 0.016, 0.024, 8, iron, 0.25, 0.092, oz);
+    const hub = cyl(0.015, 0.015, 0.022, 8, iron, cartX, 0.09, oz);
     hub.rotation.x = Math.PI / 2;
     m.add(hub);
   }
-  m.add(box(0.13, 0.015, 0.015, darkWood, 0.11, 0.095, 0.26));
-  m.add(box(0.13, 0.015, 0.015, darkWood, 0.11, 0.095, 0.34));
+  for (const sz of [cartZ - 0.04, cartZ + 0.04]) {
+    const shaft = box(0.13, 0.014, 0.014, darkWood, cartX - 0.13, 0.074, sz);
+    shaft.rotation.z = 0.24;
+    m.add(shaft);
+  }
 
-  m.add(box(0.03, 0.42, 0.03, darkWood, 0.38, 0.25, 0.38));
-  m.add(box(0.085, 0.02, 0.02, iron, 0.35, 0.44, 0.38));
-  m.add(box(0.046, 0.06, 0.046, 0xfef08a, 0.31, 0.4, 0.38, 0xf59e0b));
+  m.add(box(0.028, 0.38, 0.028, darkWood, 0.39, 0.23, 0.39));
+  m.add(box(0.08, 0.018, 0.018, iron, 0.36, 0.41, 0.39));
+  m.add(box(0.044, 0.056, 0.044, 0xfef08a, 0.32, 0.37, 0.39, 0xf59e0b));
 
-  return { group: m, rotor: medRotor };
+  return m;
 }
 
 function buildIndustrialMarket() {
@@ -344,18 +368,16 @@ function buildModernMarket() {
   return m;
 }
 export function buildMarket(g) {
-  const med = buildMedievalMarket();
+  const medieval = buildMedievalMarket();
   const industrial = buildIndustrialMarket();
   const modern = buildModernMarket();
   industrial.visible = false;
   modern.visible = false;
-  g.add(med.group, industrial, modern);
-  g.userData.rotor = med.rotor;
-  g.userData.rotorAxis = "y";
+  g.add(medieval, industrial, modern);
   g.userData.eraModels = {
-    medieval: med.group,
+    medieval,
     industrial,
     modern,
   };
-  return 0.62;
+  return 0.72;
 }

@@ -36,11 +36,6 @@ export function updatePierCycle(
 
   if (!building.autoTradedOffersThisVisit) {
     building.autoTradedOffersThisVisit = new Set();
-    if (building.autoTradedThisVisit && building.autoTradeOffers) {
-      for (const id of building.autoTradeOffers) {
-        building.autoTradedOffersThisVisit.add(id);
-      }
-    }
   }
 
   if (building.condition < building.maintenanceConfig.shutdownThreshold) {

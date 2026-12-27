@@ -144,9 +144,10 @@ export function buildIslandTerrain(scene, grid) {
     grassMesh.castShadow = true;
   }
 
-  for (const mesh of [rockMesh, beachMesh, grassMesh]) {
-    if (mesh) scene.add(mesh);
+  const meshes = [rockMesh, beachMesh, grassMesh].filter(Boolean);
+  for (const mesh of meshes) {
+    scene.add(mesh);
   }
 
-  return { cloudTimeUniform };
+  return { cloudTimeUniform, meshes };
 }

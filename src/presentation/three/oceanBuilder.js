@@ -80,5 +80,5 @@ export function buildStyledOcean(scene, grid) {
   waterMesh.receiveShadow = true;
   scene.add(waterMesh);
 
-  return { waterTimeUniform };
+  return { waterTimeUniform, waterMesh };
 }
