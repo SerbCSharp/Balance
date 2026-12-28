@@ -429,11 +429,6 @@ function buildPlasterTexture() {
     cCtx.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len);
     cCtx.stroke();
   }
-  const grad = cCtx.createLinearGradient(0, size * 0.72, 0, size);
-  grad.addColorStop(0, "rgba(74, 60, 44, 0)");
-  grad.addColorStop(1, "rgba(74, 60, 44, 0.28)");
-  cCtx.fillStyle = grad;
-  cCtx.fillRect(0, size * 0.72, size, size * 0.28);
   return finalizeTextures(pair, 1, 1);
 }
 function buildWoodTexture() {

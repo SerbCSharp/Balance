@@ -1,66 +1,12 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
-
-function buildSawPitTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const innerW = spanX - 0.04;
-  const innerD = lengthZ - 0.04;
-  const gableH = height * (innerW / spanX);
-  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "wood"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  const ridgeLog = cyl(
-    0.016,
-    0.016,
-    lengthZ + 0.018,
-    8,
-    ridgeColor,
-    0,
-    height + 0.008,
-    0,
-  );
-  ridgeLog.rotation.x = Math.PI / 2;
-  roof.add(ridgeLog);
-
-  const slopeAngle = Math.atan2(height, spanX / 2);
-  const slopeLen = Math.hypot(spanX / 2, height);
-  for (const endZ of Array.of(-lengthZ / 2 + 0.008, lengthZ / 2 - 0.008)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.016,
-        0.014,
-        ridgeColor,
-        side * (spanX / 4),
-        height / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-
-  return roof;
-}
+import { box, cyl } from "../meshPrimitives.js";
+import { buildTimberRoof, buildLogPile } from "../prefabs/era1Prefabs.js";
 
 export function buildSawPit(g) {
   const darkWood = 0x3d3126;
   const agedWood = 0x5c4a38;
   const weatheredTimber = 0x7a6248;
   const boardTint = 0x9c8770;
-  const roofTint = 0x8c6d4f;
   const freshPlank = 0xd6c7a9;
   const cutCream = 0xe8dec8;
   const sawdust = 0xc49a45;
@@ -179,7 +125,7 @@ export function buildSawPit(g) {
   g.userData.rotorMode = "reciprocating";
   g.userData.rotorAmp = 0.05;
 
-  // 5. Открытый навес на брёвнах-стойках с тёсовой крышей
+  // 5. Открытый навес на брёвнах-стойках с тёсовой крышей (префаб buildTimberRoof)
   for (const dx of Array.of(-0.36, 0.22)) {
     for (const dz of Array.of(-0.31, 0.19)) {
       g.add(cyl(0.02, 0.024, 0.48, 8, darkWood, dx, 0.268, dz));
@@ -197,17 +143,15 @@ export function buildSawPit(g) {
   }
 
   g.add(
-    buildSawPitTimberRoof(
-      0.68,
-      0.22,
-      0.58,
-      roofTint,
-      boardTint,
-      darkWood,
-      pitX,
-      0.525,
-      pitZ,
-    ),
+    buildTimberRoof({
+      spanX: 0.68,
+      height: 0.22,
+      lengthZ: 0.58,
+      ridgeRadius: 0.016,
+      x: pitX,
+      y: 0.525,
+      z: pitZ,
+    }),
   );
 
   // 6. Штабель готовых струганых досок на прокладках (слева спереди)
@@ -223,21 +167,20 @@ export function buildSawPit(g) {
     }
   }
 
-  // 7. Запас кругляка на слегах справа + горка опилок с деревянной лопатой
+  // 7. Запас кругляка на слегах справа (префаб buildLogPile) + горка опилок с деревянной лопатой
   g.add(box(0.21, 0.02, 0.44, darkWood, 0.335, 0.038, -0.06, 0, "wood"));
-  for (const [lx, ly] of Array.of(
-    Array.of(0.285, 0.09),
-    Array.of(0.385, 0.09),
-    Array.of(0.335, 0.162),
-  )) {
-    const spareLog = cyl(0.044, 0.044, 0.44, 10, weatheredTimber, lx, ly, -0.06);
-    spareLog.rotation.x = Math.PI / 2;
-    g.add(spareLog);
-
-    const endF = cyl(0.035, 0.035, 0.008, 10, cutCream, lx, ly, 0.162);
-    endF.rotation.x = Math.PI / 2;
-    g.add(endF);
-  }
+  g.add(
+    buildLogPile({
+      length: 0.44,
+      radius: 0.044,
+      segments: 10,
+      logs: Array.of(
+        Array.of(0.285, 0.09, -0.06),
+        Array.of(0.385, 0.09, -0.06),
+        Array.of(0.335, 0.162, -0.06),
+      ),
+    }),
+  );
 
   g.add(
     box(0.19, 0.05, 0.14, sawdust, 0.28, 0.053, 0.33, 0, "soil"),

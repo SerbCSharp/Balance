@@ -3,400 +3,281 @@ import {
   box,
   cyl,
   pitchedRoof,
-  stonePlinth,
   romanArch,
   tiledRoof,
 } from "../meshPrimitives.js";
-
-function buildBakeryTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const innerW = spanX - 0.05;
-  const innerD = lengthZ - 0.05;
-  const gableH = height * (innerW / spanX);
-  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "plaster"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  const ridgeLog = cyl(
-    0.015,
-    0.015,
-    lengthZ + 0.018,
-    8,
-    ridgeColor,
-    0,
-    height + 0.008,
-    0,
-  );
-  ridgeLog.rotation.x = Math.PI / 2;
-  roof.add(ridgeLog);
-
-  const slopeAngle = Math.atan2(height, spanX / 2);
-  const slopeLen = Math.hypot(spanX / 2, height);
-  for (const endZ of Array.of(-lengthZ / 2 + 0.008, lengthZ / 2 - 0.008)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.016,
-        0.014,
-        ridgeColor,
-        side * (spanX / 4),
-        height / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-
-  return roof;
-}
+import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function buildMedievalBakery() {
-  const m = new THREE.Group();
   const darkWood = 0x3d3126;
   const agedWood = 0x5c4a38;
-  const weatheredTimber = 0x7a6248;
   const boardTint = 0x9c8770;
-  const roofTint = 0x8c6d4f;
-  const freshCut = 0xe8dec8;
-  const clayWall = 0xd4c7b0;
   const ovenClay = 0xc2b297;
   const ovenClayDark = 0xad9b7e;
-  const stoneTint = 0xb8b2a6;
-  const stoneDark = 0x78736a;
-  const earthYard = 0x6e5c49;
-  const yardGravel = 0x78736a;
   const emberOrange = 0xd97706;
   const emberGold = 0xf59e0b;
-  const iron = 0x262626;
   const breadGold = 0xc98a2c;
   const breadCrust = 0xd9a043;
-  const sackCloth = 0xe8dec8;
 
-  // 1. Утоптанный двор пекарни (верх y = 0.036)
-  m.add(box(0.9, 0.03, 0.9, earthYard, 0, 0.015, 0, 0, "soil"));
-  m.add(box(0.82, 0.01, 0.82, yardGravel, 0, 0.034, 0, 0, "soil"));
-
-  // 2. Одноэтажный корпус пекарни (слева-сзади)
   const bx = -0.15;
   const bz = -0.11;
   const bw = 0.48;
   const bd = 0.5;
   const frontZ = bz + bd / 2;
-
-  m.add(
-    stonePlinth(
-      bw + 0.02,
-      0.12,
-      bd + 0.02,
-      stoneTint,
-      stoneDark,
-      bx,
-      0.1,
-      bz,
-      0.02,
-      0.01,
-    ),
-  );
-  for (const dx of Array.of(bx - bw / 2, bx + bw / 2)) {
-    for (const dz of Array.of(bz - bd / 2, bz + bd / 2)) {
-      m.add(box(0.044, 0.105, 0.05, stoneDark, dx, 0.092, dz, 0, "stone"));
-    }
-  }
-
-  m.add(box(bw, 0.25, bd, clayWall, bx, 0.285, bz, 0, "plaster"));
-  for (const dx of Array.of(bx - bw / 2 + 0.008, bx + bw / 2 - 0.008)) {
-    for (const dz of Array.of(bz - bd / 2 + 0.008, bz + bd / 2 - 0.008)) {
-      m.add(box(0.03, 0.252, 0.03, darkWood, dx, 0.286, dz));
-    }
-  }
-  m.add(box(bw + 0.024, 0.022, bd + 0.024, darkWood, bx, 0.418, bz));
-
-  // 3. Крутая тёсовая крыша с зашитым глинобитным фронтоном и охлупнем
-  m.add(
-    buildBakeryTimberRoof(
-      bw + 0.1,
-      0.29,
-      bd + 0.08,
-      roofTint,
-      clayWall,
-      darkWood,
-      bx,
-      0.43,
-      bz,
-    ),
-  );
-
-  m.add(box(0.072, 0.072, 0.016, darkWood, bx, 0.535, frontZ + 0.004));
-  m.add(
-    box(
-      0.05,
-      0.05,
-      0.014,
-      weatheredTimber,
-      bx,
-      0.535,
-      frontZ + 0.009,
-      0,
-      "wood",
-    ),
-  );
-
   const doorX = bx - 0.1;
-  m.add(box(0.115, 0.21, 0.016, darkWood, doorX, 0.255, frontZ + 0.02));
-  m.add(
-    box(
-      0.095,
-      0.195,
-      0.014,
-      boardTint,
-      doorX,
-      0.255,
-      frontZ + 0.025,
-      0,
-      "wood",
-    ),
-  );
-  for (const hy of Array.of(0.2, 0.31)) {
-    m.add(box(0.086, 0.012, 0.014, iron, doorX, hy, frontZ + 0.03));
-  }
-  m.add(
-    stonePlinth(
-      0.15,
-      0.036,
-      0.08,
-      stoneTint,
-      stoneDark,
-      doorX,
-      0.053,
-      frontZ + 0.045,
-      0.01,
-      0.005,
-    ),
-  );
-
   const winX = bx + 0.11;
-  m.add(box(0.088, 0.084, 0.016, darkWood, winX, 0.285, frontZ + 0.008));
-  m.add(
-    box(0.066, 0.062, 0.014, 0xe8b86b, winX, 0.285, frontZ + 0.013, 0x8a5219),
-  );
-  m.add(
-    box(
-      0.018,
-      0.074,
-      0.012,
-      weatheredTimber,
-      winX - 0.052,
-      0.285,
-      frontZ + 0.013,
-    ),
-  );
-  m.add(
-    box(
-      0.018,
-      0.074,
-      0.012,
-      weatheredTimber,
-      winX + 0.052,
-      0.285,
-      frontZ + 0.013,
-    ),
-  );
 
-  // 4. Сводчатая печь в глинобитной обмазке I эпохи
   const ox = 0.26;
   const oz = -0.08;
   const ovenFrontZ = oz + 0.16;
 
-  m.add(
-    stonePlinth(
-      0.28,
-      0.08,
-      0.34,
-      stoneTint,
-      stoneDark,
-      ox,
-      0.075,
-      oz,
-      0.014,
-      0.006,
-    ),
-  );
-  m.add(
-    stonePlinth(
-      0.27,
-      0.03,
-      0.105,
-      stoneTint,
-      stoneDark,
-      ox,
-      0.145,
-      oz + 0.18,
-      0.01,
-      0.005,
-    ),
-  );
-
-  m.add(box(0.26, 0.21, 0.32, ovenClay, ox, 0.22, oz, 0, "plaster"));
-  const ovenVault = cyl(0.13, 0.13, 0.324, 14, ovenClayDark, ox, 0.325, oz);
-  ovenVault.rotation.x = Math.PI / 2;
-  m.add(ovenVault);
-
-  // Глинобитное чело топки в едином материале с обмазкой печи и сплошным пламенем без чёрной полосы
-  for (const px of Array.of(ox - 0.056, ox + 0.056)) {
-    m.add(
-      box(
-        0.028,
-        0.084,
-        0.034,
-        ovenClayDark,
-        px,
-        0.202,
-        ovenFrontZ + 0.012,
-        0,
-        "plaster",
-      ),
-    );
-  }
-  m.add(
-    box(
-      0.146,
-      0.028,
-      0.04,
-      ovenClayDark,
-      ox,
-      0.258,
-      ovenFrontZ + 0.012,
-      0,
-      "plaster",
-    ),
-  );
-  m.add(
-    box(
-      0.084,
-      0.084,
-      0.026,
-      emberOrange,
-      ox,
-      0.202,
-      ovenFrontZ + 0.006,
-      emberGold,
-    ),
-  );
-
-  // Хлебная лопата у печи
-  const peelHandle = box(0.013, 0.25, 0.013, agedWood, 0.135, 0.195, 0.12);
-  peelHandle.rotation.z = -0.16;
-  m.add(peelHandle);
-  m.add(box(0.052, 0.06, 0.011, boardTint, 0.115, 0.09, 0.12));
-
-  // Двухъярусная глинобитная труба с накрывочной плитой
-  m.add(box(0.16, 0.24, 0.16, ovenClayDark, ox, 0.51, oz - 0.06, 0, "plaster"));
-  m.add(box(0.125, 0.21, 0.125, ovenClay, ox, 0.735, oz - 0.06, 0, "plaster"));
-  m.add(
-    stonePlinth(
-      0.16,
-      0.03,
-      0.16,
-      stoneTint,
-      stoneDark,
-      ox,
-      0.85,
-      oz - 0.06,
-      0.01,
-      0.005,
-    ),
-  );
-  m.add(box(0.09, 0.01, 0.09, 0x0f172a, ox, 0.868, oz - 0.06));
-
-  // 5. Деревянный прилавок под тёсовым козырьком со свежим хлебом
-  for (const dx of Array.of(-0.27, 0.01)) {
-    m.add(box(0.022, 0.27, 0.022, darkWood, dx, 0.17, 0.22));
-  }
-  const awning = box(0.35, 0.02, 0.19, roofTint, -0.13, 0.33, 0.26, 0, "wood");
-  awning.rotation.x = 0.22;
-  m.add(awning);
-
-  m.add(box(0.31, 0.105, 0.15, weatheredTimber, -0.13, 0.088, 0.29, 0, "wood"));
-  m.add(box(0.33, 0.016, 0.17, darkWood, -0.13, 0.148, 0.29));
-
-  for (const bxPos of Array.of(-0.215, -0.135)) {
-    m.add(cyl(0.032, 0.036, 0.026, 10, breadGold, bxPos, 0.169, 0.27));
-    m.add(cyl(0.024, 0.03, 0.016, 10, breadCrust, bxPos, 0.188, 0.27));
-  }
-  m.add(cyl(0.042, 0.032, 0.042, 8, boardTint, -0.03, 0.177, 0.29));
-  m.add(cyl(0.034, 0.034, 0.018, 8, breadCrust, -0.03, 0.203, 0.29));
-  m.add(box(0.17, 0.024, 0.038, breadCrust, -0.17, 0.168, 0.335));
-
-  // 6. Мешки с мукой, кадка с водой и треугольная поленница дров со светлыми спилами
-  for (const [sx, sz, h, col] of Array.of(
-    Array.of(-0.35, 0.24, 0.11, sackCloth),
-    Array.of(-0.34, 0.35, 0.1, clayWall),
-  )) {
-    m.add(cyl(0.042, 0.05, h, 8, col, sx, 0.035 + h * 0.5, sz));
-    m.add(cyl(0.045, 0.045, 0.011, 8, agedWood, sx, 0.035 + h * 0.72, sz));
-  }
-
-  m.add(cyl(0.038, 0.036, 0.105, 10, agedWood, 0.09, 0.088, 0.33));
-  m.add(cyl(0.041, 0.041, 0.011, 10, iron, 0.09, 0.065, 0.33));
-  m.add(cyl(0.041, 0.041, 0.011, 10, iron, 0.09, 0.112, 0.33));
-
   const woodPileX = 0.26;
   const woodPileZ = 0.3;
-  m.add(
-    box(0.21, 0.016, 0.16, darkWood, woodPileX, 0.043, woodPileZ, 0, "wood"),
-  );
   const logR = 0.028;
-  const logLen = 0.16;
-  const logLayout = Array.of(
-    Array.of(woodPileX - 0.032, 0.051 + logR),
-    Array.of(woodPileX + 0.032, 0.051 + logR),
-    Array.of(woodPileX, 0.051 + logR * 2.72),
+
+  const items = Array.of(
+    // 1. Утоптанный двор пекарни (верх y = 0.036)
+    {
+      box: [0.9, 0.03, 0.9],
+      color: 0x6e5c49,
+      pos: [0, 0.015, 0],
+      surface: "soil",
+    },
+    {
+      box: [0.82, 0.01, 0.82],
+      color: 0x78736a,
+      pos: [0, 0.034, 0],
+      surface: "soil",
+    },
+
+    // 2. Фундамент с угловыми контрфорсами и глинобитный сруб пекарни
+    {
+      prefab: "stoneFoundation",
+      props: {
+        w: bw,
+        h: 0.12,
+        d: bd,
+        x: bx,
+        y: 0.1,
+        z: bz,
+        capH: 0.02,
+        overhang: 0.01,
+      },
+    },
+    {
+      prefab: "timberFrameBox",
+      props: {
+        w: bw,
+        h: 0.25,
+        d: bd,
+        x: bx,
+        y: 0.285,
+        z: bz,
+        wallSurface: "plaster",
+      },
+    },
+
+    // 3. Крутая тёсовая крыша с фронтоном, дверь со ступенью и окно со ставнями
+    {
+      prefab: "timberRoof",
+      props: {
+        spanX: bw + 0.1,
+        height: 0.29,
+        lengthZ: bd + 0.08,
+        gableSurface: "plaster",
+        gableInsetX: 0.05,
+        gableInsetZ: 0.05,
+        x: bx,
+        y: 0.43,
+        z: bz,
+      },
+    },
+    {
+      box: [0.072, 0.072, 0.016],
+      color: darkWood,
+      pos: [bx, 0.535, frontZ + 0.004],
+    },
+    {
+      box: [0.05, 0.05, 0.014],
+      pos: [bx, 0.535, frontZ + 0.009],
+      surface: "wood",
+    },
+
+    {
+      prefab: "peasantDoor",
+      props: {
+        x: doorX,
+        y: 0.255,
+        z: frontZ,
+        step: { x: doorX, y: 0.053, z: frontZ + 0.045 },
+      },
+    },
+    { prefab: "peasantWindow", props: { x: winX, y: 0.285, z: frontZ } },
+
+    // 4. Сводчатая печь в глинобитной обмазке с дымоходом и лопатой
+    {
+      plinth: [0.28, 0.08, 0.34],
+      pos: [ox, 0.075, oz],
+      capH: 0.014,
+      overhang: 0.006,
+    },
+    {
+      plinth: [0.27, 0.03, 0.105],
+      pos: [ox, 0.145, oz + 0.18],
+      capH: 0.01,
+      overhang: 0.005,
+    },
+    {
+      box: [0.26, 0.21, 0.32],
+      color: ovenClay,
+      pos: [ox, 0.22, oz],
+      surface: "plaster",
+    },
+    {
+      cyl: [0.13, 0.13, 0.324, 14],
+      color: ovenClayDark,
+      pos: [ox, 0.325, oz],
+      rot: [Math.PI / 2, 0, 0],
+    },
+
+    {
+      box: [0.028, 0.084, 0.034],
+      color: ovenClayDark,
+      pos: [ox - 0.056, 0.202, ovenFrontZ + 0.012],
+      surface: "plaster",
+    },
+    {
+      box: [0.028, 0.084, 0.034],
+      color: ovenClayDark,
+      pos: [ox + 0.056, 0.202, ovenFrontZ + 0.012],
+      surface: "plaster",
+    },
+    {
+      box: [0.146, 0.028, 0.04],
+      color: ovenClayDark,
+      pos: [ox, 0.258, ovenFrontZ + 0.012],
+      surface: "plaster",
+    },
+    {
+      box: [0.084, 0.084, 0.026],
+      color: emberOrange,
+      emissive: emberGold,
+      pos: [ox, 0.202, ovenFrontZ + 0.006],
+    },
+
+    {
+      box: [0.013, 0.25, 0.013],
+      color: agedWood,
+      pos: [0.135, 0.195, 0.12],
+      rot: [0, 0, -0.16],
+    },
+    { box: [0.052, 0.06, 0.011], color: boardTint, pos: [0.115, 0.09, 0.12] },
+
+    {
+      prefab: "era1Chimney",
+      props: {
+        tiers: Array.of(
+          {
+            size: [0.16, 0.24, 0.16],
+            pos: [ox, 0.51, oz - 0.06],
+            surface: "plaster",
+          },
+          {
+            size: [0.125, 0.21, 0.125],
+            pos: [ox, 0.735, oz - 0.06],
+            surface: "plaster",
+          },
+        ),
+        capSize: [0.16, 0.03, 0.16],
+        capPos: [ox, 0.85, oz - 0.06],
+        flueSize: [0.09, 0.01, 0.09],
+        fluePos: [ox, 0.868, oz - 0.06],
+      },
+    },
+
+    // 5. Деревянный прилавок под тёсовым козырьком со свежим хлебом
+    {
+      prefab: "leanToShed",
+      props: {
+        posts: Array.of(
+          Array.of(-0.27, 0.17, 0.22, 0.27),
+          Array.of(0.01, 0.17, 0.22, 0.27),
+        ),
+        postSize: 0.022,
+        roofSize: [0.35, 0.02, 0.19],
+        roofPos: [-0.13, 0.33, 0.26],
+        roofRot: [0.22, 0, 0],
+      },
+    },
+    {
+      prefab: "workBench",
+      props: { w: 0.31, h: 0.105, d: 0.15, x: -0.13, y: 0.088, z: 0.29 },
+    },
+
+    {
+      cyl: [0.032, 0.036, 0.026, 10],
+      color: breadGold,
+      pos: [-0.215, 0.169, 0.27],
+    },
+    {
+      cyl: [0.024, 0.03, 0.016, 10],
+      color: breadCrust,
+      pos: [-0.215, 0.188, 0.27],
+    },
+    {
+      cyl: [0.032, 0.036, 0.026, 10],
+      color: breadGold,
+      pos: [-0.135, 0.169, 0.27],
+    },
+    {
+      cyl: [0.024, 0.03, 0.016, 10],
+      color: breadCrust,
+      pos: [-0.135, 0.188, 0.27],
+    },
+    {
+      cyl: [0.042, 0.032, 0.042, 8],
+      color: boardTint,
+      pos: [-0.03, 0.177, 0.29],
+    },
+    {
+      cyl: [0.034, 0.034, 0.018, 8],
+      color: breadCrust,
+      pos: [-0.03, 0.203, 0.29],
+    },
+    {
+      box: [0.17, 0.024, 0.038],
+      color: breadCrust,
+      pos: [-0.17, 0.168, 0.335],
+    },
+
+    // 6. Мешки с мукой, кадка с водой и поленница дров
+    { prefab: "grainSack", props: { x: -0.35, z: 0.24, height: 0.11 } },
+    {
+      prefab: "grainSack",
+      props: { x: -0.34, z: 0.35, height: 0.1, clothColor: 0xd4c7b0 },
+    },
+    { prefab: "barrel", props: { x: 0.09, z: 0.33 } },
+
+    {
+      box: [0.21, 0.016, 0.16],
+      pos: [woodPileX, 0.043, woodPileZ],
+      surface: "wood",
+    },
+    {
+      prefab: "logPile",
+      props: {
+        length: 0.16,
+        radius: logR,
+        logs: Array.of(
+          Array.of(woodPileX - 0.032, 0.051 + logR, woodPileZ),
+          Array.of(woodPileX + 0.032, 0.051 + logR, woodPileZ),
+          Array.of(woodPileX, 0.051 + logR * 2.72, woodPileZ),
+        ),
+      },
+    },
   );
-  for (const [lx, ly] of logLayout) {
-    const log = cyl(logR, logR, logLen, 8, weatheredTimber, lx, ly, woodPileZ);
-    log.rotation.x = Math.PI / 2;
-    m.add(log);
 
-    const endFront = cyl(
-      logR * 0.8,
-      logR * 0.8,
-      0.008,
-      8,
-      freshCut,
-      lx,
-      ly,
-      woodPileZ + logLen / 2 + 0.002,
-    );
-    endFront.rotation.x = Math.PI / 2;
-    m.add(endFront);
-
-    const endBack = cyl(
-      logR * 0.8,
-      logR * 0.8,
-      0.008,
-      8,
-      freshCut,
-      lx,
-      ly,
-      woodPileZ - logLen / 2 - 0.002,
-    );
-    endBack.rotation.x = Math.PI / 2;
-    m.add(endBack);
-  }
-
-  return m;
+  return buildBlueprintGroup(items);
 }
 
 function buildIndustrialBakery() {

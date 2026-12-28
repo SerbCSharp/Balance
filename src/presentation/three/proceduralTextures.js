@@ -14,7 +14,7 @@ const GENERATORS = {
 const SURFACE_COLORS = {
   // Эпоха I: Средневековье (натуральные неокрашенные материалы)
   wood: 0x9c8770,
-  stone: 0xb8b2a6,
+  stone: 0xa8a296,
   cobblestone: 0x9c968b,
   thatch: 0xa69470,
   plaster: 0xd4c7b0,
@@ -27,8 +27,9 @@ const SURFACE_COLORS = {
 };
 
 const TEXTURE_BASE_KEY = {
+  stone: "cobblestone",
   wood_era2: "wood",
-  stone_era2: "stone",
+  stone_era2: "cobblestone",
   plaster_era2: "plaster",
 };
 

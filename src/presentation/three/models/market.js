@@ -4,113 +4,77 @@ import {
   cyl,
   cone,
   pitchedRoof,
-  stonePlinth,
   romanArch,
   renaissanceColumn,
   pedimentWindow,
 } from "../meshPrimitives.js";
-
-function buildMarketTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const wallSpan = spanX - 0.04;
-  const wallLen = lengthZ - 0.04;
-  const gableH = height * (wallSpan / spanX);
-  roof.add(pitchedRoof(wallSpan, gableH, wallLen, gableTint, 0, 0, 0, "wood"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  const ridgeLog = cyl(
-    0.015,
-    0.015,
-    lengthZ + 0.018,
-    8,
-    ridgeColor,
-    0,
-    height + 0.008,
-    0,
-  );
-  ridgeLog.rotation.x = Math.PI / 2;
-  roof.add(ridgeLog);
-
-  const slopeAngle = Math.atan2(height, spanX / 2);
-  const slopeLen = Math.hypot(spanX / 2, height);
-  for (const endZ of Array.of(-lengthZ / 2 + 0.007, lengthZ / 2 - 0.007)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.016,
-        0.014,
-        ridgeColor,
-        side * (spanX / 4),
-        height / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-
-  return roof;
-}
+import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function addMedievalFabricStall(
   m,
-  { x, z, rotY = 0, mainColor, stripeColor, counterWood, darkWood, buildGoods },
+  { x, z, rotY = 0, mainColor, stripeColor, darkWood, buildGoods },
 ) {
   const stall = new THREE.Group();
   stall.position.set(x, 0, z);
   stall.rotation.y = rotY;
 
-  stall.add(box(0.28, 0.088, 0.17, counterWood, 0, 0.086, 0, 0, "wood"));
-  stall.add(box(0.3, 0.014, 0.19, darkWood, 0, 0.136, 0));
-
-  for (const ox of Array.of(-0.125, 0.125)) {
-    stall.add(box(0.017, 0.26, 0.017, darkWood, ox, 0.172, -0.072));
-    stall.add(box(0.017, 0.2, 0.017, darkWood, ox, 0.142, 0.072));
-  }
-  stall.add(box(0.27, 0.014, 0.014, darkWood, 0, 0.295, -0.072));
-  stall.add(box(0.27, 0.014, 0.014, darkWood, 0, 0.235, 0.072));
+  const stripes = Array.of(-0.105, -0.035, 0.035, 0.105);
+  const items = Array.of(
+    {
+      prefab: "workBench",
+      props: {
+        w: 0.28,
+        h: 0.088,
+        d: 0.17,
+        y: 0.086,
+        topH: 0.014,
+        overhang: 0.01,
+      },
+    },
+    {
+      box: [0.017, 0.26, 0.017],
+      color: darkWood,
+      pos: [-0.125, 0.172, -0.072],
+    },
+    { box: [0.017, 0.2, 0.017], color: darkWood, pos: [-0.125, 0.142, 0.072] },
+    {
+      box: [0.017, 0.26, 0.017],
+      color: darkWood,
+      pos: [0.125, 0.172, -0.072],
+    },
+    { box: [0.017, 0.2, 0.017], color: darkWood, pos: [0.125, 0.142, 0.072] },
+    { box: [0.27, 0.014, 0.014], color: darkWood, pos: [0, 0.295, -0.072] },
+    { box: [0.27, 0.014, 0.014], color: darkWood, pos: [0, 0.235, 0.072] },
+    ...stripes.map((sx, idx) => ({
+      box: [0.07, 0.026, 0.01],
+      color: idx % 2 === 0 ? mainColor : stripeColor,
+      pos: [sx, 0.224, 0.098],
+      surface: "fabric",
+    })),
+  );
+  buildBlueprintGroup(items, stall);
 
   const awning = new THREE.Group();
   awning.position.set(0, 0.272, 0);
   awning.rotation.x = 0.34;
-
-  const stripes = Array.of(-0.105, -0.035, 0.035, 0.105);
   stripes.forEach((sx, idx) => {
     const col = idx % 2 === 0 ? mainColor : stripeColor;
     awning.add(box(0.07, 0.012, 0.21, col, sx, 0, 0, 0, "fabric"));
   });
   stall.add(awning);
 
-  stripes.forEach((sx, idx) => {
-    const col = idx % 2 === 0 ? mainColor : stripeColor;
-    stall.add(box(0.07, 0.026, 0.01, col, sx, 0.224, 0.098, 0, "fabric"));
-  });
-
   if (buildGoods) buildGoods(stall);
   m.add(stall);
 }
 
 function buildMedievalMarket() {
-  const m = new THREE.Group();
   const darkWood = 0x3d3126;
   const agedWood = 0x5c4a38;
   const weatheredTimber = 0x7a6248;
   const boardTint = 0xa38b70;
-  const roofTint = 0x8c6d4f;
   const stoneTint = 0xb8b2a6;
   const darkStone = 0x78736a;
+  const curbStone = 0x8f877b;
   const linenNatural = 0xe8dec8;
   const madderRed = 0x9e3628;
   const woadBlue = 0x365578;
@@ -118,177 +82,258 @@ function buildMedievalMarket() {
   const iron = 0x262626;
   const brass = 0xc98a2c;
 
-  // Мощёная рыночная площадь с накрывочной плитой сверху
-  m.add(
-    stonePlinth(0.92, 0.042, 0.92, darkStone, stoneTint, 0, 0.021, 0, 0.012, 0),
-  );
-
   const hx = -0.2;
   const hz = -0.22;
-  // Подиум весовой палаты с бутовой кладкой по бокам и карнизной плитой
-  m.add(
-    stonePlinth(
-      0.46,
-      0.032,
-      0.36,
-      darkStone,
-      stoneTint,
-      hx,
-      0.058,
-      hz,
-      0.01,
-      0.008,
-    ),
-  );
-  // Задняя каменная стенка весовой палаты с накрывочной карнизной плитой
-  m.add(
-    stonePlinth(
-      0.44,
-      0.144,
-      0.034,
-      stoneTint,
-      darkStone,
-      hx,
-      0.146,
-      hz - 0.155,
-      0.014,
-      0.008,
-    ),
-  );
-
-  for (const dx of Array.of(-0.19, 0, 0.19)) {
-    for (const dz of Array.of(-0.15, 0.15)) {
-      m.add(box(0.028, 0.265, 0.028, darkWood, hx + dx, 0.205, hz + dz));
-    }
-  }
-  m.add(box(0.44, 0.022, 0.34, darkWood, hx, 0.345, hz));
-  m.add(
-    box(0.28, 0.082, 0.135, agedWood, hx - 0.02, 0.115, hz + 0.03, 0, "wood"),
-  );
-  m.add(box(0.3, 0.014, 0.155, darkWood, hx - 0.02, 0.162, hz + 0.03));
-
-  m.add(cyl(0.007, 0.012, 0.095, 6, brass, hx + 0.05, 0.212, hz + 0.04));
-  m.add(box(0.08, 0.007, 0.007, brass, hx + 0.05, 0.248, hz + 0.04));
-  for (const px of Array.of(-0.032, 0.032)) {
-    m.add(cyl(0.016, 0.012, 0.006, 8, brass, hx + 0.05 + px, 0.222, hz + 0.04));
-  }
-
-  m.add(
-    box(0.11, 0.082, 0.082, boardTint, hx - 0.11, 0.115, hz - 0.09, 0, "wood"),
-  );
-  m.add(box(0.114, 0.01, 0.086, iron, hx - 0.11, 0.135, hz - 0.09));
-  m.add(
-    box(
-      0.08,
-      0.088,
-      0.075,
-      linenNatural,
-      hx + 0.12,
-      0.118,
-      hz - 0.08,
-      0,
-      "fabric",
-    ),
-  );
-  m.add(cyl(0.034, 0.034, 0.01, 8, agedWood, hx + 0.12, 0.16, hz - 0.08));
-
-  m.add(
-    buildMarketTimberRoof(
-      0.5,
-      0.22,
-      0.4,
-      roofTint,
-      boardTint,
-      darkWood,
-      hx,
-      0.356,
-      hz,
-    ),
-  );
-
   const tx = 0.24;
   const tz = -0.23;
-  m.add(box(0.28, 0.026, 0.28, agedWood, tx, 0.055, tz, 0, "wood"));
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3;
-    m.add(
-      box(
-        0.018,
-        0.245,
-        0.018,
-        darkWood,
-        tx + Math.cos(a) * 0.135,
-        0.182,
-        tz + Math.sin(a) * 0.135,
-      ),
-    );
-  }
-  m.add(cone(0.185, 0.2, 12, woadBlue, tx, 0.408, tz));
-  m.add(cyl(0.175, 0.175, 0.024, 12, linenNatural, tx, 0.305, tz));
-  m.add(cyl(0.008, 0.01, 0.06, 6, darkWood, tx, 0.535, tz));
+  const fx = 0.03;
+  const fz = 0.02;
+  const cartX = 0.24;
+  const cartZ = 0.31;
 
-  m.add(box(0.21, 0.078, 0.13, agedWood, tx, 0.098, tz + 0.025, 0, "wood"));
-  for (const [rx, ry, col] of Array.of(
+  const tentPosts = Array.from({ length: 6 }, (_, i) => {
+    const a = (i * Math.PI) / 3;
+    return {
+      box: [0.018, 0.245, 0.018],
+      color: darkWood,
+      pos: [tx + Math.cos(a) * 0.135, 0.182, tz + Math.sin(a) * 0.135],
+    };
+  });
+
+  const tentRolls = Array.of(
     Array.of(-0.055, 0.156, madderRed),
     Array.of(0.0, 0.156, woadBlue),
     Array.of(0.055, 0.156, weldGold),
     Array.of(-0.028, 0.19, linenNatural),
     Array.of(0.028, 0.19, 0x5c7344),
-  )) {
-    const roll = cyl(0.019, 0.019, 0.115, 8, col, tx + rx, ry, tz + 0.025);
-    roll.rotation.x = Math.PI / 2;
-    m.add(roll);
-  }
+  ).map(([rx, ry, col]) => ({
+    cyl: [0.019, 0.019, 0.115, 8],
+    color: col,
+    pos: [tx + rx, ry, tz + 0.025],
+    rot: [Math.PI / 2, 0, 0],
+  }));
 
-  // Ступенчатый каменный фонтан-столб с накрывочными плитами
-  const fx = 0.03;
-  const fz = 0.02;
-  m.add(
-    stonePlinth(
-      0.26,
-      0.024,
-      0.26,
-      darkStone,
-      stoneTint,
-      fx,
-      0.054,
-      fz,
-      0.008,
-      0.005,
+  const items = Array.of(
+    // 1. Мощёная рыночная площадь с каменным поребриком и булыжным покрытием сверху
+    {
+      box: [0.92, 0.036, 0.92],
+      color: curbStone,
+      pos: [0, 0.018, 0],
+      surface: "soil",
+    },
+    { box: [0.86, 0.012, 0.86], pos: [0, 0.039, 0], surface: "cobblestone" },
+
+    // 2. Весовая палата с тёсаным подиумом, задней стенкой, прилавком, весами и тёсовой крышей
+    {
+      box: [0.47, 0.032, 0.37],
+      color: darkStone,
+      pos: [hx, 0.058, hz],
+      surface: "soil",
+    },
+    {
+      box: [0.45, 0.144, 0.034],
+      color: stoneTint,
+      pos: [hx, 0.146, hz - 0.155],
+      surface: "soil",
+    },
+    {
+      box: [0.466, 0.014, 0.05],
+      color: darkStone,
+      pos: [hx, 0.211, hz - 0.155],
+      surface: "soil",
+    },
+    ...Array.of(-0.19, 0, 0.19).flatMap((dx) =>
+      Array.of(-0.15, 0.15).map((dz) => ({
+        box: [0.028, 0.265, 0.028],
+        color: darkWood,
+        pos: [hx + dx, 0.205, hz + dz],
+      })),
     ),
-  );
-  m.add(
-    stonePlinth(
-      0.19,
-      0.024,
-      0.19,
-      stoneTint,
-      darkStone,
-      fx,
-      0.078,
-      fz,
-      0.008,
-      0.005,
+    { box: [0.44, 0.022, 0.34], color: darkWood, pos: [hx, 0.345, hz] },
+    {
+      prefab: "workBench",
+      props: {
+        w: 0.28,
+        h: 0.082,
+        d: 0.135,
+        x: hx - 0.02,
+        y: 0.115,
+        z: hz + 0.03,
+        topH: 0.014,
+      },
+    },
+
+    {
+      cyl: [0.007, 0.012, 0.095, 6],
+      color: brass,
+      pos: [hx + 0.05, 0.212, hz + 0.04],
+    },
+    {
+      box: [0.08, 0.007, 0.007],
+      color: brass,
+      pos: [hx + 0.05, 0.248, hz + 0.04],
+    },
+    {
+      cyl: [0.016, 0.012, 0.006, 8],
+      color: brass,
+      pos: [hx + 0.018, 0.222, hz + 0.04],
+    },
+    {
+      cyl: [0.016, 0.012, 0.006, 8],
+      color: brass,
+      pos: [hx + 0.082, 0.222, hz + 0.04],
+    },
+
+    {
+      box: [0.11, 0.082, 0.082],
+      pos: [hx - 0.11, 0.115, hz - 0.09],
+      surface: "wood",
+    },
+    {
+      box: [0.114, 0.01, 0.086],
+      color: iron,
+      pos: [hx - 0.11, 0.135, hz - 0.09],
+    },
+    {
+      box: [0.08, 0.088, 0.075],
+      color: linenNatural,
+      pos: [hx + 0.12, 0.118, hz - 0.08],
+      surface: "fabric",
+    },
+    {
+      cyl: [0.034, 0.034, 0.01, 8],
+      color: agedWood,
+      pos: [hx + 0.12, 0.16, hz - 0.08],
+    },
+
+    {
+      prefab: "timberRoof",
+      props: { spanX: 0.5, height: 0.22, lengthZ: 0.4, x: hx, y: 0.356, z: hz },
+    },
+
+    // 3. Купеческий шатёр с рулонами сукна
+    { box: [0.28, 0.026, 0.28], pos: [tx, 0.055, tz], surface: "wood" },
+    ...tentPosts,
+    { cone: [0.185, 0.2, 12], color: woadBlue, pos: [tx, 0.408, tz] },
+    {
+      cyl: [0.175, 0.175, 0.024, 12],
+      color: linenNatural,
+      pos: [tx, 0.305, tz],
+    },
+    { cyl: [0.008, 0.01, 0.06, 6], color: darkWood, pos: [tx, 0.535, tz] },
+    { box: [0.21, 0.078, 0.13], pos: [tx, 0.098, tz + 0.025], surface: "wood" },
+    ...tentRolls,
+
+    // 4. Ступенчатый каменный фонтан-столб из тёсаного известняка
+    {
+      box: [0.27, 0.024, 0.27],
+      color: darkStone,
+      pos: [fx, 0.054, fz],
+      surface: "soil",
+    },
+    {
+      box: [0.2, 0.024, 0.2],
+      color: stoneTint,
+      pos: [fx, 0.078, fz],
+      surface: "soil",
+    },
+    {
+      box: [0.13, 0.032, 0.13],
+      color: darkStone,
+      pos: [fx, 0.106, fz],
+      surface: "soil",
+    },
+    { cyl: [0.022, 0.03, 0.22, 8], color: stoneTint, pos: [fx, 0.232, fz] },
+    { box: [0.076, 0.022, 0.076], color: darkStone, pos: [fx, 0.348, fz] },
+    { box: [0.022, 0.095, 0.022], color: stoneTint, pos: [fx, 0.405, fz] },
+    { box: [0.078, 0.02, 0.022], color: stoneTint, pos: [fx, 0.415, fz] },
+
+    // 5. Дубовые бочки, телега с товаром и уличный фонарь
+    {
+      prefab: "barrel",
+      props: {
+        x: -0.04,
+        baseY: 0.042,
+        z: 0.33,
+        height: 0.11,
+        hoopColor: darkWood,
+      },
+    },
+    {
+      prefab: "barrel",
+      props: {
+        x: 0.04,
+        baseY: 0.042,
+        z: 0.35,
+        height: 0.11,
+        hoopColor: darkWood,
+      },
+    },
+
+    {
+      prefab: "workBench",
+      props: {
+        w: 0.19,
+        h: 0.062,
+        d: 0.135,
+        x: cartX,
+        y: 0.114,
+        z: cartZ,
+        topH: 0.014,
+        overhang: 0.005,
+      },
+    },
+    {
+      box: [0.08, 0.048, 0.09],
+      pos: [cartX - 0.04, 0.176, cartZ],
+      surface: "wood",
+    },
+    {
+      box: [0.072, 0.068, 0.072],
+      color: linenNatural,
+      pos: [cartX + 0.045, 0.184, cartZ],
+      surface: "fabric",
+    },
+    {
+      cyl: [0.01, 0.01, 0.185, 8],
+      color: iron,
+      pos: [cartX, 0.09, cartZ],
+      rot: [Math.PI / 2, 0, 0],
+    },
+    ...Array.of(cartZ - 0.08, cartZ + 0.08).flatMap((oz) =>
+      Array.of(
+        {
+          cyl: [0.05, 0.05, 0.016, 12],
+          color: darkWood,
+          pos: [cartX, 0.09, oz],
+          rot: [Math.PI / 2, 0, 0],
+        },
+        {
+          cyl: [0.015, 0.015, 0.022, 8],
+          color: iron,
+          pos: [cartX, 0.09, oz],
+          rot: [Math.PI / 2, 0, 0],
+        },
+      ),
     ),
+    ...Array.of(cartZ - 0.04, cartZ + 0.04).map((sz) => ({
+      box: [0.13, 0.014, 0.014],
+      color: darkWood,
+      pos: [cartX - 0.13, 0.074, sz],
+      rot: [0, 0, 0.24],
+    })),
+
+    { box: [0.028, 0.38, 0.028], color: darkWood, pos: [0.39, 0.23, 0.39] },
+    { box: [0.08, 0.016, 0.016], color: iron, pos: [0.36, 0.41, 0.39] },
+    {
+      box: [0.044, 0.054, 0.044],
+      color: 0xe8b86b,
+      emissive: 0x9a5414,
+      pos: [0.32, 0.37, 0.39],
+    },
   );
-  m.add(
-    stonePlinth(
-      0.12,
-      0.032,
-      0.12,
-      darkStone,
-      stoneTint,
-      fx,
-      0.106,
-      fz,
-      0.008,
-      0.004,
-    ),
-  );
-  m.add(cyl(0.022, 0.03, 0.22, 8, stoneTint, fx, 0.232, fz));
-  m.add(box(0.076, 0.022, 0.076, darkStone, fx, 0.348, fz));
-  m.add(box(0.022, 0.095, 0.022, stoneTint, fx, 0.405, fz));
-  m.add(box(0.078, 0.02, 0.022, stoneTint, fx, 0.415, fz));
+
+  const m = buildBlueprintGroup(items);
 
   addMedievalFabricStall(m, {
     x: -0.24,
@@ -296,7 +341,6 @@ function buildMedievalMarket() {
     rotY: 0.24,
     mainColor: madderRed,
     stripeColor: linenNatural,
-    counterWood: agedWood,
     darkWood,
     buildGoods: (s) => {
       s.add(box(0.09, 0.014, 0.105, boardTint, -0.08, 0.15, 0.01));
@@ -317,7 +361,6 @@ function buildMedievalMarket() {
     rotY: -0.28,
     mainColor: weldGold,
     stripeColor: linenNatural,
-    counterWood: weatheredTimber,
     darkWood,
     buildGoods: (s) => {
       for (const [kx, col] of Array.of(
@@ -331,60 +374,6 @@ function buildMedievalMarket() {
       s.add(cyl(0.034, 0.034, 0.009, 8, darkWood, 0.075, 0.178, 0.01));
     },
   });
-
-  for (const [bx, bz] of Array.of(
-    Array.of(-0.04, 0.33),
-    Array.of(0.04, 0.35),
-  )) {
-    m.add(cyl(0.038, 0.038, 0.11, 10, agedWood, bx, 0.097, bz));
-    m.add(cyl(0.041, 0.041, 0.01, 10, darkWood, bx, 0.068, bz));
-    m.add(cyl(0.041, 0.041, 0.01, 10, darkWood, bx, 0.126, bz));
-  }
-
-  const cartX = 0.24;
-  const cartZ = 0.31;
-  m.add(
-    box(0.19, 0.062, 0.135, weatheredTimber, cartX, 0.114, cartZ, 0, "wood"),
-  );
-  m.add(box(0.2, 0.014, 0.145, darkWood, cartX, 0.15, cartZ));
-  m.add(
-    box(0.08, 0.048, 0.09, boardTint, cartX - 0.04, 0.176, cartZ, 0, "wood"),
-  );
-  m.add(
-    box(
-      0.072,
-      0.068,
-      0.072,
-      linenNatural,
-      cartX + 0.045,
-      0.184,
-      cartZ,
-      0,
-      "fabric",
-    ),
-  );
-
-  const axle = cyl(0.01, 0.01, 0.185, 8, iron, cartX, 0.09, cartZ);
-  axle.rotation.x = Math.PI / 2;
-  m.add(axle);
-
-  for (const oz of Array.of(cartZ - 0.08, cartZ + 0.08)) {
-    const wheel = cyl(0.05, 0.05, 0.016, 12, darkWood, cartX, 0.09, oz);
-    wheel.rotation.x = Math.PI / 2;
-    m.add(wheel);
-    const hub = cyl(0.015, 0.015, 0.022, 8, iron, cartX, 0.09, oz);
-    hub.rotation.x = Math.PI / 2;
-    m.add(hub);
-  }
-  for (const sz of Array.of(cartZ - 0.04, cartZ + 0.04)) {
-    const shaft = box(0.13, 0.014, 0.014, darkWood, cartX - 0.13, 0.074, sz);
-    shaft.rotation.z = 0.24;
-    m.add(shaft);
-  }
-
-  m.add(box(0.028, 0.38, 0.028, darkWood, 0.39, 0.23, 0.39));
-  m.add(box(0.08, 0.016, 0.016, iron, 0.36, 0.41, 0.39));
-  m.add(box(0.044, 0.054, 0.044, 0xe8b86b, 0.32, 0.37, 0.39, 0x9a5414));
 
   return m;
 }
@@ -407,7 +396,6 @@ function buildRenaissanceMarket() {
   const goldHand = 0xfbbf24;
   const brass = 0xd97706;
   const iron = 0x1e293b;
-
   m.add(box(0.92, 0.03, 0.92, darkStone, 0, 0.015, 0, 0, "stone"));
   m.add(box(0.84, 0.012, 0.84, stoneTint, 0, 0.036, 0, 0, "stone"));
   const lx = -0.04;
@@ -546,7 +534,6 @@ function buildRenaissanceMarket() {
     rotY: 0,
     mainColor: crimsonCloth,
     stripeColor: linenCream,
-    counterWood: oakWood,
     darkWood,
     buildGoods: (s) => {
       s.add(box(0.095, 0.014, 0.11, 0xb08458, -0.08, 0.15, 0.01));
@@ -569,7 +556,6 @@ function buildRenaissanceMarket() {
     rotY: 0,
     mainColor: cobaltCloth,
     stripeColor: linenCream,
-    counterWood: oakWood,
     darkWood,
     buildGoods: (s) => {
       for (const [kx, col] of Array.of(
