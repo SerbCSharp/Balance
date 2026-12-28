@@ -1,14 +1,14 @@
 export const CART_MATERIALS = {
-  body: { color: 0x78350f, roughness: 0.9 },
-  darkWood: { color: 0x451a03, roughness: 0.92 },
-  plank: { color: 0xb45309, roughness: 0.88 },
-  wheel: { color: 0x451a03, roughness: 0.92 },
-  canvas: { color: 0xe7dfd1, roughness: 0.88 },
-  canvasShadow: { color: 0xd6cbb9, roughness: 0.9 },
-  sack: { color: 0xfef3c7, roughness: 0.9 },
-  iron: { color: 0x1e293b, roughness: 0.72, metalness: 0.35 },
+  body: { color: 0x5c4a38, roughness: 0.9 },
+  darkWood: { color: 0x3d3126, roughness: 0.92 },
+  plank: { color: 0x8c735b, roughness: 0.88 },
+  wheel: { color: 0x3d3126, roughness: 0.92 },
+  canvas: { color: 0xdfd6c5, roughness: 0.88 },
+  canvasShadow: { color: 0xc9beab, roughness: 0.9 },
+  sack: { color: 0xe8dec8, roughness: 0.9 },
+  iron: { color: 0x262626, roughness: 0.72, metalness: 0.35 },
   steel: { color: 0x475569, roughness: 0.65, metalness: 0.4 },
-  brass: { color: 0xd97706, roughness: 0.45, metalness: 0.6 },
+  brass: { color: 0xc98a2c, roughness: 0.45, metalness: 0.6 },
   cab: { color: 0x991b1b, roughness: 0.82 },
   cabTrim: { color: 0x7f1d1d, roughness: 0.85 },
   firebox: { color: 0xf97316, emissive: 0xef4444, emissiveIntensity: 0.75 },
@@ -22,14 +22,14 @@ export const CART_MATERIALS = {
   droneRotor: { color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65 },
   dronePod: { color: 0xf97316, roughness: 0.5 },
 
-  // Материалы грузов
-  logBark: { color: 0x92400e, roughness: 0.9 },
-  logCut: { color: 0xfde68a, roughness: 0.85 },
-  stoneChunk: { color: 0x94a3b8, roughness: 0.92 },
-  coalChunk: { color: 0x18181b, roughness: 0.88 },
-  oreChunk: { color: 0xc2410c, roughness: 0.88 },
-  sulfurChunk: { color: 0xeab308, roughness: 0.85 },
-  brickStack: { color: 0xb91c1c, roughness: 0.85 },
+  // Материалы грузов в единой палитре с постройками
+  logBark: { color: 0x6b533b, roughness: 0.9 },
+  logCut: { color: 0xd6c7a9, roughness: 0.85 },
+  stoneChunk: { color: 0xa6a095, roughness: 0.92 },
+  coalChunk: { color: 0x262626, roughness: 0.88 },
+  oreChunk: { color: 0x9c5234, roughness: 0.88 },
+  sulfurChunk: { color: 0xc9a354, roughness: 0.85 },
+  brickStack: { color: 0x9c5234, roughness: 0.85 },
   metalStack: { color: 0x64748b, roughness: 0.55, metalness: 0.45 },
 };
 
@@ -180,6 +180,3 @@ export const CART_BLUEPRINTS = {
     },
   },
 };
-
-
-

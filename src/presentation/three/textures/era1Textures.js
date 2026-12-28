@@ -208,7 +208,6 @@ function buildCurbTexture() {
   const pair = createCanvasPair(128);
   const { size, cCtx, bCtx } = pair;
 
-  // Светлый матовый тёсаный поребрик с поперечными стыками блоков
   cCtx.fillStyle = "#b8b3aa";
   cCtx.fillRect(0, 0, size, size);
   bCtx.fillStyle = "#909090";
@@ -227,7 +226,6 @@ function buildCurbTexture() {
     cCtx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
     cCtx.fillRect(x0 + 1.5, 0, blockW - 3, size);
 
-    // Мягкий шов между поребриковыми камнями
     cCtx.fillStyle = "rgba(85, 80, 72, 0.55)";
     cCtx.fillRect(x0, 0, 1.5, size);
     cCtx.fillRect(x0 + blockW - 1.5, 0, 1.5, size);
@@ -241,7 +239,6 @@ function buildCurbTexture() {
     bCtx.fillRect(x0 + blockW - 1.5, 0, 1.5, size);
   }
 
-  // Лёгкая зернистость камня без резких перепадов
   for (let n = 0; n < 320; n++) {
     const nx = pseudoRand(n * 13 + 1) * size;
     const ny = pseudoRand(n * 13 + 2) * size;
@@ -397,6 +394,7 @@ function buildAsphaltTexture() {
   }
   return finalizeTextures(pair, 1, 1);
 }
+
 function buildPlasterTexture() {
   const pair = createCanvasPair(128);
   const { size, cCtx, bCtx } = pair;

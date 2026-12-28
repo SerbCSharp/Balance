@@ -1,5 +1,12 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof, windowBox } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  cone,
+  pitchedRoof,
+  windowBox,
+  stonePlinth,
+} from "../meshPrimitives.js";
 
 function addBarnVentSlit(parent, w, h, x, y, z, frameColor, rotY = 0) {
   const vent = new THREE.Group();
@@ -12,14 +19,16 @@ function addBarnVentSlit(parent, w, h, x, y, z, frameColor, rotY = 0) {
   parent.add(vent);
 }
 
-/** Двускатная тёсовая крыша с горизонтальными рядами досок параллельно земле (без z-fighting) */
-function buildBarnClapboardRoof(
+function buildBarnThatchedRoof(
   spanX,
   height,
   lengthZ,
-  roofColor,
-  boardTrimColor,
+  wallW,
+  wallD,
+  thatchTint,
+  gableTint,
   ridgeColor,
+  poleColor,
   x,
   y,
   z,
@@ -27,35 +36,62 @@ function buildBarnClapboardRoof(
   const roof = new THREE.Group();
   roof.position.set(x, y, z);
 
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofColor, 0, 0, 0));
+  const gableH = height * (wallW / spanX);
+  roof.add(pitchedRoof(wallW, gableH, wallD, gableTint, 0, 0, 0, "wood"));
+  roof.add(
+    pitchedRoof(spanX, height, lengthZ, thatchTint, 0, 0.006, 0, "thatch"),
+  );
 
-  roof.add(box(0.022, 0.02, lengthZ + 0.018, ridgeColor, 0, height + 0.006, 0));
-
-  const halfSpan = spanX / 2;
-  const slopeLen = Math.hypot(halfSpan, height);
-  const slopeAngle = Math.atan2(height, halfSpan);
-  const nx = height / slopeLen;
-  const ny = halfSpan / slopeLen;
-  const normalOffset = 0.008;
-
-  const rows = 4;
-  for (let i = 1; i <= rows; i++) {
-    const t = i / (rows + 1);
-    const baseRx = halfSpan * t;
-    const baseRy = height * (1 - t);
-
-    for (const side of [-1, 1]) {
-      const board = box(
-        0.012,
-        0.012,
-        lengthZ + 0.008,
-        boardTrimColor,
-        side * (baseRx + nx * normalOffset),
-        baseRy + ny * normalOffset,
-        0,
+  const slopeAngle = Math.atan2(height, spanX / 2);
+  const slopeLen = Math.hypot(spanX / 2, height);
+  for (const endZ of Array.of(-lengthZ / 2 + 0.008, lengthZ / 2 - 0.008)) {
+    for (const side of Array.of(-1, 1)) {
+      const barge = box(
+        slopeLen,
+        0.017,
+        0.015,
+        poleColor,
+        side * (spanX / 4),
+        height / 2 + 0.003,
+        endZ,
       );
-      board.rotation.z = -side * slopeAngle;
-      roof.add(board);
+      barge.rotation.z = -side * slopeAngle;
+      roof.add(barge);
+    }
+  }
+
+  const ridgeCap = cyl(
+    0.02,
+    0.022,
+    lengthZ + 0.018,
+    8,
+    ridgeColor,
+    0,
+    height + 0.006,
+    0,
+  );
+  ridgeCap.rotation.x = Math.PI / 2;
+  roof.add(ridgeCap);
+
+  for (const dz of Array.of(
+    -lengthZ * 0.34,
+    -lengthZ * 0.11,
+    lengthZ * 0.11,
+    lengthZ * 0.34,
+  )) {
+    for (const side of Array.of(-1, 1)) {
+      const saddle = cyl(
+        0.005,
+        0.006,
+        0.09,
+        5,
+        poleColor,
+        side * 0.025,
+        height + 0.002,
+        dz,
+      );
+      saddle.rotation.z = side * 0.72;
+      roof.add(saddle);
     }
   }
 
@@ -64,23 +100,22 @@ function buildBarnClapboardRoof(
 
 function buildMedievalWarehouse() {
   const m = new THREE.Group();
-  const darkOak = 0x451a03;
-  const weatheredOak = 0x78350f;
-  const warmTimber = 0x92400e;
-  const lightBoard = 0xb45309;
-  const brightWood = 0xd97706;
-  const roofShingle = 0x7c2d12;
-  const roofDark = 0x451a03;
-  const stoneWall = 0x64748b;
-  const stoneDark = 0x475569;
-  const stoneLight = 0x94a3b8;
-  const earthYard = 0x713f12;
-  const sackCloth = 0xfef3c7;
-  const iron = 0x1e293b;
+  const darkOak = 0x3d3126;
+  const weatheredOak = 0x5c4a38;
+  const warmTimber = 0x7a6248;
+  const boardTint = 0x9c8770;
+  const thatchTint = 0xa69470;
+  const ridgeColor = 0x544434;
+  const stoneTint = 0xb8b2a6;
+  const stoneDark = 0x78736a;
+  const meadowGreen = 0x89ab6c;
+  const mudYard = 0x6e5c49;
+  const linenSack = 0xe8dec8;
+  const iron = 0x262626;
 
-  // 1. Утоптанный земляной двор амбара с каменной отмосткой (верх y = 0.035)
-  m.add(box(0.92, 0.03, 0.92, earthYard, 0, 0.015, 0));
-  m.add(box(0.84, 0.01, 0.84, 0x78716c, 0, 0.035, 0));
+  // 1. Лугово-земляной двор амбара (верх y = 0.036)
+  m.add(box(0.92, 0.026, 0.92, meadowGreen, 0, 0.013, 0, 0, "soil"));
+  m.add(box(0.84, 0.01, 0.84, mudYard, 0, 0.031, 0, 0, "soil"));
 
   const bx = -0.11;
   const bz = -0.05;
@@ -88,31 +123,41 @@ function buildMedievalWarehouse() {
   const bd = 0.64;
   const frontZ = bz + bd / 2;
 
-  // 2. Высокий цоколь из дикого речного камня с угловыми контрфорсами (y = 0.04..0.19)
-  m.add(box(bw + 0.02, 0.15, bd + 0.02, stoneWall, bx, 0.115, bz));
-  for (const dx of [bx - bw / 2, bx + bw / 2]) {
-    for (const dz of [bz - bd / 2, bz + bd / 2]) {
-      m.add(box(0.048, 0.155, 0.054, stoneDark, dx, 0.117, dz));
+  // 2. Высокий подклет из дикого камня с накрывочной карнизной плитой (y = 0.036..0.212)
+  m.add(
+    stonePlinth(
+      bw + 0.02,
+      0.176,
+      bd + 0.02,
+      stoneTint,
+      stoneDark,
+      bx,
+      0.124,
+      bz,
+      0.022,
+      0.012,
+    ),
+  );
+  for (const dx of Array.of(bx - bw / 2, bx + bw / 2)) {
+    for (const dz of Array.of(bz - bd / 2, bz + bd / 2)) {
+      m.add(box(0.048, 0.156, 0.054, stoneDark, dx, 0.114, dz, 0, "stone"));
     }
   }
-  // Выступающий каменный пояс-отлив (y = 0.19..0.212)
-  m.add(box(bw + 0.044, 0.022, bd + 0.044, stoneLight, bx, 0.201, bz));
 
-  // 3. Основной деревянный амбар из массивного дуба и тёса (y = 0.212..0.52)
-  m.add(box(bw, 0.308, bd, warmTimber, bx, 0.366, bz));
+  // 3. Основной деревянный амбар (y = 0.212..0.52)
+  m.add(box(bw, 0.308, bd, warmTimber, bx, 0.366, bz, 0, "wood"));
 
-  for (const dx of [bx - bw / 2 + 0.008, bx, bx + bw / 2 - 0.008]) {
-    for (const dz of [bz - bd / 2 + 0.008, bz + bd / 2 - 0.008]) {
+  for (const dx of Array.of(bx - bw / 2 + 0.008, bx, bx + bw / 2 - 0.008)) {
+    for (const dz of Array.of(bz - bd / 2 + 0.008, bz + bd / 2 - 0.008)) {
       m.add(box(0.034, 0.31, 0.034, darkOak, dx, 0.367, dz));
     }
   }
   m.add(box(bw + 0.026, 0.024, bd + 0.026, darkOak, bx, 0.528, bz));
 
-  // Узкие вентиляционные щели-продухи
-  for (const vx of [bx - 0.2, bx + 0.2]) {
+  for (const vx of Array.of(bx - 0.2, bx + 0.2)) {
     addBarnVentSlit(m, 0.022, 0.095, vx, 0.34, frontZ, darkOak, 0);
   }
-  for (const vz of [bz - 0.16, bz + 0.16]) {
+  for (const vz of Array.of(bz - 0.16, bz + 0.16)) {
     addBarnVentSlit(
       m,
       0.024,
@@ -125,14 +170,17 @@ function buildMedievalWarehouse() {
     );
   }
 
-  // 4. Высокая крутая двускатная тёсовая крыша (y = 0.54)
+  // 4. Высокая крутая камышово-соломенная крыша (y = 0.54)
   m.add(
-    buildBarnClapboardRoof(
-      bw + 0.12,
+    buildBarnThatchedRoof(
+      bw + 0.13,
       0.34,
-      bd + 0.1,
-      roofShingle,
-      roofDark,
+      bd + 0.11,
+      bw - 0.006,
+      bd - 0.006,
+      thatchTint,
+      boardTint,
+      ridgeColor,
       darkOak,
       bx,
       0.54,
@@ -140,92 +188,106 @@ function buildMedievalWarehouse() {
     ),
   );
 
-  // Ветровые доски (причелины) на переднем фронтоне
-  for (const [sx, rot] of [
-    [-0.175, 0.78],
-    [0.175, -0.78],
-  ]) {
-    const barge = box(
-      0.47,
-      0.024,
-      0.026,
-      darkOak,
-      bx + sx,
-      0.712,
-      frontZ + 0.052,
-    );
-    barge.rotation.z = rot;
-    m.add(barge);
-  }
+  m.add(box(0.13, 0.135, 0.018, darkOak, bx, 0.675, frontZ + 0.004));
+  m.add(
+    box(0.104, 0.11, 0.014, boardTint, bx, 0.675, frontZ + 0.01, 0, "wood"),
+  );
+  m.add(box(0.012, 0.112, 0.012, darkOak, bx, 0.675, frontZ + 0.016));
 
-  // Сеновальный чердачный люк со ставней
-  m.add(box(0.13, 0.135, 0.018, darkOak, bx, 0.675, frontZ + 0.05));
-  m.add(box(0.104, 0.11, 0.014, lightBoard, bx, 0.675, frontZ + 0.056));
-  m.add(box(0.012, 0.112, 0.012, darkOak, bx, 0.675, frontZ + 0.062));
-
-  // 5. Массивные двустворчатые амбарные ворота и расширенный каменный помост
+  // 5. Массивные двустворчатые амбарные ворота и каменный помост-въезд с плитой
   m.add(box(0.25, 0.27, 0.016, darkOak, bx, 0.255, frontZ + 0.024));
-  m.add(box(0.22, 0.248, 0.014, brightWood, bx, 0.255, frontZ + 0.03));
+  m.add(
+    box(0.22, 0.248, 0.014, boardTint, bx, 0.255, frontZ + 0.03, 0, "wood"),
+  );
   m.add(box(0.016, 0.25, 0.014, darkOak, bx, 0.255, frontZ + 0.034));
-  for (const hy of [0.19, 0.32]) {
+  for (const hy of Array.of(0.19, 0.32)) {
     m.add(box(0.205, 0.013, 0.014, iron, bx, hy, frontZ + 0.036));
   }
 
-  m.add(pitchedRoof(0.31, 0.075, 0.13, roofShingle, bx, 0.4, frontZ + 0.065));
-  const ramp = box(
+  m.add(
+    pitchedRoof(
+      0.31,
+      0.075,
+      0.13,
+      thatchTint,
+      bx,
+      0.4,
+      frontZ + 0.065,
+      "thatch",
+    ),
+  );
+  const ramp = stonePlinth(
     0.36,
     0.05,
     0.14,
-    stoneLight,
+    stoneTint,
+    stoneDark,
     bx - 0.04,
     0.06,
     frontZ + 0.08,
+    0.012,
+    0.006,
   );
   ramp.rotation.x = 0.22;
   m.add(ramp);
 
-  // 6. Пристроенный односкатный навес справа
+  // 6. Пристроенный односкатный навес справа с каменным основанием под плитой
   const shedX = 0.295;
   const shedW = 0.23;
   const shedD = 0.54;
-  m.add(box(shedW, 0.055, shedD, stoneWall, shedX, 0.068, bz));
-  for (const dz of [bz - 0.23, bz, bz + 0.23]) {
+  m.add(
+    stonePlinth(
+      shedW,
+      0.055,
+      shedD,
+      stoneTint,
+      stoneDark,
+      shedX,
+      0.068,
+      bz,
+      0.014,
+      0.008,
+    ),
+  );
+  for (const dz of Array.of(bz - 0.23, bz, bz + 0.23)) {
     m.add(
       box(0.026, 0.25, 0.026, darkOak, shedX + shedW / 2 - 0.022, 0.215, dz),
     );
   }
   const galleryRoof = box(
     shedW + 0.05,
-    0.024,
+    0.026,
     shedD + 0.06,
-    roofDark,
+    thatchTint,
     shedX + 0.008,
     0.37,
     bz,
+    0,
+    "thatch",
   );
   galleryRoof.rotation.z = -0.26;
   m.add(galleryRoof);
 
-  m.add(box(0.15, 0.08, 0.2, lightBoard, shedX, 0.135, bz - 0.12));
+  m.add(box(0.15, 0.08, 0.2, boardTint, shedX, 0.135, bz - 0.12, 0, "wood"));
   m.add(box(0.156, 0.014, 0.206, darkOak, shedX, 0.17, bz - 0.12));
-  m.add(box(0.13, 0.09, 0.14, sackCloth, shedX, 0.14, bz + 0.11));
+  m.add(box(0.13, 0.09, 0.14, linenSack, shedX, 0.14, bz + 0.11, 0, "fabric"));
 
-  // 7. Бочки с железными обручами: левая на отмостке, правая приподнята на каменном помосте
-  for (const [bxPos, byBase, bzPos, col] of [
-    [-0.375, 0.04, 0.37, weatheredOak],
-    [-0.285, 0.086, 0.345, warmTimber],
-  ]) {
+  // 7. Дубовые бочки, мешки зерна и окованный ларь на дворе
+  for (const [bxPos, byBase, bzPos, col] of Array.of(
+    Array.of(-0.375, 0.036, 0.37, weatheredOak),
+    Array.of(-0.285, 0.086, 0.345, warmTimber),
+  )) {
     m.add(cyl(0.04, 0.04, 0.13, 10, col, bxPos, byBase + 0.065, bzPos));
     m.add(cyl(0.043, 0.043, 0.012, 10, iron, bxPos, byBase + 0.032, bzPos));
     m.add(cyl(0.043, 0.043, 0.012, 10, iron, bxPos, byBase + 0.098, bzPos));
   }
 
-  m.add(cyl(0.042, 0.05, 0.115, 8, sackCloth, 0.16, 0.098, 0.37));
-  m.add(cyl(0.045, 0.045, 0.012, 8, weatheredOak, 0.16, 0.13, 0.37));
+  m.add(cyl(0.042, 0.05, 0.115, 8, linenSack, 0.16, 0.094, 0.37));
+  m.add(cyl(0.045, 0.045, 0.012, 8, weatheredOak, 0.16, 0.126, 0.37));
 
-  m.add(box(0.13, 0.105, 0.13, lightBoard, 0.3, 0.092, 0.36));
-  m.add(box(0.138, 0.016, 0.138, darkOak, 0.3, 0.14, 0.36));
-  m.add(box(0.138, 0.016, 0.138, darkOak, 0.3, 0.048, 0.36));
+  m.add(box(0.13, 0.105, 0.13, boardTint, 0.3, 0.088, 0.36, 0, "wood"));
+  m.add(box(0.138, 0.016, 0.138, darkOak, 0.3, 0.136, 0.36));
+  m.add(box(0.138, 0.016, 0.138, darkOak, 0.3, 0.044, 0.36));
 
   return { group: m, rotor: null };
 }
@@ -246,12 +308,12 @@ function buildIndustrialWarehouse() {
   m.add(box(0.88, 0.025, 0.76, trim, 0, 0.145, -0.04));
 
   m.add(box(0.62, 0.48, 0.6, brick, -0.1, 0.39, -0.06));
-  for (const dx of [-0.4, -0.18, 0.04, 0.2]) {
+  for (const dx of Array.of(-0.4, -0.18, 0.04, 0.2)) {
     m.add(box(0.045, 0.5, 0.64, darkBrick, dx, 0.39, -0.06));
   }
   m.add(box(0.66, 0.03, 0.64, trim, -0.1, 0.64, -0.06));
 
-  for (const dx of [-0.28, 0.08]) {
+  for (const dx of Array.of(-0.28, 0.08)) {
     m.add(windowBox(0.12, 0.12, dx, 0.5, 0.245, iron));
   }
 
@@ -312,15 +374,13 @@ function buildModernWarehouse() {
 
   m.add(box(0.6, 0.46, 0.58, wallLight, -0.11, 0.35, -0.07));
   m.add(box(0.62, 0.045, 0.6, trimBlue, -0.11, 0.56, -0.07));
-  for (const dx of [-0.4, -0.11, 0.18]) {
+  for (const dx of Array.of(-0.4, -0.11, 0.18)) {
     m.add(box(0.03, 0.48, 0.62, steel, dx, 0.35, -0.07));
   }
-
   m.add(pitchedRoof(0.64, 0.15, 0.64, steel, -0.11, 0.58, -0.07));
   const solar = box(0.24, 0.016, 0.44, solarBlue, -0.24, 0.68, -0.07, 0x2563eb);
   solar.rotation.z = 0.42;
   m.add(solar);
-
   m.add(box(0.24, 0.52, 0.48, wallLight, 0.31, 0.38, -0.1));
   m.add(box(0.26, 0.04, 0.5, trimBlue, 0.31, 0.62, -0.1));
   m.add(box(0.18, 0.12, 0.024, 0xbae6fd, 0.31, 0.48, 0.145, brightCyan));
@@ -332,7 +392,7 @@ function buildModernWarehouse() {
   modRotor.add(box(0.1, 0.01, 0.018, brightCyan, 0, 0, 0, trimBlue));
   modRotor.add(box(0.018, 0.01, 0.1, brightCyan, 0, 0, 0, trimBlue));
   m.add(modRotor);
-  for (const dx of [-0.25, 0.03]) {
+  for (const dx of Array.of(-0.25, 0.03)) {
     m.add(box(0.2, 0.28, 0.025, steel, dx, 0.26, 0.225));
     m.add(box(0.22, 0.024, 0.035, amber, dx, 0.41, 0.225));
   }
@@ -356,10 +416,10 @@ function buildFuturisticWarehouse() {
   m.add(box(0.86, 0.016, 0.86, deckSlab, 0, 0.034, 0));
   m.add(box(0.58, 0.48, 0.56, wallWhite, -0.12, 0.28, -0.09));
   m.add(box(0.6, 0.04, 0.58, hydroCyan, -0.12, 0.53, -0.09, deepCyan));
-  for (const dx of [-0.39, -0.12, 0.15]) {
+  for (const dx of Array.of(-0.39, -0.12, 0.15)) {
     m.add(box(0.028, 0.5, 0.6, steel, dx, 0.28, -0.09));
   }
-  for (const dx of [-0.26, 0.02]) {
+  for (const dx of Array.of(-0.26, 0.02)) {
     m.add(box(0.045, 0.32, 0.024, hydroCyan, dx, 0.29, 0.195, deepCyan));
   }
   m.add(box(0.24, 0.58, 0.46, wallWhite, 0.31, 0.33, -0.12));
@@ -375,11 +435,11 @@ function buildFuturisticWarehouse() {
   m.add(box(0.32, 0.24, 0.026, darkHull, -0.12, 0.16, 0.195));
   m.add(box(0.38, 0.026, 0.16, hydroCyan, -0.12, 0.3, 0.25, deepCyan));
   m.add(box(0.68, 0.04, 0.22, steel, 0, 0.06, 0.31));
-  for (const [cx, col] of [
-    [-0.22, wallWhite],
-    [0.0, ecoTeal],
-    [0.22, wallWhite],
-  ]) {
+  for (const [cx, col] of Array.of(
+    Array.of(-0.22, wallWhite),
+    Array.of(0.0, ecoTeal),
+    Array.of(0.22, wallWhite),
+  )) {
     m.add(box(0.14, 0.09, 0.15, col, cx, 0.125, 0.31));
     m.add(box(0.146, 0.018, 0.156, hydroCyan, cx, 0.14, 0.31, deepCyan));
   }

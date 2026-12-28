@@ -1,13 +1,12 @@
 import * as THREE from "three";
 import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
 
-/** Двускатная тёсовая крыша навеса с горизонтальными рядами досок параллельно земле */
-function buildQuarryClapboardRoof(
+function buildQuarryTimberRoof(
   spanX,
   height,
   lengthZ,
-  roofColor,
-  boardTrimColor,
+  roofTint,
+  gableTint,
   ridgeColor,
   x,
   y,
@@ -16,43 +15,46 @@ function buildQuarryClapboardRoof(
   const roof = new THREE.Group();
   roof.position.set(x, y, z);
 
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofColor, 0, 0, 0));
-  roof.add(
-    box(0.018, 0.016, lengthZ + 0.014, ridgeColor, 0, height + 0.004, 0),
+  const innerW = spanX - 0.04;
+  const innerD = lengthZ - 0.04;
+  const gableH = height * (innerW / spanX);
+  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "wood"));
+  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
+
+  const ridgeLog = cyl(
+    0.014,
+    0.014,
+    lengthZ + 0.016,
+    8,
+    ridgeColor,
+    0,
+    height + 0.007,
+    0,
   );
+  ridgeLog.rotation.x = Math.PI / 2;
+  roof.add(ridgeLog);
 
-  const halfSpan = spanX / 2;
-  const slopeLen = Math.hypot(halfSpan, height);
-  const slopeAngle = Math.atan2(height, halfSpan);
-  const nx = height / slopeLen;
-  const ny = halfSpan / slopeLen;
-  const normalOffset = 0.007;
-
-  const rows = 3;
-  for (let i = 1; i <= rows; i++) {
-    const t = i / (rows + 1);
-    const baseRx = halfSpan * t;
-    const baseRy = height * (1 - t);
-
-    for (const side of [-1, 1]) {
-      const board = box(
-        0.01,
-        0.01,
-        lengthZ + 0.006,
-        boardTrimColor,
-        side * (baseRx + nx * normalOffset),
-        baseRy + ny * normalOffset,
-        0,
+  const slopeAngle = Math.atan2(height, spanX / 2);
+  const slopeLen = Math.hypot(spanX / 2, height);
+  for (const endZ of Array.of(-lengthZ / 2 + 0.007, lengthZ / 2 - 0.007)) {
+    for (const side of Array.of(-1, 1)) {
+      const barge = box(
+        slopeLen,
+        0.015,
+        0.013,
+        ridgeColor,
+        side * (spanX / 4),
+        height / 2 + 0.003,
+        endZ,
       );
-      board.rotation.z = -side * slopeAngle;
-      roof.add(board);
+      barge.rotation.z = -side * slopeAngle;
+      roof.add(barge);
     }
   }
 
   return roof;
 }
 
-/** Точная ориентация бревна треноги от точки на земле (x0, y0, z0) до вершины (x1, y1, z1) */
 function createStrutBetween(x0, y0, z0, x1, y1, z1, thickness, color) {
   const dx = x1 - x0;
   const dy = y1 - y0;
@@ -74,48 +76,52 @@ function createStrutBetween(x0, y0, z0, x1, y1, z1, thickness, color) {
 
 function buildMedievalQuarry() {
   const m = new THREE.Group();
-  const rockDark = 0x475569;
-  const rockMid = 0x64748b;
-  const rockLight = 0x94a3b8;
-  const blockPale = 0xcbd5e1;
-  const darkWood = 0x451a03;
-  const oakWood = 0x78350f;
-  const warmTimber = 0x92400e;
-  const roofShingle = 0x7c2d12;
-  const iron = 0x1e293b;
+  const rockDark = 0x8f897f;
+  const rockMid = 0xa6a095;
+  const rockLight = 0xbdb7ab;
+  const hewnStone = 0xc8c2b8;
+  const hewnPale = 0xd6d0c4;
+  const yardGravel = 0x6e5c49;
+  const darkWood = 0x3d3126;
+  const agedWood = 0x5c4a38;
+  const weatheredTimber = 0x7a6248;
+  const boardTint = 0x9c8770;
+  const roofTint = 0x8c6d4f;
+  const iron = 0x262626;
 
-  // 1. Щебёночный двор каменоломни (верх на y = 0.03)
-  m.add(box(0.88, 0.03, 0.88, rockMid, 0, 0.015, 0));
-  m.add(box(0.76, 0.01, 0.56, rockDark, 0, 0.034, 0.12));
+  // 1. Щебёночно-земляной двор каменоломни (верх на y = 0.036)
+  m.add(box(0.88, 0.03, 0.88, rockMid, 0, 0.015, 0, 0, "soil"));
+  m.add(box(0.76, 0.01, 0.56, yardGravel, 0, 0.034, 0.12, 0, "soil"));
 
-  // 2. U-образный ступенчатый скальный разрез
-  m.add(box(0.84, 0.34, 0.24, rockMid, 0, 0.2, -0.3));
-  m.add(box(0.6, 0.22, 0.19, rockLight, -0.09, 0.48, -0.315));
-  m.add(box(0.34, 0.14, 0.15, rockDark, -0.18, 0.66, -0.33));
+  // 2. Монолитный ступенчатый массив известняка (единая мелкозернистая текстура с блоками)
+  m.add(box(0.84, 0.34, 0.24, rockLight, 0, 0.2, -0.3, 0, "soil"));
+  m.add(box(0.6, 0.22, 0.19, rockMid, -0.09, 0.48, -0.315, 0, "soil"));
+  m.add(box(0.34, 0.14, 0.15, rockDark, -0.18, 0.66, -0.33, 0, "soil"));
 
-  m.add(box(0.22, 0.28, 0.25, rockDark, -0.31, 0.17, -0.05));
-  m.add(box(0.16, 0.16, 0.19, rockMid, -0.32, 0.39, -0.08));
+  // Левое и правое скальные крылья с нахлёстом на заднюю стену без зазоров
+  m.add(box(0.22, 0.28, 0.26, rockMid, -0.31, 0.17, -0.06, 0, "soil"));
+  m.add(box(0.16, 0.16, 0.2, rockLight, -0.32, 0.39, -0.09, 0, "soil"));
 
-  m.add(box(0.22, 0.25, 0.23, rockLight, 0.31, 0.155, -0.06));
-  m.add(box(0.16, 0.15, 0.17, rockMid, 0.3, 0.355, -0.09));
+  m.add(box(0.22, 0.25, 0.24, rockLight, 0.31, 0.155, -0.07, 0, "soil"));
+  m.add(box(0.16, 0.15, 0.18, rockMid, 0.3, 0.355, -0.1, 0, "soil"));
 
-  // Отколотый нижний уступ породы (верх на y = 0.23, передняя грань z = -0.06) и клинья раскола
-  m.add(box(0.36, 0.2, 0.16, blockPale, 0.02, 0.13, -0.14));
-  for (const wx of [-0.08, 0.02, 0.12]) {
+  // Отколотый нижний уступ известняка с железными клиньями раскола
+  m.add(box(0.36, 0.2, 0.16, hewnStone, 0.02, 0.13, -0.14, 0, "soil"));
+  for (const wx of Array.of(-0.08, 0.02, 0.12)) {
     m.add(box(0.016, 0.036, 0.018, iron, wx, 0.24, -0.14));
   }
 
-  // 3. Деревянный кран-тренога с точным схождением всех трёх ног в оголовке
+  // 3. Деревянный кран-тренога с точным схождением ног в оголовке
   const apexX = 0.03;
   const apexY = 0.74;
   const apexZ = 0.05;
 
   const frontFoot = { x: 0.03, y: 0.03, z: 0.23 };
-  const legs = [
+  const legs = Array.of(
     { x: -0.15, y: 0.03, z: -0.03 },
     { x: 0.19, y: 0.03, z: -0.03 },
     frontFoot,
-  ];
+  );
   for (const foot of legs) {
     m.add(
       createStrutBetween(
@@ -131,11 +137,10 @@ function buildMedievalQuarry() {
     );
   }
 
-  // Оголовок треноги строго в точке схождения ног
-  m.add(box(0.082, 0.052, 0.082, oakWood, apexX, apexY, apexZ));
+  m.add(box(0.082, 0.052, 0.082, agedWood, apexX, apexY, apexZ));
   m.add(box(0.09, 0.016, 0.09, iron, apexX, apexY, apexZ));
 
-  // Лебёдка ворота закреплена точно на оси передней ноги треноги на высоте y = 0.24
+  // Лебёдка ворота на передней ноге треноги
   const winchT = (0.24 - frontFoot.y) / (apexY - frontFoot.y);
   const winchX = frontFoot.x + (apexX - frontFoot.x) * winchT;
   const winchY = 0.24;
@@ -145,35 +150,35 @@ function buildMedievalQuarry() {
 
   const medRotor = new THREE.Group();
   medRotor.position.set(winchX, winchY, winchZ);
-  const drum = cyl(0.022, 0.022, 0.13, 10, oakWood, 0, 0, 0);
+  const drum = cyl(0.022, 0.022, 0.13, 10, agedWood, 0, 0, 0);
   drum.rotation.z = Math.PI / 2;
   medRotor.add(drum);
-  const ropeCoil = cyl(0.027, 0.027, 0.055, 10, warmTimber, 0, 0, 0);
+  const ropeCoil = cyl(0.027, 0.027, 0.055, 10, weatheredTimber, 0, 0, 0);
   ropeCoil.rotation.z = Math.PI / 2;
   medRotor.add(ropeCoil);
   medRotor.add(box(0.012, 0.048, 0.012, iron, 0.072, 0.018, 0));
-  medRotor.add(box(0.036, 0.013, 0.013, warmTimber, 0.092, 0.038, 0));
+  medRotor.add(box(0.036, 0.013, 0.013, weatheredTimber, 0.092, 0.038, 0));
   m.add(medRotor);
 
-  // Трос полиспаста, железные клещи-захваты и подвешенный каменный блок
+  // Трос полиспаста, железные клещи и подвешенный тёсаный блок
   m.add(box(0.012, 0.36, 0.012, iron, apexX, 0.54, apexZ));
-  m.add(box(0.145, 0.105, 0.125, blockPale, apexX, 0.31, apexZ));
+  m.add(box(0.145, 0.105, 0.125, hewnPale, apexX, 0.31, apexZ, 0, "soil"));
   m.add(box(0.155, 0.014, 0.135, iron, apexX, 0.31, apexZ));
   m.add(box(0.016, 0.12, 0.135, iron, apexX, 0.315, apexZ));
 
-  // 4. Навес каменотёсов с тёсовой крышей, верстаком и киркой (слева спереди)
-  for (const dx of [-0.39, -0.17]) {
-    for (const dz of [0.14, 0.38]) {
+  // 4. Навес каменотёсов с дощатой кровлей, верстаком и киркой (слева спереди)
+  for (const dx of Array.of(-0.39, -0.17)) {
+    for (const dz of Array.of(0.14, 0.38)) {
       m.add(box(0.026, 0.28, 0.026, darkWood, dx, 0.18, dz));
     }
   }
   m.add(
-    buildQuarryClapboardRoof(
+    buildQuarryTimberRoof(
       0.28,
       0.11,
       0.3,
-      roofShingle,
-      darkWood,
+      roofTint,
+      boardTint,
       darkWood,
       -0.28,
       0.32,
@@ -181,32 +186,39 @@ function buildMedievalQuarry() {
     ),
   );
 
-  m.add(box(0.18, 0.08, 0.15, oakWood, -0.28, 0.08, 0.26));
-  m.add(box(0.13, 0.06, 0.1, rockLight, -0.28, 0.15, 0.26));
+  m.add(box(0.18, 0.08, 0.15, agedWood, -0.28, 0.08, 0.26, 0, "wood"));
+  m.add(box(0.13, 0.06, 0.1, hewnStone, -0.28, 0.15, 0.26, 0, "soil"));
 
-  const pickHandle = box(0.013, 0.2, 0.013, warmTimber, -0.145, 0.13, 0.38);
+  const pickHandle = box(
+    0.013,
+    0.2,
+    0.013,
+    weatheredTimber,
+    -0.145,
+    0.13,
+    0.38,
+  );
   pickHandle.rotation.z = -0.24;
   m.add(pickHandle);
   m.add(box(0.085, 0.014, 0.016, iron, -0.12, 0.22, 0.38));
 
   // 5. Штабель готовых тёсаных каменных блоков на деревянных слегах (справа спереди)
-  m.add(box(0.28, 0.024, 0.2, darkWood, 0.25, 0.052, 0.28));
-  for (const [bx, by, bz, w, h, d, col] of [
-    [0.18, 0.098, 0.23, 0.12, 0.068, 0.085, blockPale],
-    [0.32, 0.098, 0.23, 0.12, 0.068, 0.085, rockLight],
-    [0.18, 0.098, 0.33, 0.12, 0.068, 0.085, rockLight],
-    [0.32, 0.098, 0.33, 0.12, 0.068, 0.085, blockPale],
-    [0.21, 0.162, 0.28, 0.11, 0.06, 0.12, blockPale],
-    [0.31, 0.162, 0.28, 0.09, 0.06, 0.12, rockLight],
-  ]) {
-    m.add(box(w, h, d, col, bx, by, bz));
+  m.add(box(0.28, 0.024, 0.2, darkWood, 0.25, 0.052, 0.28, 0, "wood"));
+  for (const [bx, by, bz, w, h, d, col] of Array.of(
+    Array.of(0.18, 0.098, 0.23, 0.12, 0.068, 0.085, hewnPale),
+    Array.of(0.32, 0.098, 0.23, 0.12, 0.068, 0.085, hewnStone),
+    Array.of(0.18, 0.098, 0.33, 0.12, 0.068, 0.085, hewnStone),
+    Array.of(0.32, 0.098, 0.33, 0.12, 0.068, 0.085, hewnPale),
+    Array.of(0.21, 0.162, 0.28, 0.11, 0.06, 0.12, hewnPale),
+    Array.of(0.31, 0.162, 0.28, 0.09, 0.06, 0.12, hewnStone),
+  )) {
+    m.add(box(w, h, d, col, bx, by, bz, 0, "soil"));
   }
 
   return { group: m, rotor: medRotor };
 }
 
 function buildIndustrialQuarry() {
-  // Стадия II эпохи (Ренессанс — Мраморно-известняковый карьер и артель каменотёсов XVI века)
   const m = new THREE.Group();
   const rockDark = 0x475569;
   const rockMid = 0x64748b;
@@ -234,7 +246,7 @@ function buildIndustrialQuarry() {
   m.add(box(0.15, 0.22, 0.17, rockLight, 0.295, 0.44, -0.085));
 
   m.add(box(0.36, 0.22, 0.16, marbleWhite, -0.04, 0.14, -0.13));
-  for (const wx of [-0.14, -0.04, 0.06]) {
+  for (const wx of Array.of(-0.14, -0.04, 0.06)) {
     m.add(box(0.018, 0.04, 0.02, brass, wx, 0.265, -0.13));
   }
 
@@ -274,8 +286,8 @@ function buildIndustrialQuarry() {
   indRotor.add(box(0.016, 0.016, 0.21, darkWood, 0, 0, 0));
   m.add(indRotor);
 
-  for (const dx of [-0.39, -0.17]) {
-    for (const dz of [0.14, 0.38]) {
+  for (const dx of Array.of(-0.39, -0.17)) {
+    for (const dz of Array.of(0.14, 0.38)) {
       m.add(box(0.032, 0.29, 0.032, rockLight, dx, 0.185, dz));
     }
   }
@@ -300,19 +312,17 @@ function buildIndustrialQuarry() {
   m.add(cyl(0.038, 0.038, 0.01, 8, iron, -0.13, 0.11, 0.35));
 
   m.add(box(0.29, 0.024, 0.21, darkWood, 0.25, 0.052, 0.28));
-  for (const [bx, by, bz, w, h, d, col] of [
-    [0.175, 0.098, 0.228, 0.118, 0.068, 0.082, marbleWhite],
-    [0.325, 0.098, 0.228, 0.118, 0.068, 0.082, marblePale],
-    [0.175, 0.098, 0.332, 0.118, 0.068, 0.082, marblePale],
-    [0.325, 0.098, 0.332, 0.118, 0.068, 0.082, marbleWhite],
-    [0.25, 0.163, 0.28, 0.16, 0.06, 0.12, marbleWhite],
-  ]) {
+  for (const [bx, by, bz, w, h, d, col] of Array.of(
+    Array.of(0.175, 0.098, 0.228, 0.118, 0.068, 0.082, marbleWhite),
+    Array.of(0.325, 0.098, 0.228, 0.118, 0.068, 0.082, marblePale),
+    Array.of(0.175, 0.098, 0.332, 0.118, 0.068, 0.082, marblePale),
+    Array.of(0.325, 0.098, 0.332, 0.118, 0.068, 0.082, marbleWhite),
+    Array.of(0.25, 0.163, 0.28, 0.16, 0.06, 0.12, marbleWhite),
+  )) {
     m.add(box(w, h, d, col, bx, by, bz));
   }
-
   return { group: m, rotor: indRotor };
 }
-
 function buildModernQuarry() {
   const m = new THREE.Group();
   const rockDark = 0x334155;
@@ -341,8 +351,8 @@ function buildModernQuarry() {
   m.add(box(0.14, 0.04, 0.015, 0xbae6fd, 0.16, 0.135, 0.316, 0x38bdf8));
   m.add(box(0.18, 0.09, 0.19, darkYellow, 0.16, 0.13, 0.12));
   m.add(box(0.15, 0.05, 0.15, rockLight, 0.16, 0.185, 0.12));
-  for (const dx of [-0.085, 0.085]) {
-    for (const dz of [0.09, 0.26]) {
+  for (const dx of Array.of(-0.085, 0.085)) {
+    for (const dz of Array.of(0.09, 0.26)) {
       const tire = cyl(0.042, 0.042, 0.026, 10, iron, 0.16 + dx, 0.052, dz);
       tire.rotation.z = Math.PI / 2;
       m.add(tire);

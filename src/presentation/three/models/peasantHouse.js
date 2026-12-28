@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof, stonePlinth } from "../meshPrimitives.js";
 
 const MEDIEVAL_VARIANTS = Array.of(
   {
-    wallTint: 0xd4c7b0, // Глинобитная мазанка (сплошная обмазка по плетню)
-    thatchTint: 0xa69470, // Серо-соломенный выгоревший тростник
+    wallTint: 0xd4c7b0,
+    thatchTint: 0xa69470,
     ridgeColor: 0x5c4a38,
     timberColor: 0x4f3f30,
     style: "cob",
@@ -12,8 +12,8 @@ const MEDIEVAL_VARIANTS = Array.of(
     yardProp: "well",
   },
   {
-    wallTint: 0x8c735b, // Старый посеревший сруб
-    thatchTint: 0x8f8063, // Старая замшелая солома
+    wallTint: 0x8c735b,
+    thatchTint: 0x8f8063,
     ridgeColor: 0x45372a,
     timberColor: 0x5c4938,
     style: "log",
@@ -21,8 +21,8 @@ const MEDIEVAL_VARIANTS = Array.of(
     yardProp: "woodpile",
   },
   {
-    wallTint: 0xc2b297, // Серо-охристая глина
-    thatchTint: 0xb39e74, // Ржаная солома
+    wallTint: 0xc2b297,
+    thatchTint: 0xb39e74,
     ridgeColor: 0x544434,
     timberColor: 0x4a3b2c,
     style: "stone_base",
@@ -33,37 +33,33 @@ const MEDIEVAL_VARIANTS = Array.of(
 
 const RENAISSANCE_VARIANTS = Array.of(
   {
-    wallTint: 0xf4eee1, // Белёная известковая штукатурка XVI века
-    roofTint: 0xc85232, // Терракотовая черепица coppi
+    wallTint: 0xf4eee1,
+    roofTint: 0xc85232,
     ridgeColor: 0x8a331c,
-    timberColor: 0x5c3a21, // Пропитанный дуб фахверка
-    shutterColor: 0x4d6b3c, // Крашеные ставни (зелёная охра)
+    timberColor: 0x5c3a21,
+    shutterColor: 0x4d6b3c,
     mirrorX: false,
     yardProp: "well",
   },
   {
-    wallTint: 0xefe3c8, // Тёплая охристая штукатурка
-    roofTint: 0xb8482a, // Обожжённая черепица
+    wallTint: 0xefe3c8,
+    roofTint: 0xb8482a,
     ridgeColor: 0x7c2d12,
     timberColor: 0x4a2e19,
-    shutterColor: 0x8c4d1f, // Дубовые ставни
+    shutterColor: 0x8c4d1f,
     mirrorX: true,
     yardProp: "woodpile",
   },
   {
-    wallTint: 0xf8f5ee, // Белый известковый фасад
-    roofTint: 0x9e4229, // Тёмная терракота
+    wallTint: 0xf8f5ee,
+    roofTint: 0x9e4229,
     ridgeColor: 0x6b2816,
     timberColor: 0x52341e,
-    shutterColor: 0x3b5978, // Сине-серая краска (вайда)
+    shutterColor: 0x3b5978,
     mirrorX: false,
     yardProp: "haystack",
   },
 );
-
-/* ============================================================================
- * ЭПОХА I (XI–XIII вв.): ПРИЗЕМИСТАЯ СРЕДНЕВЕКОВАЯ ИЗБА «ПО-ЧЁРНОМУ»
- * ============================================================================ */
 
 function addMedievalPeasantWindow(
   parent,
@@ -145,7 +141,6 @@ function buildMedievalThatchedRoof(
 
   const gableH = h * (wallW / w);
   roof.add(pitchedRoof(wallW, gableH, wallD, gableTint, 0, 0, 0, gableSurface));
-
   roof.add(pitchedRoof(w, h, d, thatchTint, 0, 0.006, 0, "thatch"));
 
   const slopeAngle = Math.atan2(h, w / 2);
@@ -239,18 +234,20 @@ function buildMedievalPeasantHouse(seed = 0) {
     box(0.13, 0.006, 0.31, mudPathTint, doorX, 0.025, frontZ + 0.16, 0, "soil"),
   );
 
+  // Каменный цоколь избы с накрывочной карнизной плитой
   const plinthH = variant.style === "stone_base" ? 0.075 : 0.052;
   root.add(
-    box(
+    stonePlinth(
       hw + 0.022,
       plinthH,
       hd + 0.022,
       stoneTint,
+      darkStone,
       hx,
       0.022 + plinthH / 2,
       hz,
-      0,
-      "stone",
+      0.012,
+      0.008,
     ),
   );
   for (const dx of Array.of(-hw / 2 - 0.005, hw / 2 + 0.005)) {
@@ -312,7 +309,6 @@ function buildMedievalPeasantHouse(seed = 0) {
   }
 
   const roofBaseY = wallBaseY + wallH;
-
   const gableTint = isLogHouse ? boardTint : variant.wallTint;
   const gableSurface = isLogHouse ? "wood" : "plaster";
 
@@ -381,17 +377,19 @@ function buildMedievalPeasantHouse(seed = 0) {
       ),
     );
   }
+  // Каменный порог перед дверью с плитой
   root.add(
-    box(
+    stonePlinth(
       0.145,
       0.026,
       0.075,
       stoneTint,
+      darkStone,
       doorX,
       0.035,
       wallFrontSurfaceZ + 0.038,
-      0,
-      "stone",
+      0.008,
+      0.005,
     ),
   );
 
@@ -439,6 +437,7 @@ function buildMedievalPeasantHouse(seed = 0) {
   );
   shedRoof.rotation.z = -0.26 * dir;
   root.add(shedRoof);
+
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 2; col++) {
       const lx = shedX - 0.02 * dir + col * 0.042 * dir;
@@ -451,6 +450,7 @@ function buildMedievalPeasantHouse(seed = 0) {
       root.add(cut);
     }
   }
+
   const barrelX = hx + (hw / 2 + 0.038) * dir;
   const barrelZ = frontZ - 0.015;
   root.add(cyl(0.033, 0.03, 0.078, 10, agedWood, barrelX, 0.061, barrelZ));
@@ -475,7 +475,21 @@ function buildMedievalPeasantHouse(seed = 0) {
   if (variant.yardProp === "well") {
     const wx = -0.27 * dir;
     const wz = 0.26;
-    root.add(box(0.115, 0.072, 0.115, stoneTint, wx, 0.058, wz, 0, "stone"));
+    // Каменный оголовок колодца с накрывочной карнизной плитой
+    root.add(
+      stonePlinth(
+        0.115,
+        0.072,
+        0.115,
+        stoneTint,
+        darkStone,
+        wx,
+        0.058,
+        wz,
+        0.012,
+        0.008,
+      ),
+    );
     root.add(cyl(0.042, 0.042, 0.008, 10, 0x1e40af, wx, 0.096, wz));
     root.add(pitchedRoof(0.145, 0.06, 0.125, boardTint, wx, 0.166, wz, "wood"));
     for (const sx of Array.of(-0.046, 0.046)) {
@@ -519,9 +533,6 @@ function buildMedievalPeasantHouse(seed = 0) {
   );
   return root;
 }
-/* ============================================================================
-• ЭПОХА II (РЕНЕССАНС, XV–XVI вв.): «ВЕЛИКАЯ ПЕРЕСТРОЙКА» КРЕСТЬЯНСКОЙ УСАДЬБЫ
-• ============================================================================ */
 function addRenaissancePeasantWindow(
   parent,
   x,
@@ -604,7 +615,6 @@ function buildRenaissancePeasantHouse(seed = 0) {
   const grassGreen = 0x89ab6c;
   const soilTint = 0x59422c;
   const iron = 0x1e293b;
-  // 1. Благоустроенный участок двора с мощёной каменной дорожкой
   root.add(box(0.88, 0.022, 0.88, grassGreen, 0, 0.011, 0, 0, "soil"));
   const hx = -0.07 * dir;
   const hz = -0.11;
@@ -618,19 +628,20 @@ function buildRenaissancePeasantHouse(seed = 0) {
   root.add(
     box(0.14, 0.008, 0.3, 0xb8b2a6, doorX, 0.026, frontZ + 0.15, 0, "stone"),
   );
-  // 2. Высокий цоколь из тёсаного камня
+  // Высокий цоколь из тёсаного камня с карнизной плитой
   const plinthH = 0.074;
   root.add(
-    box(
+    stonePlinth(
       hw + 0.024,
       plinthH,
       hd + 0.024,
       stoneTint,
+      darkStone,
       hx,
       0.022 + plinthH / 2,
       hz,
-      0,
-      "stone",
+      0.014,
+      0.008,
     ),
   );
   for (const dx of Array.of(-hw / 2 - 0.005, hw / 2 + 0.005)) {
@@ -651,7 +662,6 @@ function buildRenaissancePeasantHouse(seed = 0) {
   const wallBaseY = 0.022 + plinthH;
   const wallH = 0.245;
   const wallCenterY = wallBaseY + wallH / 2;
-  // 3. Белёный фахверковый дом XVI века с вертикальными дубовыми стойками (без наклонных палок на фасаде)
   root.add(
     box(hw, wallH, hd, variant.wallTint, hx, wallCenterY, hz, 0, "plaster"),
   );
@@ -693,7 +703,6 @@ function buildRenaissancePeasantHouse(seed = 0) {
     ),
   );
   const roofBaseY = wallBaseY + wallH;
-  // 4. Черепичная кровля coppi с жилым чердачным этажом
   root.add(
     buildRenaissanceTiledRoof(
       hw + 0.11,
@@ -717,25 +726,24 @@ function buildRenaissancePeasantHouse(seed = 0) {
     w: 0.054,
     h: 0.06,
   });
-  // 5. Массивная кирпично-каменная дымовая труба
   const chimX = hx + 0.14 * dir;
   const chimZ = hz - 0.05;
   root.add(box(0.088, 0.2, 0.088, brickTint, chimX, roofBaseY + 0.24, chimZ));
   root.add(
-    box(
+    stonePlinth(
       0.11,
       0.02,
       0.11,
       stoneTint,
+      darkStone,
       chimX,
       roofBaseY + 0.345,
       chimZ,
-      0,
-      "stone",
+      0.008,
+      0.004,
     ),
   );
   root.add(box(0.056, 0.01, 0.056, 0x0f172a, chimX, roofBaseY + 0.358, chimZ));
-  // 6. Филёнчатая дубовая дверь, каменное крыльцо и черепичный козырёк
   const doorH = 0.185;
   const doorY = wallBaseY + doorH / 2;
   root.add(
@@ -759,21 +767,34 @@ function buildRenaissancePeasantHouse(seed = 0) {
       box(0.076, 0.01, 0.012, iron, doorX - 0.004 * dir, hy, frontZ + 0.02),
     );
   }
+  // Каменное крыльцо и нижняя ступень с накрывочными плитами
   root.add(
-    box(
+    stonePlinth(
       0.16,
       0.042,
       0.085,
       stoneTint,
+      darkStone,
       doorX,
       0.043,
       frontZ + 0.046,
-      0,
-      "stone",
+      0.01,
+      0.006,
     ),
   );
   root.add(
-    box(0.16, 0.022, 0.045, 0xd6d3cb, doorX, 0.033, frontZ + 0.102, 0, "stone"),
+    stonePlinth(
+      0.16,
+      0.022,
+      0.045,
+      0xd6d3cb,
+      darkStone,
+      doorX,
+      0.033,
+      frontZ + 0.102,
+      0.008,
+      0.005,
+    ),
   );
   const doorCanopy = box(
     0.155,
@@ -788,7 +809,6 @@ function buildRenaissancePeasantHouse(seed = 0) {
   );
   doorCanopy.rotation.x = 0.28;
   root.add(doorCanopy);
-  // 7. Окна со ставнями на переднем и боковом фасадах
   const winX = hx + 0.12 * dir;
   addRenaissancePeasantWindow(root, winX, wallBaseY + 0.135, frontZ, {
     frameColor: darkWood,
@@ -802,7 +822,6 @@ function buildRenaissancePeasantHouse(seed = 0) {
     sillColor: oakWood,
     rotY: dir === 1 ? -Math.PI / 2 : Math.PI / 2,
   });
-  // 8. Отдельный каменный сарай-кладовая под черепичной крышей
   const shedW = 0.18;
   const shedD = 0.32;
   const shedX = hx + (hw / 2 + shedW / 2) * dir;
@@ -831,7 +850,6 @@ function buildRenaissancePeasantHouse(seed = 0) {
   for (const hy of Array.of(0.044, 0.082)) {
     root.add(cyl(0.036, 0.036, 0.008, 10, iron, barrelX, hy, barrelZ));
   }
-  // 9. Огород XVI века
   const gardenX = 0.15 * dir;
   root.add(box(0.32, 0.022, 0.22, soilTint, gardenX, 0.033, 0.25, 0, "soil"));
   for (const gz of Array.of(0.185, 0.25, 0.315)) {
@@ -846,11 +864,23 @@ function buildRenaissancePeasantHouse(seed = 0) {
   )) {
     root.add(cyl(r * 0.85, r, r * 1.05, 8, col, gardenX + ox, 0.062, oz));
   }
-  // 10. Хозяйственные постройки двора
   if (variant.yardProp === "well") {
     const wx = -0.27 * dir;
     const wz = 0.26;
-    root.add(box(0.115, 0.075, 0.115, stoneTint, wx, 0.059, wz, 0, "stone"));
+    root.add(
+      stonePlinth(
+        0.115,
+        0.075,
+        0.115,
+        stoneTint,
+        darkStone,
+        wx,
+        0.059,
+        wz,
+        0.012,
+        0.008,
+      ),
+    );
     root.add(cyl(0.042, 0.042, 0.008, 10, 0x0284c7, wx, 0.098, wz));
     root.add(
       pitchedRoof(
@@ -885,7 +915,6 @@ function buildRenaissancePeasantHouse(seed = 0) {
       cyl(0.032, 0.038, 0.065, 8, plankTint, px + 0.09 * dir, 0.054, pz),
     );
   }
-  // 11. Ограда усадьбы
   const fencePosts = Array.of(
     Array.of(-0.39, 0.14),
     Array.of(-0.39, 0.39),

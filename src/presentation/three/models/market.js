@@ -4,6 +4,7 @@ import {
   cyl,
   cone,
   pitchedRoof,
+  stonePlinth,
   romanArch,
   renaissanceColumn,
   pedimentWindow,
@@ -117,13 +118,43 @@ function buildMedievalMarket() {
   const iron = 0x262626;
   const brass = 0xc98a2c;
 
-  m.add(box(0.92, 0.03, 0.92, darkStone, 0, 0.015, 0, 0, "stone"));
-  m.add(box(0.84, 0.012, 0.84, stoneTint, 0, 0.036, 0, 0, "stone"));
+  // Мощёная рыночная площадь с накрывочной плитой сверху
+  m.add(
+    stonePlinth(0.92, 0.042, 0.92, darkStone, stoneTint, 0, 0.021, 0, 0.012, 0),
+  );
 
   const hx = -0.2;
   const hz = -0.22;
-  m.add(box(0.46, 0.032, 0.36, darkStone, hx, 0.058, hz, 0, "stone"));
-  m.add(box(0.44, 0.13, 0.034, stoneTint, hx, 0.138, hz - 0.155, 0, "stone"));
+  // Подиум весовой палаты с бутовой кладкой по бокам и карнизной плитой
+  m.add(
+    stonePlinth(
+      0.46,
+      0.032,
+      0.36,
+      darkStone,
+      stoneTint,
+      hx,
+      0.058,
+      hz,
+      0.01,
+      0.008,
+    ),
+  );
+  // Задняя каменная стенка весовой палаты с накрывочной карнизной плитой
+  m.add(
+    stonePlinth(
+      0.44,
+      0.144,
+      0.034,
+      stoneTint,
+      darkStone,
+      hx,
+      0.146,
+      hz - 0.155,
+      0.014,
+      0.008,
+    ),
+  );
 
   for (const dx of Array.of(-0.19, 0, 0.19)) {
     for (const dz of Array.of(-0.15, 0.15)) {
@@ -209,11 +240,51 @@ function buildMedievalMarket() {
     m.add(roll);
   }
 
+  // Ступенчатый каменный фонтан-столб с накрывочными плитами
   const fx = 0.03;
   const fz = 0.02;
-  m.add(box(0.26, 0.024, 0.26, darkStone, fx, 0.054, fz, 0, "stone"));
-  m.add(box(0.19, 0.024, 0.19, stoneTint, fx, 0.078, fz, 0, "stone"));
-  m.add(box(0.12, 0.032, 0.12, darkStone, fx, 0.106, fz, 0, "stone"));
+  m.add(
+    stonePlinth(
+      0.26,
+      0.024,
+      0.26,
+      darkStone,
+      stoneTint,
+      fx,
+      0.054,
+      fz,
+      0.008,
+      0.005,
+    ),
+  );
+  m.add(
+    stonePlinth(
+      0.19,
+      0.024,
+      0.19,
+      stoneTint,
+      darkStone,
+      fx,
+      0.078,
+      fz,
+      0.008,
+      0.005,
+    ),
+  );
+  m.add(
+    stonePlinth(
+      0.12,
+      0.032,
+      0.12,
+      darkStone,
+      stoneTint,
+      fx,
+      0.106,
+      fz,
+      0.008,
+      0.004,
+    ),
+  );
   m.add(cyl(0.022, 0.03, 0.22, 8, stoneTint, fx, 0.232, fz));
   m.add(box(0.076, 0.022, 0.076, darkStone, fx, 0.348, fz));
   m.add(box(0.022, 0.095, 0.022, stoneTint, fx, 0.405, fz));
@@ -318,10 +389,6 @@ function buildMedievalMarket() {
   return m;
 }
 
-/* ============================================================================
- * ЭПОХА II (РЕНЕССАНС, XV–XVI вв.): КАМЕННАЯ ТОРГОВАЯ ЛОДЖИЯ И ВЕСОВАЯ ПАЛАТА
- * ============================================================================ */
-
 function buildRenaissanceMarket() {
   const m = new THREE.Group();
   const stoneTint = 0xc8c2b8;
@@ -343,7 +410,6 @@ function buildRenaissanceMarket() {
 
   m.add(box(0.92, 0.03, 0.92, darkStone, 0, 0.015, 0, 0, "stone"));
   m.add(box(0.84, 0.012, 0.84, stoneTint, 0, 0.036, 0, 0, "stone"));
-
   const lx = -0.04;
   const lz = -0.22;
   const lw = 0.72;
@@ -427,7 +493,6 @@ function buildRenaissanceMarket() {
   ridgeCap.rotation.z = Math.PI / 2;
   roof.add(ridgeCap);
   m.add(roof);
-  // Фронтон с городскими часами XV–XVI вв. (синий эмалевый циферблат и одна позолоченная стрелка)
   const gableZ = lz + 0.162;
   const gableCenterY = 0.642;
   m.add(
@@ -458,7 +523,6 @@ function buildRenaissanceMarket() {
   );
   clockFace.rotation.x = Math.PI / 2;
   m.add(clockFace);
-  // Одна крупная позолоченная часовая стрелка с центральной розеткой (аутентично для XV–XVI вв.)
   const handPivot = new THREE.Group();
   handPivot.position.set(lx, gableCenterY, gableZ + 0.035);
   handPivot.rotation.z = -0.78;
