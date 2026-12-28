@@ -1,24 +1,66 @@
 import * as THREE from "three";
+import { getTexturedMaterial } from "./proceduralTextures.js";
+
+function applyRoadPartUV(geo, w, d, ox, oz, tileScale = 2.0) {
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const norm = geo.attributes.normal;
+  if (!pos || !uv || !norm) return;
+
+  for (let i = 0; i < uv.count; i++) {
+    const nx = norm.getX(i);
+    const ny = norm.getY(i);
+    const px = pos.getX(i) + ox;
+    const py = pos.getY(i);
+    const pz = pos.getZ(i) + oz;
+
+    if (Math.abs(ny) > 0.5) {
+      uv.setXY(i, (px + 0.5) * tileScale, (pz + 0.5) * tileScale);
+    } else if (Math.abs(nx) > 0.5) {
+      uv.setXY(i, (pz + 0.5) * tileScale, py * tileScale);
+    } else {
+      uv.setXY(i, (px + 0.5) * tileScale, py * tileScale);
+    }
+  }
+  uv.needsUpdate = true;
+}
+
+function applyCurbPartUV(geo, w, d, ox, oz, tileScale = 2.0) {
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  if (!pos || !uv) return;
+
+  const alongZ = d > w;
+  for (let i = 0; i < uv.count; i++) {
+    const px = pos.getX(i) + ox;
+    const py = pos.getY(i);
+    const pz = pos.getZ(i) + oz;
+
+    const along = alongZ ? pz + 0.5 : px + 0.5;
+    uv.setXY(i, along * tileScale, py * tileScale);
+  }
+  uv.needsUpdate = true;
+}
 
 export class RoadMeshBuilder {
   constructor() {
     this.geoCache = new Map();
 
-    this.dirtMat = new THREE.MeshStandardMaterial({
-      color: 0xb8a992,
-      roughness: 0.9,
+    this.dirtMat = getTexturedMaterial("soil", 0xb8a992, {
+      roughness: 0.94,
+      bumpScale: 0.014,
     });
-    this.stoneMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd5e1,
-      roughness: 0.7,
+    this.stoneMat = getTexturedMaterial("cobblestone", 0xd8dee6, {
+      roughness: 0.88,
+      bumpScale: 0.036,
     });
-    this.stoneCurbMat = new THREE.MeshStandardMaterial({
-      color: 0x788292,
-      roughness: 0.85,
+    this.stoneCurbMat = getTexturedMaterial("curb", 0xa8aeb8, {
+      roughness: 0.94,
+      bumpScale: 0.008,
     });
-    this.asphaltMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      roughness: 0.75,
+    this.asphaltMat = getTexturedMaterial("asphalt", 0x3b495e, {
+      roughness: 0.82,
+      bumpScale: 0.012,
     });
     this.asphaltCurbMat = new THREE.MeshStandardMaterial({
       color: 0x94a3b8,
@@ -35,19 +77,21 @@ export class RoadMeshBuilder {
       geo.dispose();
     }
     this.geoCache.clear();
-    this.dirtMat.dispose();
-    this.stoneMat.dispose();
-    this.stoneCurbMat.dispose();
-    this.asphaltMat.dispose();
     this.asphaltCurbMat.dispose();
     this.stripeMat.dispose();
   }
 
-  #getBoxGeo(w, h, d) {
-    const key = `${w}_${h}_${d}`;
+  #getPartGeo(w, h, d, ox, oz, isCurb = false) {
+    const key =
+      (isCurb ? "c_" : "r_") + w + "_" + h + "_" + d + "_" + ox + "_" + oz;
     let geo = this.geoCache.get(key);
     if (!geo) {
       geo = new THREE.BoxGeometry(w, h, d);
+      if (isCurb) {
+        applyCurbPartUV(geo, w, d, ox, oz, 2.0);
+      } else {
+        applyRoadPartUV(geo, w, d, ox, oz, 2.0);
+      }
       geo.userData.shared = true;
       this.geoCache.set(key, geo);
     }
@@ -67,8 +111,20 @@ export class RoadMeshBuilder {
     const width = 0.56;
     const height = 0.035;
 
-    const addPart = (w, d, ox, oz, mat = mainMat, h = height, oy = 0) => {
-      const mesh = new THREE.Mesh(this.#getBoxGeo(w, h, d), mat);
+    const addPart = (
+      w,
+      d,
+      ox,
+      oz,
+      mat = mainMat,
+      h = height,
+      oy = 0,
+      isCurb = false,
+    ) => {
+      const mesh = new THREE.Mesh(
+        this.#getPartGeo(w, h, d, ox, oz, isCurb),
+        mat,
+      );
       mesh.position.set(ox, oy, oz);
       mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
@@ -104,30 +160,31 @@ export class RoadMeshBuilder {
             curbMat,
             curbH + 0.002,
             0.001,
+            true,
           );
         }
       }
 
-      if (!hasN) addPart(innerSpan, curbW, 0, -edge, curbMat, curbH);
-      if (!hasS) addPart(innerSpan, curbW, 0, edge, curbMat, curbH);
-      if (!hasW) addPart(curbW, innerSpan, -edge, 0, curbMat, curbH);
-      if (!hasE) addPart(curbW, innerSpan, edge, 0, curbMat, curbH);
+      if (!hasN) addPart(innerSpan, curbW, 0, -edge, curbMat, curbH, 0, true);
+      if (!hasS) addPart(innerSpan, curbW, 0, edge, curbMat, curbH, 0, true);
+      if (!hasW) addPart(curbW, innerSpan, -edge, 0, curbMat, curbH, 0, true);
+      if (!hasE) addPart(curbW, innerSpan, edge, 0, curbMat, curbH, 0, true);
 
       if (hasN) {
-        addPart(curbW, sideLen, -edge, -sideOffset, curbMat, curbH);
-        addPart(curbW, sideLen, edge, -sideOffset, curbMat, curbH);
+        addPart(curbW, sideLen, -edge, -sideOffset, curbMat, curbH, 0, true);
+        addPart(curbW, sideLen, edge, -sideOffset, curbMat, curbH, 0, true);
       }
       if (hasS) {
-        addPart(curbW, sideLen, -edge, sideOffset, curbMat, curbH);
-        addPart(curbW, sideLen, edge, sideOffset, curbMat, curbH);
+        addPart(curbW, sideLen, -edge, sideOffset, curbMat, curbH, 0, true);
+        addPart(curbW, sideLen, edge, sideOffset, curbMat, curbH, 0, true);
       }
       if (hasW) {
-        addPart(sideLen, curbW, -sideOffset, -edge, curbMat, curbH);
-        addPart(sideLen, curbW, -sideOffset, edge, curbMat, curbH);
+        addPart(sideLen, curbW, -sideOffset, -edge, curbMat, curbH, 0, true);
+        addPart(sideLen, curbW, -sideOffset, edge, curbMat, curbH, 0, true);
       }
       if (hasE) {
-        addPart(sideLen, curbW, sideOffset, -edge, curbMat, curbH);
-        addPart(sideLen, curbW, sideOffset, edge, curbMat, curbH);
+        addPart(sideLen, curbW, sideOffset, -edge, curbMat, curbH, 0, true);
+        addPart(sideLen, curbW, sideOffset, edge, curbMat, curbH, 0, true);
       }
     }
 

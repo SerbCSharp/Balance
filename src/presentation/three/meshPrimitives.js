@@ -22,7 +22,8 @@ function getStandardMaterial(
   emissive = 0x000000,
   emissiveIntensity = 0.45,
 ) {
-  const key = `${color}_${roughness}_${emissive}_${emissiveIntensity}`;
+  const key =
+    color + "_" + roughness + "_" + emissive + "_" + emissiveIntensity;
   let mat = materialCache.get(key);
   if (!mat) {
     const baseColor = new THREE.Color(color);
@@ -43,7 +44,7 @@ function getStandardMaterial(
 }
 
 export function getGlassDomeMaterial(color = 0xbae6fd, emissive = 0x0284c7) {
-  const key = `glass_dome_${color}_${emissive}`;
+  const key = "glass_dome_" + color + "_" + emissive;
   let mat = materialCache.get(key);
   if (!mat) {
     mat = new THREE.MeshStandardMaterial({
@@ -62,6 +63,45 @@ export function getGlassDomeMaterial(color = 0xbae6fd, emissive = 0x0284c7) {
   return mat;
 }
 
+function applyBoxWorldUV(geo, w, h, d, tileScale = 5.5) {
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const norm = geo.attributes.normal;
+  if (!pos || !uv || !norm) return;
+
+  const halfW = w * 0.5;
+  const halfH = h * 0.5;
+  const halfD = d * 0.5;
+
+  for (let i = 0; i < uv.count; i++) {
+    const nx = norm.getX(i);
+    const ny = norm.getY(i);
+    const nz = norm.getZ(i);
+    const px = pos.getX(i);
+    const py = pos.getY(i);
+    const pz = pos.getZ(i);
+
+    if (ny > 0.5) {
+      const u = (px + halfW) * tileScale;
+      const v = (halfH + (halfD - pz)) * tileScale;
+      uv.setXY(i, u, v);
+    } else if (ny < -0.5) {
+      const u = (px + halfW) * tileScale;
+      const v = (-halfH - (halfD - pz)) * tileScale;
+      uv.setXY(i, u, v);
+    } else if (nz > 0.5) {
+      uv.setXY(i, (px + halfW) * tileScale, py * tileScale);
+    } else if (nx > 0.5) {
+      uv.setXY(i, (w + (halfD - pz)) * tileScale, py * tileScale);
+    } else if (nz < -0.5) {
+      uv.setXY(i, (w + d + (halfW - px)) * tileScale, py * tileScale);
+    } else {
+      uv.setXY(i, (2 * w + d + (pz + halfD)) * tileScale, py * tileScale);
+    }
+  }
+  uv.needsUpdate = true;
+}
+
 export function box(
   w,
   h,
@@ -73,14 +113,24 @@ export function box(
   emissive = 0x000000,
   surfaceType = null,
 ) {
-  const geo = getCachedGeometry(`box_${w}_${h}_${d}`, () => {
+  const geoKey = surfaceType
+    ? "box_uv_" + w + "_" + h + "_" + d
+    : "box_" + w + "_" + h + "_" + d;
+  const geo = getCachedGeometry(geoKey, () => {
     const g = new THREE.BoxGeometry(w, h, d);
     g.userData.isSmallDetail =
       Math.max(w, h, d) < 0.14 || Math.min(w, h, d) < 0.032;
+    if (surfaceType) {
+      applyBoxWorldUV(g, w, h, d);
+    }
     return g;
   });
+  const bump = surfaceType === "stone" ? 0.065 : 0.018;
   const mat = surfaceType
-    ? getTexturedMaterial(surfaceType, color)
+    ? getTexturedMaterial(surfaceType, color, {
+        roughness: 0.9,
+        bumpScale: bump,
+      })
     : getStandardMaterial(color, 0.9, emissive);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
@@ -88,19 +138,22 @@ export function box(
 }
 
 export function cyl(rt, rb, h, seg, color, x = 0, y = 0, z = 0) {
-  const geo = getCachedGeometry(`cyl_${rt}_${rb}_${h}_${seg}`, () => {
-    const g = new THREE.CylinderGeometry(rt, rb, h, seg);
-    const maxR = Math.max(rt, rb);
-    g.userData.isSmallDetail = maxR < 0.035 && h < 0.25;
-    return g;
-  });
+  const geo = getCachedGeometry(
+    "cyl_" + rt + "_" + rb + "_" + h + "_" + seg,
+    () => {
+      const g = new THREE.CylinderGeometry(rt, rb, h, seg);
+      const maxR = Math.max(rt, rb);
+      g.userData.isSmallDetail = maxR < 0.035 && h < 0.25;
+      return g;
+    },
+  );
   const mesh = new THREE.Mesh(geo, getStandardMaterial(color, 0.9));
   mesh.position.set(x, y, z);
   return mesh;
 }
 
 export function cone(r, h, seg, color, x = 0, y = 0, z = 0) {
-  const geo = getCachedGeometry(`cone_${r}_${h}_${seg}`, () => {
+  const geo = getCachedGeometry("cone_" + r + "_" + h + "_" + seg, () => {
     const g = new THREE.ConeGeometry(r, h, seg);
     g.userData.isSmallDetail = r < 0.04 && h < 0.1;
     return g;
@@ -120,7 +173,7 @@ export function pitchedRoof(
   z = 0,
   surfaceType = null,
 ) {
-  const geo = getCachedGeometry(`roof_${w}_${h}_${d}`, () => {
+  const geo = getCachedGeometry("roof_" + w + "_" + h + "_" + d, () => {
     const shape = new THREE.Shape();
     shape.moveTo(-w / 2, 0);
     shape.lineTo(w / 2, 0);
@@ -133,7 +186,6 @@ export function pitchedRoof(
     });
     g.translate(0, 0, -d / 2);
 
-    // Нормализуем UV для корректного наложения соломы/черепицы
     const pos = g.attributes.position;
     const uv = new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) {
@@ -195,7 +247,6 @@ export function fenceBox(
   return g;
 }
 
-/** Полуциркульная ренессансная арка без Z-fighting на внутреннем своде */
 export function romanArch(
   innerR,
   thickness,
@@ -210,7 +261,7 @@ export function romanArch(
   const outerW = (innerR + thickness) * 2;
   const topH = innerR + thickness;
   const bodyInnerR = innerR + 0.002;
-  const key = `arch_solid_${innerR}_${thickness}_${depth}`;
+  const key = "arch_solid_" + innerR + "_" + thickness + "_" + depth;
 
   const geo = getCachedGeometry(key, () => {
     const shape = new THREE.Shape();
@@ -233,8 +284,7 @@ export function romanArch(
 
   g.add(new THREE.Mesh(geo, getStandardMaterial(color, 0.85)));
 
-  // Выступающий архивольт (innerR < bodyInnerR — внутренний свод полностью чистый)
-  const ringKey = `arch_ring_${innerR}_${thickness}_${depth}`;
+  const ringKey = "arch_ring_" + innerR + "_" + thickness + "_" + depth;
   const ringGeo = getCachedGeometry(ringKey, () => {
     const rOuter = innerR + thickness * 0.45;
     const shape = new THREE.Shape();
@@ -269,7 +319,6 @@ export function romanArch(
   return g;
 }
 
-/** Единый бесшовный арочный проём огня (одним мешем без стыка между низом и сводом) */
 export function solidArchGlow(
   innerR,
   legH,
@@ -282,7 +331,7 @@ export function solidArchGlow(
   emissiveIntensity = 0.45,
 ) {
   const geo = getCachedGeometry(
-    `solid_arch_glow_${innerR}_${legH}_${depth}`,
+    "solid_arch_glow_" + innerR + "_" + legH + "_" + depth,
     () => {
       const shape = new THREE.Shape();
       shape.moveTo(-innerR, 0);
@@ -307,7 +356,6 @@ export function solidArchGlow(
   return mesh;
 }
 
-/** Классическая колонна с базой, стволом с энтазисом и капителью */
 export function renaissanceColumn(
   radius,
   height,
@@ -354,7 +402,6 @@ export function renaissanceColumn(
   return g;
 }
 
-/** Ренессансное окно с контрастным сандриком, чтобы фронтон читался на любой стене */
 export function pedimentWindow(
   w,
   h,
@@ -376,12 +423,9 @@ export function pedimentWindow(
   g.add(
     pitchedRoof(w + 0.044, 0.026, 0.032, pedimentColor, 0, h / 2 + 0.02, 0.006),
   );
-
   g.position.set(x, y, z);
   return g;
 }
-
-/** Каменная балюстрада с резными балясинами */
 export function balustrade(
   length,
   x,
@@ -394,29 +438,23 @@ export function balustrade(
   const g = new THREE.Group();
   g.add(box(length, 0.014, 0.032, color, 0, 0.007, 0));
   g.add(box(length + 0.012, 0.014, 0.038, topColor, 0, 0.056, 0));
-
   const count = Math.max(2, Math.floor(length / 0.042));
   const step = (length - 0.03) / count;
   for (let i = 0; i <= count; i++) {
     const bx = -length / 2 + 0.015 + i * step;
     g.add(cyl(0.008, 0.011, 0.036, 8, topColor, bx, 0.032, 0));
   }
-
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   return g;
 }
-
-/** Рельефная черепичная кровля с плотно прилегающими рядами черепицы coppi */
 export function tiledRoof(w, h, d, roofColor, ridgeColor, x = 0, y = 0, z = 0) {
   const g = new THREE.Group();
   g.add(pitchedRoof(w, h, d, roofColor, 0, 0, 0));
   g.add(box(0.028, 0.028, d + 0.014, ridgeColor, 0, h, 0));
-
   const slopeLen = Math.hypot(w / 2, h);
   const slopeAngle = Math.atan2(h, w / 2);
   const ribs = Math.max(3, Math.floor(d / 0.085));
-
   for (let i = 0; i < ribs; i++) {
     const rz = -d / 2 + 0.05 + (i * (d - 0.1)) / Math.max(1, ribs - 1);
     for (const side of [-1, 1]) {
@@ -437,9 +475,6 @@ export function tiledRoof(w, h, d, roofColor, ridgeColor, x = 0, y = 0, z = 0) {
   g.position.set(x, y, z);
   return g;
 }
-/**
-• Ажурное спицованное водяное колесо с двумя сегментными ободами, радиальными спицами и лопатками (ось вращения X).
-*/
 export function waterWheel(
   radius,
   width,
