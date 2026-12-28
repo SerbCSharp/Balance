@@ -139,7 +139,7 @@ function buildMedievalMarket() {
     {
       box: [0.466, 0.014, 0.05],
       color: darkStone,
-      pos: [hx, 0.211, hz - 0.155],
+      pos: [hx, 0.216, hz - 0.155],
       surface: "soil",
     },
     ...Array.of(-0.19, 0, 0.19).flatMap((dx) =>

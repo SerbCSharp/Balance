@@ -1,208 +1,324 @@
 import * as THREE from "three";
-import {
-  box,
-  cyl,
-  pitchedRoof,
-  romanArch,
-  solidArchGlow,
-} from "../meshPrimitives.js";
-
-/** Двускатная тёсовая крыша навеса с горизонтальными рядами досок */
-function buildBloomeryShedRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofColor,
-  boardTrimColor,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofColor, 0, 0, 0));
-  roof.add(
-    box(0.018, 0.015, lengthZ + 0.012, ridgeColor, 0, height + 0.004, 0),
-  );
-
-  const halfSpan = spanX / 2;
-  const slopeLen = Math.hypot(halfSpan, height);
-  const slopeAngle = Math.atan2(height, halfSpan);
-  const nx = height / slopeLen;
-  const ny = halfSpan / slopeLen;
-  const normalOffset = 0.007;
-
-  const rows = 3;
-  for (let i = 1; i <= rows; i++) {
-    const t = i / (rows + 1);
-    const baseRx = halfSpan * t;
-    const baseRy = height * (1 - t);
-
-    for (const side of [-1, 1]) {
-      const board = box(
-        0.01,
-        0.01,
-        lengthZ + 0.006,
-        boardTrimColor,
-        side * (baseRx + nx * normalOffset),
-        baseRy + ny * normalOffset,
-        0,
-      );
-      board.rotation.z = -side * slopeAngle;
-      roof.add(board);
-    }
-  }
-
-  return roof;
-}
+import { box } from "../meshPrimitives.js";
+import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 export function buildBloomery(g) {
-  const darkWood = 0x451a03;
-  const oakWood = 0x78350f;
-  const warmTimber = 0x92400e;
-  const roofShingle = 0x7c2d12;
-  const clayBody = 0xb45309;
-  const bakedClay = 0x9a3412;
-  const stone = 0x64748b;
-  const darkStone = 0x475569;
-  const lightStone = 0x94a3b8;
-  const leatherDark = 0x451a03;
-  const leatherTan = 0x92400e;
+  const darkWood = 0x3d3126;
+  const agedWood = 0x5c4a38;
+  const weatheredTimber = 0x7a6248;
+  const clayBody = 0xc29863;
+  const bakedClay = 0x9c5234;
+  const stoneTint = 0xb8b2a6;
+  const stoneDark = 0x78736a;
+  const yardGround = 0x7a6a58;
+  const slagArea = 0x685b4c;
+  const leatherDark = 0x3d3126;
+  const leatherTan = 0x7a5638;
+  const emberOrange = 0xd97706;
+  const emberGold = 0xf59e0b;
   const fireOrange = 0xf97316;
   const fireGold = 0xfef08a;
-  const iron = 0x1e293b;
-  const oreRust = 0x7c2d12;
-  const coalDark = 0x1e293b;
+  const iron = 0x262626;
+  const oreRust = 0x9c5234;
+  const oreRich = 0xb35939;
+  const coalAnthracite = 0x524e48;
 
-  // 1. Земляно-шлаковая площадка плавильного двора (верх на y = 0.03)
-  g.add(box(0.88, 0.03, 0.88, 0x57534e, 0, 0.015, 0));
-  g.add(box(0.82, 0.008, 0.82, 0x78716c, 0, 0.034, 0));
+  const fx = -0.08;
+  const fz = -0.15;
+  const mouthZ = fz + 0.184;
 
-  // 2. Глинобитная шахтная сыродутная печь (домница) на каменном основании
-  const fx = -0.06;
-  const fz = -0.14;
-
-  g.add(box(0.4, 0.065, 0.4, stone, fx, 0.068, fz));
-  g.add(box(0.43, 0.018, 0.43, lightStone, fx, 0.106, fz));
-
-  // Коническая глинобитная шахта печи с утолщёнными глиняными поясами
-  g.add(cyl(0.115, 0.175, 0.48, 14, clayBody, fx, 0.355, fz));
-  g.add(cyl(0.148, 0.162, 0.035, 14, bakedClay, fx, 0.24, fz));
-  g.add(cyl(0.126, 0.138, 0.032, 14, bakedClay, fx, 0.42, fz));
-
-  // Верхний колошник загрузки руды и угля с чёрным устьем
-  g.add(cyl(0.132, 0.122, 0.055, 14, bakedClay, fx, 0.615, fz));
-  g.add(cyl(0.088, 0.088, 0.01, 14, 0x0f172a, fx, 0.645, fz));
-
-  // Арочное устье груди печи вынесено вперёд (mouthZ = fz + 0.176), чтобы стенка цилиндра не протыкала пламя
-  const mouthZ = fz + 0.176;
-  for (const px of [fx - 0.048, fx + 0.048]) {
-    g.add(box(0.02, 0.058, 0.042, darkStone, px, 0.144, mouthZ));
-  }
-  g.add(
-    romanArch(0.038, 0.02, 0.042, bakedClay, fx, 0.173, mouthZ, lightStone),
-  );
-  g.add(
-    solidArchGlow(
-      0.037,
-      0.058,
-      0.034,
-      fireOrange,
-      fireGold,
-      fx,
-      0.115,
-      mouthZ + 0.002,
-      0.55,
-    ),
-  );
-
-  // Каменный жёлоб и застывшая лепёшка шлака перед грудью печи
-  g.add(box(0.11, 0.016, 0.11, darkStone, fx, 0.044, mouthZ + 0.075));
-  g.add(cyl(0.044, 0.054, 0.02, 10, 0x334155, fx, 0.056, mouthZ + 0.085));
-
-  // 3. Клиновидные ручные дутьевые меха (вертикальное сжатие гармошки вверх-вниз)
-  const bx = -0.33;
+  const bx = -0.34;
   const bz = fz;
 
-  // Деревянная станина мехов и глиняное дутьевое сопло (фурма опущена на y = 0.128, верх на 0.148)
-  g.add(box(0.18, 0.055, 0.14, oakWood, bx, 0.062, bz));
-  const tuyere = cyl(0.014, 0.02, 0.14, 8, bakedClay, fx - 0.17, 0.128, bz);
-  tuyere.rotation.z = Math.PI / 2;
-  g.add(tuyere);
+  const cx = -0.05;
+  const cz = 0.28;
 
-  // Нижняя неподвижная доска и кожаная гармошка мехов (верх гармошки на y = 0.144)
-  g.add(box(0.17, 0.016, 0.13, darkWood, bx, 0.098, bz));
-  g.add(box(0.15, 0.042, 0.115, leatherTan, bx, 0.123, bz));
+  const sx = 0.29;
+  const sz = -0.11;
 
-  // Живая анимация: верхняя крышка мехов ходит от y = 0.156 до y = 0.176 (не цепляет ни гармошку, ни фурму)
+  const items = Array.of(
+    // 1. Светлая земляно-шлаковая площадка плавильного двора (верх на y = 0.036)
+    {
+      box: [0.88, 0.03, 0.88],
+      color: yardGround,
+      pos: [0, 0.015, 0],
+      surface: "soil",
+    },
+    {
+      box: [0.82, 0.008, 0.82],
+      color: slagArea,
+      pos: [0, 0.034, 0],
+      surface: "soil",
+    },
+
+    // 2. Каменное основание и глинобитная шахтная сыродутная печь (домница)
+    {
+      plinth: [0.4, 0.068, 0.4],
+      color: stoneTint,
+      capColor: stoneDark,
+      pos: [fx, 0.07, fz],
+      capH: 0.016,
+      overhang: 0.012,
+    },
+    {
+      cyl: [0.168, 0.182, 0.14, 14],
+      color: stoneTint,
+      pos: [fx, 0.174, fz],
+    },
+    {
+      cyl: [0.138, 0.162, 0.18, 14],
+      color: clayBody,
+      pos: [fx, 0.334, fz],
+    },
+    {
+      cyl: [0.165, 0.165, 0.014, 14],
+      color: iron,
+      pos: [fx, 0.252, fz],
+    },
+    {
+      cyl: [0.115, 0.134, 0.17, 14],
+      color: bakedClay,
+      pos: [fx, 0.509, fz],
+    },
+    {
+      cyl: [0.138, 0.138, 0.014, 14],
+      color: iron,
+      pos: [fx, 0.428, fz],
+    },
+
+    // Верхний колошник загрузки руды и угля с накрывочным кольцом и устьем
+    {
+      cyl: [0.128, 0.118, 0.048, 14],
+      color: clayBody,
+      pos: [fx, 0.618, fz],
+    },
+    {
+      cyl: [0.136, 0.136, 0.016, 14],
+      color: stoneDark,
+      pos: [fx, 0.646, fz],
+    },
+    {
+      cyl: [0.086, 0.086, 0.01, 14],
+      color: 0x0f172a,
+      pos: [fx, 0.656, fz],
+    },
+
+    // Прямоугольное чело топки I эпохи в тон нижнего каменного кольца горна (stoneTint)
+    {
+      box: [0.026, 0.076, 0.044],
+      color: stoneTint,
+      pos: [fx - 0.054, 0.142, mouthZ],
+    },
+    {
+      box: [0.026, 0.076, 0.044],
+      color: stoneTint,
+      pos: [fx + 0.054, 0.142, mouthZ],
+    },
+    {
+      box: [0.138, 0.026, 0.048],
+      color: stoneTint,
+      pos: [fx, 0.193, mouthZ],
+    },
+    {
+      box: [0.082, 0.076, 0.028],
+      color: emberOrange,
+      emissive: emberGold,
+      pos: [fx, 0.142, mouthZ - 0.002],
+    },
+
+    // Каменный жёлоб и застывшая лепёшка шлака перед грудью печи
+    {
+      box: [0.11, 0.016, 0.11],
+      color: stoneDark,
+      pos: [fx, 0.044, mouthZ + 0.075],
+      surface: "stone",
+    },
+    {
+      cyl: [0.044, 0.054, 0.02, 10],
+      color: 0x524e48,
+      pos: [fx, 0.056, mouthZ + 0.085],
+    },
+
+    // 3. Неподвижная станина дутьевых мехов, фурма и кожаная гармошка
+    {
+      box: [0.17, 0.055, 0.14],
+      color: agedWood,
+      pos: [bx, 0.062, bz],
+      surface: "wood",
+    },
+    {
+      cyl: [0.014, 0.02, 0.14, 8],
+      color: bakedClay,
+      pos: [fx - 0.175, 0.128, bz],
+      rot: [0, 0, Math.PI / 2],
+    },
+    {
+      box: [0.16, 0.016, 0.13],
+      color: darkWood,
+      pos: [bx, 0.098, bz],
+    },
+    {
+      box: [0.14, 0.042, 0.115],
+      color: leatherTan,
+      pos: [bx, 0.123, bz],
+    },
+
+    // 4. Колода для обжима раскалённой крицы, молот и кадка с водой (префаб buildBarrel)
+    {
+      cyl: [0.078, 0.088, 0.13, 10],
+      color: agedWood,
+      pos: [cx, 0.1, cz],
+    },
+    {
+      cyl: [0.082, 0.082, 0.012, 10],
+      color: darkWood,
+      pos: [cx, 0.155, cz],
+    },
+    {
+      box: [0.075, 0.042, 0.068],
+      color: fireOrange,
+      emissive: fireGold,
+      pos: [cx - 0.01, 0.186, cz],
+    },
+    {
+      box: [0.05, 0.025, 0.048],
+      color: fireGold,
+      emissive: fireOrange,
+      pos: [cx - 0.01, 0.21, cz],
+    },
+    {
+      box: [0.085, 0.011, 0.011],
+      color: darkWood,
+      pos: [cx + 0.03, 0.172, cz + 0.045],
+    },
+    {
+      box: [0.024, 0.022, 0.036],
+      color: iron,
+      pos: [cx + 0.062, 0.176, cz + 0.045],
+    },
+    {
+      prefab: "barrel",
+      props: {
+        x: 0.13,
+        baseY: 0.036,
+        z: 0.29,
+        radius: 0.046,
+        height: 0.105,
+        woodColor: agedWood,
+      },
+    },
+    {
+      cyl: [0.039, 0.039, 0.008, 10],
+      color: 0x2b6cb0,
+      pos: [0.13, 0.142, 0.29],
+    },
+
+    // 5. Компактный навес с тёсовой крышей (префаб buildTimberRoof) и закромами руды и древесного угля
+    ...Array.of(sx - 0.1, sx + 0.1).flatMap((dx) =>
+      Array.of(sz - 0.21, sz + 0.21).map((dz) => ({
+        box: [0.024, 0.28, 0.024],
+        color: darkWood,
+        pos: [dx, 0.175, dz],
+      })),
+    ),
+    {
+      prefab: "timberRoof",
+      props: {
+        spanX: 0.26,
+        height: 0.095,
+        lengthZ: 0.48,
+        ridgeRadius: 0.014,
+        bargeThickness: 0.015,
+        bargeDepth: 0.013,
+        x: sx,
+        y: 0.315,
+        z: sz,
+      },
+    },
+    {
+      box: [0.17, 0.065, 0.18],
+      color: agedWood,
+      pos: [sx, 0.068, sz - 0.11],
+      surface: "wood",
+    },
+    {
+      box: [0.13, 0.048, 0.14],
+      color: oreRust,
+      pos: [sx, 0.112, sz - 0.11],
+      surface: "soil",
+    },
+    {
+      box: [0.085, 0.035, 0.09],
+      color: oreRich,
+      pos: [sx, 0.145, sz - 0.11],
+      surface: "soil",
+    },
+    {
+      box: [0.17, 0.065, 0.18],
+      color: darkWood,
+      pos: [sx, 0.068, sz + 0.11],
+      surface: "wood",
+    },
+    {
+      box: [0.13, 0.048, 0.14],
+      color: coalAnthracite,
+      pos: [sx, 0.112, sz + 0.11],
+      surface: "soil",
+    },
+    {
+      box: [0.085, 0.032, 0.09],
+      color: 0x635e57,
+      pos: [sx, 0.142, sz + 0.11],
+      surface: "soil",
+    },
+
+    // Куча обожжённой руды и мешок древесного угля слева спереди
+    {
+      box: [0.18, 0.045, 0.16],
+      color: oreRust,
+      pos: [-0.28, 0.058, 0.24],
+      surface: "soil",
+    },
+    {
+      box: [0.11, 0.035, 0.1],
+      color: oreRich,
+      pos: [-0.28, 0.092, 0.24],
+      surface: "soil",
+    },
+    {
+      prefab: "grainSack",
+      props: {
+        x: -0.22,
+        baseY: 0.036,
+        z: 0.36,
+        radiusTop: 0.036,
+        radiusBot: 0.044,
+        height: 0.092,
+      },
+    },
+  );
+
+  buildBlueprintGroup(items, g);
+
+  // Живая анимация: верхняя крышка дутьевых мехов с рычагом
   const rotor = new THREE.Group();
   rotor.position.set(bx, 0.166, bz);
-  rotor.add(box(0.17, 0.016, 0.13, leatherDark, 0, 0, 0));
-  rotor.add(box(0.08, 0.012, 0.014, warmTimber, -0.105, 0.006, 0));
+  rotor.add(box(0.16, 0.016, 0.13, leatherDark, 0, 0, 0));
+  rotor.add(box(0.08, 0.012, 0.014, weatheredTimber, -0.095, 0.006, 0));
   g.add(rotor);
   g.userData.rotor = rotor;
   g.userData.rotorAxis = "y";
   g.userData.rotorMode = "reciprocating";
   g.userData.rotorAmp = 0.01;
 
-  // 4. Деревянный стул-колода для обжима раскалённой губчатой крицы и молот (по центру спереди)
-  const cx = -0.04;
-  const cz = 0.28;
-  g.add(cyl(0.078, 0.088, 0.13, 10, oakWood, cx, 0.1, cz));
-  g.add(cyl(0.082, 0.082, 0.012, 10, darkWood, cx, 0.155, cz));
-
-  // Раскалённая крица на колоде и железный молот рядом
-  g.add(box(0.075, 0.042, 0.068, fireOrange, cx - 0.01, 0.186, cz, fireGold));
-  g.add(box(0.05, 0.025, 0.048, 0xfef08a, cx - 0.01, 0.21, cz, fireOrange));
-  g.add(box(0.085, 0.011, 0.011, darkWood, cx + 0.03, 0.172, cz + 0.045));
-  g.add(box(0.024, 0.022, 0.036, iron, cx + 0.062, 0.176, cz + 0.045));
-
-  // Кадка с водой для закалки и охлаждения крицы
-  g.add(cyl(0.046, 0.042, 0.105, 10, oakWood, 0.13, 0.088, 0.29));
-  g.add(cyl(0.048, 0.048, 0.011, 10, iron, 0.13, 0.115, 0.29));
-  g.add(cyl(0.039, 0.039, 0.008, 10, 0x0369a1, 0.13, 0.142, 0.29));
-
-  // 5. Навес с тёсовой крышей для запаса железной руды и древесного угля (справа)
-  const sx = 0.3;
-  const sz = -0.04;
-  for (const dx of [sx - 0.11, sx + 0.11]) {
-    for (const dz of [sz - 0.24, sz + 0.24]) {
-      g.add(box(0.024, 0.29, 0.024, darkWood, dx, 0.18, dz));
-    }
-  }
-  g.add(
-    buildBloomeryShedRoof(
-      0.28,
-      0.1,
-      0.54,
-      roofShingle,
-      darkWood,
-      darkWood,
-      sx,
-      0.325,
-      sz,
-    ),
-  );
-
-  // Закром с бурой железной рудой и мешки древесного угля под навесом
-  g.add(box(0.18, 0.065, 0.2, oakWood, sx, 0.068, sz - 0.12));
-  g.add(box(0.14, 0.048, 0.16, oreRust, sx, 0.112, sz - 0.12));
-  g.add(box(0.09, 0.035, 0.1, 0x9a3412, sx, 0.145, sz - 0.12));
-
-  g.add(box(0.18, 0.065, 0.2, darkWood, sx, 0.068, sz + 0.12));
-  g.add(box(0.14, 0.048, 0.16, coalDark, sx, 0.112, sz + 0.12));
-
-  // Куча обожжённой руды слева спереди
-  g.add(box(0.18, 0.045, 0.16, oreRust, -0.28, 0.058, 0.26));
-  g.add(box(0.11, 0.035, 0.1, 0x9a3412, -0.28, 0.092, 0.26));
-
-  g.userData.chimneys = [{ x: fx, y: 0.67, z: fz, color: "dark" }];
-  // Искры только от раскалённой крицы на колоде рядом с молотком
-  g.userData.sparks = [
-    { x: cx - 0.01, y: 0.22, z: cz, spread: 0.03, height: 0.18 },
-  ];
+  g.userData.chimneys = Array.of({ x: fx, y: 0.68, z: fz, color: "dark" });
+  g.userData.sparks = Array.of({
+    x: cx - 0.01,
+    y: 0.22,
+    z: cz,
+    spread: 0.03,
+    height: 0.18,
+  });
 
   return 0.78;
 }

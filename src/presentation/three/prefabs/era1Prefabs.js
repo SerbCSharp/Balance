@@ -390,7 +390,7 @@ export function buildLeanToShed({
   return g;
 }
 
-/** Дымоход I эпохи с накрывочной карнизной плитой и чёрным устьем */
+/** Дымоход I эпохи без каменного пояса и с аккуратным устьем (+10%, вровень со срезом трубы) */
 export function buildEra1Chimney({
   tiers,
   capSize,
@@ -400,6 +400,10 @@ export function buildEra1Chimney({
   surface = "plaster",
 } = {}) {
   const g = new THREE.Group();
+  const topTier = tiers[tiers.length - 1];
+  const topColor = topTier?.color ?? 0xffffff;
+  const topSurface = topTier?.surface ?? surface;
+
   for (const t of tiers) {
     g.add(
       box(
@@ -415,28 +419,44 @@ export function buildEra1Chimney({
       ),
     );
   }
-  g.add(
-    stonePlinth(
-      capSize[0],
-      capSize[1],
-      capSize[2],
-      0xb8b2a6,
-      0x78736a,
-      capPos[0],
-      capPos[1],
-      capPos[2],
-      0.01,
-      0.005,
-    ),
-  );
+
+  let topSurfaceY = topTier ? topTier.pos[1] + topTier.size[1] / 2 : fluePos[1];
+
+  // Тонкий завершающий венец в цвет самой трубы (без каменного пояса)
+  if (capSize && capPos) {
+    const rimH = Math.min(capSize[1], 0.016);
+    const rimY = capPos[1] - 0.004;
+    g.add(
+      box(
+        capSize[0] * 0.92,
+        rimH,
+        capSize[2] * 0.92,
+        topColor,
+        capPos[0],
+        rimY,
+        capPos[2],
+        0,
+        topSurface,
+      ),
+    );
+    topSurfaceY = rimY + rimH / 2;
+  }
+
+  // Отверстие дымохода (+10%) почти вровень со срезом трубы (выступает на 2 мм)
+  const maxFlueW = topTier ? topTier.size[0] * 0.84 : flueSize[0] * 1.1;
+  const maxFlueD = topTier ? topTier.size[2] * 0.84 : flueSize[2] * 1.1;
+  const wideW = Math.min(maxFlueW, flueSize[0] * 1.1);
+  const wideD = Math.min(maxFlueD, flueSize[2] * 1.1);
+  const holeH = 0.004;
+
   g.add(
     box(
-      flueSize[0],
-      flueSize[1],
-      flueSize[2],
+      wideW,
+      holeH,
+      wideD,
       0x0f172a,
       fluePos[0],
-      fluePos[1],
+      topSurfaceY + holeH / 2,
       fluePos[2],
     ),
   );
