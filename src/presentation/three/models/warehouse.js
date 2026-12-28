@@ -144,8 +144,8 @@ function buildMedievalWarehouse() {
     }
   }
 
-  // 3. Основной деревянный амбар (y = 0.212..0.52)
-  m.add(box(bw, 0.308, bd, warmTimber, bx, 0.366, bz, 0, "wood"));
+  // 3. Основной деревянный амбар из единого светлого тёса boardTint (y = 0.212..0.52)
+  m.add(box(bw, 0.308, bd, boardTint, bx, 0.366, bz, 0, "wood"));
 
   for (const dx of Array.of(bx - bw / 2 + 0.008, bx, bx + bw / 2 - 0.008)) {
     for (const dz of Array.of(bz - bd / 2 + 0.008, bz + bd / 2 - 0.008)) {

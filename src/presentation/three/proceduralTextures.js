@@ -10,26 +10,50 @@ const GENERATORS = {
   ...ERA2_TEXTURE_GENERATORS,
 };
 
+/** Единые цвета материалов по эпохам (меняются в одном месте для всех зданий эпохи) */
+const SURFACE_COLORS = {
+  // Эпоха I: Средневековье (натуральные неокрашенные материалы)
+  wood: 0x9c8770,
+  stone: 0xb8b2a6,
+  cobblestone: 0x9c968b,
+  thatch: 0xa69470,
+  plaster: 0xd4c7b0,
+
+  // Эпоха II: Ренессанс (известковая штукатурка, светлый камень, терракота)
+  wood_era2: 0xb08458,
+  stone_era2: 0xc8c2b8,
+  plaster_era2: 0xf4ebd9,
+  terracotta_tile: 0xc85232,
+};
+
+const TEXTURE_BASE_KEY = {
+  wood_era2: "wood",
+  stone_era2: "stone",
+  plaster_era2: "plaster",
+};
+
 export function getTexturedMaterial(
   surfaceType,
   tintColor = 0xffffff,
   { roughness = 0.92, bumpScale = 0.018 } = {},
 ) {
-  const key = `${surfaceType}_${tintColor}_${roughness}_${bumpScale}`;
+  const effectiveColor = SURFACE_COLORS[surfaceType] ?? tintColor;
+  const baseTexKey = TEXTURE_BASE_KEY[surfaceType] || surfaceType;
+  const key = `${baseTexKey}_${effectiveColor}_${roughness}_${bumpScale}`;
   let mat = MATERIAL_CACHE.get(key);
   if (mat) return mat;
 
-  let texPair = TEXTURE_CACHE.get(surfaceType);
+  let texPair = TEXTURE_CACHE.get(baseTexKey);
   if (!texPair) {
-    const generator = GENERATORS[surfaceType];
+    const generator = GENERATORS[baseTexKey];
     if (generator) {
       texPair = generator();
-      TEXTURE_CACHE.set(surfaceType, texPair);
+      TEXTURE_CACHE.set(baseTexKey, texPair);
     }
   }
 
   mat = new THREE.MeshStandardMaterial({
-    color: tintColor,
+    color: effectiveColor,
     map: texPair?.map || null,
     bumpMap: texPair?.bumpMap || null,
     bumpScale: texPair?.bumpMap ? bumpScale : 0,

@@ -4,81 +4,86 @@ import {
   cyl,
   cone,
   pitchedRoof,
+  stonePlinth,
   romanArch,
   solidArchGlow,
   tiledRoof,
 } from "../meshPrimitives.js";
 
 function buildMedievalBrickKiln() {
-  // Стадия I эпохи (Средневековый напольный обжиговый горн с открытым куполом)
   const m = new THREE.Group();
-  const groundClay = 0x78350f;
-  const darkWood = 0x451a03;
-  const oakWood = 0x78350f;
-  const warmTimber = 0x92400e;
-  const brick = 0x991b1b;
-  const darkBrick = 0x7f1d1d;
-  const freshBrick = 0xdc2626;
-  const rawClay = 0xb45309;
-  const stone = 0x64748b;
-  const lightStone = 0x94a3b8;
-  const fireOrange = 0xf97316;
-  const fireGold = 0xfef08a;
-  const iron = 0x334155;
+  const groundClay = 0x6e5c49;
+  const darkWood = 0x3d3126;
+  const agedWood = 0x5c4a38;
+  const weatheredTimber = 0x7a6248;
+  const boardTint = 0x9c8770;
+  const roofTint = 0x8c6d4f;
+  const kilnClay = 0x9c5234;
+  const kilnClayDark = 0x82432a;
+  const firedBrick = 0xb35939;
+  const rawClay = 0xad7847;
+  const stoneTint = 0xb8b2a6;
+  const stoneDark = 0x78736a;
+  const emberOrange = 0xd97706;
+  const emberGold = 0xf59e0b;
+  const iron = 0x262626;
 
-  // 1. Глинистая площадка двора печи (верх на y = 0.03)
-  m.add(box(0.88, 0.03, 0.88, groundClay, 0, 0.015, 0));
+  // 1. Глинисто-земляная площадка двора печи (верх на y = 0.03)
+  m.add(box(0.88, 0.03, 0.88, groundClay, 0, 0.015, 0, 0, "soil"));
 
-  // 2. Каменное основание и круглый купольный горн без высокой трубы (слева-сзади)
+  // 2. Каменное основание с карнизной плитой и круглый купольный горн (слева-сзади)
   const kx = -0.14;
   const kz = -0.15;
-  m.add(box(0.5, 0.055, 0.44, stone, kx, 0.057, kz));
-
-  // Цилиндрическая обжиговая камера (y = 0.085..0.295)
-  m.add(cyl(0.2, 0.22, 0.21, 14, brick, kx, 0.19, kz));
-
-  // Железные стяжные обручи подняты строго выше арки топки (без пересечений)
-  m.add(cyl(0.216, 0.216, 0.013, 14, iron, kx, 0.232, kz));
-  m.add(cyl(0.206, 0.206, 0.013, 14, iron, kx, 0.275, kz));
-
-  // Низкий сводчатый купол горна с верхним дымовым устьем (y = 0.295..0.485)
-  m.add(cone(0.205, 0.17, 14, darkBrick, kx, 0.38, kz));
-  m.add(cyl(0.088, 0.105, 0.045, 12, brick, kx, 0.455, kz));
-  m.add(cyl(0.112, 0.112, 0.02, 12, lightStone, kx, 0.482, kz));
-  m.add(cyl(0.068, 0.068, 0.01, 12, 0x0f172a, kx, 0.494, kz));
-
-  // Вынесенный вперёд сводчатый портал топки с бесшовным оранжевым жаром
-  const portalZ = kz + 0.212;
-  for (const px of [kx - 0.062, kx + 0.062]) {
-    m.add(box(0.022, 0.06, 0.048, lightStone, px, 0.115, portalZ));
-  }
-  m.add(romanArch(0.052, 0.022, 0.048, brick, kx, 0.145, portalZ, lightStone));
   m.add(
-    solidArchGlow(
-      0.051,
-      0.06,
-      0.038,
-      fireOrange,
-      fireGold,
+    stonePlinth(
+      0.5,
+      0.055,
+      0.44,
+      stoneTint,
+      stoneDark,
       kx,
-      0.085,
-      portalZ - 0.002,
-      0.55,
+      0.057,
+      kz,
+      0.014,
+      0.008,
     ),
   );
 
-  // 3. Навес-сушилка для сырцового кирпича со стойками, подогнанными под наклон ската (справа-сзади)
+  // Цилиндрическая обжиговая камера (y = 0.085..0.295)
+  m.add(cyl(0.2, 0.22, 0.21, 14, kilnClay, kx, 0.19, kz));
+
+  // Железные стяжные обручи выше портала топки
+  m.add(cyl(0.216, 0.216, 0.013, 14, iron, kx, 0.232, kz));
+  m.add(cyl(0.206, 0.206, 0.013, 14, iron, kx, 0.275, kz));
+
+  // Сводчатый купол горна с верхним дымовым устьем (y = 0.295..0.485)
+  m.add(cone(0.205, 0.17, 14, kilnClayDark, kx, 0.38, kz));
+  m.add(cyl(0.088, 0.105, 0.045, 12, kilnClay, kx, 0.455, kz));
+  m.add(cyl(0.112, 0.112, 0.02, 12, stoneTint, kx, 0.482, kz));
+  m.add(cyl(0.068, 0.068, 0.01, 12, 0x0f172a, kx, 0.494, kz));
+
+  // Чело топки из того же материала kilnClay без затемняющей текстуры, что и цилиндр горна
+  const portalZ = kz + 0.212;
+  for (const px of Array.of(kx - 0.058, kx + 0.058)) {
+    m.add(box(0.028, 0.082, 0.046, kilnClay, px, 0.126, portalZ));
+  }
+  m.add(box(0.148, 0.028, 0.052, kilnClay, kx, 0.181, portalZ));
+  m.add(
+    box(0.088, 0.082, 0.03, emberOrange, kx, 0.126, portalZ - 0.002, emberGold),
+  );
+
+  // 3. Навес-сушилка для сырцового кирпича со стойками под наклон ската (справа-сзади)
   const sx = 0.26;
   const sz = -0.18;
-  for (const [dx, postH] of [
-    [sx - 0.11, 0.275],
-    [sx + 0.11, 0.24],
-  ]) {
-    for (const dz of [sz - 0.11, sz + 0.11]) {
+  for (const [dx, postH] of Array.of(
+    Array.of(sx - 0.11, 0.275),
+    Array.of(sx + 0.11, 0.24),
+  )) {
+    for (const dz of Array.of(sz - 0.11, sz + 0.11)) {
       m.add(box(0.022, postH, 0.022, darkWood, dx, 0.03 + postH * 0.5, dz));
     }
   }
-  const shedRoof = box(0.29, 0.018, 0.28, oakWood, sx, 0.29, sz);
+  const shedRoof = box(0.29, 0.018, 0.28, roofTint, sx, 0.29, sz, 0, "wood");
   shedRoof.rotation.z = -0.16;
   m.add(shedRoof);
 
@@ -93,20 +98,22 @@ function buildMedievalBrickKiln() {
           sx - 0.045 + col * 0.09,
           0.045 + row * 0.036,
           sz,
+          0,
+          "soil",
         ),
       );
     }
   }
 
   // 4. Формовочный стол с глиной и деревянной формой-рамкой (слева спереди)
-  m.add(box(0.22, 0.02, 0.14, oakWood, -0.22, 0.13, 0.26));
-  for (const dx of [-0.31, -0.13]) {
-    for (const dz of [0.21, 0.31]) {
+  m.add(box(0.22, 0.02, 0.14, boardTint, -0.22, 0.13, 0.26, 0, "wood"));
+  for (const dx of Array.of(-0.31, -0.13)) {
+    for (const dz of Array.of(0.21, 0.31)) {
       m.add(box(0.02, 0.1, 0.02, darkWood, dx, 0.075, dz));
     }
   }
-  m.add(box(0.09, 0.035, 0.07, rawClay, -0.25, 0.158, 0.26));
-  m.add(box(0.06, 0.025, 0.045, darkWood, -0.16, 0.152, 0.26));
+  m.add(box(0.09, 0.035, 0.07, rawClay, -0.25, 0.158, 0.26, 0, "soil"));
+  m.add(box(0.06, 0.025, 0.045, agedWood, -0.16, 0.152, 0.26, 0, "wood"));
 
   // Поленница дров для топки горна (по центру спереди)
   for (let row = 0; row < 2; row++) {
@@ -116,7 +123,7 @@ function buildMedievalBrickKiln() {
         0.018,
         0.13,
         6,
-        warmTimber,
+        weatheredTimber,
         -0.03 + col * 0.042,
         0.048 + row * 0.034,
         0.27,
@@ -127,7 +134,7 @@ function buildMedievalBrickKiln() {
   }
 
   // 5. Штабель готового обожжённого кирпича на деревянном поддоне (справа спереди)
-  m.add(box(0.21, 0.014, 0.17, darkWood, 0.21, 0.037, 0.25));
+  m.add(box(0.21, 0.014, 0.17, darkWood, 0.21, 0.037, 0.25, 0, "wood"));
   for (let row = 0; row < 4; row++) {
     for (let col = 0; col < 2; col++) {
       m.add(
@@ -135,10 +142,12 @@ function buildMedievalBrickKiln() {
           0.085,
           0.03,
           0.145,
-          freshBrick,
+          firedBrick,
           0.16 + col * 0.1,
           0.06 + row * 0.036,
           0.25,
+          0,
+          "soil",
         ),
       );
     }
@@ -148,7 +157,6 @@ function buildMedievalBrickKiln() {
 }
 
 function buildIndustrialBrickKiln() {
-  // Стадия II эпохи (Ренессанс — Итальянская многокамерная обжиговая печь fornace XVI века)
   const m = new THREE.Group();
   const groundStone = 0x57534e;
   const darkWood = 0x451a03;
@@ -176,7 +184,7 @@ function buildIndustrialBrickKiln() {
   m.add(box(0.56, 0.06, 0.45, stone, kx, 0.06, kz));
   m.add(box(0.5, 0.29, 0.4, brick, kx, 0.235, kz));
 
-  for (const bx of [kx - 0.245, kx, kx + 0.245]) {
+  for (const bx of Array.of(kx - 0.245, kx, kx + 0.245)) {
     m.add(box(0.048, 0.29, 0.43, darkBrick, bx, 0.235, kz));
     m.add(box(0.056, 0.022, 0.445, stone, bx, 0.382, kz));
   }
@@ -184,8 +192,8 @@ function buildIndustrialBrickKiln() {
   m.add(box(0.53, 0.024, 0.43, darkBrick, kx, 0.392, kz));
   m.add(box(0.46, 0.045, 0.36, darkBrick, kx, 0.425, kz));
 
-  for (const dx of [kx - 0.118, kx + 0.118]) {
-    for (const px of [dx - 0.062, dx + 0.062]) {
+  for (const dx of Array.of(kx - 0.118, kx + 0.118)) {
+    for (const px of Array.of(dx - 0.062, dx + 0.062)) {
       m.add(box(0.022, 0.1, 0.034, darkBrick, px, 0.14, kz + 0.205));
     }
     m.add(
@@ -206,7 +214,7 @@ function buildIndustrialBrickKiln() {
     );
   }
 
-  for (const hy of [0.285, 0.345]) {
+  for (const hy of Array.of(0.285, 0.345)) {
     m.add(box(0.556, 0.014, 0.446, iron, kx, hy, kz));
   }
 
@@ -219,8 +227,8 @@ function buildIndustrialBrickKiln() {
   const sx = 0.27;
   const sz = -0.17;
   m.add(box(0.24, 0.022, 0.3, stone, sx, 0.041, sz));
-  for (const dx of [sx - 0.105, sx + 0.105]) {
-    for (const dz of [sz - 0.125, sz + 0.125]) {
+  for (const dx of Array.of(sx - 0.105, sx + 0.105)) {
+    for (const dz of Array.of(sz - 0.125, sz + 0.125)) {
       m.add(box(0.022, 0.25, 0.022, darkWood, dx, 0.175, dz));
     }
   }
@@ -246,8 +254,8 @@ function buildIndustrialBrickKiln() {
   const tx = -0.25;
   const tz = 0.24;
   m.add(box(0.22, 0.02, 0.14, oakWood, tx, 0.135, tz));
-  for (const dx of [tx - 0.09, tx + 0.09]) {
-    for (const dz of [tz - 0.05, tz + 0.05]) {
+  for (const dx of Array.of(tx - 0.09, tx + 0.09)) {
+    for (const dz of Array.of(tz - 0.05, tz + 0.05)) {
       m.add(box(0.02, 0.105, 0.02, darkWood, dx, 0.082, dz));
     }
   }
@@ -314,11 +322,11 @@ function buildModernBrickKiln() {
   m.add(box(0.76, 0.34, 0.42, brickWall, -0.02, 0.2, -0.14));
   m.add(box(0.78, 0.04, 0.44, steel, -0.02, 0.38, -0.14));
 
-  for (const dx of [-0.28, -0.11, 0.07, 0.24]) {
+  for (const dx of Array.of(-0.28, -0.11, 0.07, 0.24)) {
     m.add(box(0.035, 0.36, 0.45, darkConcrete, dx, 0.2, -0.14));
   }
 
-  for (const dx of [-0.19, 0.15]) {
+  for (const dx of Array.of(-0.19, 0.15)) {
     m.add(box(0.11, 0.13, 0.025, fireOrange, dx, 0.13, 0.075, fireGold));
   }
 
@@ -329,7 +337,7 @@ function buildModernBrickKiln() {
   for (let i = 0; i < 4; i++) {
     m.add(box(0.09, 0.055, 0.1, freshBrick, -0.28 + i * 0.16, 0.11, 0.18));
   }
-  for (const px of [-0.18, 0.14]) {
+  for (const px of Array.of(-0.18, 0.14)) {
     m.add(box(0.18, 0.018, 0.16, palletWood, px, 0.04, 0.34));
     m.add(box(0.15, 0.12, 0.13, freshBrick, px, 0.11, 0.34));
   }
@@ -349,16 +357,16 @@ export function buildBrickKiln(g) {
     modern,
   };
   g.userData.eraChimneys = {
-    medieval: [{ x: -0.14, y: 0.52, z: -0.15, color: "dark" }],
-    industrial: [{ x: -0.14, y: 1.12, z: -0.21, color: "dark" }],
-    modern: [{ x: 0.28, y: 1.02, z: -0.22, color: "light" }],
+    medieval: Array.of({ x: -0.14, y: 0.52, z: -0.15, color: "dark" }),
+    industrial: Array.of({ x: -0.14, y: 1.12, z: -0.21, color: "dark" }),
+    modern: Array.of({ x: 0.28, y: 1.02, z: -0.22, color: "light" }),
   };
   g.userData.eraSparks = {
-    medieval: [{ x: -0.14, y: 0.14, z: 0.08, spread: 0.04, height: 0.26 }],
-    industrial: [
+    medieval: Array.of(),
+    industrial: Array.of(
       { x: -0.258, y: 0.15, z: 0.06, spread: 0.04, height: 0.28 },
       { x: -0.022, y: 0.15, z: 0.06, spread: 0.04, height: 0.28 },
-    ],
+    ),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;

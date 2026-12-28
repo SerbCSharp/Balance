@@ -241,7 +241,19 @@ export function buildWaterMill(g) {
   const frontAnnexZ = az + ad / 2;
 
   g.add(box(aw, 0.14, ad, stoneTint, ax, 0.096, az, 0, "stone"));
-  g.add(box(aw + 0.016, 0.018, ad + 0.028, darkStone, ax - 0.006, 0.175, az));
+  g.add(
+    box(
+      aw + 0.016,
+      0.018,
+      ad + 0.028,
+      darkStone,
+      ax - 0.006,
+      0.175,
+      az,
+      0,
+      "soil",
+    ),
+  );
   g.add(
     box(
       aw - 0.004,
@@ -351,7 +363,9 @@ export function buildWaterMill(g) {
       "stone",
     ),
   );
-  g.add(box(0.098, 0.02, 0.09, darkStone, wheelX, 0.2, wheelZ + 0.072));
+  g.add(
+    box(0.098, 0.02, 0.09, darkStone, wheelX, 0.2, wheelZ + 0.072, 0, "soil"),
+  );
 
   const mainShaft = cyl(0.024, 0.024, 0.21, 10, darkOak, wheelX, wheelY, 0.015);
   mainShaft.rotation.x = Math.PI / 2;
@@ -436,7 +450,6 @@ export function buildWaterMill(g) {
     diag2.rotation.z = -0.42;
     g.add(diag2);
   }
-
   // Мостик плотины и водослив в ручей
   g.add(box(0.28, 0.02, 0.09, agedOak, 0.29, 0.19, 0.06, 0, "wood"));
   g.add(box(0.045, 0.13, 0.08, darkStone, 0.29, 0.1, 0.07, 0, "stone"));

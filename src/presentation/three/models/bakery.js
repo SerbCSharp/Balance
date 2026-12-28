@@ -214,12 +214,11 @@ function buildMedievalBakery() {
     ),
   );
 
-  // 4. Сводчатая печь прежней формы, но в глинобитно-каменном исполнении I эпохи
+  // 4. Сводчатая печь в глинобитной обмазке I эпохи
   const ox = 0.26;
   const oz = -0.08;
   const ovenFrontZ = oz + 0.16;
 
-  // Каменное подпечье и столешница-шесток с накрывочными плитами
   m.add(
     stonePlinth(
       0.28,
@@ -249,25 +248,24 @@ function buildMedievalBakery() {
     ),
   );
 
-  // Свод печи в глинобитной обмазке
   m.add(box(0.26, 0.21, 0.32, ovenClay, ox, 0.22, oz, 0, "plaster"));
   const ovenVault = cyl(0.13, 0.13, 0.324, 14, ovenClayDark, ox, 0.325, oz);
   ovenVault.rotation.x = Math.PI / 2;
   m.add(ovenVault);
 
-  // Грубосложенное каменное чело топки вместо ренессансной арки
+  // Глинобитное чело топки в едином материале с обмазкой печи и сплошным пламенем без чёрной полосы
   for (const px of Array.of(ox - 0.056, ox + 0.056)) {
     m.add(
       box(
         0.028,
         0.084,
         0.034,
-        stoneTint,
+        ovenClayDark,
         px,
         0.202,
         ovenFrontZ + 0.012,
         0,
-        "stone",
+        "plaster",
       ),
     );
   }
@@ -276,24 +274,23 @@ function buildMedievalBakery() {
       0.146,
       0.028,
       0.04,
-      stoneDark,
+      ovenClayDark,
       ox,
       0.258,
       ovenFrontZ + 0.012,
       0,
-      "stone",
+      "plaster",
     ),
   );
-  m.add(box(0.084, 0.084, 0.024, 0x171717, ox, 0.202, ovenFrontZ + 0.006));
   m.add(
     box(
-      0.072,
-      0.038,
-      0.018,
+      0.084,
+      0.084,
+      0.026,
       emberOrange,
       ox,
-      0.18,
-      ovenFrontZ + 0.01,
+      0.202,
+      ovenFrontZ + 0.006,
       emberGold,
     ),
   );
@@ -304,7 +301,7 @@ function buildMedievalBakery() {
   m.add(peelHandle);
   m.add(box(0.052, 0.06, 0.011, boardTint, 0.115, 0.09, 0.12));
 
-  // Двухъярусная глинобитная труба с каменным оголовком
+  // Двухъярусная глинобитная труба с накрывочной плитой
   m.add(box(0.16, 0.24, 0.16, ovenClayDark, ox, 0.51, oz - 0.06, 0, "plaster"));
   m.add(box(0.125, 0.21, 0.125, ovenClay, ox, 0.735, oz - 0.06, 0, "plaster"));
   m.add(
@@ -438,7 +435,6 @@ function buildIndustrialBakery() {
     const qd = isLongX ? 0.046 : 0.068;
     const ox = 0.304 - qw / 2;
     const oz = 0.224 - qd / 2;
-
     for (const sx of Array.of(-1, 1)) {
       for (const sz of Array.of(-1, 1)) {
         m.add(box(qw, 0.048, qd, travertine, bx + sx * ox, ry, bz + sz * oz));

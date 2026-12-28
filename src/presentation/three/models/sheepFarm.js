@@ -1,5 +1,12 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof, fenceBox } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  cone,
+  pitchedRoof,
+  fenceBox,
+  stonePlinth,
+} from "../meshPrimitives.js";
 
 const FENCE_POSTS = Array.of(
   Array.of(-0.4, 0.08),
@@ -120,6 +127,7 @@ function buildMedievalSheepFarm() {
   const meadowGreen = 0x89ab6c;
   const mudYard = 0x6e5c49;
   const stoneTint = 0xb8b2a6;
+  const stoneDark = 0x78736a;
   const waterBlue = 0x2b6cb0;
   const iron = 0x262626;
 
@@ -127,11 +135,24 @@ function buildMedievalSheepFarm() {
   m.add(box(0.88, 0.03, 0.88, meadowGreen, 0, 0.015, 0, 0, "soil"));
   m.add(box(0.56, 0.008, 0.48, mudYard, -0.14, 0.033, -0.16, 0, "soil"));
 
-  // 2. Низкая бревенчато-дощатая кошара на валунном цоколе (слева-сзади)
+  // 2. Низкая бревенчато-дощатая кошара на валунном цоколе с карнизной плитой (слева-сзади)
   const bx = -0.18;
   const bz = -0.2;
 
-  m.add(box(0.46, 0.052, 0.42, stoneTint, bx, 0.054, bz, 0, "stone"));
+  m.add(
+    stonePlinth(
+      0.46,
+      0.052,
+      0.42,
+      stoneTint,
+      stoneDark,
+      bx,
+      0.054,
+      bz,
+      0.012,
+      0.008,
+    ),
+  );
   m.add(box(0.42, 0.23, 0.38, weatheredTimber, bx, 0.195, bz, 0, "wood"));
 
   // Дубовые угловые стойки и верхняя обвязка
@@ -162,7 +183,7 @@ function buildMedievalSheepFarm() {
   m.add(box(0.105, 0.092, 0.018, darkWood, bx, 0.415, bz + 0.205));
   m.add(box(0.084, 0.072, 0.022, hayGold, bx, 0.415, bz + 0.208, 0, "thatch"));
 
-  // Двустворчатая дощатая дверь кошары в дубовой раме с коваными петлями и порогом
+  // Двустворчатая дощатая дверь кошары в дубовой раме с коваными петлями и порогом под плитой
   const doorZ = bz + 0.19;
   m.add(box(0.165, 0.175, 0.02, darkWood, bx, 0.166, doorZ + 0.004));
   m.add(
@@ -173,7 +194,18 @@ function buildMedievalSheepFarm() {
     m.add(box(0.132, 0.009, 0.016, iron, bx, hy, doorZ + 0.017));
   }
   m.add(
-    box(0.18, 0.024, 0.06, stoneTint, bx, 0.036, doorZ + 0.032, 0, "stone"),
+    stonePlinth(
+      0.18,
+      0.024,
+      0.06,
+      stoneTint,
+      stoneDark,
+      bx,
+      0.036,
+      doorZ + 0.032,
+      0.008,
+      0.005,
+    ),
   );
 
   // 3. Стог зимнего сена на деревянном настиле с центральным шестом (справа-сзади)
@@ -182,10 +214,23 @@ function buildMedievalSheepFarm() {
   m.add(cone(0.12, 0.125, 12, hayRipe, 0.24, 0.26, -0.24));
   m.add(cyl(0.01, 0.012, 0.33, 8, darkWood, 0.24, 0.195, -0.24));
 
-  // 4. Живая анимация: срубный колодец с воротом и поильной колодой
+  // 4. Живая анимация: срубный колодец с плитой оголовка, воротом и поильной колодой
   const wellX = 0.27;
   const wellZ = -0.02;
-  m.add(box(0.125, 0.082, 0.125, stoneTint, wellX, 0.071, wellZ, 0, "stone"));
+  m.add(
+    stonePlinth(
+      0.125,
+      0.082,
+      0.125,
+      stoneTint,
+      stoneDark,
+      wellX,
+      0.071,
+      wellZ,
+      0.012,
+      0.008,
+    ),
+  );
   m.add(cyl(0.046, 0.046, 0.008, 10, waterBlue, wellX, 0.114, wellZ));
 
   for (const dz of Array.of(-0.062, 0.062)) {
@@ -312,10 +357,8 @@ function buildModernSheepFarm() {
   m.add(box(0.44, 0.3, 0.4, wallWhite, -0.18, 0.22, -0.19));
   m.add(box(0.46, 0.04, 0.42, accentBlue, -0.18, 0.36, -0.19));
   m.add(pitchedRoof(0.5, 0.14, 0.46, steel, -0.18, 0.38, -0.19));
-
   m.add(box(0.16, 0.08, 0.025, 0xbae6fd, -0.18, 0.28, 0.015, 0x38bdf8));
   m.add(box(0.16, 0.18, 0.028, steel, -0.18, 0.14, 0.015));
-
   m.add(cyl(0.065, 0.065, 0.42, 12, zinc, 0.12, 0.24, -0.28));
   m.add(cone(0.075, 0.09, 12, accentBlue, 0.12, 0.495, -0.28));
   m.add(box(0.22, 0.025, 0.22, steel, 0.28, 0.04, -0.24));
