@@ -1,67 +1,19 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof, stonePlinth } from "../meshPrimitives.js";
-
-function buildLogCabinTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const innerW = spanX - 0.06;
-  const innerD = lengthZ - 0.06;
-  const gableH = height * (innerW / spanX);
-  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "wood"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  const ridgeLog = cyl(
-    0.016,
-    0.016,
-    lengthZ + 0.018,
-    8,
-    ridgeColor,
-    0,
-    height + 0.008,
-    0,
-  );
-  ridgeLog.rotation.x = Math.PI / 2;
-  roof.add(ridgeLog);
-
-  const slopeAngle = Math.atan2(height, spanX / 2);
-  const slopeLen = Math.hypot(spanX / 2, height);
-  for (const endZ of Array.of(-lengthZ / 2 + 0.008, lengthZ / 2 - 0.008)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.016,
-        0.014,
-        ridgeColor,
-        side * (spanX / 4),
-        height / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-
-  return roof;
-}
+import {
+  buildLogWalls,
+  buildTimberRoof,
+  buildPeasantDoor,
+  buildPeasantWindow,
+  buildLeanToShed,
+  buildLogPile,
+} from "../prefabs/era1Prefabs.js";
 
 function buildMedievalLumberjack() {
   const m = new THREE.Group();
   const darkWood = 0x3d3126;
   const agedWood = 0x5c4a38;
   const weatheredTimber = 0x7a6248;
-  const boardTint = 0x9c8770;
-  const roofTint = 0x8c6d4f;
   const freshCut = 0xe8dec8;
   const woodChips = 0xc49a45;
   const earthYard = 0x6e5c49;
@@ -97,88 +49,97 @@ function buildMedievalLumberjack() {
     }
   }
 
-  m.add(box(0.38, 0.3, 0.34, darkWood, hx, 0.206, hz));
-
-  const logRows = 5;
-  for (let i = 0; i < logRows; i++) {
-    const ly = 0.086 + i * 0.06;
-    const col = i % 2 === 0 ? agedWood : weatheredTimber;
-
-    for (const dz of Array.of(-0.175, 0.175)) {
-      const logX = cyl(0.03, 0.03, 0.46, 8, col, hx, ly, hz + dz);
-      logX.rotation.z = Math.PI / 2;
-      m.add(logX);
-    }
-    for (const dx of Array.of(-0.195, 0.195)) {
-      const logZ = cyl(0.03, 0.03, 0.44, 8, col, hx + dx, ly, hz);
-      logZ.rotation.x = Math.PI / 2;
-      m.add(logZ);
-    }
-  }
+  m.add(
+    buildLogWalls({
+      w: 0.38,
+      h: 0.3,
+      d: 0.34,
+      x: hx,
+      y: 0.206,
+      z: hz,
+      rows: 5,
+      logRadius: 0.03,
+      overhang: 0.08,
+      coreColor: darkWood,
+      darkLogColor: agedWood,
+      lightLogColor: weatheredTimber,
+    }),
+  );
 
   // 3. Крутая тёсовая крыша с зашитыми фронтонами, охлупнем и причелинами
   m.add(
-    buildLogCabinTimberRoof(
-      0.52,
-      0.27,
-      0.48,
-      roofTint,
-      boardTint,
-      darkWood,
-      hx,
-      0.362,
-      hz,
-    ),
+    buildTimberRoof({
+      spanX: 0.52,
+      height: 0.27,
+      lengthZ: 0.48,
+      gableInsetX: 0.06,
+      gableInsetZ: 0.06,
+      ridgeRadius: 0.016,
+      x: hx,
+      y: 0.362,
+      z: hz,
+    }),
   );
 
   // Волоковое дымовое окошко под коньком фронтона
   m.add(box(0.064, 0.056, 0.016, darkWood, hx, 0.485, frontZ + 0.004));
   m.add(box(0.044, 0.038, 0.014, 0x171717, hx, 0.485, frontZ + 0.009));
 
-  // Низкая дубовая дверь, каменный порог с плитой и окошко
+  // Низкая дубовая дверь с порогом и окно I эпохи
   const doorX = hx - 0.085;
-  m.add(box(0.11, 0.195, 0.018, darkWood, doorX, 0.16, frontZ + 0.022));
   m.add(
-    box(0.09, 0.18, 0.014, boardTint, doorX, 0.16, frontZ + 0.027, 0, "wood"),
-  );
-  m.add(
-    stonePlinth(
-      0.15,
-      0.032,
-      0.08,
-      stoneTint,
-      stoneDark,
-      doorX,
-      0.04,
-      frontZ + 0.06,
-      0.009,
-      0.005,
-    ),
+    buildPeasantDoor({
+      x: doorX,
+      y: 0.16,
+      z: frontZ + 0.002,
+      w: 0.11,
+      h: 0.195,
+      step: {
+        w: 0.15,
+        h: 0.032,
+        d: 0.08,
+        x: doorX,
+        y: 0.04,
+        z: frontZ + 0.06,
+      },
+    }),
   );
 
-  const winX = hx + 0.095;
-  m.add(box(0.084, 0.082, 0.018, darkWood, winX, 0.225, frontZ + 0.022));
   m.add(
-    box(0.062, 0.06, 0.014, 0xe8b86b, winX, 0.225, frontZ + 0.027, 0x8a5219),
+    buildPeasantWindow({
+      x: hx + 0.095,
+      y: 0.225,
+      z: frontZ + 0.02,
+      w: 0.062,
+      h: 0.062,
+    }),
   );
 
   // 4. Козлы с бревном под тёсовым навесом слева
-  for (const dx of Array.of(-0.37, -0.14)) {
-    m.add(box(0.026, 0.27, 0.026, darkWood, dx, 0.155, 0.35));
-  }
-  const awning = box(0.28, 0.02, 0.3, roofTint, -0.255, 0.295, 0.21, 0, "wood");
-  awning.rotation.x = 0.2;
-  m.add(awning);
+  m.add(
+    buildLeanToShed({
+      posts: Array.of(
+        Array.of(-0.37, 0.155, 0.35, 0.27),
+        Array.of(-0.14, 0.155, 0.35, 0.27),
+      ),
+      postSize: 0.026,
+      roofSize: [0.28, 0.02, 0.3],
+      roofPos: [-0.255, 0.295, 0.21],
+      roofRot: [0.2, 0, 0],
+    }),
+  );
 
   for (const kx of Array.of(-0.32, -0.18)) {
     m.add(box(0.02, 0.12, 0.02, darkWood, kx, 0.08, 0.23));
   }
-  const workLog = cyl(0.03, 0.03, 0.25, 8, weatheredTimber, -0.25, 0.145, 0.23);
-  workLog.rotation.z = Math.PI / 2;
-  m.add(workLog);
-  const workLogCut = cyl(0.024, 0.024, 0.256, 8, freshCut, -0.25, 0.145, 0.23);
-  workLogCut.rotation.z = Math.PI / 2;
-  m.add(workLogCut);
+  m.add(
+    buildLogPile({
+      logs: Array.of(Array.of(-0.25, 0.145, 0.23)),
+      length: 0.25,
+      radius: 0.03,
+      axis: "x",
+    }),
+  );
 
   // 5. Колода для колки дров с воткнутым топором
   m.add(cyl(0.064, 0.074, 0.125, 8, agedWood, 0.01, 0.085, 0.27));
@@ -188,16 +149,16 @@ function buildMedievalLumberjack() {
   m.add(axeHandle);
   m.add(box(0.044, 0.03, 0.012, iron, 0.01, 0.162, 0.27));
 
-  // 6. Живая анимация: вращающийся точильный круг на деревянной станине
+  // 6. Живая анимация: вращающийся точильный круг на деревянной станине (с чистым зазором над тумбой)
   const grindX = 0.16;
   const grindZ = 0.28;
   m.add(box(0.12, 0.085, 0.085, agedWood, grindX, 0.067, grindZ, 0, "wood"));
   for (const sx of Array.of(grindX - 0.048, grindX + 0.048)) {
-    m.add(box(0.018, 0.065, 0.024, darkWood, sx, 0.14, grindZ));
+    m.add(box(0.018, 0.095, 0.024, darkWood, sx, 0.155, grindZ));
   }
 
   const medRotor = new THREE.Group();
-  medRotor.position.set(grindX, 0.165, grindZ);
+  medRotor.position.set(grindX, 0.19, grindZ);
   const grindDisc = cyl(0.068, 0.068, 0.024, 16, stoneTint, 0, 0, 0);
   grindDisc.rotation.z = Math.PI / 2;
   medRotor.add(grindDisc);
@@ -210,27 +171,20 @@ function buildMedievalLumberjack() {
 
   // 7. Штабель строевых брёвен на слегах (справа-сзади)
   m.add(box(0.3, 0.022, 0.42, darkWood, 0.29, 0.034, -0.2, 0, "wood"));
-  const logConfigs = Array.of(
-    Array.of(0.195, 0.072, -0.2),
-    Array.of(0.29, 0.072, -0.2),
-    Array.of(0.385, 0.072, -0.2),
-    Array.of(0.242, 0.144, -0.2),
-    Array.of(0.338, 0.144, -0.2),
-    Array.of(0.29, 0.216, -0.2),
+  m.add(
+    buildLogPile({
+      length: 0.4,
+      radius: 0.04,
+      logs: Array.of(
+        Array.of(0.195, 0.072, -0.2),
+        Array.of(0.29, 0.072, -0.2),
+        Array.of(0.385, 0.072, -0.2),
+        Array.of(0.242, 0.144, -0.2),
+        Array.of(0.338, 0.144, -0.2),
+        Array.of(0.29, 0.216, -0.2),
+      ),
+    }),
   );
-  for (const [lx, ly, lz] of logConfigs) {
-    const log = cyl(0.04, 0.04, 0.4, 8, weatheredTimber, lx, ly, lz);
-    log.rotation.x = Math.PI / 2;
-    m.add(log);
-
-    const end1 = cyl(0.032, 0.032, 0.008, 8, freshCut, lx, ly, lz + 0.202);
-    end1.rotation.x = Math.PI / 2;
-    m.add(end1);
-
-    const end2 = cyl(0.032, 0.032, 0.008, 8, freshCut, lx, ly, lz - 0.202);
-    end2.rotation.x = Math.PI / 2;
-    m.add(end2);
-  }
 
   for (const dx of Array.of(0.14, 0.44)) {
     for (const dz of Array.of(-0.35, -0.05)) {
@@ -242,19 +196,26 @@ function buildMedievalLumberjack() {
   const pileX = 0.34;
   const pileZ = 0.25;
   m.add(box(0.16, 0.016, 0.22, darkWood, pileX, 0.033, pileZ, 0, "wood"));
+  const billets = Array.of();
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 3; col++) {
-      const px = pileX - 0.045 + col * 0.045 + (row % 2) * 0.008;
-      const py = 0.058 + row * 0.036;
-      const billet = cyl(0.018, 0.018, 0.19, 6, weatheredTimber, px, py, pileZ);
-      billet.rotation.x = Math.PI / 2;
-      m.add(billet);
-
-      const billetEnd = cyl(0.014, 0.014, 0.195, 6, freshCut, px, py, pileZ);
-      billetEnd.rotation.x = Math.PI / 2;
-      m.add(billetEnd);
+      billets.push(
+        Array.of(
+          pileX - 0.045 + col * 0.045 + (row % 2) * 0.008,
+          0.058 + row * 0.036,
+          pileZ,
+        ),
+      );
     }
   }
+  m.add(
+    buildLogPile({
+      logs: billets,
+      length: 0.19,
+      radius: 0.018,
+      segments: 6,
+    }),
+  );
 
   return { group: m, rotor: medRotor };
 }
@@ -335,6 +296,7 @@ function buildModernLumberjack() {
   const gantryYellow = 0xd97706;
   const bark = 0x78350f;
   const cutWood = 0xfde68a;
+
   m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
   m.add(box(0.4, 0.05, 0.46, deckSlab, -0.19, 0.05, -0.11));
   m.add(box(0.38, 0.34, 0.44, wallLight, -0.19, 0.245, -0.11));
@@ -357,12 +319,14 @@ function buildModernLumberjack() {
   m.add(aspPipe);
   m.add(cyl(0.05, 0.058, 0.035, 14, steel, -0.11, 0.52, -0.25));
   m.add(cyl(0.042, 0.042, 0.038, 14, iron, -0.11, 0.522, -0.25));
+
   const modRotor = new THREE.Group();
   modRotor.position.set(-0.11, 0.548, -0.25);
   modRotor.add(cyl(0.014, 0.014, 0.014, 8, wallLight, 0, 0, 0));
   modRotor.add(box(0.088, 0.008, 0.016, brightEmerald, 0, 0, 0, accentGreen));
   modRotor.add(box(0.016, 0.008, 0.088, brightEmerald, 0, 0, 0, accentGreen));
   m.add(modRotor);
+
   m.add(box(0.38, 0.06, 0.18, steel, -0.19, 0.05, 0.31));
   const activeLog = cyl(0.042, 0.042, 0.3, 8, bark, -0.2, 0.12, 0.31);
   activeLog.rotation.z = Math.PI / 2;

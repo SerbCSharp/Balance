@@ -9,15 +9,14 @@ import {
   solidArchGlow,
   tiledRoof,
 } from "../meshPrimitives.js";
+import { buildLeanToShed, buildLogPile } from "../prefabs/era1Prefabs.js";
 
 function buildMedievalBrickKiln() {
   const m = new THREE.Group();
   const groundClay = 0x6e5c49;
   const darkWood = 0x3d3126;
   const agedWood = 0x5c4a38;
-  const weatheredTimber = 0x7a6248;
   const boardTint = 0x9c8770;
-  const roofTint = 0x8c6d4f;
   const kilnClay = 0x9c5234;
   const kilnClayDark = 0x82432a;
   const firedBrick = 0xb35939;
@@ -72,20 +71,27 @@ function buildMedievalBrickKiln() {
     box(0.088, 0.082, 0.03, emberOrange, kx, 0.126, portalZ - 0.002, emberGold),
   );
 
-  // 3. Навес-сушилка для сырцового кирпича со стойками под наклон ската (справа-сзади)
+  // 3. Навес-сушилка для сырцового кирпича со стойками под наклон ската (префаб buildLeanToShed)
   const sx = 0.26;
   const sz = -0.18;
+  const shedPosts = Array.of();
   for (const [dx, postH] of Array.of(
     Array.of(sx - 0.11, 0.275),
     Array.of(sx + 0.11, 0.24),
   )) {
     for (const dz of Array.of(sz - 0.11, sz + 0.11)) {
-      m.add(box(0.022, postH, 0.022, darkWood, dx, 0.03 + postH * 0.5, dz));
+      shedPosts.push(Array.of(dx, 0.03 + postH * 0.5, dz, postH));
     }
   }
-  const shedRoof = box(0.29, 0.018, 0.28, roofTint, sx, 0.29, sz, 0, "wood");
-  shedRoof.rotation.z = -0.16;
-  m.add(shedRoof);
+  m.add(
+    buildLeanToShed({
+      posts: shedPosts,
+      postSize: 0.022,
+      roofSize: [0.29, 0.018, 0.28],
+      roofPos: [sx, 0.29, sz],
+      roofRot: [0, 0, -0.16],
+    }),
+  );
 
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 2; col++) {
@@ -115,23 +121,21 @@ function buildMedievalBrickKiln() {
   m.add(box(0.09, 0.035, 0.07, rawClay, -0.25, 0.158, 0.26, 0, "soil"));
   m.add(box(0.06, 0.025, 0.045, agedWood, -0.16, 0.152, 0.26, 0, "wood"));
 
-  // Поленница дров для топки горна (по центру спереди)
+  // Поленница дров для топки горна (префаб buildLogPile)
+  const kilnLogs = Array.of();
   for (let row = 0; row < 2; row++) {
     for (let col = 0; col < 2; col++) {
-      const log = cyl(
-        0.018,
-        0.018,
-        0.13,
-        6,
-        weatheredTimber,
-        -0.03 + col * 0.042,
-        0.048 + row * 0.034,
-        0.27,
-      );
-      log.rotation.x = Math.PI / 2;
-      m.add(log);
+      kilnLogs.push(Array.of(-0.03 + col * 0.042, 0.048 + row * 0.034, 0.27));
     }
   }
+  m.add(
+    buildLogPile({
+      logs: kilnLogs,
+      length: 0.13,
+      radius: 0.018,
+      segments: 6,
+    }),
+  );
 
   // 5. Штабель готового обожжённого кирпича на деревянном поддоне (справа спереди)
   m.add(box(0.21, 0.014, 0.17, darkWood, 0.21, 0.037, 0.25, 0, "wood"));
@@ -343,7 +347,6 @@ function buildModernBrickKiln() {
   }
   return m;
 }
-
 export function buildBrickKiln(g) {
   const med = buildMedievalBrickKiln();
   const industrial = buildIndustrialBrickKiln();

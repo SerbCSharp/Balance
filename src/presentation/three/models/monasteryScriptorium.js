@@ -1,39 +1,12 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof, stonePlinth } from "../meshPrimitives.js";
-
-function buildScriptoriumTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  goldAccent,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const innerW = spanX - 0.06;
-  const innerD = lengthZ - 0.06;
-  const gableH = height * (innerW / spanX);
-  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "plaster"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  roof.add(box(0.038, 0.038, lengthZ + 0.02, ridgeColor, 0, height + 0.006, 0));
-  roof.add(box(0.014, 0.022, lengthZ - 0.06, goldAccent, 0, height + 0.032, 0));
-
-  return roof;
-}
+import { buildTimberRoof } from "../prefabs/era1Prefabs.js";
 
 export function buildMonasteryScriptorium(g) {
   const wallPlaster = 0xdfd6c5;
   const wallWarm = 0xd4c7b0;
   const trimStone = 0xb8b2a6;
   const darkStone = 0x78736a;
-  const roofTimber = 0x8c6d4f;
   const roofDark = 0x7a6248;
   const darkWood = 0x3d3126;
   const agedWood = 0x6b533b;
@@ -67,28 +40,33 @@ export function buildMonasteryScriptorium(g) {
   g.add(box(0.66, 0.44, 0.52, wallPlaster, hx, 0.335, hz, 0, "plaster"));
   g.add(box(0.71, 0.035, 0.57, trimStone, hx, 0.555, hz, 0, "soil"));
 
-  // Контрфорсы из тёсаного известняка с каменными пинаклями
-  for (const dx of Array.of(-0.19, 0.11, 0.41)) {
+  // Боковые контрфорсы из тёсаного известняка с каменными пинаклями (не пересекают центральный портал)
+  for (const dx of Array.of(-0.19, 0.41)) {
     g.add(box(0.05, 0.46, 0.58, trimStone, dx, 0.315, hz, 0, "soil"));
     g.add(box(0.065, 0.22, 0.61, darkStone, dx, 0.19, hz, 0, "soil"));
     g.add(cone(0.03, 0.075, 4, trimStone, dx, 0.59, hz + 0.285));
   }
+  // Задний центральный контрфорс
+  g.add(box(0.05, 0.46, 0.06, trimStone, hx, 0.315, hz - 0.26, 0, "soil"));
+  g.add(box(0.065, 0.22, 0.08, darkStone, hx, 0.19, hz - 0.265, 0, "soil"));
 
-  // Крутая двускатная тёсовая кровля с оштукатуренным фронтоном и золочёным гребнем
+  // Крутая двускатная тёсовая кровля (префаб buildTimberRoof) с золочёным гребнем
   g.add(
-    buildScriptoriumTimberRoof(
-      0.74,
-      0.34,
-      0.6,
-      roofTimber,
-      wallPlaster,
-      darkWood,
-      goldAccent,
-      hx,
-      0.572,
-      hz,
-    ),
+    buildTimberRoof({
+      spanX: 0.74,
+      height: 0.34,
+      lengthZ: 0.6,
+      gableSurface: "plaster",
+      gableInsetX: 0.06,
+      gableInsetZ: 0.06,
+      ridgeColor: darkWood,
+      ridgeRadius: 0.02,
+      x: hx,
+      y: 0.572,
+      z: hz,
+    }),
   );
+  g.add(box(0.014, 0.022, 0.54, goldAccent, hx, 0.944, hz));
 
   // Слуховое окно-люкарна строго по центру фронтона зала (lx = hx = 0.11)
   const lx = hx;
@@ -99,12 +77,12 @@ export function buildMonasteryScriptorium(g) {
   g.add(box(0.072, 0.072, 0.022, trimStone, lx, 0.635, lz + 0.062));
   g.add(box(0.05, 0.05, 0.026, 0xe8b86b, lx, 0.635, lz + 0.065, 0x8a5219));
 
-  // Два симметричных романских окна-ланцета по бокам от портала входа
-  for (const dx of Array.of(-0.03, 0.26)) {
-    g.add(box(0.11, 0.24, 0.024, trimStone, dx, 0.31, 0.154));
-    g.add(box(0.125, 0.022, 0.036, darkStone, dx, 0.185, 0.156, 0, "soil"));
-    g.add(box(0.074, 0.2, 0.028, 0xe8b86b, dx, 0.31, 0.158, 0x8a5219));
-    const archTop = cone(0.056, 0.065, 4, trimStone, dx, 0.455, 0.154);
+  // Два симметричных романских окна-ланцета с чистым зазором от козырька портала
+  for (const dx of Array.of(-0.048, 0.268)) {
+    g.add(box(0.102, 0.24, 0.024, trimStone, dx, 0.31, 0.154));
+    g.add(box(0.116, 0.022, 0.036, darkStone, dx, 0.185, 0.156, 0, "soil"));
+    g.add(box(0.068, 0.2, 0.028, 0xe8b86b, dx, 0.31, 0.158, 0x8a5219));
+    const archTop = cone(0.052, 0.062, 4, trimStone, dx, 0.452, 0.154);
     archTop.rotation.y = Math.PI / 4;
     g.add(archTop);
   }
@@ -176,10 +154,10 @@ export function buildMonasteryScriptorium(g) {
   g.add(box(0.014, 0.13, 0.014, goldAccent, tx, 1.43, tz));
   g.add(box(0.075, 0.014, 0.014, goldAccent, tx, 1.45, tz));
 
-  // 4. Каменный портал входа со ступенями под плитой по центру фасада (x = 0.11)
+  // 4. Каменный портал входа со ступенями и компактным козырьком по центру фасада (x = 0.11)
   g.add(
     stonePlinth(
-      0.21,
+      0.19,
       0.03,
       0.1,
       trimStone,
@@ -191,12 +169,12 @@ export function buildMonasteryScriptorium(g) {
       0.005,
     ),
   );
-  g.add(box(0.18, 0.27, 0.045, trimStone, 0.11, 0.195, 0.165, 0, "soil"));
-  g.add(box(0.13, 0.23, 0.052, agedWood, 0.11, 0.18, 0.168, 0, "wood"));
+  g.add(box(0.16, 0.27, 0.045, trimStone, 0.11, 0.195, 0.165, 0, "soil"));
+  g.add(box(0.118, 0.23, 0.052, agedWood, 0.11, 0.18, 0.168, 0, "wood"));
   for (const hy of Array.of(0.13, 0.22)) {
-    g.add(box(0.11, 0.014, 0.056, iron, 0.11, hy, 0.17));
+    g.add(box(0.1, 0.014, 0.056, iron, 0.11, hy, 0.17));
   }
-  g.add(pitchedRoof(0.22, 0.095, 0.14, roofDark, 0.11, 0.33, 0.2, "wood"));
+  g.add(pitchedRoof(0.18, 0.08, 0.13, roofDark, 0.11, 0.33, 0.195, "wood"));
 
   // 5. Монастырский клуатр-садик с кипарисом, пюпитром, стопкой фолиантов и фонарём
   g.add(box(0.25, 0.03, 0.22, gardenGrass, 0.29, 0.05, 0.3, 0, "soil"));

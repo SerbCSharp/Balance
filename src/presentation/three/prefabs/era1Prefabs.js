@@ -217,7 +217,7 @@ export function buildTimberFrameBox({
   return g;
 }
 
-/** Деревянная дверь в дубовой раме с коваными петлями и каменным порогом-ступенью */
+/** Деревянная дверь в дубовой раме с вертикальными досками, коваными петлями и каменным порогом */
 export function buildPeasantDoor({
   x = 0,
   y = 0.255,
@@ -225,21 +225,30 @@ export function buildPeasantDoor({
   w = 0.115,
   h = 0.21,
   frameColor = 0x3d3126,
+  plankColor = 0x735e48,
   ironColor = 0x262626,
   doubleLeaf = false,
   step = null,
 } = {}) {
   const g = new THREE.Group();
-  g.add(box(w, h, 0.016, frameColor, x, y, z + 0.02));
-  g.add(box(w - 0.02, h - 0.015, 0.014, 0xffffff, x, y, z + 0.025, 0, "wood"));
+  g.add(box(w, h, 0.018, frameColor, x, y, z + 0.02));
 
-  if (doubleLeaf) {
-    g.add(box(0.012, h - 0.012, 0.016, frameColor, x, y, z + 0.028));
+  const leafW = w - 0.02;
+  const leafH = h - 0.015;
+  g.add(box(leafW, leafH, 0.014, plankColor, x, y, z + 0.026));
+
+  // Вертикальные стыки досок полотна двери
+  const seamOffsets = doubleLeaf
+    ? Array.of(-leafW * 0.25, 0, leafW * 0.25)
+    : Array.of(-leafW * 0.18, leafW * 0.18);
+  for (const ox of seamOffsets) {
+    const seamW = doubleLeaf && ox === 0 ? 0.012 : 0.005;
+    g.add(box(seamW, leafH - 0.004, 0.016, frameColor, x + ox, y, z + 0.028));
   }
 
   const hingeW = w - 0.029;
   for (const hy of Array.of(y - h * 0.26, y + h * 0.26)) {
-    g.add(box(hingeW, 0.011, 0.014, ironColor, x, hy, z + 0.03));
+    g.add(box(hingeW, 0.011, 0.014, ironColor, x, hy, z + 0.031));
   }
 
   if (step) {

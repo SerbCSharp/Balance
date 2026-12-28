@@ -1,59 +1,6 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
-
-function buildClayShedTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const innerW = spanX - 0.04;
-  const innerD = lengthZ - 0.04;
-  const gableH = height * (innerW / spanX);
-  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "wood"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  const ridgeLog = cyl(
-    0.014,
-    0.014,
-    lengthZ + 0.016,
-    8,
-    ridgeColor,
-    0,
-    height + 0.007,
-    0,
-  );
-  ridgeLog.rotation.x = Math.PI / 2;
-  roof.add(ridgeLog);
-
-  const slopeAngle = Math.atan2(height, spanX / 2);
-  const slopeLen = Math.hypot(spanX / 2, height);
-  for (const endZ of Array.of(-lengthZ / 2 + 0.007, lengthZ / 2 - 0.007)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.015,
-        0.013,
-        ridgeColor,
-        side * (spanX / 4),
-        height / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-
-  return roof;
-}
+import { box, cyl } from "../meshPrimitives.js";
+import { buildTimberRoof } from "../prefabs/era1Prefabs.js";
 
 function buildMedievalClayPit() {
   const m = new THREE.Group();
@@ -61,7 +8,6 @@ function buildMedievalClayPit() {
   const agedWood = 0x5c4a38;
   const weatheredTimber = 0x7a6248;
   const boardTint = 0x9c8770;
-  const roofTint = 0x8c6d4f;
   const clayGround = 0x785536;
   const richClay = 0x96643a;
   const wetClay = 0x593d24;
@@ -155,24 +101,24 @@ function buildMedievalClayPit() {
   m.add(box(0.015, 0.015, 0.19, darkWood, -0.22, 0.074, 0.38));
   m.add(box(0.015, 0.015, 0.19, darkWood, -0.14, 0.074, 0.38));
 
-  // 6. Навес-сушилка с тёсовой крышей, стеллажами глиняных колобков и бадьёй (справа спереди)
+  // 6. Навес-сушилка с тёсовой крышей (префаб buildTimberRoof), стеллажами глиняных колобков и бадьёй
   for (const dx of Array.of(0.22, 0.42)) {
     for (const dz of Array.of(0.1, 0.38)) {
       m.add(box(0.026, 0.28, 0.026, darkWood, dx, 0.17, dz));
     }
   }
   m.add(
-    buildClayShedTimberRoof(
-      0.28,
-      0.11,
-      0.34,
-      roofTint,
-      boardTint,
-      darkWood,
-      0.32,
-      0.31,
-      0.24,
-    ),
+    buildTimberRoof({
+      spanX: 0.28,
+      height: 0.11,
+      lengthZ: 0.34,
+      ridgeRadius: 0.014,
+      bargeThickness: 0.015,
+      bargeDepth: 0.013,
+      x: 0.32,
+      y: 0.31,
+      z: 0.24,
+    }),
   );
 
   for (const py of Array.of(0.1, 0.195)) {

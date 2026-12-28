@@ -1,59 +1,6 @@
 import * as THREE from "three";
 import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
-
-function buildQuarryTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const innerW = spanX - 0.04;
-  const innerD = lengthZ - 0.04;
-  const gableH = height * (innerW / spanX);
-  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "wood"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  const ridgeLog = cyl(
-    0.014,
-    0.014,
-    lengthZ + 0.016,
-    8,
-    ridgeColor,
-    0,
-    height + 0.007,
-    0,
-  );
-  ridgeLog.rotation.x = Math.PI / 2;
-  roof.add(ridgeLog);
-
-  const slopeAngle = Math.atan2(height, spanX / 2);
-  const slopeLen = Math.hypot(spanX / 2, height);
-  for (const endZ of Array.of(-lengthZ / 2 + 0.007, lengthZ / 2 - 0.007)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.015,
-        0.013,
-        ridgeColor,
-        side * (spanX / 4),
-        height / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-
-  return roof;
-}
+import { buildTimberRoof } from "../prefabs/era1Prefabs.js";
 
 function createStrutBetween(x0, y0, z0, x1, y1, z1, thickness, color) {
   const dx = x1 - x0;
@@ -85,8 +32,6 @@ function buildMedievalQuarry() {
   const darkWood = 0x3d3126;
   const agedWood = 0x5c4a38;
   const weatheredTimber = 0x7a6248;
-  const boardTint = 0x9c8770;
-  const roofTint = 0x8c6d4f;
   const iron = 0x262626;
 
   // 1. Щебёночно-земляной двор каменоломни (верх на y = 0.036)
@@ -166,24 +111,24 @@ function buildMedievalQuarry() {
   m.add(box(0.155, 0.014, 0.135, iron, apexX, 0.31, apexZ));
   m.add(box(0.016, 0.12, 0.135, iron, apexX, 0.315, apexZ));
 
-  // 4. Навес каменотёсов с дощатой кровлей, верстаком и киркой (слева спереди)
+  // 4. Навес каменотёсов с дощатой кровлей (префаб buildTimberRoof), верстаком и киркой
   for (const dx of Array.of(-0.39, -0.17)) {
     for (const dz of Array.of(0.14, 0.38)) {
       m.add(box(0.026, 0.28, 0.026, darkWood, dx, 0.18, dz));
     }
   }
   m.add(
-    buildQuarryTimberRoof(
-      0.28,
-      0.11,
-      0.3,
-      roofTint,
-      boardTint,
-      darkWood,
-      -0.28,
-      0.32,
-      0.26,
-    ),
+    buildTimberRoof({
+      spanX: 0.28,
+      height: 0.11,
+      lengthZ: 0.3,
+      ridgeRadius: 0.014,
+      bargeThickness: 0.015,
+      bargeDepth: 0.013,
+      x: -0.28,
+      y: 0.32,
+      z: 0.26,
+    }),
   );
 
   m.add(box(0.18, 0.08, 0.15, agedWood, -0.28, 0.08, 0.26, 0, "wood"));
@@ -323,6 +268,7 @@ function buildIndustrialQuarry() {
   }
   return { group: m, rotor: indRotor };
 }
+
 function buildModernQuarry() {
   const m = new THREE.Group();
   const rockDark = 0x334155;
@@ -332,13 +278,16 @@ function buildModernQuarry() {
   const catYellow = 0xeab308;
   const darkYellow = 0xca8a04;
   const wallWhite = 0xf8fafc;
+
   m.add(box(0.88, 0.03, 0.88, rockMid, 0, 0.015, 0));
   m.add(box(0.86, 0.46, 0.44, rockMid, 0, 0.24, -0.2));
   m.add(box(0.62, 0.36, 0.32, rockLight, -0.1, 0.62, -0.24));
   m.add(box(0.38, 0.26, 0.24, rockDark, -0.18, 0.88, -0.26));
+
   m.add(box(0.18, 0.04, 0.22, iron, -0.18, 0.05, 0.12));
   m.add(box(0.16, 0.1, 0.18, catYellow, -0.18, 0.12, 0.12));
   m.add(box(0.07, 0.08, 0.08, 0xbae6fd, -0.22, 0.16, 0.15, 0x38bdf8));
+
   const mainBoom = box(0.042, 0.048, 0.28, darkYellow, -0.14, 0.25, 0.03);
   mainBoom.rotation.x = -0.68;
   m.add(mainBoom);

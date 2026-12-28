@@ -1,59 +1,10 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
-
-function buildCharcoalShedTimberRoof(
-  spanX,
-  height,
-  lengthZ,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-
-  const innerW = spanX - 0.04;
-  const innerD = lengthZ - 0.04;
-  const gableH = height * (innerW / spanX);
-  roof.add(pitchedRoof(innerW, gableH, innerD, gableTint, 0, 0, 0, "wood"));
-  roof.add(pitchedRoof(spanX, height, lengthZ, roofTint, 0, 0.005, 0, "wood"));
-
-  const ridgeLog = cyl(
-    0.014,
-    0.014,
-    lengthZ + 0.016,
-    8,
-    ridgeColor,
-    0,
-    height + 0.007,
-    0,
-  );
-  ridgeLog.rotation.x = Math.PI / 2;
-  roof.add(ridgeLog);
-
-  const slopeAngle = Math.atan2(height, spanX / 2);
-  const slopeLen = Math.hypot(spanX / 2, height);
-  for (const endZ of Array.of(-lengthZ / 2 + 0.007, lengthZ / 2 - 0.007)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.015,
-        0.013,
-        ridgeColor,
-        side * (spanX / 4),
-        height / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-
-  return roof;
-}
+import { box, cyl, cone } from "../meshPrimitives.js";
+import {
+  buildTimberRoof,
+  buildLogPile,
+  buildGrainSack,
+} from "../prefabs/era1Prefabs.js";
 
 function buildMoundLadder(
   x0,
@@ -99,11 +50,8 @@ function buildMoundLadder(
 
 export function buildCharcoalBurners(g) {
   const darkWood = 0x3d3126;
-  const agedWood = 0x5c4a38;
   const weatheredTimber = 0x7a6248;
   const boardTint = 0x9c8770;
-  const roofTint = 0x8c6d4f;
-  const logCut = 0xe8dec8;
   const ashGround = 0x6e5c49;
   const moundEarth = 0x6b5d4d;
   const moundUpper = 0x594d3f;
@@ -111,8 +59,8 @@ export function buildCharcoalBurners(g) {
   const stoneRing = 0x8f877b;
   const sackCloth = 0xc9beab;
   const sackDark = 0xb5a893;
-  const coalAnthracite = 0x383633;
-  const coalDark = 0x22201e;
+  const coalAnthracite = 0x5c5750;
+  const coalDark = 0x45413c;
   const iron = 0x262626;
 
   // 1. Зольно-земляная площадка углежогного тока в тон соседним дворам (верх на y = 0.03)
@@ -135,7 +83,7 @@ export function buildCharcoalBurners(g) {
     g.add(box(w, 0.036, d, 0xd97706, mx + ox, 0.092, mz + oz, 0xb45309));
   }
 
-  // Однородный земляно-зольный купол майлера без зелёной полосы
+  // Однородный земляно-зольный купол майлера
   g.add(cone(0.285, 0.44, 16, moundEarth, mx, 0.38, mz));
   g.add(cyl(0.192, 0.252, 0.11, 16, moundUpper, mx, 0.255, mz));
   g.add(cyl(0.118, 0.168, 0.085, 16, darkEarth, mx, 0.405, mz));
@@ -188,39 +136,46 @@ export function buildCharcoalBurners(g) {
   g.add(cone(0.145, 0.22, 10, moundEarth, hx, 0.16, hz));
   g.add(box(0.075, 0.13, 0.03, 0x0f172a, hx - 0.04, 0.095, hz + 0.12));
 
-  // Дровяной навес с тёсовой крышей и штабелем просушенных поленьев (справа в центре)
+  // Дровяной навес с тёсовой крышей и штабелем поленьев (префабы buildTimberRoof и buildLogPile)
   for (const dx of Array.of(0.22, 0.41)) {
     for (const dz of Array.of(-0.04, 0.16)) {
       g.add(box(0.024, 0.28, 0.024, darkWood, dx, 0.17, dz));
     }
   }
   g.add(
-    buildCharcoalShedTimberRoof(
-      0.25,
-      0.09,
-      0.26,
-      roofTint,
-      boardTint,
-      darkWood,
-      0.315,
-      0.31,
-      0.06,
-    ),
+    buildTimberRoof({
+      spanX: 0.25,
+      height: 0.09,
+      lengthZ: 0.26,
+      ridgeRadius: 0.014,
+      bargeThickness: 0.015,
+      bargeDepth: 0.013,
+      x: 0.315,
+      y: 0.31,
+      z: 0.06,
+    }),
   );
 
+  const shedLogs = Array.of();
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 2; col++) {
-      const lx = 0.275 + col * 0.07 + (row % 2) * 0.01;
-      const ly = 0.062 + row * 0.054;
-      const log = cyl(0.028, 0.028, 0.21, 8, weatheredTimber, lx, ly, 0.06);
-      log.rotation.x = Math.PI / 2;
-      g.add(log);
-
-      const cut = cyl(0.021, 0.021, 0.215, 8, logCut, lx, ly, 0.06);
-      cut.rotation.x = Math.PI / 2;
-      g.add(cut);
+      shedLogs.push(
+        Array.of(
+          0.275 + col * 0.07 + (row % 2) * 0.01,
+          0.062 + row * 0.054,
+          0.06,
+        ),
+      );
     }
   }
+  g.add(
+    buildLogPile({
+      logs: shedLogs,
+      length: 0.21,
+      radius: 0.028,
+      segments: 8,
+    }),
+  );
 
   // 4. Живая анимация: барабанный грохот на сквозном валу и деревянных обручах (справа спереди)
   const sifterX = 0.25;
@@ -255,14 +210,34 @@ export function buildCharcoalBurners(g) {
     box(0.11, 0.028, 0.09, coalAnthracite, sifterX, 0.072, sifterZ, 0, "soil"),
   );
 
-  // 5. Светлый дощатый закром с готовым древесным углём и холщовые мешки (слева спереди)
+  // 5. Светлый дощатый закром с готовым древесным углём и холщовые мешки (префабы buildGrainSack)
   g.add(box(0.28, 0.085, 0.19, boardTint, -0.24, 0.072, 0.31, 0, "wood"));
   g.add(box(0.292, 0.014, 0.202, darkWood, -0.24, 0.112, 0.31));
   g.add(box(0.24, 0.065, 0.15, coalAnthracite, -0.24, 0.125, 0.31, 0, "soil"));
-  g.add(box(0.16, 0.045, 0.1, 0x4d4a46, -0.24, 0.168, 0.31, 0, "soil"));
+  g.add(box(0.16, 0.045, 0.1, 0x6e685f, -0.24, 0.168, 0.31, 0, "soil"));
 
-  g.add(cyl(0.048, 0.054, 0.115, 8, sackCloth, 0.01, 0.088, 0.33));
-  g.add(cyl(0.048, 0.054, 0.105, 8, sackDark, 0.1, 0.082, 0.35));
+  g.add(
+    buildGrainSack({
+      x: 0.01,
+      baseY: 0.03,
+      z: 0.33,
+      radiusTop: 0.048,
+      radiusBot: 0.054,
+      height: 0.115,
+      clothColor: sackCloth,
+    }),
+  );
+  g.add(
+    buildGrainSack({
+      x: 0.1,
+      baseY: 0.03,
+      z: 0.35,
+      radiusTop: 0.048,
+      radiusBot: 0.054,
+      height: 0.105,
+      clothColor: sackDark,
+    }),
+  );
   g.add(cyl(0.04, 0.04, 0.01, 8, coalDark, 0.01, 0.148, 0.33));
 
   const shovelHandle = box(

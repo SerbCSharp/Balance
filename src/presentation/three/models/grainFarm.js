@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof, fenceBox } from "../meshPrimitives.js";
+import { buildWattleFence } from "../prefabs/era1Prefabs.js";
 
 const FENCE_POSTS = Array.of(
   Array.of(-0.41, -0.41),
@@ -49,30 +50,6 @@ function buildGrainShock(parent, x, y, z, strawColor, bandColor) {
   }
 
   parent.add(shock);
-}
-
-/** Плетёная изгородь из ивовых прутьев по краю пашни */
-function buildFieldWattleFence(
-  parent,
-  posts,
-  segments,
-  stakeColor,
-  wattleTint,
-) {
-  const g = new THREE.Group();
-
-  for (const [px, pz] of posts) {
-    g.add(cyl(0.01, 0.013, 0.105, 6, stakeColor, px, 0.072, pz));
-  }
-
-  for (const [w, d, x, z] of segments) {
-    g.add(
-      box(w || 0.013, 0.064, d || 0.013, wattleTint, x, 0.062, z, 0, "wood"),
-    );
-    g.add(box(w || 0.017, 0.01, d || 0.017, stakeColor, x, 0.096, z));
-  }
-
-  parent.add(g);
 }
 
 /** Ряд густых спелых колосьев на вспаханной полосе */
@@ -200,7 +177,7 @@ function buildMedievalGrainFarm() {
   buildGrainSheaf(m, 0.11, 0.044, 0.16, wheatWarm, strawBand);
   buildGrainSheaf(m, 0.22, 0.044, -0.22, wheatBright, strawBand);
 
-  // Деревянная рамочная борона и инвентарь жнецов на передней меже (плуг убран)
+  // Деревянная рамочная борона и инвентарь жнецов на передней меже
   const harrow = new THREE.Group();
   harrow.position.set(-0.31, 0.032, 0.395);
   harrow.rotation.set(0.12, 0.24, 0);
@@ -235,7 +212,18 @@ function buildMedievalGrainFarm() {
     Array.of(0.63, 0, -0.105, -0.41),
     Array.of(0, 0.65, -0.42, -0.085),
   );
-  buildFieldWattleFence(m, fencePosts, fenceSegments, darkWood, boardTint);
+  m.add(
+    buildWattleFence({
+      posts: fencePosts,
+      segments: fenceSegments,
+      stakeColor: darkWood,
+      postHeight: 0.105,
+      postY: 0.072,
+      railHeight: 0.064,
+      railY: 0.062,
+      topY: 0.096,
+    }),
+  );
 
   return m;
 }
@@ -271,11 +259,9 @@ function buildIndustrialGrainFarm() {
   const waterLight = 0x38bdf8;
   const iron = 0x1e293b;
 
-  // 1. Луговое основание участка и утоптанный хозяйственный двор у риги
   m.add(box(0.92, 0.022, 0.92, meadowGreen, 0, 0.011, 0, 0, "soil"));
   m.add(box(0.46, 0.008, 0.34, yardMud, -0.2, 0.024, -0.23, 0, "soil"));
 
-  // 2. Капитальная ренессансная зерновая рига (сдвинута чуть левее: x = -0.23, край крыши на x = 0.01)
   const bx = -0.23;
   const bz = -0.26;
   const bw = 0.4;
@@ -367,13 +353,11 @@ function buildIndustrialGrainFarm() {
     m.add(cyl(0.026, 0.032, h, 8, linenCream, mx, 0.022 + h * 0.5, mz));
     m.add(cyl(0.028, 0.028, 0.008, 8, oakWood, mx, 0.022 + h * 0.74, mz));
   }
-  // 3. Каменный колодец-журавль с большим зазором от крыши риги (развёрнут вдоль оси Z на x = 0.065)
   const wx = 0.065;
   const wz = -0.14;
   m.add(cyl(0.052, 0.06, 0.078, 10, stoneTint, wx, 0.061, wz));
   m.add(cyl(0.056, 0.056, 0.013, 10, darkStone, wx, 0.104, wz));
   m.add(cyl(0.04, 0.04, 0.008, 10, waterBlue, wx, 0.11, wz));
-  // Стойка журавля позади колодца (z = -0.23, x = 0.065) — далеко от свеса крыши риги!
   const pivotZ = wz - 0.09;
   const pivotY = 0.215;
   m.add(
@@ -388,7 +372,6 @@ function buildIndustrialGrainFarm() {
       pivotZ,
     ),
   );
-  // Коромысло-журавль наклонено вдоль оси Z (от z = -0.31 вперёд к z = -0.14)
   const tilt = 0.4;
   const dirZ = Math.sin(tilt);
   const dirY = Math.cos(tilt);
@@ -408,7 +391,6 @@ function buildIndustrialGrainFarm() {
   );
   craneBeam.rotation.x = tilt;
   m.add(craneBeam);
-  // Камень-противовес на дальнем конце коромысла
   m.add(
     box(
       0.028,
@@ -420,7 +402,6 @@ function buildIndustrialGrainFarm() {
       pivotZ - dirZ * shortArm,
     ),
   );
-  // Бадья на шесте строго над центром сруба колодца (wx = 0.065, wz = -0.14)
   const tipZ = pivotZ + dirZ * longArm;
   const tipY = pivotY + dirY * longArm;
   const ropeLen = 0.095;
@@ -428,10 +409,8 @@ function buildIndustrialGrainFarm() {
   m.add(
     cyl(0.015, 0.013, 0.026, 8, plankTint, wx, tipY - ropeLen - 0.012, tipZ),
   );
-  // Каменный водоотводной лоток вдоль поля от колодца до передней межи
   m.add(box(0.044, 0.018, 0.44, stoneTint, wx, 0.03, 0.12, 0, "stone"));
   m.add(box(0.022, 0.022, 0.42, waterLight, wx, 0.032, 0.12));
-  // 4. Плодосменный четырёхпольный севооборот XVI века (плуг убран)
   m.add(box(0.28, 0.014, 0.44, soilDark, 0.25, 0.028, -0.14, 0, "soil"));
   Array.of(0.165, 0.25, 0.335).forEach((rx, idx) => {
     m.add(box(0.072, 0.012, 0.4, soilRidge, rx, 0.037, -0.14, 0, "soil"));
@@ -476,7 +455,6 @@ function buildIndustrialGrainFarm() {
   }
   buildGrainShock(m, 0.18, 0.043, 0.21, wheatBright, strawBand);
   buildGrainSheaf(m, 0.32, 0.043, 0.27, wheatWarm, strawBand);
-  // 5. Ограждение усадьбы (огораживание Enclosures XVI века)
   m.add(box(0.84, 0.048, 0.028, stoneTint, 0, 0.046, -0.41, 0, "stone"));
   m.add(box(0.85, 0.012, 0.034, darkStone, 0, 0.074, -0.41));
   m.add(
