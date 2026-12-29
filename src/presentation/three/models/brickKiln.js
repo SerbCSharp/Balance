@@ -1,12 +1,5 @@
 import * as THREE from "three";
-import {
-  box,
-  cyl,
-  pitchedRoof,
-  romanArch,
-  solidArchGlow,
-  tiledRoof,
-} from "../meshPrimitives.js";
+import { box, cyl } from "../meshPrimitives.js";
 import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function buildMedievalBrickKiln() {
@@ -171,7 +164,7 @@ function buildMedievalBrickKiln() {
 }
 
 function buildIndustrialBrickKiln() {
-  const m = new THREE.Group();
+  // Архитектура II эпохи (Ренессанс — Двухтопочная кирпичная печь с тяговой трубой и черепичной сушилкой)
   const groundStone = 0x57534e;
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
@@ -190,134 +183,187 @@ function buildIndustrialBrickKiln() {
   const fireGold = 0xfef08a;
   const iron = 0x1e293b;
 
-  m.add(box(0.88, 0.03, 0.88, groundStone, 0, 0.015, 0));
-
   const kx = -0.14;
   const kz = -0.15;
-
-  m.add(box(0.56, 0.06, 0.45, stone, kx, 0.06, kz));
-  m.add(box(0.5, 0.29, 0.4, brick, kx, 0.235, kz));
-
-  for (const bx of Array.of(kx - 0.245, kx, kx + 0.245)) {
-    m.add(box(0.048, 0.29, 0.43, darkBrick, bx, 0.235, kz));
-    m.add(box(0.056, 0.022, 0.445, stone, bx, 0.382, kz));
-  }
-
-  m.add(box(0.53, 0.024, 0.43, darkBrick, kx, 0.392, kz));
-  m.add(box(0.46, 0.045, 0.36, darkBrick, kx, 0.425, kz));
-
-  for (const dx of Array.of(kx - 0.118, kx + 0.118)) {
-    for (const px of Array.of(dx - 0.062, dx + 0.062)) {
-      m.add(box(0.022, 0.1, 0.034, darkBrick, px, 0.14, kz + 0.205));
-    }
-    m.add(
-      romanArch(0.051, 0.022, 0.034, brick, dx, 0.19, kz + 0.205, travertine),
-    );
-    m.add(
-      solidArchGlow(
-        0.05,
-        0.1,
-        0.026,
-        fireOrange,
-        fireGold,
-        dx,
-        0.09,
-        kz + 0.202,
-        0.55,
-      ),
-    );
-  }
-
-  for (const hy of Array.of(0.285, 0.345)) {
-    m.add(box(0.556, 0.014, 0.446, iron, kx, hy, kz));
-  }
-
-  m.add(box(0.19, 0.12, 0.19, darkBrick, kx, 0.5, kz - 0.06));
-  m.add(cyl(0.066, 0.088, 0.48, 8, brick, kx, 0.78, kz - 0.06));
-  m.add(cyl(0.096, 0.096, 0.026, 8, travertine, kx, 1.03, kz - 0.06));
-  m.add(cyl(0.088, 0.088, 0.035, 8, darkBrick, kx, 1.06, kz - 0.06));
-  m.add(cyl(0.052, 0.052, 0.01, 8, 0x0f172a, kx, 1.08, kz - 0.06));
-
   const sx = 0.27;
   const sz = -0.17;
-  m.add(box(0.24, 0.022, 0.3, stone, sx, 0.041, sz));
-  for (const dx of Array.of(sx - 0.105, sx + 0.105)) {
-    for (const dz of Array.of(sz - 0.125, sz + 0.125)) {
-      m.add(box(0.022, 0.25, 0.022, darkWood, dx, 0.175, dz));
-    }
-  }
-  m.add(pitchedRoof(0.22, 0.09, 0.26, limePlaster, sx, 0.3, sz));
-  m.add(tiledRoof(0.26, 0.105, 0.31, coppiTile, coppiDark, sx, 0.3, sz));
-
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 2; col++) {
-      m.add(
-        box(
-          0.072,
-          0.026,
-          0.19,
-          rawClay,
-          sx - 0.045 + col * 0.09,
-          0.065 + row * 0.042,
-          sz,
-        ),
-      );
-    }
-  }
-
   const tx = -0.25;
   const tz = 0.24;
-  m.add(box(0.22, 0.02, 0.14, oakWood, tx, 0.135, tz));
-  for (const dx of Array.of(tx - 0.09, tx + 0.09)) {
-    for (const dz of Array.of(tz - 0.05, tz + 0.05)) {
-      m.add(box(0.02, 0.105, 0.02, darkWood, dx, 0.082, dz));
-    }
-  }
-  m.add(box(0.085, 0.036, 0.068, rawClay, tx - 0.04, 0.163, tz));
-  m.add(box(0.062, 0.024, 0.046, darkWood, tx + 0.05, 0.157, tz));
-
   const wx = -0.02;
   const wz = 0.25;
-  m.add(box(0.15, 0.014, 0.16, darkWood, wx, 0.037, wz));
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 3; col++) {
-      const lx = wx - 0.045 + col * 0.045 + (row % 2) * 0.008;
-      const ly = 0.062 + row * 0.036;
-      const log = cyl(0.018, 0.018, 0.14, 8, warmTimber, lx, ly, wz);
-      log.rotation.x = Math.PI / 2;
-      m.add(log);
-      const cut = cyl(0.014, 0.014, 0.144, 8, freshCut, lx, ly, wz);
-      cut.rotation.x = Math.PI / 2;
-      m.add(cut);
-    }
-  }
-
-  m.add(box(0.22, 0.016, 0.18, darkWood, 0.24, 0.038, 0.22));
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 2; col++) {
-      m.add(
-        box(
-          0.085,
-          0.03,
-          0.15,
-          freshBrick,
-          0.19 + col * 0.1,
-          0.061 + row * 0.036,
-          0.22,
-        ),
-      );
-    }
-  }
-
   const bx = 0.24;
   const bz = 0.36;
-  m.add(box(0.13, 0.042, 0.085, oakWood, bx, 0.072, bz));
-  m.add(box(0.095, 0.024, 0.065, freshBrick, bx, 0.102, bz));
-  const barrowWheel = cyl(0.034, 0.034, 0.014, 10, iron, bx - 0.082, 0.064, bz);
-  barrowWheel.rotation.x = Math.PI / 2;
-  m.add(barrowWheel);
 
-  return m;
+  const buttresses = Array.of(kx - 0.245, kx, kx + 0.245).flatMap((dx) =>
+    Array.of(
+      { box: [0.048, 0.29, 0.43], color: darkBrick, pos: [dx, 0.235, kz] },
+      { box: [0.056, 0.022, 0.445], color: stone, pos: [dx, 0.382, kz] },
+    ),
+  );
+
+  const fireboxes = Array.of(kx - 0.118, kx + 0.118).map((dx) => ({
+    prefab: "archedFirebox",
+    props: {
+      x: dx,
+      z: kz + 0.203,
+      baseY: 0.09,
+      legH: 0.1,
+      innerR: 0.051,
+      archThick: 0.022,
+      depth: 0.034,
+      wallColor: brick,
+      keystoneColor: travertine,
+      pillarColor: darkBrick,
+      fireColor: fireOrange,
+      fireEmissive: fireGold,
+      emissiveIntensity: 0.55,
+    },
+  }));
+
+  const shedPosts = Array.of(sx - 0.105, sx + 0.105).flatMap((dx) =>
+    Array.of(sz - 0.125, sz + 0.125).map((dz) => ({
+      box: [0.022, 0.25, 0.022],
+      color: darkWood,
+      pos: [dx, 0.175, dz],
+    })),
+  );
+
+  const rawBricks = Array.of(0, 1, 2).flatMap((row) =>
+    Array.of(0, 1).map((col) => ({
+      box: [0.072, 0.026, 0.19],
+      color: rawClay,
+      pos: [sx - 0.045 + col * 0.09, 0.065 + row * 0.042, sz],
+    })),
+  );
+
+  const woodLogs = Array.of(0, 1, 2).flatMap((row) =>
+    Array.of(0, 1, 2).map((col) =>
+      Array.of(
+        wx - 0.045 + col * 0.045 + (row % 2) * 0.008,
+        0.062 + row * 0.036,
+        wz,
+      ),
+    ),
+  );
+
+  const firedBricks = Array.of(0, 1, 2, 3).flatMap((row) =>
+    Array.of(0, 1).map((col) => ({
+      box: [0.085, 0.03, 0.15],
+      color: freshBrick,
+      pos: [0.19 + col * 0.1, 0.061 + row * 0.036, 0.22],
+    })),
+  );
+
+  const items = Array.of(
+    // 1. Мощёная площадка кирпичного двора
+    { box: [0.88, 0.03, 0.88], color: groundStone, pos: [0, 0.015, 0] },
+
+    // 2. Двухтопочная кирпичная обжиговая печь со сводами и железными стяжками
+    { box: [0.56, 0.06, 0.45], color: stone, pos: [kx, 0.06, kz] },
+    { box: [0.5, 0.29, 0.4], color: brick, pos: [kx, 0.235, kz] },
+    ...buttresses,
+    { box: [0.53, 0.024, 0.43], color: darkBrick, pos: [kx, 0.392, kz] },
+    { box: [0.46, 0.045, 0.36], color: darkBrick, pos: [kx, 0.425, kz] },
+    ...fireboxes,
+    ...Array.of(0.285, 0.345).map((hy) => ({
+      box: [0.556, 0.014, 0.446],
+      color: iron,
+      pos: [kx, hy, kz],
+    })),
+
+    // Высокая тяговая дымовая труба с травертиновым карнизом и оголовком
+    { box: [0.19, 0.12, 0.19], color: darkBrick, pos: [kx, 0.5, kz - 0.06] },
+    {
+      cyl: [0.066, 0.088, 0.48, 8],
+      color: brick,
+      pos: [kx, 0.78, kz - 0.06],
+    },
+    {
+      cyl: [0.096, 0.096, 0.026, 8],
+      color: travertine,
+      pos: [kx, 1.03, kz - 0.06],
+    },
+    {
+      cyl: [0.088, 0.088, 0.035, 8],
+      color: darkBrick,
+      pos: [kx, 1.06, kz - 0.06],
+    },
+    {
+      cyl: [0.052, 0.052, 0.01, 8],
+      color: 0x0f172a,
+      pos: [kx, 1.08, kz - 0.06],
+    },
+
+    // 3. Сушильный навес с черепичной кровлей coppi (префаб coppiRoof) и сырцовым кирпичом
+    { box: [0.24, 0.022, 0.3], color: stone, pos: [sx, 0.041, sz] },
+    ...shedPosts,
+    {
+      prefab: "coppiRoof",
+      props: {
+        w: 0.26,
+        h: 0.105,
+        d: 0.31,
+        x: sx,
+        y: 0.3,
+        z: sz,
+        roofColor: coppiTile,
+        ridgeColor: coppiDark,
+        gableColor: limePlaster,
+        withGable: true,
+      },
+    },
+    ...rawBricks,
+
+    // 4. Формовочный верстак (префаб workBench) с глиной и деревянной формой
+    {
+      prefab: "workBench",
+      props: {
+        w: 0.2,
+        h: 0.095,
+        d: 0.12,
+        x: tx,
+        y: 0.078,
+        z: tz,
+        topColor: oakWood,
+        topH: 0.02,
+        overhang: 0.01,
+      },
+    },
+    { box: [0.085, 0.036, 0.068], color: rawClay, pos: [tx - 0.04, 0.163, tz] },
+    {
+      box: [0.062, 0.024, 0.046],
+      color: darkWood,
+      pos: [tx + 0.05, 0.157, tz],
+    },
+
+    // 5. Поленница дров (префаб logPile) на поддоне
+    { box: [0.15, 0.014, 0.16], color: darkWood, pos: [wx, 0.037, wz] },
+    {
+      prefab: "logPile",
+      props: {
+        logs: woodLogs,
+        length: 0.14,
+        radius: 0.018,
+        barkColor: warmTimber,
+        cutColor: freshCut,
+        segments: 8,
+      },
+    },
+
+    // 6. Штабель готового обожжённого кирпича и ручная тачка
+    { box: [0.22, 0.016, 0.18], color: darkWood, pos: [0.24, 0.038, 0.22] },
+    ...firedBricks,
+    { box: [0.13, 0.042, 0.085], color: oakWood, pos: [bx, 0.072, bz] },
+    { box: [0.095, 0.024, 0.065], color: freshBrick, pos: [bx, 0.102, bz] },
+    {
+      cyl: [0.034, 0.034, 0.014, 10],
+      color: iron,
+      pos: [bx - 0.082, 0.064, bz],
+      rot: [Math.PI / 2, 0, 0],
+    },
+  );
+
+  return buildBlueprintGroup(items);
 }
 
 function buildModernBrickKiln() {
@@ -330,23 +376,17 @@ function buildModernBrickKiln() {
   const fireOrange = 0xf97316;
   const fireGold = 0xfef08a;
   const palletWood = 0x92400e;
-
   m.add(box(0.88, 0.03, 0.88, concrete, 0, 0.015, 0));
-
   m.add(box(0.76, 0.34, 0.42, brickWall, -0.02, 0.2, -0.14));
   m.add(box(0.78, 0.04, 0.44, steel, -0.02, 0.38, -0.14));
-
   for (const dx of Array.of(-0.28, -0.11, 0.07, 0.24)) {
     m.add(box(0.035, 0.36, 0.45, darkConcrete, dx, 0.2, -0.14));
   }
-
   for (const dx of Array.of(-0.19, 0.15)) {
     m.add(box(0.11, 0.13, 0.025, fireOrange, dx, 0.13, 0.075, fireGold));
   }
-
   m.add(cyl(0.045, 0.062, 0.62, 12, steel, 0.28, 0.68, -0.22));
   m.add(cyl(0.068, 0.068, 0.024, 12, darkConcrete, 0.28, 0.98, -0.22));
-
   m.add(box(0.72, 0.02, 0.14, steel, -0.02, 0.07, 0.18));
   for (let i = 0; i < 4; i++) {
     m.add(box(0.09, 0.055, 0.1, freshBrick, -0.28 + i * 0.16, 0.11, 0.18));
@@ -357,7 +397,6 @@ function buildModernBrickKiln() {
   }
   return m;
 }
-
 export function buildBrickKiln(g) {
   const med = buildMedievalBrickKiln();
   const industrial = buildIndustrialBrickKiln();

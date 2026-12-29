@@ -1,40 +1,9 @@
 import * as THREE from "three";
-import {
-  box,
-  cyl,
-  cone,
-  pitchedRoof,
-  romanArch,
-  pedimentWindow,
-  tiledRoof,
-  getGlassDomeMaterial,
-} from "../meshPrimitives.js";
-
-function addOpticianQuoins(
-  parent,
-  cornerX,
-  cornerZ,
-  dirX,
-  dirZ,
-  startY,
-  rows,
-  stepY,
-  color,
-) {
-  for (let row = 0; row < rows; row++) {
-    const ry = startY + row * stepY;
-    const isLongX = row % 2 === 0;
-    const qw = isLongX ? 0.068 : 0.046;
-    const qd = isLongX ? 0.046 : 0.068;
-    const cx = cornerX - dirX * (qw / 2 - 0.004);
-    const cz = cornerZ - dirZ * (qd / 2 - 0.004);
-    parent.add(box(qw, stepY * 0.72, qd, color, cx, ry, cz));
-  }
-}
+import { box, cyl, getGlassDomeMaterial } from "../meshPrimitives.js";
+import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function buildMedievalOptician() {
   // Архитектура II эпохи (Ренессанс — Флорентийско-венецианская оптическая мастерская и обсерватория XVI века, Группа А)
-  const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
@@ -52,170 +21,223 @@ function buildMedievalOptician() {
   const glassCyan = 0x38bdf8;
   const iron = 0x1e293b;
 
-  // 1. Булыжный дворик оптической мастерской с каменным поребриком (верх y = 0.04)
-  m.add(box(0.9, 0.03, 0.9, darkStone, 0, 0.015, 0));
-  m.add(box(0.84, 0.01, 0.84, lightStone, 0, 0.035, 0));
-
-  // 2. Двухэтажный ренессансный корпус мастерской с угловым рустом и поясом marcapiano (слева-сзади)
   const hx = -0.14;
   const hz = -0.14;
-
-  // Каменный цоколь (y = 0.04..0.09)
-  m.add(box(0.54, 0.05, 0.46, darkStone, hx, 0.065, hz));
-  // Первый рустованный этаж (y = 0.09..0.315)
-  m.add(box(0.5, 0.225, 0.42, stone, hx, 0.2025, hz));
-
-  addOpticianQuoins(
-    m,
-    hx - 0.25,
-    hz - 0.21,
-    -1,
-    -1,
-    0.132,
-    3,
-    0.064,
-    travertine,
-  );
-  addOpticianQuoins(
-    m,
-    hx + 0.25,
-    hz - 0.21,
-    1,
-    -1,
-    0.132,
-    3,
-    0.064,
-    travertine,
-  );
-  addOpticianQuoins(
-    m,
-    hx - 0.25,
-    hz + 0.21,
-    -1,
-    1,
-    0.132,
-    3,
-    0.064,
-    travertine,
-  );
-  addOpticianQuoins(m, hx + 0.25, hz + 0.21, 1, 1, 0.132, 3, 0.064, travertine);
-
-  // Межэтажный карниз marcapiano (y = 0.315..0.343)
-  m.add(box(0.54, 0.028, 0.46, travertine, hx, 0.329, hz));
-
-  // Второй этаж: тёплая известковая штукатурка с угловыми пилястрами (y = 0.343..0.533)
-  m.add(box(0.51, 0.19, 0.43, limePlaster, hx, 0.438, hz));
-  for (const dx of [hx - 0.242, hx + 0.242]) {
-    for (const dz of [hz - 0.202, hz + 0.202]) {
-      m.add(box(0.03, 0.19, 0.03, travertine, dx, 0.438, dz));
-    }
-  }
-  // Верхний карниз крыши (y = 0.533..0.559)
-  m.add(box(0.55, 0.026, 0.47, travertine, hx, 0.546, hz));
-
-  // Рельефная изумрудно-бирюзовая черепичная кровля coppi со светлыми тимпанами и консолями
-  m.add(pitchedRoof(0.514, 0.21, 0.434, limePlaster, hx, 0.559, hz));
-  m.add(tiledRoof(0.6, 0.24, 0.52, roofTeal, roofDarkTeal, hx, 0.559, hz));
-  for (const cx of [hx - 0.2, hx - 0.07, hx + 0.07, hx + 0.2]) {
-    m.add(box(0.02, 0.028, 0.055, darkWood, cx, 0.54, hz + 0.22));
-  }
-
-  // Арочный входной портал мастерской слева и широкое витринное окно шлифовального зала справа
   const frontZ = hz + 0.21;
   const doorX = -0.255;
-  for (const px of [doorX - 0.052, doorX + 0.052]) {
-    m.add(box(0.024, 0.145, 0.028, travertine, px, 0.162, frontZ + 0.01));
-  }
-  m.add(
-    romanArch(
-      0.04,
-      0.024,
-      0.028,
-      travertine,
-      doorX,
-      0.235,
-      frontZ + 0.01,
-      marbleWhite,
-    ),
-  );
-  m.add(box(0.082, 0.145, 0.022, oakWood, doorX, 0.162, frontZ + 0.008));
-
-  // Витринное окно мастерской с каменным наличником и подоконником
-  m.add(box(0.148, 0.125, 0.022, travertine, -0.075, 0.2, frontZ + 0.006));
-  m.add(box(0.124, 0.1, 0.026, glass, -0.075, 0.2, frontZ + 0.009, glassCyan));
-  m.add(box(0.16, 0.014, 0.03, travertine, -0.075, 0.132, frontZ + 0.008));
-
-  // Два ренессансных окна второго этажа с контрастными треугольными фронтонами-сандриками
-  for (const wx of [hx - 0.125, hx + 0.125]) {
-    m.add(pedimentWindow(0.068, 0.082, wx, 0.435, hz + 0.218));
-  }
-
-  // Цеховая вывеска гильдии оптиков (латунная оправа линзы на кованом кронштейне, без Z-fighting)
-  m.add(box(0.1, 0.015, 0.015, iron, hx - 0.28, 0.48, hz + 0.23));
-  const signRim = cyl(
-    0.038,
-    0.038,
-    0.014,
-    14,
-    brass,
-    hx - 0.31,
-    0.425,
-    hz + 0.23,
-  );
-  signRim.rotation.z = Math.PI / 2;
-  m.add(signRim);
-  const signGlass = cyl(
-    0.027,
-    0.027,
-    0.02,
-    14,
-    glass,
-    hx - 0.31,
-    0.425,
-    hz + 0.23,
-    glassCyan,
-  );
-  signGlass.rotation.z = Math.PI / 2;
-  m.add(signGlass);
-
-  // 3. Восьмигранная ренессансная башня-обсерватория с куполом, фонарём и телескопом (справа-сзади)
   const tx = 0.27;
   const tz = -0.15;
-
-  m.add(cyl(0.155, 0.17, 0.275, 8, stone, tx, 0.1775, tz));
-  m.add(cyl(0.175, 0.175, 0.026, 8, travertine, tx, 0.328, tz));
-  m.add(cyl(0.145, 0.155, 0.31, 8, limePlaster, tx, 0.496, tz));
-  m.add(cyl(0.168, 0.168, 0.028, 8, travertine, tx, 0.665, tz));
-
-  // Окно обсерватории на башне с сандриком
-  m.add(pedimentWindow(0.052, 0.072, tx, 0.49, tz + 0.146));
-
-  // Восьмигранный купол обсерватории с мраморным фонарём и золотым шпилем
-  m.add(cone(0.175, 0.16, 8, roofDarkTeal, tx, 0.759, tz));
-  m.add(cyl(0.032, 0.036, 0.05, 8, marbleWhite, tx, 0.855, tz));
-  m.add(cone(0.038, 0.045, 8, roofTeal, tx, 0.902, tz));
-  m.add(cyl(0.006, 0.01, 0.065, 8, goldAccent, tx, 0.955, tz));
-
-  // Длинный латунный телескоп-рефрактор, направленный в небо
-  const telescope = cyl(0.02, 0.032, 0.3, 12, brass, tx, 0.73, tz + 0.13);
-  telescope.rotation.x = Math.PI / 2 - 0.42;
-  m.add(telescope);
-  const lensCap = cyl(0.024, 0.024, 0.018, 12, goldAccent, tx, 0.79, tz + 0.26);
-  lensCap.rotation.x = Math.PI / 2 - 0.42;
-  m.add(lensCap);
-
-  // 4. Живая анимация: шлифовальный станок для оптических линз с водяным корытом и стойками вала
   const grindX = -0.26;
   const grindZ = 0.3;
-  m.add(box(0.22, 0.1, 0.15, oakWood, grindX, 0.09, grindZ));
-  m.add(box(0.24, 0.016, 0.17, darkWood, grindX, 0.145, grindZ));
-  m.add(box(0.12, 0.014, 0.09, 0x0ea5e9, grindX - 0.02, 0.154, grindZ));
 
-  // Деревянные стойки подшипников вала шлифовального круга
-  for (const sx of [grindX - 0.082, grindX + 0.042]) {
-    m.add(box(0.018, 0.065, 0.024, darkWood, sx, 0.18, grindZ));
-  }
+  const upperPosts = Array.of(hx - 0.242, hx + 0.242).flatMap((dx) =>
+    Array.of(hz - 0.202, hz + 0.202).map((dz) => ({
+      box: [0.03, 0.19, 0.03],
+      color: travertine,
+      pos: [dx, 0.438, dz],
+    })),
+  );
 
+  const upperWindows = Array.of(hx - 0.125, hx + 0.125).map((wx) => ({
+    prefab: "pedimentWindow",
+    props: { w: 0.068, h: 0.082, x: wx, y: 0.435, z: hz + 0.218 },
+  }));
+
+  const showcaseLenses = Array.of(0.12, 0.22).flatMap((lx) =>
+    Array.of(
+      {
+        cyl: [0.046, 0.046, 0.018, 14],
+        color: brass,
+        pos: [lx, 0.18, 0.29],
+        rot: [Math.PI / 2, 0, 0],
+      },
+      {
+        cyl: [0.038, 0.038, 0.022, 14],
+        color: glass,
+        pos: [lx, 0.18, 0.29],
+        rot: [Math.PI / 2, 0, 0],
+      },
+    ),
+  );
+
+  const items = Array.of(
+    // 1. Булыжный дворик оптической мастерской с каменным поребриком
+    { box: [0.9, 0.03, 0.9], color: darkStone, pos: [0, 0.015, 0] },
+    { box: [0.84, 0.01, 0.84], color: lightStone, pos: [0, 0.035, 0] },
+
+    // 2. Двухэтажный ренессансный корпус мастерской с угловым рустом (префаб cornerQuoins)
+    { box: [0.54, 0.05, 0.46], color: darkStone, pos: [hx, 0.065, hz] },
+    { box: [0.5, 0.225, 0.42], color: stone, pos: [hx, 0.2025, hz] },
+    {
+      prefab: "cornerQuoins",
+      props: {
+        x: hx,
+        z: hz,
+        halfW: 0.25,
+        halfD: 0.21,
+        startY: 0.132,
+        rows: 3,
+        stepY: 0.064,
+        longSize: 0.068,
+        shortSize: 0.046,
+        outset: 0.004,
+        color: travertine,
+      },
+    },
+
+    // Межэтажный карниз marcapiano и второй этаж со штукатуркой и пилястрами
+    { box: [0.54, 0.028, 0.46], color: travertine, pos: [hx, 0.329, hz] },
+    { box: [0.51, 0.19, 0.43], color: limePlaster, pos: [hx, 0.438, hz] },
+    ...upperPosts,
+    { box: [0.55, 0.026, 0.47], color: travertine, pos: [hx, 0.546, hz] },
+
+    // Изумрудно-бирюзовая черепичная кровля coppi с тимпанами и консолями (префаб coppiRoof)
+    {
+      prefab: "coppiRoof",
+      props: {
+        w: 0.6,
+        h: 0.24,
+        d: 0.52,
+        x: hx,
+        y: 0.559,
+        z: hz,
+        roofColor: roofTeal,
+        ridgeColor: roofDarkTeal,
+        gableColor: limePlaster,
+        consoleColor: darkWood,
+        withGable: true,
+        consolesZ: 0.22,
+        consoleY: -0.019,
+        consoleSize: [0.02, 0.028, 0.055],
+        consoleXs: Array.of(hx - 0.2, hx - 0.07, hx + 0.07, hx + 0.2),
+      },
+    },
+
+    // Арочный входной портал мастерской (префаб archedPortal) и витринное окно шлифовального зала
+    {
+      prefab: "archedPortal",
+      props: {
+        x: doorX,
+        z: frontZ + 0.002,
+        baseY: 0.09,
+        innerR: 0.04,
+        pillarW: 0.024,
+        doorH: 0.145,
+        depth: 0.028,
+        stoneColor: travertine,
+        keystoneColor: marbleWhite,
+        doorColor: oakWood,
+        withStep: false,
+      },
+    },
+    {
+      box: [0.148, 0.125, 0.022],
+      color: travertine,
+      pos: [-0.075, 0.2, frontZ + 0.006],
+    },
+    {
+      box: [0.124, 0.1, 0.026],
+      color: glass,
+      emissive: glassCyan,
+      pos: [-0.075, 0.2, frontZ + 0.009],
+    },
+    {
+      box: [0.16, 0.014, 0.03],
+      color: travertine,
+      pos: [-0.075, 0.132, frontZ + 0.008],
+    },
+
+    // Окна второго этажа с сандриками (префаб pedimentWindow) и цеховая вывеска (префаб guildSign)
+    ...upperWindows,
+    {
+      prefab: "guildSign",
+      props: {
+        x: hx - 0.28,
+        y: 0.48,
+        z: hz + 0.23,
+        dir: -1,
+        bracketLen: 0.1,
+        ironColor: iron,
+        emblemColor: brass,
+      },
+    },
+    {
+      cyl: [0.027, 0.027, 0.02, 14],
+      color: glass,
+      pos: [hx - 0.31, 0.425, hz + 0.24],
+      rot: [0, 0, Math.PI / 2],
+    },
+
+    // 3. Восьмигранная ренессансная башня-обсерватория с куполом, фонарём и телескопом
+    { cyl: [0.155, 0.17, 0.275, 8], color: stone, pos: [tx, 0.1775, tz] },
+    { cyl: [0.175, 0.175, 0.026, 8], color: travertine, pos: [tx, 0.328, tz] },
+    { cyl: [0.145, 0.155, 0.31, 8], color: limePlaster, pos: [tx, 0.496, tz] },
+    { cyl: [0.168, 0.168, 0.028, 8], color: travertine, pos: [tx, 0.665, tz] },
+    {
+      prefab: "pedimentWindow",
+      props: { w: 0.052, h: 0.072, x: tx, y: 0.49, z: tz + 0.146 },
+    },
+    { cone: [0.175, 0.16, 8], color: roofDarkTeal, pos: [tx, 0.759, tz] },
+    { cyl: [0.032, 0.036, 0.05, 8], color: marbleWhite, pos: [tx, 0.855, tz] },
+    { cone: [0.038, 0.045, 8], color: roofTeal, pos: [tx, 0.902, tz] },
+    { cyl: [0.006, 0.01, 0.065, 8], color: goldAccent, pos: [tx, 0.955, tz] },
+
+    {
+      cyl: [0.02, 0.032, 0.3, 12],
+      color: brass,
+      pos: [tx, 0.73, tz + 0.13],
+      rot: [Math.PI / 2 - 0.42, 0, 0],
+    },
+    {
+      cyl: [0.024, 0.024, 0.018, 12],
+      color: goldAccent,
+      pos: [tx, 0.79, tz + 0.26],
+      rot: [Math.PI / 2 - 0.42, 0, 0],
+    },
+
+    // 4. Станина шлифовального станка для линз (слева спереди)
+    { box: [0.22, 0.1, 0.15], color: oakWood, pos: [grindX, 0.09, grindZ] },
+    {
+      box: [0.24, 0.016, 0.17],
+      color: darkWood,
+      pos: [grindX, 0.145, grindZ],
+    },
+    {
+      box: [0.12, 0.014, 0.09],
+      color: 0x0ea5e9,
+      pos: [grindX - 0.02, 0.154, grindZ],
+    },
+    ...Array.of(grindX - 0.082, grindX + 0.042).map((sx) => ({
+      box: [0.018, 0.065, 0.024],
+      color: darkWood,
+      pos: [sx, 0.18, grindZ],
+    })),
+    {
+      cyl: [0.032, 0.032, 0.016, 12],
+      color: brass,
+      pos: [grindX + 0.082, 0.16, grindZ],
+    },
+    {
+      cyl: [0.024, 0.024, 0.02, 12],
+      color: glass,
+      pos: [grindX + 0.082, 0.162, grindZ],
+    },
+
+    // 5. Витринный прилавок с готовыми линзами и подзорными трубами (справа спереди)
+    { box: [0.3, 0.075, 0.16], color: oakWood, pos: [0.2, 0.078, 0.29] },
+    { box: [0.32, 0.018, 0.18], color: darkWood, pos: [0.2, 0.122, 0.29] },
+    ...showcaseLenses,
+    {
+      cyl: [0.014, 0.022, 0.14, 10],
+      color: goldAccent,
+      pos: [0.31, 0.15, 0.29],
+      rot: [Math.PI / 2, 0, 0],
+    },
+  );
+
+  const m = buildBlueprintGroup(items);
+
+  // Живая анимация: шлифовальный круг для оптических линз
   const medRotor = new THREE.Group();
   medRotor.position.set(grindX - 0.02, 0.205, grindZ);
   const grindWheel = cyl(0.064, 0.064, 0.024, 16, travertine, 0, 0, 0);
@@ -228,42 +250,10 @@ function buildMedievalOptician() {
   medRotor.add(box(0.028, 0.014, 0.014, warmTimber, -0.09, 0.028, 0));
   m.add(medRotor);
 
-  // Полируемая линза в латунной оправе на правом краю верстака
-  m.add(cyl(0.032, 0.032, 0.016, 12, brass, grindX + 0.082, 0.16, grindZ));
-  m.add(
-    cyl(
-      0.024,
-      0.024,
-      0.02,
-      12,
-      glass,
-      grindX + 0.082,
-      0.162,
-      grindZ,
-      glassCyan,
-    ),
-  );
-
-  // 5. Витринный прилавок с готовыми линзами и подзорными трубами (справа спереди)
-  m.add(box(0.3, 0.075, 0.16, oakWood, 0.2, 0.078, 0.29));
-  m.add(box(0.32, 0.018, 0.18, darkWood, 0.2, 0.122, 0.29));
-
-  for (const lx of [0.12, 0.22]) {
-    const rim = cyl(0.046, 0.046, 0.018, 14, brass, lx, 0.18, 0.29);
-    rim.rotation.x = Math.PI / 2;
-    m.add(rim);
-    const lens = cyl(0.038, 0.038, 0.022, 14, glass, lx, 0.18, 0.29, glassCyan);
-    lens.rotation.x = Math.PI / 2;
-    m.add(lens);
-  }
-  const spyglass = cyl(0.014, 0.022, 0.14, 10, goldAccent, 0.31, 0.15, 0.29);
-  spyglass.rotation.x = Math.PI / 2;
-  m.add(spyglass);
-
   return { group: m, rotor: medRotor };
 }
 
-function buildModernOptician(g) {
+function buildModernOptician() {
   const m = new THREE.Group();
   const concrete = 0x94a3b8;
   const deckSlab = 0xcbd5e1;
@@ -281,7 +271,7 @@ function buildModernOptician(g) {
   m.add(box(0.46, 0.38, 0.48, wallWhite, -0.18, 0.23, -0.15));
   m.add(box(0.48, 0.038, 0.5, opticBlue, -0.18, 0.43, -0.15));
 
-  for (const rz of [-0.31, -0.19, -0.07]) {
+  for (const rz of Array.of(-0.31, -0.19, -0.07)) {
     m.add(box(0.022, 0.26, 0.026, steel, -0.422, 0.22, rz));
   }
   m.add(box(0.32, 0.15, 0.024, glass, -0.18, 0.24, 0.095, brightCyan));
@@ -331,7 +321,7 @@ function buildModernOptician(g) {
   m.add(chamberRing);
 
   m.add(box(0.42, 0.045, 0.22, steel, 0.19, 0.062, 0.28));
-  for (const lx of [0.07, 0.19, 0.31]) {
+  for (const lx of Array.of(0.07, 0.19, 0.31)) {
     const rim = cyl(0.068, 0.068, 0.028, 16, darkIron, lx, 0.145, 0.28);
     rim.rotation.x = Math.PI / 2;
     m.add(rim);
@@ -353,9 +343,8 @@ function buildModernOptician(g) {
 }
 export function buildOptician(g) {
   const med = buildMedievalOptician();
-  const mod = buildModernOptician(g);
+  const mod = buildModernOptician();
   mod.group.visible = false;
-
   // Ориентируем локальную ось X поворотного стола современной стадии вертикально вверх
   const modPivot = new THREE.Group();
   modPivot.position.copy(mod.rotor.position);
@@ -364,7 +353,6 @@ export function buildOptician(g) {
   mod.rotor.rotation.z = -Math.PI / 2;
   modPivot.add(mod.rotor);
   mod.group.add(modPivot);
-
   const rotor = new THREE.Group();
   rotor.position.set(0, 0, 0);
   rotor.userData.subRotors = Array.of(med.rotor, modPivot);

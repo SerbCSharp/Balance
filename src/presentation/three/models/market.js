@@ -1,13 +1,5 @@
 import * as THREE from "three";
-import {
-  box,
-  cyl,
-  cone,
-  pitchedRoof,
-  romanArch,
-  renaissanceColumn,
-  pedimentWindow,
-} from "../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function addMedievalFabricStall(
@@ -383,7 +375,7 @@ function buildMedievalMarket() {
 }
 
 function buildRenaissanceMarket() {
-  const m = new THREE.Group();
+  // Архитектура II эпохи (Ренессанс — Торговая лоджия Mercato Nuovo с арочной галереей, башенными часами и фонтаном)
   const stoneTint = 0xc8c2b8;
   const darkStone = 0x7a756c;
   const travertine = 0xe2ddd4;
@@ -400,121 +392,211 @@ function buildRenaissanceMarket() {
   const goldHand = 0xfbbf24;
   const brass = 0xd97706;
   const iron = 0x1e293b;
-  m.add(box(0.92, 0.03, 0.92, darkStone, 0, 0.015, 0, 0, "stone"));
-  m.add(box(0.84, 0.012, 0.84, stoneTint, 0, 0.036, 0, 0, "stone"));
   const lx = -0.04;
   const lz = -0.22;
   const lw = 0.72;
   const ld = 0.32;
-  m.add(box(lw + 0.04, 0.046, ld + 0.04, darkStone, lx, 0.065, lz, 0, "stone"));
-  m.add(
-    box(
-      lw - 0.02,
-      0.232,
-      0.038,
-      stuccoTint,
-      lx,
-      0.204,
-      lz - 0.135,
-      0,
-      "plaster",
-    ),
-  );
-  for (const sx of Array.of(lx - 0.325, lx + 0.325)) {
-    m.add(box(0.068, 0.232, ld, stoneTint, sx, 0.204, lz, 0, "stone"));
-  }
-  const colXs = Array.of(lx - 0.28, lx - 0.093, lx + 0.093, lx + 0.28);
-  for (let i = 1; i < colXs.length - 1; i++) {
-    m.add(
-      renaissanceColumn(
-        0.017,
-        0.15,
-        marbleWhite,
-        colXs[i],
-        0.088,
-        lz + 0.135,
-        travertine,
-      ),
-    );
-  }
-  for (let i = 0; i < colXs.length - 1; i++) {
-    const midX = (colXs[i] + colXs[i + 1]) / 2;
-    m.add(
-      romanArch(
-        0.071,
-        0.022,
-        0.034,
-        stuccoTint,
-        midX,
-        0.238,
-        lz + 0.135,
-        marbleWhite,
-      ),
-    );
-  }
-  m.add(
-    box(0.22, 0.076, 0.11, oakWood, lx - 0.12, 0.126, lz - 0.02, 0, "wood"),
-  );
-  m.add(cyl(0.007, 0.011, 0.088, 6, brass, lx - 0.12, 0.208, lz - 0.02));
-  m.add(box(0.075, 0.007, 0.007, brass, lx - 0.12, 0.242, lz - 0.02));
-  m.add(box(0.11, 0.165, 0.022, oakWood, lx + 0.14, 0.17, lz - 0.112));
-  m.add(box(lw + 0.05, 0.026, ld + 0.05, travertine, lx, 0.333, lz));
-  m.add(box(lw, 0.2, ld, stuccoTint, lx, 0.446, lz, 0, "plaster"));
-  for (const px of Array.of(lx - 0.345, lx, lx + 0.345)) {
-    m.add(box(0.026, 0.2, 0.024, travertine, px, 0.446, lz + 0.158));
-  }
-  for (const wx of Array.of(lx - 0.175, lx + 0.175)) {
-    m.add(pedimentWindow(0.064, 0.082, wx, 0.446, lz + 0.164));
-  }
-  m.add(box(lw + 0.05, 0.026, ld + 0.05, travertine, lx, 0.559, lz));
-  const roof = new THREE.Group();
-  roof.position.set(lx, 0.572, lz);
-  const mainRoof = pitchedRoof(
-    ld + 0.08,
-    0.18,
-    lw + 0.08,
-    roofTint,
-    0,
-    0,
-    0,
-    "terracotta_tile",
-  );
-  mainRoof.rotation.y = Math.PI / 2;
-  roof.add(mainRoof);
-  const ridgeCap = cyl(0.016, 0.018, lw + 0.09, 8, ridgeColor, 0, 0.18, 0);
-  ridgeCap.rotation.z = Math.PI / 2;
-  roof.add(ridgeCap);
-  m.add(roof);
   const gableZ = lz + 0.162;
   const gableCenterY = 0.642;
-  m.add(
-    box(0.18, 0.14, 0.044, stuccoTint, lx, gableCenterY, gableZ, 0, "plaster"),
+  const fx = 0.02;
+  const fz = 0.08;
+  const items = Array.of(
+    // 1. Мощёная рыночная площадь с каменным поребриком
+    {
+      box: [0.92, 0.03, 0.92],
+      color: darkStone,
+      pos: [0, 0.015, 0],
+      surface: "stone",
+    },
+    {
+      box: [0.84, 0.012, 0.84],
+      color: stoneTint,
+      pos: [0, 0.036, 0],
+      surface: "stone",
+    },
+    // 2. Двухэтажная ренессансная торговая лоджия (префаб arcadeLoggia)
+    {
+      box: [lw + 0.04, 0.046, ld + 0.04],
+      color: darkStone,
+      pos: [lx, 0.065, lz],
+      surface: "stone",
+    },
+    {
+      box: [lw - 0.02, 0.232, 0.038],
+      color: stuccoTint,
+      pos: [lx, 0.204, lz - 0.135],
+      surface: "plaster",
+    },
+    ...Array.of(lx - 0.325, lx + 0.325).map((sx) => ({
+      box: [0.068, 0.232, ld],
+      color: stoneTint,
+      pos: [sx, 0.204, lz],
+      surface: "stone",
+    })),
+    {
+      prefab: "arcadeLoggia",
+      props: {
+        colXs: Array.of(lx - 0.28, lx - 0.093, lx + 0.093, lx + 0.28),
+        baseY: 0.088,
+        archY: 0.238,
+        z: lz + 0.135,
+        colRadius: 0.017,
+        colHeight: 0.15,
+        archThick: 0.022,
+        archDepth: 0.034,
+        wallColor: stuccoTint,
+        columnColor: marbleWhite,
+        trimColor: travertine,
+      },
+    },
+    // Весовой прилавок с латунными весами и дверь в глубине галереи
+    {
+      box: [0.22, 0.076, 0.11],
+      color: oakWood,
+      pos: [lx - 0.12, 0.126, lz - 0.02],
+      surface: "wood",
+    },
+    {
+      cyl: [0.007, 0.011, 0.088, 6],
+      color: brass,
+      pos: [lx - 0.12, 0.208, lz - 0.02],
+    },
+    {
+      box: [0.075, 0.007, 0.007],
+      color: brass,
+      pos: [lx - 0.12, 0.242, lz - 0.02],
+    },
+    {
+      box: [0.11, 0.165, 0.022],
+      color: oakWood,
+      pos: [lx + 0.14, 0.17, lz - 0.112],
+    },
+    // Межэтажный карниз marcapiano, второй этаж и окна с сандриками (префаб pedimentWindow)
+    {
+      box: [lw + 0.05, 0.026, ld + 0.05],
+      color: travertine,
+      pos: [lx, 0.333, lz],
+    },
+    {
+      box: [lw, 0.2, ld],
+      color: stuccoTint,
+      pos: [lx, 0.446, lz],
+      surface: "plaster",
+    },
+    ...Array.of(lx - 0.345, lx, lx + 0.345).map((px) => ({
+      box: [0.026, 0.2, 0.024],
+      color: travertine,
+      pos: [px, 0.446, lz + 0.158],
+    })),
+    ...Array.of(lx - 0.175, lx + 0.175).map((wx) => ({
+      prefab: "pedimentWindow",
+      props: { w: 0.064, h: 0.082, x: wx, y: 0.446, z: lz + 0.164 },
+    })),
+    {
+      box: [lw + 0.05, 0.026, ld + 0.05],
+      color: travertine,
+      pos: [lx, 0.559, lz],
+    },
+    // Поперечная рельефная терракотовая кровля coppi (префаб coppiRoof)
+    {
+      prefab: "coppiRoof",
+      props: {
+        w: ld + 0.08,
+        h: 0.18,
+        d: lw + 0.08,
+        x: lx,
+        y: 0.572,
+        z: lz,
+        roofColor: roofTint,
+        ridgeColor: ridgeColor,
+        withGable: false,
+        rotated: true,
+      },
+    },
+    // 3. Фронтон с городскими часами и золотой стрелкой
+    {
+      box: [0.18, 0.14, 0.044],
+      color: stuccoTint,
+      pos: [lx, gableCenterY, gableZ],
+      surface: "plaster",
+    },
+    {
+      roof: [0.21, 0.075, 0.052],
+      color: travertine,
+      pos: [lx, 0.712, gableZ],
+    },
+    {
+      cyl: [0.042, 0.042, 0.014, 16],
+      color: brass,
+      pos: [lx, gableCenterY, gableZ + 0.022],
+      rot: [Math.PI / 2, 0, 0],
+    },
+    {
+      cyl: [0.034, 0.034, 0.018, 16],
+      color: 0x1e3a8a,
+      pos: [lx, gableCenterY, gableZ + 0.024],
+      rot: [Math.PI / 2, 0, 0],
+    },
+    // 4. Восьмигранный двухъярусный ренессансный фонтан на площади
+    {
+      cyl: [0.135, 0.145, 0.024, 8],
+      color: darkStone,
+      pos: [fx, 0.054, fz],
+    },
+    {
+      cyl: [0.11, 0.12, 0.072, 8],
+      color: stoneTint,
+      pos: [fx, 0.102, fz],
+    },
+    {
+      cyl: [0.095, 0.095, 0.01, 8],
+      color: 0x0ea5e9,
+      pos: [fx, 0.138, fz],
+    },
+    {
+      cyl: [0.02, 0.028, 0.12, 8],
+      color: travertine,
+      pos: [fx, 0.195, fz],
+    },
+    {
+      cyl: [0.062, 0.032, 0.028, 10],
+      color: marbleWhite,
+      pos: [fx, 0.258, fz],
+    },
+    {
+      cyl: [0.052, 0.052, 0.008, 10],
+      color: 0x38bdf8,
+      pos: [fx, 0.273, fz],
+    },
+    {
+      cone: [0.018, 0.05, 8],
+      color: brass,
+      pos: [fx, 0.302, fz],
+    },
+    // 5. Каменные фонарные столбы у входа на площадь
+    ...Array.of(-0.37, 0.37).flatMap((sx) =>
+      Array.of(
+        {
+          box: [0.06, 0.07, 0.06],
+          color: travertine,
+          pos: [sx, 0.075, 0.37],
+        },
+        {
+          box: [0.022, 0.28, 0.022],
+          color: iron,
+          pos: [sx, 0.25, 0.37],
+        },
+        {
+          box: [0.046, 0.056, 0.046],
+          color: 0xfef08a,
+          emissive: 0xf59e0b,
+          pos: [sx, 0.41, 0.37],
+        },
+      ),
+    ),
   );
-  m.add(pitchedRoof(0.21, 0.075, 0.052, travertine, lx, 0.712, gableZ));
-  const clockRim = cyl(
-    0.042,
-    0.042,
-    0.014,
-    16,
-    brass,
-    lx,
-    gableCenterY,
-    gableZ + 0.022,
-  );
-  clockRim.rotation.x = Math.PI / 2;
-  m.add(clockRim);
-  const clockFace = cyl(
-    0.034,
-    0.034,
-    0.018,
-    16,
-    0x1e3a8a,
-    lx,
-    gableCenterY,
-    gableZ + 0.024,
-  );
-  clockFace.rotation.x = Math.PI / 2;
-  m.add(clockFace);
+  const m = buildBlueprintGroup(items);
+  // Часовая стрелка на циферблате
   const handPivot = new THREE.Group();
   handPivot.position.set(lx, gableCenterY, gableZ + 0.035);
   handPivot.rotation.z = -0.78;
@@ -523,15 +605,7 @@ function buildRenaissanceMarket() {
   boss.rotation.x = Math.PI / 2;
   handPivot.add(boss);
   m.add(handPivot);
-  const fx = 0.02;
-  const fz = 0.08;
-  m.add(cyl(0.135, 0.145, 0.024, 8, darkStone, fx, 0.054, fz));
-  m.add(cyl(0.11, 0.12, 0.072, 8, stoneTint, fx, 0.102, fz));
-  m.add(cyl(0.095, 0.095, 0.01, 8, 0x0ea5e9, fx, 0.138, fz, 0x0284c7));
-  m.add(cyl(0.02, 0.028, 0.12, 8, travertine, fx, 0.195, fz));
-  m.add(cyl(0.062, 0.032, 0.028, 10, marbleWhite, fx, 0.258, fz));
-  m.add(cyl(0.052, 0.052, 0.008, 10, 0x38bdf8, fx, 0.273, fz, 0x0284c7));
-  m.add(cone(0.018, 0.05, 8, brass, fx, 0.302, fz));
+  // Два торговых прилавка с полосатыми тентами
   addMedievalFabricStall(m, {
     x: -0.25,
     z: 0.24,
@@ -569,15 +643,23 @@ function buildRenaissanceMarket() {
         s.add(cyl(0.022, 0.032, 0.056, 8, col, kx, 0.172, 0.01));
         s.add(cyl(0.026, 0.016, 0.018, 8, col, kx, 0.206, 0.01));
       }
-      s.add(cyl(0.032, 0.032, 0.07, 10, oakWood, 0.075, 0.18, 0.01));
-      s.add(cyl(0.035, 0.035, 0.01, 10, iron, 0.075, 0.18, 0.01));
+      buildBlueprintGroup(
+        Array.of({
+          prefab: "barrel",
+          props: {
+            x: 0.075,
+            baseY: 0.145,
+            z: 0.01,
+            radius: 0.032,
+            height: 0.07,
+            woodColor: oakWood,
+            hoopColor: iron,
+          },
+        }),
+        s,
+      );
     },
   });
-  for (const sx of Array.of(-0.37, 0.37)) {
-    m.add(box(0.06, 0.07, 0.06, travertine, sx, 0.075, 0.37));
-    m.add(box(0.022, 0.28, 0.022, iron, sx, 0.25, 0.37));
-    m.add(box(0.046, 0.056, 0.046, 0xfef08a, sx, 0.41, 0.37, 0xf59e0b));
-  }
   return m;
 }
 function buildIndustrialMarket() {

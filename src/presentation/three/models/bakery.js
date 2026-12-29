@@ -1,11 +1,5 @@
 import * as THREE from "three";
-import {
-  box,
-  cyl,
-  pitchedRoof,
-  romanArch,
-  tiledRoof,
-} from "../meshPrimitives.js";
+import { box, cyl, pitchedRoof, romanArch } from "../meshPrimitives.js";
 import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function buildMedievalBakery() {
@@ -268,7 +262,7 @@ function buildMedievalBakery() {
 }
 
 function buildIndustrialBakery() {
-  const m = new THREE.Group();
+  // Архитектура II эпохи (Ренессанс — Городская гильдейская пекарня XVI века с аркадой прилавка и черепичной кровлей coppi)
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
@@ -287,36 +281,323 @@ function buildIndustrialBakery() {
   const breadGold = 0xd97706;
   const breadCrust = 0xf59e0b;
 
-  m.add(box(0.9, 0.03, 0.9, rustStone, 0, 0.015, 0));
-  m.add(box(0.84, 0.01, 0.84, lightStone, 0, 0.035, 0));
-
   const bx = -0.08;
   const bz = -0.1;
-
-  m.add(box(0.64, 0.055, 0.48, rustStone, bx, 0.068, bz));
-  m.add(box(0.6, 0.27, 0.44, lightStone, bx, 0.23, bz));
-
-  for (let row = 0; row < 4; row++) {
-    const ry = 0.13 + row * 0.062;
-    const isLongX = row % 2 === 0;
-    const qw = isLongX ? 0.068 : 0.046;
-    const qd = isLongX ? 0.046 : 0.068;
-    const ox = 0.304 - qw / 2;
-    const oz = 0.224 - qd / 2;
-    for (const sx of Array.of(-1, 1)) {
-      for (const sz of Array.of(-1, 1)) {
-        m.add(box(qw, 0.048, qd, travertine, bx + sx * ox, ry, bz + sz * oz));
-      }
-    }
-  }
   const archX = bx + 0.01;
   const frontZ = bz + 0.22;
-  m.add(
-    box(0.032, 0.12, 0.034, travertine, archX - 0.145, 0.155, frontZ + 0.01),
+  const doorX = archX - 0.082;
+  const winX = archX + 0.056;
+  const winW = 0.148;
+  const chX = 0.25;
+  const chZ = -0.24;
+  const mixX = 0.32;
+  const mixZ = 0.3;
+
+  const woodLogs = Array.of(0, 1, 2).flatMap((row) =>
+    Array.of(0, 1, 2).map((col) =>
+      Array.of(0.26 + col * 0.05 + (row % 2) * 0.012, 0.08 + row * 0.042, 0.02),
+    ),
   );
-  m.add(
-    box(0.032, 0.12, 0.034, travertine, archX + 0.145, 0.155, frontZ + 0.01),
+
+  const items = Array.of(
+    // 1. Булыжная городская площадка с каменным поребриком
+    { box: [0.9, 0.03, 0.9], color: rustStone, pos: [0, 0.015, 0] },
+    { box: [0.84, 0.01, 0.84], color: lightStone, pos: [0, 0.035, 0] },
+
+    // 2. Цоколь, первый этаж с перевязанным угловым рустом (префаб cornerQuoins)
+    { box: [0.64, 0.055, 0.48], color: rustStone, pos: [bx, 0.068, bz] },
+    { box: [0.6, 0.27, 0.44], color: lightStone, pos: [bx, 0.23, bz] },
+    {
+      prefab: "cornerQuoins",
+      props: {
+        x: bx,
+        z: bz,
+        halfW: 0.3,
+        halfD: 0.22,
+        startY: 0.13,
+        rows: 4,
+        stepY: 0.062,
+        longSize: 0.068,
+        shortSize: 0.046,
+        thicknessRatio: 0.77,
+        outset: 0.004,
+        color: travertine,
+      },
+    },
+
+    // Аркада торгового прилавка и двери на 1-м этаже
+    {
+      box: [0.032, 0.12, 0.034],
+      color: travertine,
+      pos: [archX - 0.145, 0.155, frontZ + 0.01],
+    },
+    {
+      box: [0.032, 0.12, 0.034],
+      color: travertine,
+      pos: [archX + 0.145, 0.155, frontZ + 0.01],
+    },
+    {
+      box: [0.258, 0.12, 0.016],
+      color: 0x1e293b,
+      pos: [archX, 0.155, frontZ + 0.002],
+    },
+    {
+      box: [0.088, 0.165, 0.022],
+      color: oakWood,
+      pos: [doorX, 0.178, frontZ + 0.015],
+    },
+    ...Array.of(0.135, 0.22).map((hy) => ({
+      box: [0.076, 0.011, 0.026],
+      color: iron,
+      pos: [doorX, hy, frontZ + 0.017],
+    })),
+    {
+      box: [0.02, 0.185, 0.034],
+      color: travertine,
+      pos: [archX - 0.028, 0.188, frontZ + 0.012],
+    },
+
+    // Откидной деревянный прилавок и навесная ставня-козырёк
+    {
+      box: [winW, 0.02, 0.055],
+      color: warmTimber,
+      pos: [winX, 0.162, frontZ + 0.012],
+    },
+    {
+      box: [winW + 0.008, 0.016, 0.088],
+      color: oakWood,
+      pos: [winX, 0.156, frontZ + 0.064],
+    },
+    ...Array.of(winX - 0.052, winX + 0.052).map((ux) => ({
+      box: [0.013, 0.076, 0.013],
+      color: darkWood,
+      pos: [ux, 0.122, frontZ + 0.044],
+      rot: [0.62, 0, 0],
+    })),
+    {
+      box: [winW + 0.008, 0.015, 0.092],
+      color: warmTimber,
+      pos: [winX, 0.258, frontZ + 0.054],
+      rot: [0.62, 0, 0],
+    },
+    ...Array.of(winX - 0.056, winX + 0.056).map((tx) => ({
+      box: [0.007, 0.082, 0.007],
+      color: iron,
+      pos: [tx, 0.292, frontZ + 0.056],
+      rot: [-0.68, 0, 0],
+    })),
+
+    // 3. Межэтажный карниз marcapiano и второй жилой этаж
+    { box: [0.63, 0.028, 0.47], color: travertine, pos: [bx, 0.378, bz] },
+    { box: [0.58, 0.195, 0.42], color: limePlaster, pos: [bx, 0.49, bz] },
+    { box: [0.61, 0.022, 0.45], color: travertine, pos: [bx, 0.598, bz] },
+    ...Array.of(bx - 0.13, bx + 0.14).flatMap((wx) =>
+      Array.of(
+        {
+          box: [0.088, 0.096, 0.022],
+          color: travertine,
+          pos: [wx, 0.49, bz + 0.212],
+        },
+        {
+          box: [0.066, 0.074, 0.026],
+          color: 0xfef08a,
+          emissive: 0xf59e0b,
+          pos: [wx, 0.49, bz + 0.215],
+        },
+        {
+          box: [0.102, 0.013, 0.03],
+          color: rustStone,
+          pos: [wx, 0.438, bz + 0.214],
+        },
+      ),
+    ),
+    // 4. Черепичная кровля coppi с тимпаном и консолями (префаб coppiRoof)
+    {
+      prefab: "coppiRoof",
+      props: {
+        w: 0.7,
+        h: 0.24,
+        d: 0.54,
+        x: bx,
+        y: 0.609,
+        z: bz,
+        roofColor: coppiTile,
+        ridgeColor: coppiDark,
+        gableColor: limePlaster,
+        consoleColor: darkWood,
+        withGable: true,
+        consolesZ: 0.232,
+        consoleY: -0.027,
+        consoleSize: [0.02, 0.028, 0.06],
+        consoleXs: Array.of(bx - 0.25, bx - 0.125, bx, bx + 0.125, bx + 0.25),
+      },
+    },
+    // 5. Кирпичная печная башня и дымоход II эпохи (префаб era2Chimney, без Z-fighting на оголовке)
+    { box: [0.24, 0.42, 0.24], color: brickColor, pos: [chX, 0.25, chZ] },
+    {
+      prefab: "era2Chimney",
+      props: {
+        x: chX,
+        y: 0.68,
+        z: chZ,
+        w: 0.2,
+        h: 0.46,
+        brickColor: darkBrick,
+        trimColor: travertine,
+      },
+    },
+    { box: [0.21, 0.056, 0.21], color: brickColor, pos: [chX, 0.96, chZ] },
+    { box: [0.25, 0.026, 0.25], color: travertine, pos: [chX, 1.001, chZ] },
+    { box: [0.15, 0.008, 0.15], color: 0x0f172a, pos: [chX, 1.018, chZ] },
+    // 6. Цеховая вывеска гильдии пекарей (префаб guildSign)
+    {
+      prefab: "guildSign",
+      props: {
+        x: bx - 0.31,
+        y: 0.46,
+        z: bz + 0.24,
+        dir: -1,
+        bracketLen: 0.12,
+        ironColor: iron,
+        emblemColor: brass,
+      },
+    },
+    // 7. Свежая выпечка на прилавке и пекарский инвентарь у входа
+    {
+      box: [0.095, 0.008, 0.07],
+      color: linenCloth,
+      pos: [winX - 0.024, 0.172, frontZ + 0.064],
+    },
+    ...Array.of(winX - 0.042, winX - 0.006).flatMap((lx) =>
+      Array.of(
+        {
+          cyl: [0.017, 0.02, 0.016, 10],
+          color: breadGold,
+          pos: [lx, 0.183, frontZ + 0.062],
+        },
+        {
+          box: [0.02, 0.005, 0.004],
+          color: breadCrust,
+          pos: [lx, 0.192, frontZ + 0.062],
+        },
+      ),
+    ),
+    {
+      cyl: [0.028, 0.022, 0.03, 8],
+      color: warmTimber,
+      pos: [winX + 0.046, 0.183, frontZ + 0.068],
+    },
+    {
+      cyl: [0.023, 0.023, 0.013, 8],
+      color: breadCrust,
+      pos: [winX + 0.046, 0.2, frontZ + 0.068],
+    },
+    {
+      box: [0.012, 0.27, 0.012],
+      color: oakWood,
+      pos: [doorX - 0.072, 0.19, frontZ + 0.032],
+      rot: [0, 0, 0.14],
+    },
+    {
+      box: [0.05, 0.058, 0.01],
+      color: darkWood,
+      pos: [doorX - 0.089, 0.075, frontZ + 0.032],
+    },
+    {
+      box: [0.009, 0.23, 0.009],
+      color: iron,
+      pos: [doorX - 0.112, 0.165, frontZ + 0.032],
+      rot: [0, 0, 0.12],
+    },
+    // 8. Мешки с мукой (префабы grainSack)
+    {
+      prefab: "grainSack",
+      props: {
+        x: -0.34,
+        baseY: 0.04,
+        z: 0.18,
+        radiusTop: 0.044,
+        radiusBot: 0.052,
+        height: 0.11,
+        clothColor: limePlaster,
+        tieColor: oakWood,
+      },
+    },
+    {
+      prefab: "grainSack",
+      props: {
+        x: -0.33,
+        baseY: 0.04,
+        z: 0.29,
+        radiusTop: 0.044,
+        radiusBot: 0.052,
+        height: 0.1,
+        clothColor: linenCloth,
+        tieColor: oakWood,
+      },
+    },
+    // 9. Дровяник с поленницей под односкатным черепичным навесом (префабы leanToShed и logPile)
+    {
+      box: [0.18, 0.016, 0.2],
+      color: darkWood,
+      pos: [0.31, 0.05, 0.02],
+    },
+    {
+      prefab: "leanToShed",
+      props: {
+        posts: Array.of(
+          Array.of(0.39, 0.12, -0.08, 0.16),
+          Array.of(0.39, 0.12, 0.12, 0.16),
+        ),
+        postSize: 0.02,
+        postColor: darkWood,
+        roofSize: [0.21, 0.018, 0.24],
+        roofPos: [0.31, 0.22, 0.02],
+        roofRot: [0, 0, -0.22],
+        roofSurface: "terracotta_tile",
+      },
+    },
+    {
+      prefab: "logPile",
+      props: {
+        logs: woodLogs,
+        length: 0.17,
+        radius: 0.022,
+        barkColor: warmTimber,
+        cutColor: freshCut,
+        segments: 8,
+      },
+    },
+    // 10. Дубовая кадка с водой (префаб barrel) и кувшин
+    {
+      prefab: "barrel",
+      props: {
+        x: 0.135,
+        baseY: 0.04,
+        z: 0.23,
+        radius: 0.043,
+        height: 0.12,
+        woodColor: oakWood,
+        hoopColor: iron,
+        fillColor: 0x0ea5e9,
+      },
+    },
+    {
+      cyl: [0.02, 0.026, 0.055, 8],
+      color: coppiTile,
+      pos: [0.075, 0.068, 0.26],
+    },
+    // 11. Дежа для замеса теста
+    { cyl: [0.075, 0.07, 0.1, 12], color: oakWood, pos: [mixX, 0.09, mixZ] },
+    { cyl: [0.078, 0.078, 0.012, 12], color: iron, pos: [mixX, 0.065, mixZ] },
+    {
+      cyl: [0.066, 0.066, 0.01, 12],
+      color: limePlaster,
+      pos: [mixX, 0.142, mixZ],
+    },
   );
+  const m = buildBlueprintGroup(items);
+  // Полуциркульная арка и тимпан над прилавком
   m.add(
     romanArch(
       0.129,
@@ -347,148 +628,7 @@ function buildIndustrialBakery() {
   );
   tympanum.position.set(archX, 0.215, frontZ + 0.002);
   m.add(tympanum);
-  m.add(box(0.258, 0.12, 0.016, 0x1e293b, archX, 0.155, frontZ + 0.002));
-  const doorX = archX - 0.082;
-  m.add(box(0.088, 0.165, 0.022, oakWood, doorX, 0.178, frontZ + 0.015));
-  for (const hy of Array.of(0.135, 0.22)) {
-    m.add(box(0.076, 0.011, 0.026, iron, doorX, hy, frontZ + 0.017));
-  }
-  m.add(
-    box(0.02, 0.185, 0.034, travertine, archX - 0.028, 0.188, frontZ + 0.012),
-  );
-  const winX = archX + 0.056;
-  const winW = 0.148;
-  m.add(box(winW, 0.02, 0.055, warmTimber, winX, 0.162, frontZ + 0.012));
-  m.add(box(winW + 0.008, 0.016, 0.088, oakWood, winX, 0.156, frontZ + 0.064));
-  for (const ux of Array.of(winX - 0.052, winX + 0.052)) {
-    const brace = box(0.013, 0.076, 0.013, darkWood, ux, 0.122, frontZ + 0.044);
-    brace.rotation.x = 0.62;
-    m.add(brace);
-  }
-  const flapTop = box(
-    winW + 0.008,
-    0.015,
-    0.092,
-    warmTimber,
-    winX,
-    0.258,
-    frontZ + 0.054,
-  );
-  flapTop.rotation.x = 0.62;
-  m.add(flapTop);
-  for (const tx of Array.of(winX - 0.056, winX + 0.056)) {
-    const tieRod = box(0.007, 0.082, 0.007, iron, tx, 0.292, frontZ + 0.056);
-    tieRod.rotation.x = -0.68;
-    m.add(tieRod);
-  }
-  m.add(box(0.63, 0.028, 0.47, travertine, bx, 0.378, bz));
-  m.add(box(0.58, 0.195, 0.42, limePlaster, bx, 0.49, bz));
-  m.add(box(0.61, 0.022, 0.45, travertine, bx, 0.598, bz));
-  for (const wx of Array.of(bx - 0.13, bx + 0.14)) {
-    m.add(box(0.088, 0.096, 0.022, travertine, wx, 0.49, bz + 0.212));
-    m.add(box(0.066, 0.074, 0.026, 0xfef08a, wx, 0.49, bz + 0.215, 0xf59e0b));
-    m.add(box(0.102, 0.013, 0.03, rustStone, wx, 0.438, bz + 0.214));
-  }
-  m.add(pitchedRoof(0.584, 0.2, 0.424, limePlaster, bx, 0.609, bz));
-  m.add(tiledRoof(0.7, 0.24, 0.54, coppiTile, coppiDark, bx, 0.609, bz));
-  for (const cx of Array.of(bx - 0.25, bx - 0.125, bx, bx + 0.125, bx + 0.25)) {
-    m.add(box(0.02, 0.028, 0.06, darkWood, cx, 0.582, bz + 0.232));
-  }
-  const chX = 0.25;
-  const chZ = -0.24;
-  m.add(box(0.24, 0.42, 0.24, brickColor, chX, 0.25, chZ));
-  m.add(box(0.2, 0.46, 0.2, darkBrick, chX, 0.68, chZ));
-  m.add(box(0.25, 0.03, 0.25, travertine, chX, 0.91, chZ));
-  m.add(box(0.23, 0.065, 0.23, brickColor, chX, 0.955, chZ));
-  m.add(box(0.26, 0.026, 0.26, travertine, chX, 0.998, chZ));
-  m.add(box(0.15, 0.01, 0.15, 0x0f172a, chX, 1.012, chZ));
-  m.add(box(0.12, 0.016, 0.016, iron, bx - 0.31, 0.46, bz + 0.24));
-  m.add(box(0.016, 0.055, 0.016, iron, bx - 0.27, 0.435, bz + 0.24));
-  const guildSign = cyl(
-    0.042,
-    0.042,
-    0.016,
-    12,
-    brass,
-    bx - 0.34,
-    0.405,
-    bz + 0.27,
-  );
-  guildSign.rotation.z = Math.PI / 2;
-  m.add(guildSign);
-  m.add(
-    box(0.095, 0.008, 0.07, linenCloth, winX - 0.024, 0.172, frontZ + 0.064),
-  );
-  for (const lx of Array.of(winX - 0.042, winX - 0.006)) {
-    m.add(cyl(0.017, 0.02, 0.016, 10, breadGold, lx, 0.183, frontZ + 0.062));
-    m.add(box(0.02, 0.005, 0.004, breadCrust, lx, 0.192, frontZ + 0.062));
-  }
-  m.add(
-    cyl(0.028, 0.022, 0.03, 8, warmTimber, winX + 0.046, 0.183, frontZ + 0.068),
-  );
-  m.add(
-    cyl(0.023, 0.023, 0.013, 8, breadCrust, winX + 0.046, 0.2, frontZ + 0.068),
-  );
-  const palaShaft = box(
-    0.012,
-    0.27,
-    0.012,
-    oakWood,
-    doorX - 0.072,
-    0.19,
-    frontZ + 0.032,
-  );
-  palaShaft.rotation.z = 0.14;
-  m.add(palaShaft);
-  m.add(box(0.05, 0.058, 0.01, darkWood, doorX - 0.089, 0.075, frontZ + 0.032));
-  const poker = box(
-    0.009,
-    0.23,
-    0.009,
-    iron,
-    doorX - 0.112,
-    0.165,
-    frontZ + 0.032,
-  );
-  poker.rotation.z = 0.12;
-  m.add(poker);
-  for (const [sx, sz, h, col] of Array.of(
-    Array.of(-0.34, 0.18, 0.11, limePlaster),
-    Array.of(-0.33, 0.29, 0.1, linenCloth),
-  )) {
-    m.add(cyl(0.044, 0.052, h, 8, col, sx, 0.04 + h * 0.5, sz));
-    m.add(cyl(0.047, 0.047, 0.011, 8, oakWood, sx, 0.04 + h * 0.72, sz));
-  }
-  m.add(box(0.18, 0.016, 0.2, darkWood, 0.31, 0.05, 0.02));
-  for (const dz of Array.of(-0.08, 0.12)) {
-    m.add(box(0.02, 0.16, 0.02, darkWood, 0.39, 0.12, dz));
-  }
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 3; col++) {
-      const lx = 0.26 + col * 0.05 + (row % 2) * 0.012;
-      const ly = 0.08 + row * 0.042;
-      const log = cyl(0.022, 0.022, 0.17, 8, warmTimber, lx, ly, 0.02);
-      log.rotation.x = Math.PI / 2;
-      m.add(log);
-      const cut = cyl(0.017, 0.017, 0.174, 8, freshCut, lx, ly, 0.02);
-      cut.rotation.x = Math.PI / 2;
-      m.add(cut);
-    }
-  }
-  const woodShelter = box(0.21, 0.018, 0.24, coppiDark, 0.31, 0.22, 0.02);
-  woodShelter.rotation.z = -0.22;
-  m.add(woodShelter);
-  m.add(cyl(0.042, 0.044, 0.045, 10, darkWood, 0.135, 0.062, 0.23));
-  m.add(cyl(0.043, 0.042, 0.075, 10, oakWood, 0.135, 0.122, 0.23));
-  m.add(cyl(0.045, 0.045, 0.011, 10, iron, 0.135, 0.09, 0.23));
-  m.add(cyl(0.045, 0.045, 0.011, 10, iron, 0.135, 0.145, 0.23));
-  m.add(cyl(0.036, 0.036, 0.008, 10, 0x0ea5e9, 0.135, 0.162, 0.23));
-  m.add(cyl(0.02, 0.026, 0.055, 8, coppiTile, 0.075, 0.068, 0.26));
-  const mixX = 0.32;
-  const mixZ = 0.3;
-  m.add(cyl(0.075, 0.07, 0.1, 12, oakWood, mixX, 0.09, mixZ));
-  m.add(cyl(0.078, 0.078, 0.012, 12, iron, mixX, 0.065, mixZ));
-  m.add(cyl(0.066, 0.066, 0.01, 12, limePlaster, mixX, 0.142, mixZ));
+  // Живая анимация: мешалка в деже для теста
   const indRotor = new THREE.Group();
   indRotor.position.set(mixX, 0.17, mixZ);
   indRotor.add(cyl(0.013, 0.015, 0.125, 8, darkWood, 0, -0.005, 0));

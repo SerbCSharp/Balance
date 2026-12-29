@@ -1,21 +1,13 @@
 import * as THREE from "three";
-import {
-  box,
-  cyl,
-  pitchedRoof,
-  romanArch,
-  solidArchGlow,
-  tiledRoof,
-} from "../meshPrimitives.js";
+import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
+import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function buildMedievalSaltpeterWorks() {
-  // Архитектура II эпохи (Ренессанс — Селитряная варница XVI века по трактатам Бирингуччо и Агриколы, Группа В)
-  const m = new THREE.Group();
+  // Архитектура II эпохи (Ренессанс — Селитряная варница XVI века по трактатам Агриколы и Бирингуччо)
   const earthGround = 0x57534e;
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
-  const plankRoof = 0x854d0e;
   const stone = 0x64748b;
   const darkStone = 0x475569;
   const lightStone = 0x94a3b8;
@@ -26,6 +18,7 @@ function buildMedievalSaltpeterWorks() {
   const coppiTile = 0x9a3412;
   const coppiDark = 0x7c2d12;
   const compostSoil = 0x422006;
+  const compostRipe = 0x5c3416;
   const ashGrey = 0x94a3b8;
   const saltWhite = 0xffffff;
   const saltCrystal = 0xf8fafc;
@@ -33,153 +26,221 @@ function buildMedievalSaltpeterWorks() {
   const fireOrange = 0xf97316;
   const iron = 0x1e293b;
 
-  // 1. Загородный утрамбованный двор селитряной варницы
-  m.add(box(0.88, 0.03, 0.88, earthGround, 0, 0.015, 0));
-
-  // 2. Каменно-фахверковая варочная изба с рельефной черепичной кровлей coppi (справа-сзади)
-  const hx = 0.14;
-  const hz = -0.17;
-
-  // Каменный цоколь и первый этаж варочной избы (y = 0.03..0.28)
-  m.add(box(0.5, 0.05, 0.4, darkStone, hx, 0.055, hz));
-  m.add(box(0.46, 0.2, 0.36, stone, hx, 0.18, hz));
-
-  // Полностью открытый арочный входной портал с порогом и окно варочного зала
-  const frontZ = hz + 0.18;
-  const doorX = hx - 0.11;
-  m.add(box(0.125, 0.02, 0.055, lightStone, doorX, 0.045, frontZ + 0.02));
-  m.add(
-    romanArch(
-      0.038,
-      0.02,
-      0.028,
-      lightStone,
-      doorX,
-      0.185,
-      frontZ + 0.008,
-      darkStone,
-    ),
-  );
-  m.add(box(0.076, 0.14, 0.024, oakWood, doorX, 0.115, frontZ + 0.006));
-
-  m.add(box(0.088, 0.086, 0.02, lightStone, hx + 0.09, 0.18, frontZ + 0.006));
-  m.add(
-    box(
-      0.068,
-      0.066,
-      0.024,
-      0xfef08a,
-      hx + 0.09,
-      0.18,
-      frontZ + 0.009,
-      0xf59e0b,
+  // 1. Слева: длинный открытый сарай-навес с двумя селитряными буртами (x = -0.28, z = -0.04)
+  const sx = -0.28;
+  const sz = -0.04;
+  const shedPosts = Array.of(sx - 0.11, sx + 0.11).flatMap((dx) =>
+    Array.of(
+      Array.of(dx, 0.16, sz - 0.31, 0.26),
+      Array.of(dx, 0.145, sz, 0.23),
+      Array.of(dx, 0.13, sz + 0.31, 0.2),
     ),
   );
 
-  // Верхний фахверковый сушильный ярус для готовой селитры (y = 0.28..0.43)
-  m.add(box(0.49, 0.022, 0.39, darkWood, hx, 0.291, hz));
-  m.add(box(0.45, 0.13, 0.35, limePlaster, hx, 0.367, hz));
-  for (const dx of [hx - 0.215, hx, hx + 0.215]) {
-    for (const dz of [hz - 0.165, hz + 0.165]) {
-      m.add(box(0.022, 0.13, 0.022, darkWood, dx, 0.367, dz));
-    }
-  }
-  for (const wx of [hx - 0.105, hx + 0.105]) {
-    m.add(box(0.076, 0.074, 0.018, darkWood, wx, 0.367, hz + 0.177));
-    m.add(box(0.056, 0.054, 0.022, 0xfef08a, wx, 0.367, hz + 0.179, 0xf59e0b));
-  }
+  // 2. Справа-сзади: одноэтажная каменная поварня (x = 0.23, z = -0.21)
+  const hx = 0.23;
+  const hz = -0.21;
+  const frontZ = hz + 0.16;
 
-  // Рельефная терракотовая кровля coppi со светлым тимпаном и стропильными консолями
-  m.add(pitchedRoof(0.454, 0.17, 0.354, limePlaster, hx, 0.432, hz));
-  m.add(tiledRoof(0.53, 0.2, 0.42, coppiTile, coppiDark, hx, 0.432, hz));
-  for (const cx of [hx - 0.18, hx - 0.06, hx + 0.06, hx + 0.18]) {
-    m.add(box(0.018, 0.024, 0.048, darkWood, cx, 0.408, hz + 0.185));
-  }
+  // Выносная кирпичная выпарная печь с медным котлом слева от поварни (без пересечения с крышей и карнизом)
+  const fx = -0.04;
+  const fz = -0.19;
 
-  // 3. Кирпичная выпарная печь с полностью открытой оранжевой топкой, медным котлом и трубой (слева от избы)
-  const fx = -0.17;
-  const fz = -0.17;
-
-  m.add(box(0.22, 0.22, 0.24, brick, fx, 0.14, fz));
-  m.add(box(0.24, 0.022, 0.26, travertine, fx, 0.258, fz));
-  m.add(
-    romanArch(0.038, 0.018, 0.03, brick, fx, 0.135, fz + 0.115, travertine),
-  );
-  m.add(
-    solidArchGlow(
-      0.037,
-      0.065,
-      0.024,
-      fireOrange,
-      fireOrange,
-      fx,
-      0.07,
-      fz + 0.114,
-      0.35,
-    ),
+  // 3. Справа спереди: каскад выщелачивательных чанов и кристаллизация
+  const leachX = 0.04;
+  const leachZ = 0.19;
+  const leachLegs = Array.of(leachX - 0.038, leachX + 0.038).flatMap((lx) =>
+    Array.of(leachZ - 0.038, leachZ + 0.038).map((lz) => ({
+      box: [0.014, 0.08, 0.014],
+      color: darkWood,
+      pos: [lx, 0.07, lz],
+    })),
   );
 
-  // Медный выпарной котёл с кипящим белым селитряным щёлоком сверху печи
-  m.add(cyl(0.072, 0.058, 0.075, 14, copper, fx, 0.295, fz + 0.03));
-  m.add(cyl(0.064, 0.064, 0.01, 14, saltCrystal, fx, 0.334, fz + 0.03));
+  const saltBarrels = Array.of(
+    Array.of(0.24, saltWhite),
+    Array.of(0.33, saltCrystal),
+  ).map(([bx, col]) => ({
+    prefab: "barrel",
+    props: {
+      x: bx,
+      baseY: 0.046,
+      z: 0.31,
+      radius: 0.034,
+      height: 0.088,
+      woodColor: oakWood,
+      hoopColor: iron,
+      fillColor: col,
+    },
+  }));
 
-  // Кирпичная дымовая труба у задней стены печи с чёрным устьем
-  m.add(box(0.11, 0.44, 0.11, darkBrick, fx, 0.47, fz - 0.08));
-  m.add(box(0.14, 0.024, 0.14, travertine, fx, 0.695, fz - 0.08));
-  m.add(box(0.076, 0.01, 0.076, 0x0f172a, fx, 0.708, fz - 0.08));
+  const items = Array.of(
+    // Утрамбованный двор варницы
+    { box: [0.88, 0.03, 0.88], color: earthGround, pos: [0, 0.015, 0] },
 
-  // 4. Лёгкий односкатный тёсовый (деревянный) навес над селитряным буртом (сдвинут вперёд, не закрывает топку!)
-  const sx = -0.29;
-  const sz = 0.26;
-  for (const dx of [sx - 0.09, sx + 0.09]) {
-    m.add(box(0.018, 0.19, 0.018, darkWood, dx, 0.125, sz - 0.09));
-    m.add(box(0.018, 0.16, 0.018, darkWood, dx, 0.11, sz + 0.09));
-  }
-  const woodShedRoof = box(0.22, 0.016, 0.23, plankRoof, sx, 0.21, sz);
-  woodShedRoof.rotation.x = 0.15;
-  m.add(woodShedRoof);
+    // Длинный проветриваемый сарай-навес (префаб leanToShed) и два селитряных бурта
+    {
+      prefab: "leanToShed",
+      props: {
+        posts: shedPosts,
+        postSize: 0.02,
+        postColor: darkWood,
+        roofSize: [0.27, 0.018, 0.7],
+        roofPos: [sx, 0.265, sz],
+        roofRot: [0.11, 0, 0],
+        roofSurface: "wood",
+      },
+    },
+    { box: [0.16, 0.068, 0.24], color: compostSoil, pos: [sx, 0.064, -0.2] },
+    { box: [0.125, 0.026, 0.2], color: compostRipe, pos: [sx, 0.111, -0.2] },
+    { box: [0.16, 0.068, 0.24], color: compostRipe, pos: [sx, 0.064, 0.12] },
+    { box: [0.125, 0.026, 0.2], color: saltCrystal, pos: [sx, 0.111, 0.12] },
 
-  // Бурт созревающей селитряной земли под деревянным навесом
-  m.add(box(0.15, 0.058, 0.16, compostSoil, sx, 0.059, sz));
-  m.add(box(0.12, 0.022, 0.13, compostSoil, sx, 0.095, sz));
+    // Кадка с древесной золой (поташом) у навеса
+    {
+      prefab: "barrel",
+      props: {
+        x: -0.26,
+        baseY: 0.03,
+        z: 0.34,
+        radius: 0.036,
+        height: 0.078,
+        woodColor: oakWood,
+        hoopColor: iron,
+        fillColor: ashGrey,
+      },
+    },
 
-  // Кадка с серой древесной золой (поташом) рядом с буртом
-  m.add(cyl(0.034, 0.03, 0.07, 10, oakWood, -0.14, 0.065, 0.3));
-  m.add(cyl(0.028, 0.028, 0.01, 10, ashGrey, -0.14, 0.102, 0.3));
+    // Одноэтажная каменная поварня (справа-сзади)
+    { box: [0.36, 0.045, 0.36], color: darkStone, pos: [hx, 0.052, hz] },
+    { box: [0.32, 0.185, 0.32], color: stone, pos: [hx, 0.168, hz] },
+    { box: [0.35, 0.022, 0.35], color: travertine, pos: [hx, 0.271, hz] },
+    {
+      prefab: "archedPortal",
+      props: {
+        x: hx,
+        z: frontZ,
+        baseY: 0.038,
+        innerR: 0.036,
+        pillarW: 0.018,
+        doorH: 0.135,
+        stoneColor: lightStone,
+        keystoneColor: darkStone,
+        doorColor: oakWood,
+        stepW: 0.12,
+        stepH: 0.018,
+      },
+    },
+    {
+      prefab: "coppiRoof",
+      props: {
+        w: 0.39,
+        h: 0.15,
+        d: 0.38,
+        x: hx,
+        y: 0.282,
+        z: hz,
+        roofColor: coppiTile,
+        ridgeColor: coppiDark,
+        gableColor: limePlaster,
+        consoleColor: darkWood,
+        withGable: true,
+        consolesZ: 0.165,
+        consoleSize: [0.016, 0.022, 0.042],
+        consoleXs: Array.of(hx - 0.11, hx, hx + 0.11),
+      },
+    },
 
-  // 5. Каскад выщелачивательных чанов (сдвинут правее на leachX = 0.11, портал входа слева полностью открыт!)
-  const leachX = 0.11;
-  const leachZ = 0.22;
-  for (const lx of [leachX - 0.038, leachX + 0.038]) {
-    for (const lz of [leachZ - 0.038, leachZ + 0.038]) {
-      m.add(box(0.014, 0.08, 0.014, darkWood, lx, 0.07, lz));
-    }
-  }
-  m.add(cyl(0.054, 0.046, 0.092, 12, oakWood, leachX, 0.148, leachZ));
-  m.add(cyl(0.056, 0.056, 0.01, 12, iron, leachX, 0.172, leachZ));
-  m.add(cyl(0.046, 0.046, 0.008, 12, compostSoil, leachX, 0.196, leachZ));
+    // Выносная кирпичная выпарная печь с большим медным котлом и дымовой трубой (полностью открыта слева от поварни)
+    { box: [0.19, 0.19, 0.22], color: brick, pos: [fx, 0.125, fz] },
+    { box: [0.21, 0.02, 0.24], color: travertine, pos: [fx, 0.23, fz] },
+    {
+      prefab: "archedFirebox",
+      props: {
+        x: fx,
+        z: fz + 0.105,
+        baseY: 0.055,
+        legH: 0.055,
+        innerR: 0.034,
+        archThick: 0.016,
+        depth: 0.028,
+        wallColor: brick,
+        keystoneColor: travertine,
+        pillarColor: brick,
+        fireColor: fireOrange,
+        fireEmissive: fireOrange,
+        emissiveIntensity: 0.4,
+      },
+    },
+    {
+      cyl: [0.072, 0.056, 0.075, 14],
+      color: copper,
+      pos: [fx, 0.275, fz + 0.03],
+    },
+    {
+      cyl: [0.062, 0.062, 0.01, 14],
+      color: saltCrystal,
+      pos: [fx, 0.314, fz + 0.03],
+    },
+    {
+      prefab: "era2Chimney",
+      props: {
+        x: fx,
+        y: 0.45,
+        z: fz - 0.075,
+        w: 0.1,
+        h: 0.44,
+        brickColor: darkBrick,
+        trimColor: travertine,
+      },
+    },
 
-  // Переливной лоток и нижний приёмный чан для селитряного щёлока (z = 0.33)
-  m.add(box(0.022, 0.014, 0.075, warmTimber, leachX, 0.112, 0.275));
-  m.add(cyl(0.044, 0.04, 0.072, 12, oakWood, leachX, 0.066, 0.33));
-  m.add(cyl(0.036, 0.036, 0.008, 12, saltCrystal, leachX, 0.104, 0.33));
+    // Каскад выщелачивательных чанов (префабы barrel)
+    ...leachLegs,
+    {
+      prefab: "barrel",
+      props: {
+        x: leachX,
+        baseY: 0.102,
+        z: leachZ,
+        radius: 0.052,
+        height: 0.094,
+        woodColor: oakWood,
+        hoopColor: iron,
+        fillColor: compostSoil,
+      },
+    },
+    {
+      box: [0.022, 0.014, 0.075],
+      color: warmTimber,
+      pos: [leachX, 0.112, 0.275],
+    },
+    {
+      prefab: "barrel",
+      props: {
+        x: leachX,
+        baseY: 0.03,
+        z: 0.33,
+        radius: 0.044,
+        height: 0.074,
+        woodColor: oakWood,
+        hoopColor: iron,
+        fillColor: saltCrystal,
+      },
+    },
 
-  // 6. Кристаллизационный лоток и бочки с белой селитрой (справа спереди)
-  m.add(box(0.14, 0.04, 0.11, oakWood, 0.28, 0.05, 0.15));
-  m.add(box(0.116, 0.018, 0.086, saltWhite, 0.28, 0.074, 0.15));
+    // Кристаллизационный лоток и бочки с белой селитрой
+    { box: [0.16, 0.042, 0.12], color: oakWood, pos: [0.28, 0.051, 0.14] },
+    {
+      box: [0.132, 0.018, 0.092],
+      color: saltWhite,
+      pos: [0.28, 0.076, 0.14],
+    },
+    { box: [0.18, 0.016, 0.13], color: darkWood, pos: [0.285, 0.038, 0.31] },
+    ...saltBarrels,
+  );
 
-  m.add(box(0.16, 0.016, 0.13, darkWood, 0.28, 0.038, 0.31));
-  for (const [bx, col] of [
-    [0.24, saltWhite],
-    [0.32, saltCrystal],
-  ]) {
-    m.add(cyl(0.033, 0.029, 0.085, 10, oakWood, bx, 0.088, 0.31));
-    m.add(cyl(0.035, 0.035, 0.009, 10, iron, bx, 0.068, 0.31));
-    m.add(cyl(0.035, 0.035, 0.009, 10, iron, bx, 0.108, 0.31));
-    m.add(cyl(0.027, 0.027, 0.01, 10, col, bx, 0.132, 0.31));
-  }
-
-  return m;
+  return buildBlueprintGroup(items);
 }
 
 function buildIndustrialSaltpeterWorks() {
@@ -195,12 +256,12 @@ function buildIndustrialSaltpeterWorks() {
   m.add(box(0.88, 0.03, 0.88, stone, 0, 0.015, 0));
 
   m.add(box(0.64, 0.44, 0.44, brick, -0.05, 0.24, -0.14));
-  for (const dx of [-0.35, -0.14, 0.07, 0.25]) {
+  for (const dx of Array.of(-0.35, -0.14, 0.07, 0.25)) {
     m.add(box(0.045, 0.46, 0.47, darkBrick, dx, 0.24, -0.14));
   }
   m.add(pitchedRoof(0.7, 0.18, 0.5, steel, -0.05, 0.46, -0.14));
 
-  for (const dx of [-0.24, 0.06]) {
+  for (const dx of Array.of(-0.24, 0.06)) {
     m.add(box(0.11, 0.1, 0.025, 0xfef08a, dx, 0.28, 0.085, 0xf59e0b));
   }
 
@@ -208,18 +269,18 @@ function buildIndustrialSaltpeterWorks() {
   m.add(cyl(0.048, 0.065, 0.78, 12, brick, 0.34, 0.58, -0.24));
   m.add(cyl(0.068, 0.068, 0.025, 12, iron, 0.34, 0.96, -0.24));
 
-  for (const vx of [-0.24, -0.04]) {
+  for (const vx of Array.of(-0.24, -0.04)) {
     m.add(cyl(0.085, 0.085, 0.16, 14, iron, vx, 0.11, 0.23));
     m.add(cyl(0.075, 0.075, 0.012, 14, saltWhite, vx, 0.192, 0.23));
   }
 
   m.add(box(0.28, 0.04, 0.18, steel, 0.24, 0.05, 0.26));
-  for (const [bx, bz, col] of [
-    [0.17, 0.22, saltWhite],
-    [0.29, 0.22, saltCrystal],
-    [0.17, 0.3, saltCrystal],
-    [0.29, 0.3, saltWhite],
-  ]) {
+  for (const [bx, bz, col] of Array.of(
+    Array.of(0.17, 0.22, saltWhite),
+    Array.of(0.29, 0.22, saltCrystal),
+    Array.of(0.17, 0.3, saltCrystal),
+    Array.of(0.29, 0.3, saltWhite),
+  )) {
     m.add(box(0.09, 0.055, 0.07, col, bx, 0.098, bz));
   }
 
@@ -241,17 +302,17 @@ function buildModernSaltpeterWorks() {
   m.add(box(0.76, 0.045, 0.48, accentBlue, -0.03, 0.44, -0.14));
   m.add(pitchedRoof(0.78, 0.14, 0.5, steel, -0.03, 0.465, -0.14));
 
-  for (const rx of [-0.26, -0.08]) {
+  for (const rx of Array.of(-0.26, -0.08)) {
     m.add(cyl(0.075, 0.075, 0.26, 16, steel, rx, 0.16, 0.22));
     m.add(cyl(0.078, 0.078, 0.025, 16, accentBlue, rx, 0.29, 0.22));
   }
 
   m.add(box(0.32, 0.03, 0.18, steel, 0.22, 0.045, 0.26));
-  for (const [bx, by, col] of [
-    [0.14, 0.09, saltWhite],
-    [0.29, 0.09, saltSky],
-    [0.215, 0.15, saltWhite],
-  ]) {
+  for (const [bx, by, col] of Array.of(
+    Array.of(0.14, 0.09, saltWhite),
+    Array.of(0.29, 0.09, saltSky),
+    Array.of(0.215, 0.15, saltWhite),
+  )) {
     m.add(box(0.11, 0.055, 0.11, col, bx, by, 0.26));
   }
 
@@ -272,12 +333,18 @@ export function buildSaltpeterWorks(g) {
     modern,
   };
   g.userData.eraChimneys = {
-    medieval: [{ x: -0.17, y: 0.74, z: -0.25, color: "dark" }],
-    industrial: [{ x: 0.34, y: 1.0, z: -0.24, color: "dark" }],
+    medieval: Array.of({ x: -0.04, y: 0.71, z: -0.265, color: "dark" }),
+    industrial: Array.of({ x: 0.34, y: 1.0, z: -0.24, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.eraSparks = {
-    medieval: [{ x: -0.17, y: 0.12, z: -0.04, spread: 0.03, height: 0.22 }],
+    medieval: Array.of({
+      x: -0.04,
+      y: 0.11,
+      z: -0.07,
+      spread: 0.03,
+      height: 0.22,
+    }),
     industrial: Array.of(),
     modern: Array.of(),
   };

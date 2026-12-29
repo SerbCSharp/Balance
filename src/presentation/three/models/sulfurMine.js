@@ -1,14 +1,9 @@
 import * as THREE from "three";
-import { box, cyl, cone, romanArch } from "../meshPrimitives.js";
-import {
-  buildCoppiRoof,
-  buildEra2Chimney,
-  buildArchedFirebox,
-} from "../prefabs/era2Prefabs.js";
+import { box, cyl, cone } from "../meshPrimitives.js";
+import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 
 function buildMedievalSulfurMine() {
   // Архитектура II эпохи (Ренессанс — Сицилийский серный рудник zolfara XVI века с каменным порталом, печью выплавки серы calcarone и навесом с кровлей coppi)
-  const m = new THREE.Group();
   const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const warmTimber = 0x92400e;
@@ -28,57 +23,232 @@ function buildMedievalSulfurMine() {
   const iron = 0x1e293b;
   const brass = 0xd97706;
 
-  // 1. Вулканически-известняковая площадка рудного двора
-  m.add(box(0.9, 0.03, 0.9, rockMid, 0, 0.015, 0));
-  m.add(box(0.8, 0.01, 0.6, 0x57534e, 0, 0.034, 0.1));
-
-  // 2. Ступенчатый скальный массив с выходами самородной серы и вентиляционной шахтой
-  m.add(box(0.86, 0.42, 0.46, rockDark, 0, 0.23, -0.19));
-  m.add(box(0.6, 0.34, 0.34, rockMid, -0.11, 0.54, -0.23));
-  m.add(box(0.36, 0.24, 0.24, rockLight, -0.19, 0.78, -0.25));
-  m.add(box(0.32, 0.22, 0.26, rockMid, 0.23, 0.48, -0.21));
-
-  // Богатые жилы жёлтой самородной серы на скальных уступах
-  m.add(box(0.16, 0.22, 0.05, sulfurDeep, -0.29, 0.21, 0.045));
-  m.add(box(0.11, 0.14, 0.055, sulfurBright, -0.27, 0.42, -0.025));
-  m.add(box(0.15, 0.2, 0.05, sulfurDeep, 0.31, 0.2, 0.045));
-  m.add(box(0.1, 0.12, 0.055, sulfurPale, 0.29, 0.38, -0.035));
-
-  // Кирпичная вентиляционная вытяжная башня на правом уступе для отвода сернистых паров
-  m.add(
-    buildEra2Chimney({
-      x: 0.24,
-      y: 0.74,
-      z: -0.21,
-      w: 0.11,
-      h: 0.3,
-      brickColor: darkBrick,
-      trimColor: travertine,
-    }),
-  );
-
-  // 3. Ренессансный каменный арочный портал штольни с замковым камнем и ворот-подъёмник (центр-сзади)
   const px = 0.03;
   const pz = 0.07;
-
-  m.add(box(0.36, 0.34, 0.14, rockDark, px, 0.2, pz - 0.02));
-  m.add(box(0.22, 0.25, 0.04, 0x0f172a, px, 0.155, pz + 0.035));
-
-  for (const dx of Array.of(px - 0.115, px + 0.115)) {
-    m.add(box(0.052, 0.22, 0.09, rockLight, dx, 0.14, pz + 0.045));
-  }
-  m.add(
-    romanArch(0.089, 0.036, 0.09, rockLight, px, 0.25, pz + 0.045, travertine),
-  );
-  m.add(box(0.32, 0.024, 0.11, travertine, px, 0.385, pz + 0.045));
-  m.add(box(0.042, 0.052, 0.042, 0xfef08a, px, 0.305, pz + 0.095, 0xf59e0b));
-
-  // Живая анимация: горный ворот (medRotor) с маховиком на опорах над порталом
   const wY = 0.445;
   const wZ = pz + 0.055;
-  for (const dx of Array.of(-0.11, 0.11)) {
-    m.add(box(0.024, 0.09, 0.024, darkWood, px + dx, wY - 0.02, wZ));
-  }
+  const cartZ = 0.28;
+  const sx = 0.28;
+  const sz = 0.25;
+
+  const sleepers = Array.from({ length: 5 }, (_, i) => ({
+    box: [0.22, 0.014, 0.022],
+    color: darkWood,
+    pos: [px, 0.035, 0.15 + i * 0.065],
+  }));
+
+  const cartWheels = Array.of(-0.075, 0.075).flatMap((dx) =>
+    Array.of(cartZ - 0.065, cartZ + 0.065).map((dz) => ({
+      cyl: [0.028, 0.028, 0.018, 10],
+      color: iron,
+      pos: [px + dx, 0.068, dz],
+      rot: [0, 0, Math.PI / 2],
+    })),
+  );
+
+  const canopyPosts = Array.of(sx - 0.095, sx + 0.095).flatMap((dx) =>
+    Array.of(sz - 0.105, sz + 0.105).map((dz) => ({
+      box: [0.026, 0.25, 0.026],
+      color: travertine,
+      pos: [dx, 0.175, dz],
+    })),
+  );
+
+  const items = Array.of(
+    // 1. Вулканически-известняковая площадка рудного двора
+    { box: [0.9, 0.03, 0.9], color: rockMid, pos: [0, 0.015, 0] },
+    { box: [0.8, 0.01, 0.6], color: 0x57534e, pos: [0, 0.034, 0.1] },
+
+    // 2. Ступенчатый скальный массив с выходами самородной серы и вентиляционной шахтой
+    { box: [0.86, 0.42, 0.46], color: rockDark, pos: [0, 0.23, -0.19] },
+    { box: [0.6, 0.34, 0.34], color: rockMid, pos: [-0.11, 0.54, -0.23] },
+    { box: [0.36, 0.24, 0.24], color: rockLight, pos: [-0.19, 0.78, -0.25] },
+    { box: [0.32, 0.22, 0.26], color: rockMid, pos: [0.23, 0.48, -0.21] },
+
+    // Богатые жилы жёлтой самородной серы на скальных уступах (без пересечения с полкой Y = 0.44)
+    { box: [0.16, 0.22, 0.05], color: sulfurDeep, pos: [-0.29, 0.21, 0.045] },
+    {
+      box: [0.11, 0.14, 0.055],
+      color: sulfurBright,
+      pos: [-0.27, 0.42, -0.025],
+    },
+    { box: [0.15, 0.2, 0.05], color: sulfurDeep, pos: [0.31, 0.2, 0.045] },
+    { box: [0.1, 0.11, 0.055], color: sulfurPale, pos: [0.29, 0.375, -0.035] },
+
+    // Кирпичная вентиляционная вытяжная башня на правом уступе (префаб era2Chimney)
+    {
+      prefab: "era2Chimney",
+      props: {
+        x: 0.24,
+        y: 0.74,
+        z: -0.21,
+        w: 0.11,
+        h: 0.3,
+        brickColor: darkBrick,
+        trimColor: travertine,
+      },
+    },
+
+    // 3. Ренессансный каменный арочный портал штольни (префаб archedPortal) и опоры ворота
+    { box: [0.36, 0.34, 0.14], color: rockDark, pos: [px, 0.2, pz - 0.02] },
+    {
+      prefab: "archedPortal",
+      props: {
+        x: px,
+        z: pz + 0.037,
+        baseY: 0.03,
+        innerR: 0.089,
+        pillarW: 0.052,
+        doorH: 0.22,
+        depth: 0.09,
+        stoneColor: rockLight,
+        keystoneColor: travertine,
+        doorColor: 0x0f172a,
+        withStep: false,
+      },
+    },
+    {
+      box: [0.32, 0.024, 0.11],
+      color: travertine,
+      pos: [px, 0.385, pz + 0.045],
+    },
+    {
+      box: [0.042, 0.052, 0.042],
+      color: 0xfef08a,
+      emissive: 0xf59e0b,
+      pos: [px, 0.305, pz + 0.095],
+    },
+    {
+      box: [0.024, 0.09, 0.024],
+      color: darkWood,
+      pos: [px - 0.11, wY - 0.02, wZ],
+    },
+    {
+      box: [0.024, 0.09, 0.024],
+      color: darkWood,
+      pos: [px + 0.11, wY - 0.02, wZ],
+    },
+
+    // 4. Рельсовый путь откатки и кованая вагонетка с самородной серой
+    ...sleepers,
+    {
+      box: [0.018, 0.018, 0.34],
+      color: travertine,
+      pos: [px - 0.055, 0.048, 0.27],
+    },
+    {
+      box: [0.018, 0.018, 0.34],
+      color: travertine,
+      pos: [px + 0.055, 0.048, 0.27],
+    },
+
+    { box: [0.16, 0.105, 0.2], color: oakWood, pos: [px, 0.118, cartZ] },
+    { box: [0.172, 0.016, 0.212], color: iron, pos: [px, 0.162, cartZ] },
+    { box: [0.135, 0.045, 0.165], color: sulfurDeep, pos: [px, 0.188, cartZ] },
+    { box: [0.09, 0.035, 0.115], color: sulfurBright, pos: [px, 0.218, cartZ] },
+    ...cartWheels,
+
+    // 5. Ренессансная плавильная печь серы (calcarone) со сводчатой топкой (префаб archedFirebox)
+    { box: [0.22, 0.04, 0.22], color: rockDark, pos: [-0.31, 0.05, 0.19] },
+    { cyl: [0.095, 0.105, 0.18, 14], color: brick, pos: [-0.31, 0.16, 0.19] },
+    { cyl: [0.108, 0.108, 0.014, 14], color: iron, pos: [-0.31, 0.21, 0.19] },
+    { cone: [0.105, 0.11, 14], color: darkBrick, pos: [-0.31, 0.305, 0.19] },
+    {
+      cyl: [0.044, 0.044, 0.018, 12],
+      color: travertine,
+      pos: [-0.31, 0.365, 0.19],
+    },
+    {
+      cyl: [0.032, 0.032, 0.008, 12],
+      color: 0x0f172a,
+      pos: [-0.31, 0.377, 0.19],
+    },
+    {
+      prefab: "archedFirebox",
+      props: {
+        x: -0.31,
+        z: 0.285,
+        baseY: 0.07,
+        legH: 0.042,
+        innerR: 0.028,
+        archThick: 0.014,
+        depth: 0.028,
+        wallColor: brick,
+        keystoneColor: travertine,
+        pillarColor: brick,
+        fireColor: fireOrange,
+        fireEmissive: sulfurPale,
+        emissiveIntensity: 0.5,
+      },
+    },
+
+    // 6. Каменный навес с черепичной кровлей coppi (префаб coppiRoof) и бочками серы (префабы barrel)
+    { box: [0.24, 0.024, 0.26], color: travertine, pos: [sx, 0.042, sz] },
+    ...canopyPosts,
+    {
+      prefab: "coppiRoof",
+      props: {
+        w: 0.28,
+        h: 0.11,
+        d: 0.3,
+        x: sx,
+        y: 0.3,
+        z: sz,
+        roofColor: coppiTile,
+        ridgeColor: coppiDark,
+        gableColor: limePlaster,
+        withGable: true,
+      },
+    },
+    {
+      prefab: "barrel",
+      props: {
+        x: sx - 0.045,
+        baseY: 0.054,
+        z: sz - 0.055,
+        radius: 0.034,
+        height: 0.088,
+        woodColor: oakWood,
+        hoopColor: brass,
+        fillColor: sulfurBright,
+      },
+    },
+    {
+      prefab: "barrel",
+      props: {
+        x: sx + 0.045,
+        baseY: 0.054,
+        z: sz - 0.055,
+        radius: 0.034,
+        height: 0.088,
+        woodColor: oakWood,
+        hoopColor: brass,
+        fillColor: sulfurPale,
+      },
+    },
+    {
+      box: [0.15, 0.045, 0.09],
+      color: sulfurBright,
+      pos: [sx, 0.078, sz + 0.06],
+    },
+    {
+      box: [0.1, 0.032, 0.065],
+      color: sulfurPale,
+      pos: [sx, 0.114, sz + 0.06],
+    },
+
+    // Приёмный лоток выплавленной серы у печи слева спереди
+    { box: [0.12, 0.032, 0.08], color: rockLight, pos: [-0.18, 0.05, 0.35] },
+    {
+      box: [0.095, 0.014, 0.06],
+      color: sulfurBright,
+      pos: [-0.18, 0.07, 0.35],
+    },
+  );
+
+  const m = buildBlueprintGroup(items);
+
+  // Живая анимация: горный ворот (medRotor) с маховиком на опорах над порталом
   const medRotor = new THREE.Group();
   medRotor.position.set(px, wY, wZ);
   const drum = cyl(0.028, 0.028, 0.2, 12, oakWood, 0, 0, 0);
@@ -93,94 +263,6 @@ function buildMedievalSulfurMine() {
   medRotor.add(box(0.016, 0.14, 0.014, oakWood, 0.13, 0, 0));
   medRotor.add(box(0.016, 0.014, 0.14, oakWood, 0.13, 0, 0));
   m.add(medRotor);
-
-  // 4. Рельсовый путь откатки и кованая вагонетка с самородной серой
-  for (let z = 0.15; z <= 0.41; z += 0.065) {
-    m.add(box(0.22, 0.014, 0.022, darkWood, px, 0.035, z));
-  }
-  for (const rx of Array.of(px - 0.055, px + 0.055)) {
-    m.add(box(0.018, 0.018, 0.34, travertine, rx, 0.048, 0.27));
-  }
-
-  const cartZ = 0.28;
-  m.add(box(0.16, 0.105, 0.2, oakWood, px, 0.118, cartZ));
-  m.add(box(0.172, 0.016, 0.212, iron, px, 0.162, cartZ));
-  m.add(box(0.135, 0.045, 0.165, sulfurDeep, px, 0.188, cartZ));
-  m.add(box(0.09, 0.035, 0.115, sulfurBright, px, 0.218, cartZ));
-  for (const dx of Array.of(-0.075, 0.075)) {
-    for (const dz of Array.of(cartZ - 0.065, cartZ + 0.065)) {
-      const wheel = cyl(0.028, 0.028, 0.018, 10, iron, px + dx, 0.068, dz);
-      wheel.rotation.z = Math.PI / 2;
-      m.add(wheel);
-    }
-  }
-
-  // 5. Ренессансная плавильная печь серы (calcarone) с круглой горловиной и чёрным устьем дыма (слева спереди)
-  m.add(box(0.22, 0.04, 0.22, rockDark, -0.31, 0.05, 0.19));
-  m.add(cyl(0.095, 0.105, 0.18, 14, brick, -0.31, 0.16, 0.19));
-  m.add(cyl(0.108, 0.108, 0.014, 14, iron, -0.31, 0.21, 0.19));
-  m.add(cone(0.105, 0.11, 14, darkBrick, -0.31, 0.305, 0.19));
-  m.add(cyl(0.044, 0.044, 0.018, 12, travertine, -0.31, 0.365, 0.19));
-  m.add(cyl(0.032, 0.032, 0.008, 12, 0x0f172a, -0.31, 0.377, 0.19));
-
-  // Сводчатая топка печи выплавки серы (префаб buildArchedFirebox)
-  m.add(
-    buildArchedFirebox({
-      x: -0.31,
-      z: 0.285,
-      baseY: 0.07,
-      legH: 0.042,
-      innerR: 0.028,
-      archThick: 0.014,
-      depth: 0.028,
-      wallColor: brick,
-      keystoneColor: travertine,
-      pillarColor: brick,
-      fireColor: fireOrange,
-      fireEmissive: sulfurPale,
-      emissiveIntensity: 0.5,
-    }),
-  );
-
-  // Каменный навес с черепичной кровлей coppi над участком розлива и отливки серы (справа спереди)
-  const sx = 0.28;
-  const sz = 0.25;
-  m.add(box(0.24, 0.024, 0.26, travertine, sx, 0.042, sz));
-  for (const dx of Array.of(sx - 0.095, sx + 0.095)) {
-    for (const dz of Array.of(sz - 0.105, sz + 0.105)) {
-      m.add(box(0.026, 0.25, 0.026, travertine, dx, 0.175, dz));
-    }
-  }
-  m.add(
-    buildCoppiRoof({
-      w: 0.28,
-      h: 0.11,
-      d: 0.3,
-      x: sx,
-      y: 0.3,
-      z: sz,
-      roofColor: coppiTile,
-      ridgeColor: coppiDark,
-      gableColor: limePlaster,
-      withGable: true,
-    }),
-  );
-
-  // Бочонки и конические отливки очищенной серы под навесом
-  for (const [bx, bz, col] of Array.of(
-    Array.of(sx - 0.045, sz - 0.055, sulfurBright),
-    Array.of(sx + 0.045, sz - 0.055, sulfurPale),
-  )) {
-    m.add(cyl(0.034, 0.03, 0.088, 10, oakWood, bx, 0.098, bz));
-    m.add(cyl(0.036, 0.036, 0.009, 10, brass, bx, 0.122, bz));
-    m.add(cyl(0.028, 0.028, 0.01, 10, col, bx, 0.143, bz));
-  }
-  m.add(box(0.15, 0.045, 0.09, sulfurBright, sx, 0.076, sz + 0.06));
-  m.add(box(0.1, 0.032, 0.065, sulfurPale, sx, 0.112, sz + 0.06));
-
-  // Приёмный лоток и бочонок выплавленной серы у печи слева спереди
-  m.add(box(0.12, 0.032, 0.08, rockLight, -0.18, 0.05, 0.35));
-  m.add(box(0.095, 0.014, 0.06, sulfurBright, -0.18, 0.07, 0.35));
 
   return { group: m, rotor: medRotor };
 }
@@ -256,19 +338,16 @@ function buildModernSulfurMine() {
   m.add(
     cyl(0.088, 0.088, 0.026, 16, sulfurBright, 0.34, 0.42, -0.28, amberGlow),
   );
-
   m.add(cyl(0.095, 0.095, 0.58, 18, wallWhite, 0.34, 0.33, -0.04));
   m.add(cone(0.106, 0.11, 18, sulfurBright, 0.34, 0.675, -0.04));
   m.add(
     cyl(0.099, 0.099, 0.024, 18, sulfurBright, 0.34, 0.5, -0.04, amberGlow),
   );
-
   // 5. Слева спереди: вращающийся роторный барабанный гранулятор / кристаллизатор
   m.add(box(0.32, 0.05, 0.24, steel, -0.23, 0.065, 0.27));
   for (const dz of Array.of(0.18, 0.36)) {
     m.add(box(0.24, 0.08, 0.03, darkIron, -0.23, 0.12, dz));
   }
-
   const modRotor = new THREE.Group();
   modRotor.position.set(-0.23, 0.19, 0.27);
   const drum = cyl(0.088, 0.088, 0.22, 16, wallWhite, 0, 0, 0);
