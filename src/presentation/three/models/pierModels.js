@@ -188,22 +188,19 @@ export function buildMedievalPierModel() {
       ),
     ),
 
-    // Сигнальный портовый фонарь на краю пирса
+    // Сигнальный портовый фонарь на краю пирса (префаб streetLantern)
     {
-      box: [0.03, 0.36, 0.03],
-      color: darkWood,
-      pos: [-0.15, 0.26, 2.18],
-    },
-    {
-      box: [0.08, 0.018, 0.018],
-      color: iron,
-      pos: [-0.12, 0.43, 2.18],
-    },
-    {
-      box: [0.048, 0.062, 0.048],
-      color: 0xe8b86b,
-      emissive: 0x8a5219,
-      pos: [-0.09, 0.385, 2.18],
+      prefab: "streetLantern",
+      props: {
+        x: -0.15,
+        z: 2.18,
+        baseY: 0.08,
+        postH: 0.36,
+        armX: 0.03,
+        lanternX: 0.06,
+        postColor: darkWood,
+        emissiveColor: 0x8a5219,
+      },
     },
 
     // 4. Средневековый портовый кран с шатром на берегу

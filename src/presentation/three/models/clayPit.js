@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, cyl } from "../meshPrimitives.js";
-import { buildTimberRoof } from "../prefabs/era1Prefabs.js";
+import { buildTimberCanopy, buildBarrel } from "../prefabs/era1Prefabs.js";
 
 function buildMedievalClayPit() {
   const m = new THREE.Group();
@@ -101,23 +101,18 @@ function buildMedievalClayPit() {
   m.add(box(0.015, 0.015, 0.19, darkWood, -0.22, 0.074, 0.38));
   m.add(box(0.015, 0.015, 0.19, darkWood, -0.14, 0.074, 0.38));
 
-  // 6. Навес-сушилка с тёсовой крышей (префаб buildTimberRoof), стеллажами глиняных колобков и бадьёй
-  for (const dx of Array.of(0.22, 0.42)) {
-    for (const dz of Array.of(0.1, 0.38)) {
-      m.add(box(0.026, 0.28, 0.026, darkWood, dx, 0.17, dz));
-    }
-  }
+  // 6. Навес-сушилка с тёсовой крышей (префаб buildTimberCanopy), стеллажами глиняных колобков и бадьёй
   m.add(
-    buildTimberRoof({
-      spanX: 0.28,
-      height: 0.11,
-      lengthZ: 0.34,
-      ridgeRadius: 0.014,
-      bargeThickness: 0.015,
-      bargeDepth: 0.013,
+    buildTimberCanopy({
       x: 0.32,
-      y: 0.31,
       z: 0.24,
+      baseY: 0.03,
+      postSpanX: 0.2,
+      postSpanZ: 0.28,
+      postH: 0.28,
+      roofSpanX: 0.28,
+      roofHeight: 0.11,
+      roofLengthZ: 0.34,
     }),
   );
 
@@ -128,8 +123,17 @@ function buildMedievalClayPit() {
     }
   }
 
-  m.add(cyl(0.035, 0.031, 0.078, 8, agedWood, 0.18, 0.069, 0.35));
-  m.add(cyl(0.029, 0.029, 0.008, 8, waterBlue, 0.18, 0.11, 0.35));
+  m.add(
+    buildBarrel({
+      x: 0.18,
+      baseY: 0.03,
+      z: 0.35,
+      radius: 0.035,
+      height: 0.078,
+      woodColor: agedWood,
+      fillColor: waterBlue,
+    }),
+  );
 
   return { group: m, rotor: medRotor };
 }

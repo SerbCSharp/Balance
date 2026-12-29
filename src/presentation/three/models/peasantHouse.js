@@ -1,7 +1,19 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof, stonePlinth } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  cone,
+  pitchedRoof,
+  stonePlinth,
+  fenceBox,
+} from "../meshPrimitives.js";
 import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
-import { buildWattleFence } from "../prefabs/era1Prefabs.js";
+import { buildEra1Chimney } from "../prefabs/era1Prefabs.js";
+import {
+  buildCoppiRoof,
+  buildRenaissanceDoor,
+  buildShutteredWindow,
+} from "../prefabs/era2Prefabs.js";
 
 const MEDIEVAL_VARIANTS = Array.of(
   {
@@ -282,7 +294,6 @@ function buildMedievalPeasantHouse(seed = 0) {
       },
     },
 
-    // Единые окна I эпохи на переднем и боковом фасадах
     {
       prefab: "peasantWindow",
       props: {
@@ -339,12 +350,8 @@ function buildMedievalPeasantHouse(seed = 0) {
         radius: 0.033,
         height: 0.078,
         hoopColor: darkWood,
+        fillColor: 0x1d4ed8,
       },
-    },
-    {
-      cyl: [0.027, 0.027, 0.006, 10],
-      color: 0x1d4ed8,
-      pos: [barrelX, 0.098, barrelZ],
     },
 
     {
@@ -400,75 +407,6 @@ function buildMedievalPeasantHouse(seed = 0) {
   return buildBlueprintGroup(items);
 }
 
-function addRenaissancePeasantWindow(
-  parent,
-  x,
-  y,
-  z,
-  { frameColor, shutterColor, sillColor, rotY = 0, w = 0.068, h = 0.076 },
-) {
-  const win = new THREE.Group();
-  win.position.set(x, y, z);
-  win.rotation.y = rotY;
-  win.add(box(w + 0.016, h + 0.016, 0.014, frameColor, 0, 0, 0.005));
-  win.add(box(w, h, 0.01, 0xfef08a, 0, 0, 0.009, 0xd97706));
-  win.add(box(0.006, h, 0.013, frameColor, 0, 0, 0.011));
-  win.add(box(w, 0.006, 0.013, frameColor, 0, 0.005, 0.011));
-  win.add(box(w + 0.026, 0.01, 0.022, sillColor, 0, -h / 2 - 0.008, 0.009));
-  for (const side of Array.of(-1, 1)) {
-    const shutter = new THREE.Group();
-    shutter.position.set(side * (w / 2 + 0.009), 0, 0.011);
-    shutter.rotation.y = side * -0.24;
-    shutter.add(
-      box(0.028, h, 0.008, shutterColor, side * 0.014, 0, 0, 0, "wood"),
-    );
-    shutter.add(box(0.022, 0.005, 0.01, 0x1e293b, side * 0.013, h * 0.28, 0));
-    shutter.add(box(0.022, 0.005, 0.01, 0x1e293b, side * 0.013, -h * 0.28, 0));
-    win.add(shutter);
-  }
-  parent.add(win);
-}
-function buildRenaissanceTiledRoof(
-  w,
-  h,
-  d,
-  wallW,
-  wallD,
-  roofTint,
-  gableTint,
-  ridgeColor,
-  timberColor,
-  x,
-  y,
-  z,
-) {
-  const roof = new THREE.Group();
-  roof.position.set(x, y, z);
-  const gableH = h * (wallW / w);
-  roof.add(pitchedRoof(wallW, gableH, wallD, gableTint, 0, 0, 0, "plaster"));
-  roof.add(pitchedRoof(w, h, d, roofTint, 0, 0.005, 0, "terracotta_tile"));
-  const ridgeCap = cyl(0.016, 0.018, d + 0.012, 8, ridgeColor, 0, h + 0.005, 0);
-  ridgeCap.rotation.x = Math.PI / 2;
-  roof.add(ridgeCap);
-  const slopeAngle = Math.atan2(h, w / 2);
-  const slopeLen = Math.hypot(w / 2, h);
-  for (const endZ of Array.of(-d / 2 + 0.007, d / 2 - 0.007)) {
-    for (const side of Array.of(-1, 1)) {
-      const barge = box(
-        slopeLen,
-        0.015,
-        0.013,
-        timberColor,
-        side * (w / 4),
-        h / 2 + 0.003,
-        endZ,
-      );
-      barge.rotation.z = -side * slopeAngle;
-      roof.add(barge);
-    }
-  }
-  return roof;
-}
 function buildRenaissancePeasantHouse(seed = 0) {
   const variant = RENAISSANCE_VARIANTS[seed % RENAISSANCE_VARIANTS.length];
   const dir = variant.mirrorX ? -1 : 1;
@@ -493,7 +431,7 @@ function buildRenaissancePeasantHouse(seed = 0) {
     box(hw + 0.08, 0.008, hd + 0.08, 0xa8a29e, hx, 0.025, hz, 0, "stone"),
   );
   root.add(
-    box(0.14, 0.008, 0.3, 0xb8b2a6, doorX, 0.026, frontZ + 0.15, 0, "stone"),
+    box(0.14, 0.008, 0.28, 0xb8b2a6, doorX, 0.026, frontZ + 0.14, 0, "stone"),
   );
   const plinthH = 0.074;
   root.add(
@@ -529,7 +467,17 @@ function buildRenaissancePeasantHouse(seed = 0) {
   const wallH = 0.245;
   const wallCenterY = wallBaseY + wallH / 2;
   root.add(
-    box(hw, wallH, hd, variant.wallTint, hx, wallCenterY, hz, 0, "plaster"),
+    box(
+      hw,
+      wallH,
+      hd,
+      variant.wallTint,
+      hx,
+      wallCenterY,
+      hz,
+      0,
+      "plaster_era2",
+    ),
   );
   for (const dx of Array.of(-hw / 2 + 0.004, 0, hw / 2 - 0.004)) {
     for (const dz of Array.of(-hd / 2 + 0.004, hd / 2 - 0.004)) {
@@ -568,71 +516,69 @@ function buildRenaissancePeasantHouse(seed = 0) {
       hz,
     ),
   );
+  // Черепичная кровля coppi с тимпаном и чердачным окошком на фронтоне
   const roofBaseY = wallBaseY + wallH;
   root.add(
-    buildRenaissanceTiledRoof(
-      hw + 0.11,
-      0.3,
-      hd + 0.1,
-      hw - 0.006,
-      hd - 0.006,
-      variant.roofTint,
-      variant.wallTint,
-      variant.ridgeColor,
-      variant.timberColor,
+    buildCoppiRoof({
+      w: hw + 0.11,
+      h: 0.3,
+      d: hd + 0.1,
+      x: hx,
+      y: roofBaseY,
+      z: hz,
+      roofColor: variant.roofTint,
+      ridgeColor: variant.ridgeColor,
+      gableColor: variant.wallTint,
+      gableSurface: "plaster_era2",
+      withGable: true,
+    }),
+  );
+  const atticZ = hz + (hd + 0.1) / 2 - 0.004;
+  root.add(box(0.054, 0.048, 0.014, darkWood, hx, roofBaseY + 0.115, atticZ));
+  root.add(
+    box(
+      0.036,
+      0.032,
+      0.014,
+      0xfef08a,
       hx,
-      roofBaseY,
-      hz,
+      roofBaseY + 0.115,
+      atticZ + 0.003,
+      0xd97706,
     ),
   );
-  addRenaissancePeasantWindow(root, hx, roofBaseY + 0.125, frontZ, {
-    frameColor: darkWood,
-    shutterColor: variant.shutterColor,
-    sillColor: oakWood,
-    w: 0.054,
-    h: 0.06,
-  });
+  // Кирпичный дымоход без каменного пояса и с широким низким устьем
   const chimX = hx + 0.14 * dir;
   const chimZ = hz - 0.05;
-  root.add(box(0.088, 0.2, 0.088, brickTint, chimX, roofBaseY + 0.24, chimZ));
   root.add(
-    stonePlinth(
-      0.11,
-      0.02,
-      0.11,
-      stoneTint,
-      darkStone,
-      chimX,
-      roofBaseY + 0.345,
-      chimZ,
-      0.008,
-      0.004,
-    ),
+    buildEra1Chimney({
+      tiers: Array.of({
+        size: [0.092, 0.21, 0.092],
+        color: brickTint,
+        pos: [chimX, roofBaseY + 0.245, chimZ],
+        surface: "plaster",
+      }),
+      capSize: [0.104, 0.014, 0.104],
+      capPos: [chimX, roofBaseY + 0.354, chimZ],
+      flueSize: [0.072, 0.006, 0.072],
+      fluePos: [chimX, roofBaseY + 0.362, chimZ],
+    }),
   );
-  root.add(box(0.056, 0.01, 0.056, 0x0f172a, chimX, roofBaseY + 0.358, chimZ));
+  // Дверь главного дома со ступенями и козырьком (префаб buildRenaissanceDoor)
   const doorH = 0.185;
   const doorY = wallBaseY + doorH / 2;
   root.add(
-    box(0.114, doorH + 0.012, 0.02, darkWood, doorX, doorY, frontZ + 0.008),
+    buildRenaissanceDoor({
+      x: doorX,
+      y: doorY,
+      z: frontZ,
+      w: 0.114,
+      h: doorH,
+      frameColor: darkWood,
+      leafColor: plankTint,
+      ironColor: iron,
+    }),
   );
-  root.add(
-    box(
-      0.092,
-      doorH,
-      0.014,
-      plankTint,
-      doorX,
-      doorY,
-      frontZ + 0.015,
-      0,
-      "wood",
-    ),
-  );
-  for (const hy of Array.of(doorY - 0.045, doorY + 0.045)) {
-    root.add(
-      box(0.076, 0.01, 0.012, iron, doorX - 0.004 * dir, hy, frontZ + 0.02),
-    );
-  }
   root.add(
     stonePlinth(
       0.16,
@@ -674,27 +620,58 @@ function buildRenaissancePeasantHouse(seed = 0) {
   );
   doorCanopy.rotation.x = 0.28;
   root.add(doorCanopy);
+  // Окна со ставнями (префаб buildShutteredWindow)
   const winX = hx + 0.12 * dir;
-  addRenaissancePeasantWindow(root, winX, wallBaseY + 0.135, frontZ, {
-    frameColor: darkWood,
-    shutterColor: variant.shutterColor,
-    sillColor: oakWood,
-  });
+  root.add(
+    buildShutteredWindow({
+      x: winX,
+      y: wallBaseY + 0.135,
+      z: frontZ,
+      frameColor: darkWood,
+      shutterColor: variant.shutterColor,
+      sillColor: oakWood,
+    }),
+  );
   const outerWallX = hx - (hw / 2) * dir;
-  addRenaissancePeasantWindow(root, outerWallX, wallBaseY + 0.135, hz, {
-    frameColor: darkWood,
-    shutterColor: variant.shutterColor,
-    sillColor: oakWood,
-    rotY: dir === 1 ? -Math.PI / 2 : Math.PI / 2,
-  });
+  root.add(
+    buildShutteredWindow({
+      x: outerWallX,
+      y: wallBaseY + 0.135,
+      z: hz,
+      frameColor: darkWood,
+      shutterColor: variant.shutterColor,
+      sillColor: oakWood,
+      rotY: dir === 1 ? -Math.PI / 2 : Math.PI / 2,
+    }),
+  );
+  // Пристроенный сарай справа с дверью (префаб buildRenaissanceDoor)
   const shedW = 0.18;
   const shedD = 0.32;
   const shedX = hx + (hw / 2 + shedW / 2) * dir;
   root.add(
-    box(shedW, 0.19, shedD, variant.wallTint, shedX, 0.117, hz, 0, "plaster"),
+    box(
+      shedW,
+      0.19,
+      shedD,
+      variant.wallTint,
+      shedX,
+      0.117,
+      hz,
+      0,
+      "plaster_era2",
+    ),
   );
   root.add(
-    box(0.068, 0.135, 0.016, oakWood, shedX, 0.095, hz + shedD / 2 + 0.004),
+    buildRenaissanceDoor({
+      x: shedX,
+      y: 0.095,
+      z: hz + shedD / 2 - 0.004,
+      w: 0.082,
+      h: 0.135,
+      frameColor: darkWood,
+      leafColor: oakWood,
+      ironColor: iron,
+    }),
   );
   const shedRoof = box(
     shedW + 0.038,
@@ -730,56 +707,57 @@ function buildRenaissancePeasantHouse(seed = 0) {
     root.add(cyl(r * 0.85, r, r * 1.05, 8, col, gardenX + ox, 0.062, oz));
   }
   if (variant.yardProp === "well") {
-    const wx = -0.27 * dir;
-    const wz = 0.26;
+    const wx = -0.29 * dir;
+    const wz = 0.245;
     root.add(
       stonePlinth(
-        0.115,
+        0.108,
         0.075,
-        0.115,
+        0.108,
         stoneTint,
         darkStone,
         wx,
         0.059,
         wz,
         0.012,
-        0.008,
+        0.007,
       ),
     );
-    root.add(cyl(0.042, 0.042, 0.008, 10, 0x0284c7, wx, 0.098, wz));
+    root.add(cyl(0.038, 0.038, 0.008, 10, 0x0284c7, wx, 0.098, wz));
     root.add(
       pitchedRoof(
-        0.15,
-        0.062,
-        0.13,
+        0.135,
+        0.058,
+        0.12,
         variant.roofTint,
         wx,
-        0.168,
+        0.164,
         wz,
         "terracotta_tile",
       ),
     );
-    for (const sx of Array.of(-0.046, 0.046)) {
-      root.add(box(0.014, 0.112, 0.014, darkWood, wx + sx, 0.122, wz));
+    for (const sx of Array.of(-0.042, 0.042)) {
+      root.add(box(0.014, 0.108, 0.014, darkWood, wx + sx, 0.12, wz));
     }
-    const roller = cyl(0.01, 0.01, 0.095, 8, oakWood, wx, 0.14, wz);
+    const roller = cyl(0.01, 0.01, 0.088, 8, oakWood, wx, 0.138, wz);
     roller.rotation.z = Math.PI / 2;
     root.add(roller);
   } else if (variant.yardProp === "haystack") {
-    const sx = -0.28 * dir;
-    const sz = 0.26;
-    root.add(cyl(0.086, 0.086, 0.014, 10, darkWood, sx, 0.029, sz));
-    root.add(cyl(0.074, 0.084, 0.105, 12, 0xc2a668, sx, 0.086, sz));
-    root.add(cone(0.076, 0.082, 12, 0xa68c53, sx, 0.178, sz));
+    const sx = -0.29 * dir;
+    const sz = 0.25;
+    root.add(cyl(0.082, 0.082, 0.014, 10, darkWood, sx, 0.029, sz));
+    root.add(cyl(0.07, 0.08, 0.105, 12, 0xc2a668, sx, 0.086, sz));
+    root.add(cone(0.072, 0.082, 12, 0xa68c53, sx, 0.178, sz));
     root.add(cyl(0.008, 0.01, 0.24, 6, darkWood, sx, 0.145, sz));
   } else {
-    const px = -0.28 * dir;
-    const pz = 0.27;
-    root.add(box(0.14, 0.07, 0.1, oakWood, px, 0.057, pz, 0, "wood"));
+    const px = -0.29 * dir;
+    const pz = 0.26;
+    root.add(box(0.13, 0.07, 0.095, oakWood, px, 0.057, pz, 0, "wood"));
     root.add(
-      cyl(0.032, 0.038, 0.065, 8, plankTint, px + 0.09 * dir, 0.054, pz),
+      cyl(0.032, 0.038, 0.065, 8, plankTint, px + 0.085 * dir, 0.054, pz),
     );
   }
+  // Ренессансная ограда: каменный цоколь + дубовые столбики с дощатыми перекладинами
   const fencePosts = Array.of(
     Array.of(-0.39, 0.14),
     Array.of(-0.39, 0.39),
@@ -789,23 +767,40 @@ function buildRenaissancePeasantHouse(seed = 0) {
     Array.of(0.39, 0.39),
     Array.of(0.39, 0.16),
   );
-  const fenceSegments = Array.of(
-    Array.of(0.2, 0, -0.3, 0.39),
-    Array.of(0.45, 0, 0.17, 0.39),
-    Array.of(0, 0.27, -0.39, 0.265),
-    Array.of(0, 0.25, 0.39, 0.275),
+  const fenceRails = Array.of(
+    Array.of(0.17, 0, -0.305, 0.39),
+    Array.of(0.43, 0, 0.175, 0.39),
+    Array.of(0, 0.25, -0.39, 0.265),
+    Array.of(0, 0.23, 0.39, 0.275),
   );
+  for (const [w, d, fx, fz] of fenceRails) {
+    const isX = w > 0;
+    root.add(
+      box(
+        isX ? w + 0.02 : 0.028,
+        0.024,
+        isX ? 0.028 : d + 0.02,
+        stoneTint,
+        fx,
+        0.034,
+        fz,
+        0,
+        "stone",
+      ),
+    );
+  }
   root.add(
-    buildWattleFence({
-      posts: fencePosts,
-      segments: fenceSegments,
-      stakeColor: darkWood,
-      postHeight: 0.115,
-      postY: 0.078,
-      railHeight: 0.072,
-      railY: 0.068,
-      topY: 0.106,
-    }),
+    fenceBox(
+      fencePosts,
+      fenceRails,
+      darkWood,
+      plankTint,
+      0.022,
+      0.105,
+      0.078,
+      Array.of(0.064, 0.102),
+      0.012,
+    ),
   );
   return {
     group: root,

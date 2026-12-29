@@ -14,8 +14,6 @@ function buildMedievalBakery() {
   const boardTint = 0x9c8770;
   const ovenClay = 0xc2b297;
   const ovenClayDark = 0xad9b7e;
-  const emberOrange = 0xd97706;
-  const emberGold = 0xf59e0b;
   const breadGold = 0xc98a2c;
   const breadCrust = 0xd9a043;
 
@@ -114,7 +112,7 @@ function buildMedievalBakery() {
     },
     { prefab: "peasantWindow", props: { x: winX, y: 0.285, z: frontZ } },
 
-    // 4. Сводчатая печь в глинобитной обмазке с дымоходом и лопатой
+    // 4. Сводчатая печь в глинобитной обмазке с дымоходом и лопатой (префаб clayFirebox)
     {
       plinth: [0.28, 0.08, 0.34],
       pos: [ox, 0.075, oz],
@@ -139,30 +137,19 @@ function buildMedievalBakery() {
       pos: [ox, 0.325, oz],
       rot: [Math.PI / 2, 0, 0],
     },
-
     {
-      box: [0.028, 0.084, 0.034],
-      color: ovenClayDark,
-      pos: [ox - 0.056, 0.202, ovenFrontZ + 0.012],
-      surface: "plaster",
-    },
-    {
-      box: [0.028, 0.084, 0.034],
-      color: ovenClayDark,
-      pos: [ox + 0.056, 0.202, ovenFrontZ + 0.012],
-      surface: "plaster",
-    },
-    {
-      box: [0.146, 0.028, 0.04],
-      color: ovenClayDark,
-      pos: [ox, 0.258, ovenFrontZ + 0.012],
-      surface: "plaster",
-    },
-    {
-      box: [0.084, 0.084, 0.026],
-      color: emberOrange,
-      emissive: emberGold,
-      pos: [ox, 0.202, ovenFrontZ + 0.006],
+      prefab: "clayFirebox",
+      props: {
+        x: ox,
+        y: 0.202,
+        z: ovenFrontZ + 0.012,
+        openingW: 0.084,
+        openingH: 0.084,
+        pillarW: 0.028,
+        depth: 0.034,
+        wallColor: ovenClayDark,
+        surface: "plaster",
+      },
     },
 
     {

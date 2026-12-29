@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
-import { buildTimberRoof } from "../prefabs/era1Prefabs.js";
+import { buildTimberCanopy } from "../prefabs/era1Prefabs.js";
 
 function createStrutBetween(x0, y0, z0, x1, y1, z1, thickness, color) {
   const dx = x1 - x0;
@@ -111,41 +111,20 @@ function buildMedievalQuarry() {
   m.add(box(0.155, 0.014, 0.135, iron, apexX, 0.31, apexZ));
   m.add(box(0.016, 0.12, 0.135, iron, apexX, 0.315, apexZ));
 
-  // 4. Навес каменотёсов с дощатой кровлей (префаб buildTimberRoof), верстаком и киркой
-  for (const dx of Array.of(-0.39, -0.17)) {
-    for (const dz of Array.of(0.14, 0.38)) {
-      m.add(box(0.026, 0.28, 0.026, darkWood, dx, 0.18, dz));
-    }
-  }
+  // 4. Навес каменотёсов с дощатой кровлей (префаб buildTimberCanopy), верстаком и киркой
   m.add(
-    buildTimberRoof({
-      spanX: 0.28,
-      height: 0.11,
-      lengthZ: 0.3,
-      ridgeRadius: 0.014,
-      bargeThickness: 0.015,
-      bargeDepth: 0.013,
+    buildTimberCanopy({
       x: -0.28,
-      y: 0.32,
       z: 0.26,
+      baseY: 0.04,
+      postSpanX: 0.22,
+      postSpanZ: 0.24,
+      postH: 0.28,
+      roofSpanX: 0.28,
+      roofHeight: 0.11,
+      roofLengthZ: 0.3,
     }),
   );
-
-  m.add(box(0.18, 0.08, 0.15, agedWood, -0.28, 0.08, 0.26, 0, "wood"));
-  m.add(box(0.13, 0.06, 0.1, hewnStone, -0.28, 0.15, 0.26, 0, "soil"));
-
-  const pickHandle = box(
-    0.013,
-    0.2,
-    0.013,
-    weatheredTimber,
-    -0.145,
-    0.13,
-    0.38,
-  );
-  pickHandle.rotation.z = -0.24;
-  m.add(pickHandle);
-  m.add(box(0.085, 0.014, 0.016, iron, -0.12, 0.22, 0.38));
 
   // 5. Штабель готовых тёсаных каменных блоков на деревянных слегах (справа спереди)
   m.add(box(0.28, 0.024, 0.2, darkWood, 0.25, 0.052, 0.28, 0, "wood"));

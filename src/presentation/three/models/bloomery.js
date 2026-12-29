@@ -14,8 +14,6 @@ export function buildBloomery(g) {
   const slagArea = 0x685b4c;
   const leatherDark = 0x3d3126;
   const leatherTan = 0x7a5638;
-  const emberOrange = 0xd97706;
-  const emberGold = 0xf59e0b;
   const fireOrange = 0xf97316;
   const fireGold = 0xfef08a;
   const iron = 0x262626;
@@ -103,27 +101,19 @@ export function buildBloomery(g) {
       pos: [fx, 0.656, fz],
     },
 
-    // Прямоугольное чело топки I эпохи в тон нижнего каменного кольца горна (stoneTint)
+    // Прямоугольное чело топки I эпохи (префаб clayFirebox)
     {
-      box: [0.026, 0.076, 0.044],
-      color: stoneTint,
-      pos: [fx - 0.054, 0.142, mouthZ],
-    },
-    {
-      box: [0.026, 0.076, 0.044],
-      color: stoneTint,
-      pos: [fx + 0.054, 0.142, mouthZ],
-    },
-    {
-      box: [0.138, 0.026, 0.048],
-      color: stoneTint,
-      pos: [fx, 0.193, mouthZ],
-    },
-    {
-      box: [0.082, 0.076, 0.028],
-      color: emberOrange,
-      emissive: emberGold,
-      pos: [fx, 0.142, mouthZ - 0.002],
+      prefab: "clayFirebox",
+      props: {
+        x: fx,
+        y: 0.142,
+        z: mouthZ,
+        openingW: 0.082,
+        openingH: 0.076,
+        pillarW: 0.026,
+        depth: 0.044,
+        wallColor: stoneTint,
+      },
     },
 
     // Каменный жёлоб и застывшая лепёшка шлака перед грудью печи
@@ -163,7 +153,7 @@ export function buildBloomery(g) {
       pos: [bx, 0.123, bz],
     },
 
-    // 4. Колода для обжима раскалённой крицы, молот и кадка с водой (префаб buildBarrel)
+    // 4. Колода для обжима раскалённой крицы, молот и кадка с водой (префаб barrel с fillColor)
     {
       cyl: [0.078, 0.088, 0.13, 10],
       color: agedWood,
@@ -205,34 +195,24 @@ export function buildBloomery(g) {
         radius: 0.046,
         height: 0.105,
         woodColor: agedWood,
+        fillColor: 0x2b6cb0,
       },
     },
-    {
-      cyl: [0.039, 0.039, 0.008, 10],
-      color: 0x2b6cb0,
-      pos: [0.13, 0.142, 0.29],
-    },
 
-    // 5. Компактный навес с тёсовой крышей (префаб buildTimberRoof) и закромами руды и древесного угля
-    ...Array.of(sx - 0.1, sx + 0.1).flatMap((dx) =>
-      Array.of(sz - 0.21, sz + 0.21).map((dz) => ({
-        box: [0.024, 0.28, 0.024],
-        color: darkWood,
-        pos: [dx, 0.175, dz],
-      })),
-    ),
+    // 5. Навес с тёсовой крышей (префаб timberCanopy) и закромами руды и древесного угля
     {
-      prefab: "timberRoof",
+      prefab: "timberCanopy",
       props: {
-        spanX: 0.26,
-        height: 0.095,
-        lengthZ: 0.48,
-        ridgeRadius: 0.014,
-        bargeThickness: 0.015,
-        bargeDepth: 0.013,
         x: sx,
-        y: 0.315,
         z: sz,
+        baseY: 0.035,
+        postSpanX: 0.2,
+        postSpanZ: 0.42,
+        postH: 0.28,
+        postSize: 0.024,
+        roofSpanX: 0.26,
+        roofHeight: 0.095,
+        roofLengthZ: 0.48,
       },
     },
     {

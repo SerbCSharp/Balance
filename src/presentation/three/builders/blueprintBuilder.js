@@ -23,6 +23,9 @@ import {
   buildGrainSack,
   buildBarrel,
   buildLogPile,
+  buildStreetLantern,
+  buildTimberCanopy,
+  buildClayFirebox,
 } from "../prefabs/era1Prefabs.js";
 
 const PREFAB_REGISTRY = {
@@ -42,6 +45,9 @@ const PREFAB_REGISTRY = {
   grainSack: buildGrainSack,
   barrel: buildBarrel,
   logPile: buildLogPile,
+  streetLantern: buildStreetLantern,
+  timberCanopy: buildTimberCanopy,
+  clayFirebox: buildClayFirebox,
 };
 
 function applyTransform(obj, { pos, rot } = {}) {

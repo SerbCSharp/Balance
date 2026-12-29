@@ -7,6 +7,7 @@ import {
   buildPeasantWindow,
   buildLeanToShed,
   buildLogPile,
+  buildGrindstone,
 } from "../prefabs/era1Prefabs.js";
 
 function buildMedievalLumberjack() {
@@ -149,25 +150,27 @@ function buildMedievalLumberjack() {
   m.add(axeHandle);
   m.add(box(0.044, 0.03, 0.012, iron, 0.01, 0.162, 0.27));
 
-  // 6. Живая анимация: вращающийся точильный круг на деревянной станине (с чистым зазором над тумбой)
-  const grindX = 0.16;
-  const grindZ = 0.28;
-  m.add(box(0.12, 0.085, 0.085, agedWood, grindX, 0.067, grindZ, 0, "wood"));
-  for (const sx of Array.of(grindX - 0.048, grindX + 0.048)) {
-    m.add(box(0.018, 0.095, 0.024, darkWood, sx, 0.155, grindZ));
-  }
-
-  const medRotor = new THREE.Group();
-  medRotor.position.set(grindX, 0.19, grindZ);
-  const grindDisc = cyl(0.068, 0.068, 0.024, 16, stoneTint, 0, 0, 0);
-  grindDisc.rotation.z = Math.PI / 2;
-  medRotor.add(grindDisc);
-  const grindAxle = cyl(0.011, 0.011, 0.135, 8, iron, 0, 0, 0);
-  grindAxle.rotation.z = Math.PI / 2;
-  medRotor.add(grindAxle);
-  medRotor.add(box(0.012, 0.042, 0.012, iron, 0.072, 0.016, 0));
-  medRotor.add(box(0.034, 0.013, 0.013, weatheredTimber, 0.095, 0.031, 0));
-  m.add(medRotor);
+  // 6. Живая анимация: вращающийся точильный круг на деревянной станине (префаб buildGrindstone)
+  const grind = buildGrindstone({
+    x: 0.16,
+    z: 0.28,
+    baseY: 0.025,
+    pedestalW: 0.12,
+    pedestalH: 0.085,
+    pedestalD: 0.085,
+    postH: 0.095,
+    wheelRadius: 0.068,
+    wheelWidth: 0.024,
+    axleLen: 0.135,
+    crankX: 0.072,
+    handleX: 0.095,
+    woodColor: agedWood,
+    postColor: darkWood,
+    stoneColor: stoneTint,
+    handleColor: weatheredTimber,
+  });
+  m.add(grind.group);
+  const medRotor = grind.rotor;
 
   // 7. Штабель строевых брёвен на слегах (справа-сзади)
   m.add(box(0.3, 0.022, 0.42, darkWood, 0.29, 0.034, -0.2, 0, "wood"));

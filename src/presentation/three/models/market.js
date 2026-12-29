@@ -248,7 +248,7 @@ function buildMedievalMarket() {
     { box: [0.022, 0.095, 0.022], color: stoneTint, pos: [fx, 0.405, fz] },
     { box: [0.078, 0.02, 0.022], color: stoneTint, pos: [fx, 0.415, fz] },
 
-    // 5. Дубовые бочки, телега с товаром и уличный фонарь
+    // 5. Дубовые бочки, телега с товаром и уличный фонарь (префаб streetLantern)
     {
       prefab: "barrel",
       props: {
@@ -323,13 +323,17 @@ function buildMedievalMarket() {
       rot: [0, 0, 0.24],
     })),
 
-    { box: [0.028, 0.38, 0.028], color: darkWood, pos: [0.39, 0.23, 0.39] },
-    { box: [0.08, 0.016, 0.016], color: iron, pos: [0.36, 0.41, 0.39] },
     {
-      box: [0.044, 0.054, 0.044],
-      color: 0xe8b86b,
-      emissive: 0x9a5414,
-      pos: [0.32, 0.37, 0.39],
+      prefab: "streetLantern",
+      props: {
+        x: 0.39,
+        z: 0.39,
+        baseY: 0.04,
+        postH: 0.38,
+        armX: -0.03,
+        lanternX: -0.07,
+        emissiveColor: 0x9a5414,
+      },
     },
   );
 

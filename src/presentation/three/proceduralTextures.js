@@ -19,11 +19,10 @@ const SURFACE_COLORS = {
   thatch: 0xa69470,
   plaster: 0xd4c7b0,
 
-  // Эпоха II: Ренессанс (известковая штукатурка, светлый камень, терракота)
+  // Эпоха II: Ренессанс (известковая штукатурка, светлый камень)
   wood_era2: 0xb08458,
   stone_era2: 0xc8c2b8,
   plaster_era2: 0xf4ebd9,
-  terracotta_tile: 0xc85232,
 };
 
 const TEXTURE_BASE_KEY = {

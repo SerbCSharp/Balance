@@ -175,7 +175,7 @@ export function buildParchmentMaker(g) {
     }),
   );
 
-  // 3. Дубовый чан золения шкур (префаб buildBarrel) и колода-кобылка для мездрения
+  // 3. Дубовый чан золения шкур (префаб buildBarrel с fillColor) и колода-кобылка для мездрения
   g.add(
     buildBarrel({
       x: 0.26,
@@ -184,9 +184,9 @@ export function buildParchmentMaker(g) {
       radius: 0.082,
       height: 0.14,
       woodColor: agedWood,
+      fillColor: parchmentCream,
     }),
   );
-  g.add(cyl(0.07, 0.07, 0.008, 10, parchmentCream, 0.26, 0.178, -0.25));
 
   g.add(box(0.024, 0.14, 0.024, darkWood, 0.26, 0.105, 0.01));
   const beamLog = cyl(0.03, 0.034, 0.2, 10, agedWood, 0.26, 0.115, -0.05);

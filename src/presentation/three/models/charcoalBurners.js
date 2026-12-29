@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { box, cyl, cone } from "../meshPrimitives.js";
 import {
-  buildTimberRoof,
+  buildTimberCanopy,
   buildLogPile,
   buildGrainSack,
 } from "../prefabs/era1Prefabs.js";
@@ -136,23 +136,19 @@ export function buildCharcoalBurners(g) {
   g.add(cone(0.145, 0.22, 10, moundEarth, hx, 0.16, hz));
   g.add(box(0.075, 0.13, 0.03, 0x0f172a, hx - 0.04, 0.095, hz + 0.12));
 
-  // Дровяной навес с тёсовой крышей и штабелем поленьев (префабы buildTimberRoof и buildLogPile)
-  for (const dx of Array.of(0.22, 0.41)) {
-    for (const dz of Array.of(-0.04, 0.16)) {
-      g.add(box(0.024, 0.28, 0.024, darkWood, dx, 0.17, dz));
-    }
-  }
+  // Дровяной навес с тёсовой крышей и штабелем поленьев (префабы buildTimberCanopy и buildLogPile)
   g.add(
-    buildTimberRoof({
-      spanX: 0.25,
-      height: 0.09,
-      lengthZ: 0.26,
-      ridgeRadius: 0.014,
-      bargeThickness: 0.015,
-      bargeDepth: 0.013,
+    buildTimberCanopy({
       x: 0.315,
-      y: 0.31,
       z: 0.06,
+      baseY: 0.03,
+      postSpanX: 0.19,
+      postSpanZ: 0.2,
+      postH: 0.28,
+      postSize: 0.024,
+      roofSpanX: 0.25,
+      roofHeight: 0.09,
+      roofLengthZ: 0.26,
     }),
   );
 

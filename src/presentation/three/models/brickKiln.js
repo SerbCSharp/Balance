@@ -9,7 +9,11 @@ import {
   solidArchGlow,
   tiledRoof,
 } from "../meshPrimitives.js";
-import { buildLeanToShed, buildLogPile } from "../prefabs/era1Prefabs.js";
+import {
+  buildLeanToShed,
+  buildLogPile,
+  buildClayFirebox,
+} from "../prefabs/era1Prefabs.js";
 
 function buildMedievalBrickKiln() {
   const m = new THREE.Group();
@@ -61,14 +65,20 @@ function buildMedievalBrickKiln() {
   m.add(cyl(0.112, 0.112, 0.02, 12, stoneTint, kx, 0.482, kz));
   m.add(cyl(0.068, 0.068, 0.01, 12, 0x0f172a, kx, 0.494, kz));
 
-  // Чело топки из того же материала kilnClay без затемняющей текстуры, что и цилиндр горна
-  const portalZ = kz + 0.212;
-  for (const px of Array.of(kx - 0.058, kx + 0.058)) {
-    m.add(box(0.028, 0.082, 0.046, kilnClay, px, 0.126, portalZ));
-  }
-  m.add(box(0.148, 0.028, 0.052, kilnClay, kx, 0.181, portalZ));
+  // Чело топки из того же материала kilnClay (префаб buildClayFirebox)
   m.add(
-    box(0.088, 0.082, 0.03, emberOrange, kx, 0.126, portalZ - 0.002, emberGold),
+    buildClayFirebox({
+      x: kx,
+      y: 0.126,
+      z: kz + 0.212,
+      openingW: 0.088,
+      openingH: 0.082,
+      pillarW: 0.028,
+      depth: 0.046,
+      wallColor: kilnClay,
+      fireColor: emberOrange,
+      fireEmissive: emberGold,
+    }),
   );
 
   // 3. Навес-сушилка для сырцового кирпича со стойками под наклон ската (префаб buildLeanToShed)
@@ -347,6 +357,7 @@ function buildModernBrickKiln() {
   }
   return m;
 }
+
 export function buildBrickKiln(g) {
   const med = buildMedievalBrickKiln();
   const industrial = buildIndustrialBrickKiln();

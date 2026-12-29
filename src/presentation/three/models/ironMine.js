@@ -210,26 +210,20 @@ function buildMedievalIronMine() {
       })),
     ),
 
-    // 5. Навес рудоразборщиков с тёсовой крышей, столом дробления и кадкой (слева спереди)
-    ...Array.of(-0.39, -0.17).flatMap((dx) =>
-      Array.of(0.14, 0.38).map((dz) => ({
-        box: [0.028, 0.28, 0.028],
-        color: darkWood,
-        pos: [dx, 0.18, dz],
-      })),
-    ),
+    // 5. Навес рудоразборщиков с тёсовой крышей (префаб timberCanopy), столом дробления и кадкой
     {
-      prefab: "timberRoof",
+      prefab: "timberCanopy",
       props: {
-        spanX: 0.28,
-        height: 0.11,
-        lengthZ: 0.3,
-        ridgeRadius: 0.014,
-        bargeThickness: 0.015,
-        bargeDepth: 0.013,
         x: -0.28,
-        y: 0.32,
         z: 0.26,
+        baseY: 0.04,
+        postSpanX: 0.22,
+        postSpanZ: 0.24,
+        postH: 0.28,
+        postSize: 0.028,
+        roofSpanX: 0.28,
+        roofHeight: 0.11,
+        roofLengthZ: 0.3,
       },
     },
     {

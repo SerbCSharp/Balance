@@ -237,7 +237,6 @@ export function buildPeasantDoor({
   const leafH = h - 0.015;
   g.add(box(leafW, leafH, 0.014, plankColor, x, y, z + 0.026));
 
-  // Вертикальные стыки досок полотна двери
   const seamOffsets = doubleLeaf
     ? Array.of(-leafW * 0.25, 0, leafW * 0.25)
     : Array.of(-leafW * 0.18, leafW * 0.18);
@@ -422,7 +421,6 @@ export function buildEra1Chimney({
 
   let topSurfaceY = topTier ? topTier.pos[1] + topTier.size[1] / 2 : fluePos[1];
 
-  // Тонкий завершающий венец в цвет самой трубы (без каменного пояса)
   if (capSize && capPos) {
     const rimH = Math.min(capSize[1], 0.016);
     const rimY = capPos[1] - 0.004;
@@ -442,7 +440,6 @@ export function buildEra1Chimney({
     topSurfaceY = rimY + rimH / 2;
   }
 
-  // Отверстие дымохода (+10%) почти вровень со срезом трубы (выступает на 2 мм)
   const maxFlueW = topTier ? topTier.size[0] * 0.84 : flueSize[0] * 1.1;
   const maxFlueD = topTier ? topTier.size[2] * 0.84 : flueSize[2] * 1.1;
   const wideW = Math.min(maxFlueW, flueSize[0] * 1.1);
@@ -462,7 +459,6 @@ export function buildEra1Chimney({
   );
   return g;
 }
-
 /** Бревенчатый сруб с перерубами по углам */
 export function buildLogWalls({
   w,
@@ -480,13 +476,11 @@ export function buildLogWalls({
 } = {}) {
   const g = new THREE.Group();
   g.add(box(w, h, d, coreColor, x, y, z));
-
   const baseY = y - h / 2;
   const stepY = h / rows;
   for (let i = 0; i < rows; i++) {
     const ly = baseY + stepY * (i + 0.5);
     const col = i % 2 === 0 ? darkLogColor : lightLogColor;
-
     for (const dz of Array.of(-d / 2 - 0.005, d / 2 + 0.005)) {
       const logX = cyl(
         logRadius,
@@ -518,7 +512,6 @@ export function buildLogWalls({
   }
   return g;
 }
-
 /** Каменный колодец с плитой оголовка, стойками и двускатной крышей */
 export function buildStoneWell({
   x = 0,
@@ -534,7 +527,6 @@ export function buildStoneWell({
 } = {}) {
   const g = new THREE.Group();
   const darkWood = 0x3d3126;
-
   g.add(
     stonePlinth(
       size,
@@ -647,11 +639,9 @@ export function buildWattleFence({
   topY = 0.106,
 } = {}) {
   const g = new THREE.Group();
-
   for (const [px, pz] of posts) {
     g.add(cyl(0.012, 0.015, postHeight, 8, stakeColor, px, postY, pz));
   }
-
   for (const [w, d, x, z] of segments) {
     const alongX = Boolean(w && w > 0);
     const segW = alongX ? Math.max(0.02, w - 0.014) : 0.013;
@@ -659,11 +649,9 @@ export function buildWattleFence({
     const capW = alongX ? Math.max(0.02, w - 0.012) : 0.016;
     const capD = alongX ? 0.016 : Math.max(0.02, d - 0.012);
     const capY = alongX ? topY : topY - 0.002;
-
     g.add(box(segW, railHeight, segD, 0xffffff, x, railY, z, 0, "wood"));
     g.add(box(capW, 0.012, capD, stakeColor, x, capY, z));
   }
-
   return g;
 }
 /** Холщовый мешок с перевязкой */
@@ -704,7 +692,7 @@ export function buildGrainSack({
   );
   return g;
 }
-/** Деревянная бочка с обручами */
+/** Деревянная бочка / кадка с обручами и опциональным содержимым (вода, раствор) */
 export function buildBarrel({
   x = 0,
   baseY = 0.035,
@@ -713,6 +701,7 @@ export function buildBarrel({
   height = 0.105,
   woodColor = 0x5c4a38,
   hoopColor = 0x262626,
+  fillColor = null,
 } = {}) {
   const g = new THREE.Group();
   g.add(
@@ -751,6 +740,20 @@ export function buildBarrel({
       z,
     ),
   );
+  if (fillColor !== null) {
+    g.add(
+      cyl(
+        radius * 0.85,
+        radius * 0.85,
+        0.007,
+        10,
+        fillColor,
+        x,
+        baseY + height + 0.001,
+        z,
+      ),
+    );
+  }
   return g;
 }
 /** Штабель или поленница брёвен со светлыми торцами */
@@ -783,5 +786,172 @@ export function buildLogPile({
     else if (axis === "x") cut.rotation.z = Math.PI / 2;
     g.add(cut);
   }
+  return g;
+}
+/** Вращающийся точильный круг на деревянной станине с чистым зазором над тумбой */
+export function buildGrindstone({
+  x = 0.16,
+  z = 0.28,
+  baseY = 0.025,
+  pedestalW = 0.12,
+  pedestalH = 0.085,
+  pedestalD = 0.085,
+  postH = 0.095,
+  wheelRadius = 0.068,
+  wheelWidth = 0.024,
+  axleLen = 0.135,
+  axleOffsetX = 0,
+  crankX = 0.072,
+  handleX = 0.095,
+  woodColor = 0x5c4a38,
+  postColor = 0x3d3126,
+  stoneColor = 0xb8b2a6,
+  handleColor = 0x7a6248,
+} = {}) {
+  const group = new THREE.Group();
+  const pedY = baseY + pedestalH / 2;
+  group.add(
+    box(pedestalW, pedestalH, pedestalD, woodColor, x, pedY, z, 0, "wood"),
+  );
+  const postOffset = pedestalW * 0.4;
+  const postY = baseY + pedestalH + postH / 2 - 0.005;
+  for (const sx of Array.of(x - postOffset, x + postOffset)) {
+    group.add(box(0.018, postH, 0.024, postColor, sx, postY, z));
+  }
+  const rotor = new THREE.Group();
+  rotor.position.set(x, baseY + pedestalH + postH - 0.015, z);
+  const disc = cyl(
+    wheelRadius,
+    wheelRadius,
+    wheelWidth,
+    16,
+    stoneColor,
+    0,
+    0,
+    0,
+  );
+  disc.rotation.z = Math.PI / 2;
+  rotor.add(disc);
+  const axle = cyl(0.011, 0.011, axleLen, 8, 0x262626, axleOffsetX, 0, 0);
+  axle.rotation.z = Math.PI / 2;
+  rotor.add(axle);
+  rotor.add(box(0.012, 0.042, 0.012, 0x262626, crankX, 0.016, 0));
+  rotor.add(box(0.034, 0.013, 0.013, handleColor, handleX, 0.031, 0));
+  group.add(rotor);
+  return { group, rotor };
+}
+/** Уличный фонарь I эпохи на дубовом столбе с кованым кронштейном */
+export function buildStreetLantern({
+  x = 0,
+  z = 0,
+  baseY = 0.03,
+  postH = 0.36,
+  armX = -0.03,
+  lanternX = -0.06,
+  postColor = 0x3d3126,
+  emissiveColor = 0x8a5219,
+} = {}) {
+  const g = new THREE.Group();
+  const topY = baseY + postH;
+  g.add(box(0.028, postH, 0.028, postColor, x, baseY + postH / 2, z));
+  g.add(box(0.08, 0.016, 0.016, 0x262626, x + armX, topY - 0.01, z));
+  g.add(
+    box(
+      0.046,
+      0.056,
+      0.046,
+      0xe8b86b,
+      x + lanternX,
+      topY - 0.048,
+      z,
+      emissiveColor,
+    ),
+  );
+  return g;
+}
+/** Открытый четырёхстоечный навес I эпохи с тёсовой двускатной крышей */
+export function buildTimberCanopy({
+  x = 0,
+  z = 0,
+  baseY = 0.03,
+  postSpanX = 0.22,
+  postSpanZ = 0.24,
+  postH = 0.28,
+  postSize = 0.026,
+  postColor = 0x3d3126,
+  roofSpanX = 0.28,
+  roofHeight = 0.11,
+  roofLengthZ = 0.3,
+} = {}) {
+  const g = new THREE.Group();
+  const halfX = postSpanX / 2;
+  const halfZ = postSpanZ / 2;
+  const postY = baseY + postH / 2;
+  for (const dx of Array.of(x - halfX, x + halfX)) {
+    for (const dz of Array.of(z - halfZ, z + halfZ)) {
+      g.add(box(postSize, postH, postSize, postColor, dx, postY, dz));
+    }
+  }
+  g.add(
+    buildTimberRoof({
+      spanX: roofSpanX,
+      height: roofHeight,
+      lengthZ: roofLengthZ,
+      ridgeRadius: 0.014,
+      bargeThickness: 0.015,
+      bargeDepth: 0.013,
+      x,
+      y: baseY + postH,
+      z,
+    }),
+  );
+  return g;
+}
+/** Глинобитное/каменное чело топки или горна I эпохи с тлеющим углём */
+export function buildClayFirebox({
+  x = 0,
+  y = 0.14,
+  z = 0,
+  openingW = 0.084,
+  openingH = 0.076,
+  pillarW = 0.026,
+  depth = 0.042,
+  wallColor = 0xc2b297,
+  lintelColor = null,
+  surface = null,
+  fireColor = 0xd97706,
+  fireEmissive = 0xf59e0b,
+} = {}) {
+  const g = new THREE.Group();
+  const offset = openingW / 2 + pillarW / 2;
+  const lintelW = openingW + pillarW * 2 + 0.006;
+  for (const px of Array.of(x - offset, x + offset)) {
+    g.add(box(pillarW, openingH, depth, wallColor, px, y, z, 0, surface));
+  }
+  g.add(
+    box(
+      lintelW,
+      pillarW,
+      depth + 0.006,
+      lintelColor ?? wallColor,
+      x,
+      y + openingH / 2 + pillarW / 2 - 0.001,
+      z,
+      0,
+      surface,
+    ),
+  );
+  g.add(
+    box(
+      openingW,
+      openingH,
+      depth * 0.65,
+      fireColor,
+      x,
+      y,
+      z - 0.003,
+      fireEmissive,
+    ),
+  );
   return g;
 }

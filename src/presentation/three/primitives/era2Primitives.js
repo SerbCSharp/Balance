@@ -215,31 +215,25 @@ export function balustrade(
   return g;
 }
 
-/** Рельефная черепичная кровля с рядами черепицы coppi */
-export function tiledRoof(w, h, d, roofColor, ridgeColor, x = 0, y = 0, z = 0) {
+/** Черепичная кровля coppi с текстурой черепицы и аккуратным коньковым гребнем */
+export function tiledRoof(
+  w,
+  h,
+  d,
+  roofColor,
+  ridgeColor,
+  x = 0,
+  y = 0,
+  z = 0,
+  surfaceType = "terracotta_tile",
+) {
   const g = new THREE.Group();
-  g.add(pitchedRoof(w, h, d, roofColor, 0, 0, 0));
-  g.add(box(0.028, 0.028, d + 0.014, ridgeColor, 0, h, 0));
-  const slopeLen = Math.hypot(w / 2, h);
-  const slopeAngle = Math.atan2(h, w / 2);
-  const ribs = Math.max(3, Math.floor(d / 0.085));
-  for (let i = 0; i < ribs; i++) {
-    const rz = -d / 2 + 0.05 + (i * (d - 0.1)) / Math.max(1, ribs - 1);
-    for (const side of [-1, 1]) {
-      const rib = cyl(
-        0.008,
-        0.01,
-        slopeLen * 0.94,
-        6,
-        ridgeColor,
-        side * (w / 4),
-        h / 2 - 0.001,
-        rz,
-      );
-      rib.rotation.z = side * (Math.PI / 2 - slopeAngle);
-      g.add(rib);
-    }
-  }
+  g.add(pitchedRoof(w, h, d, roofColor, 0, 0, 0, surfaceType));
+
+  const ridge = cyl(0.014, 0.015, d + 0.012, 8, ridgeColor, 0, h + 0.002, 0);
+  ridge.rotation.x = Math.PI / 2;
+  g.add(ridge);
+
   g.position.set(x, y, z);
   return g;
 }

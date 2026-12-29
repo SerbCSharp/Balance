@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof, stonePlinth } from "../meshPrimitives.js";
-import { buildTimberRoof } from "../prefabs/era1Prefabs.js";
+import { buildTimberRoof, buildStreetLantern } from "../prefabs/era1Prefabs.js";
 
 export function buildMonasteryScriptorium(g) {
   const wallPlaster = 0xdfd6c5;
@@ -176,7 +176,7 @@ export function buildMonasteryScriptorium(g) {
   }
   g.add(pitchedRoof(0.18, 0.08, 0.13, roofDark, 0.11, 0.33, 0.195, "wood"));
 
-  // 5. Монастырский клуатр-садик с кипарисом, пюпитром, стопкой фолиантов и фонарём
+  // 5. Монастырский клуатр-садик с кипарисом, пюпитром, стопкой фолиантов и фонарём (префаб buildStreetLantern)
   g.add(box(0.25, 0.03, 0.22, gardenGrass, 0.29, 0.05, 0.3, 0, "soil"));
   g.add(box(0.27, 0.052, 0.024, trimStone, 0.29, 0.06, 0.19, 0, "soil"));
   g.add(box(0.024, 0.052, 0.23, trimStone, 0.165, 0.06, 0.3, 0, "soil"));
@@ -213,9 +213,18 @@ export function buildMonasteryScriptorium(g) {
   topBook.rotation.y = 0.22;
   g.add(topBook);
 
-  g.add(box(0.024, 0.34, 0.024, darkWood, -0.35, 0.2, 0.32));
-  g.add(box(0.075, 0.018, 0.018, iron, -0.32, 0.36, 0.32));
-  g.add(box(0.042, 0.052, 0.042, 0xe8b86b, -0.29, 0.325, 0.32, 0x8a5219));
+  g.add(
+    buildStreetLantern({
+      x: -0.35,
+      z: 0.32,
+      baseY: 0.03,
+      postH: 0.34,
+      armX: 0.03,
+      lanternX: 0.06,
+      postColor: darkWood,
+      emissiveColor: 0x8a5219,
+    }),
+  );
 
   return 1.5;
 }

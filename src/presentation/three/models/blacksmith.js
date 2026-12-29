@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
 import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
+import { buildGrindstone } from "../prefabs/era1Prefabs.js";
 
 function buildMedievalBlacksmith() {
   const darkWood = 0x3d3126;
@@ -13,8 +14,6 @@ function buildMedievalBlacksmith() {
   const yardGround = 0x6e6254;
   const forgePad = 0x5c5349;
   const leatherTan = 0x7a5638;
-  const emberOrange = 0xd97706;
-  const emberGold = 0xf59e0b;
   const fireOrange = 0xf97316;
   const fireGold = 0xfef08a;
   const iron = 0x262626;
@@ -27,7 +26,7 @@ function buildMedievalBlacksmith() {
   const bd = 0.48;
   const frontZ = bz + bd / 2;
 
-  const fx = -0.22;
+  const fx = -0.245;
   const fz = -0.15;
   const forgeFrontZ = fz + 0.12;
 
@@ -68,7 +67,6 @@ function buildMedievalBlacksmith() {
         buttressD: 0.05,
       },
     },
-    // Глинобитные огнеупорные стены сзади и слева
     {
       box: [bw, 0.28, 0.045],
       color: clayPlaster,
@@ -81,7 +79,6 @@ function buildMedievalBlacksmith() {
       pos: [bx - bw / 2 + 0.022, 0.28, bz + 0.0225],
       surface: "plaster",
     },
-    // Дубовые угловые и передние опорные стойки (вынесены наружу на 3 мм без Z-fighting)
     {
       box: [0.032, 0.28, 0.032],
       color: darkWood,
@@ -129,44 +126,33 @@ function buildMedievalBlacksmith() {
       },
     },
 
-    // 3. Каменный подиум горна с глинобитным устьем, зонтом и дымоходом
+    // 3. Каменный подиум горна с глинобитным устьем, зонтом и дымоходом (префаб clayFirebox)
     {
-      plinth: [0.24, 0.15, 0.24],
+      plinth: [0.22, 0.15, 0.24],
       color: stoneTint,
       capColor: stoneDark,
       pos: [fx, 0.115, fz],
       capH: 0.022,
       overhang: 0.012,
     },
-    // Глинобитное чело горна (без «горизонтальных камней» над топкой)
     {
-      box: [0.024, 0.068, 0.038],
-      color: clayPlaster,
-      pos: [fx - 0.058, 0.236, forgeFrontZ],
-      surface: "plaster",
-    },
-    {
-      box: [0.024, 0.068, 0.038],
-      color: clayPlaster,
-      pos: [fx + 0.058, 0.236, forgeFrontZ],
-      surface: "plaster",
-    },
-    {
-      box: [0.144, 0.024, 0.042],
-      color: clayPlasterSide,
-      pos: [fx, 0.282, forgeFrontZ],
-      surface: "plaster",
-    },
-    {
-      box: [0.092, 0.068, 0.026],
-      color: emberOrange,
-      emissive: emberGold,
-      pos: [fx, 0.236, forgeFrontZ - 0.002],
+      prefab: "clayFirebox",
+      props: {
+        x: fx,
+        y: 0.236,
+        z: forgeFrontZ,
+        openingW: 0.088,
+        openingH: 0.068,
+        pillarW: 0.024,
+        depth: 0.038,
+        wallColor: clayPlaster,
+        lintelColor: clayPlasterSide,
+        surface: "plaster",
+      },
     },
 
-    // Глинобитный вытяжной зонт над горном и дымоход (префаб buildEra1Chimney)
     {
-      box: [0.24, 0.18, 0.22],
+      box: [0.22, 0.18, 0.22],
       color: clayPlaster,
       pos: [fx, 0.365, fz],
       surface: "plaster",
@@ -175,14 +161,14 @@ function buildMedievalBlacksmith() {
       prefab: "era1Chimney",
       props: {
         tiers: Array.of({
-          size: [0.16, 0.34, 0.16],
+          size: [0.15, 0.34, 0.15],
           color: clayPlaster,
           pos: [fx, 0.625, fz],
           surface: "plaster",
         }),
-        capSize: [0.19, 0.028, 0.19],
+        capSize: [0.175, 0.026, 0.175],
         capPos: [fx, 0.805, fz],
-        flueSize: [0.11, 0.01, 0.11],
+        flueSize: [0.105, 0.01, 0.105],
         fluePos: [fx, 0.822, fz],
       },
     },
@@ -191,18 +177,18 @@ function buildMedievalBlacksmith() {
     {
       box: [0.13, 0.05, 0.12],
       color: agedWood,
-      pos: [fx + 0.19, 0.145, fz],
+      pos: [fx + 0.195, 0.145, fz],
       surface: "wood",
     },
     {
       box: [0.11, 0.032, 0.1],
       color: leatherTan,
-      pos: [fx + 0.19, 0.182, fz],
+      pos: [fx + 0.195, 0.182, fz],
     },
     {
       box: [0.13, 0.014, 0.12],
       color: darkWood,
-      pos: [fx + 0.19, 0.204, fz],
+      pos: [fx + 0.195, 0.204, fz],
     },
 
     // 4. Двурогая наковальня на окованной дубовой колоде с раскалённой полосой и молотом
@@ -247,7 +233,7 @@ function buildMedievalBlacksmith() {
       pos: [ax + 0.012, 0.276, az + 0.02],
     },
 
-    // 5. Дубовая кадка закалки с водой (префаб buildBarrel)
+    // 5. Дубовая кадка закалки с водой (префаб buildBarrel с fillColor)
     {
       prefab: "barrel",
       props: {
@@ -257,12 +243,8 @@ function buildMedievalBlacksmith() {
         radius: 0.056,
         height: 0.125,
         woodColor: agedWood,
+        fillColor: 0x2b6cb0,
       },
-    },
-    {
-      cyl: [0.048, 0.048, 0.008, 10],
-      color: 0x2b6cb0,
-      pos: [-0.22, 0.162, 0.24],
     },
 
     // Стойка с готовыми коваными изделиями (справа)
@@ -277,24 +259,6 @@ function buildMedievalBlacksmith() {
     { box: [0.15, 0.016, 0.016], color: darkWood, pos: [0.27, 0.24, -0.04] },
     { box: [0.028, 0.075, 0.008], color: steel, pos: [0.24, 0.19, -0.04] },
     { box: [0.024, 0.065, 0.008], color: iron, pos: [0.3, 0.195, -0.04] },
-
-    // Тумба и стойки точильного круга (справа спереди)
-    {
-      box: [0.13, 0.085, 0.09],
-      color: agedWood,
-      pos: [grindX, 0.078, grindZ],
-      surface: "wood",
-    },
-    {
-      box: [0.018, 0.095, 0.024],
-      color: darkWood,
-      pos: [grindX - 0.052, 0.163, grindZ],
-    },
-    {
-      box: [0.018, 0.095, 0.024],
-      color: darkWood,
-      pos: [grindX + 0.052, 0.163, grindZ],
-    },
 
     // Закром с древесным углём (слева спереди)
     {
@@ -313,20 +277,29 @@ function buildMedievalBlacksmith() {
 
   const m = buildBlueprintGroup(items);
 
-  // Живая анимация: точильный круг на деревянной станине
-  const medRotor = new THREE.Group();
-  medRotor.position.set(grindX, 0.198, grindZ);
-  const grindDisc = cyl(0.072, 0.072, 0.024, 16, stoneTint, 0, 0, 0);
-  grindDisc.rotation.z = Math.PI / 2;
-  medRotor.add(grindDisc);
-  const grindAxle = cyl(0.011, 0.011, 0.16, 8, iron, 0.01, 0, 0);
-  grindAxle.rotation.z = Math.PI / 2;
-  medRotor.add(grindAxle);
-  medRotor.add(box(0.012, 0.042, 0.012, iron, 0.084, 0.016, 0));
-  medRotor.add(box(0.034, 0.013, 0.013, weatheredTimber, 0.107, 0.031, 0));
-  m.add(medRotor);
+  // Живая анимация: точильный круг на деревянной станине (префаб buildGrindstone)
+  const grind = buildGrindstone({
+    x: grindX,
+    z: grindZ,
+    baseY: 0.036,
+    pedestalW: 0.13,
+    pedestalH: 0.085,
+    pedestalD: 0.09,
+    postH: 0.095,
+    wheelRadius: 0.072,
+    wheelWidth: 0.024,
+    axleLen: 0.16,
+    axleOffsetX: 0.01,
+    crankX: 0.084,
+    handleX: 0.107,
+    woodColor: agedWood,
+    postColor: darkWood,
+    stoneColor: stoneTint,
+    handleColor: weatheredTimber,
+  });
+  m.add(grind.group);
 
-  return { group: m, rotor: medRotor };
+  return { group: m, rotor: grind.rotor };
 }
 
 function buildIndustrialBlacksmith() {
@@ -380,6 +353,7 @@ function buildIndustrialBlacksmith() {
   m.add(box(0.05, 0.14, 0.07, steel, 0.12, 0.15, 0.31));
   return { group: m, rotor: indRotor };
 }
+
 function buildModernBlacksmith() {
   const m = new THREE.Group();
   const concrete = 0x64748b;
@@ -434,7 +408,7 @@ export function buildBlacksmith(g) {
     modern: mod,
   };
   g.userData.eraChimneys = {
-    medieval: Array.of({ x: -0.22, y: 0.85, z: -0.15, color: "dark" }),
+    medieval: Array.of({ x: -0.245, y: 0.85, z: -0.15, color: "dark" }),
     industrial: Array.of({ x: 0.31, y: 1.16, z: -0.24, color: "dark" }),
     modern: Array.of({ x: 0.32, y: 0.62, z: -0.22, color: "light" }),
   };
