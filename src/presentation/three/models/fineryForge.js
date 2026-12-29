@@ -1,16 +1,14 @@
 import * as THREE from "three";
+import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
 import {
-  box,
-  cyl,
-  pitchedRoof,
-  romanArch,
-  solidArchGlow,
-  tiledRoof,
-  waterWheel,
-} from "../meshPrimitives.js";
+  buildMillWaterSystem,
+  buildCoppiRoof,
+  buildArchedFirebox,
+  buildEra2Chimney,
+} from "../prefabs/era2Prefabs.js";
 
 function buildMedievalFineryForge() {
-  // Архитектура II эпохи (Ренессанс — Водяная молотовая кузница и кричный горн ferriera XVI века, Группа В)
+  // Архитектура II эпохи (Ренессанс — Кричный горн и вододействующий хвостовой молот ferriera XVI века)
   const m = new THREE.Group();
   const darkGround = 0x44403c;
   const darkWood = 0x451a03;
@@ -18,215 +16,225 @@ function buildMedievalFineryForge() {
   const warmTimber = 0x92400e;
   const stone = 0x64748b;
   const darkStone = 0x475569;
-  const lightStone = 0x94a3b8;
   const travertine = 0xcbd5e1;
   const brick = 0x991b1b;
   const darkBrick = 0x7f1d1d;
   const limePlaster = 0xfef3c7;
   const coppiTile = 0x9a3412;
   const coppiDark = 0x7c2d12;
+  const leatherTan = 0x7a5638;
   const waterBlue = 0x0284c7;
-  const waterFoam = 0x7dd3fc;
   const fireOrange = 0xf97316;
+  const fireGold = 0xfef08a;
   const iron = 0x1e293b;
+  const castIron = 0x334155;
   const steelBar = 0x94a3b8;
   const charcoalBlack = 0x0f172a;
 
-  // 1. Береговая площадка кузницы и отводной канал водяного колеса (слева, x = -0.32)
+  // 1. Загородная площадка кричного двора
   m.add(box(0.88, 0.03, 0.88, darkGround, 0, 0.015, 0));
-  m.add(box(0.18, 0.024, 0.86, stone, -0.32, 0.032, 0));
-  m.add(box(0.12, 0.028, 0.84, waterBlue, -0.32, 0.034, 0));
 
-  // 2. Главный корпус молотовой кузницы (справа-сзади)
-  const hx = 0.08;
-  const hz = -0.17;
-
-  // Нижний каменный ярус с контрфорсами (y = 0.03..0.28)
-  m.add(box(0.54, 0.05, 0.42, darkStone, hx, 0.055, hz));
-  m.add(box(0.5, 0.2, 0.38, stone, hx, 0.18, hz));
-  for (const bx of [hx - 0.24, hx + 0.24]) {
-    m.add(box(0.038, 0.2, 0.41, darkStone, bx, 0.18, hz));
-  }
-
-  // Полностью открытый арочный входной портал и окно кузницы
-  const frontZ = hz + 0.19;
-  const doorX = hx - 0.1;
-  m.add(box(0.13, 0.02, 0.055, lightStone, doorX, 0.045, frontZ + 0.02));
-  m.add(
-    romanArch(
-      0.04,
-      0.02,
-      0.028,
-      lightStone,
-      doorX,
-      0.185,
-      frontZ + 0.008,
-      darkStone,
-    ),
-  );
-  m.add(box(0.08, 0.14, 0.024, oakWood, doorX, 0.115, frontZ + 0.006));
-
-  m.add(box(0.092, 0.088, 0.02, lightStone, hx + 0.11, 0.18, frontZ + 0.006));
-  m.add(
-    box(
-      0.07,
-      0.066,
-      0.024,
-      0xfef08a,
-      hx + 0.11,
-      0.18,
-      frontZ + 0.009,
-      0xf59e0b,
-    ),
-  );
-
-  // Верхний фахверковый вытяжной ярус с жалюзийными продухами (y = 0.28..0.44)
-  m.add(box(0.53, 0.022, 0.41, darkWood, hx, 0.291, hz));
-  m.add(box(0.49, 0.14, 0.37, limePlaster, hx, 0.372, hz));
-  for (const dx of [hx - 0.235, hx, hx + 0.235]) {
-    for (const dz of [hz - 0.175, hz + 0.175]) {
-      m.add(box(0.024, 0.14, 0.024, darkWood, dx, 0.372, dz));
-    }
-  }
-  for (const wx of [hx - 0.115, hx + 0.115]) {
-    m.add(box(0.082, 0.084, 0.018, darkWood, wx, 0.372, hz + 0.187));
-    for (let slat = -1; slat <= 1; slat++) {
-      const louvre = box(
-        0.066,
-        0.012,
-        0.022,
-        warmTimber,
-        wx,
-        0.372 + slat * 0.022,
-        hz + 0.19,
-      );
-      louvre.rotation.x = 0.35;
-      m.add(louvre);
-    }
-  }
-
-  // Рельефная терракотовая кровля coppi со светлым тимпаном и стропильными консолями
-  m.add(pitchedRoof(0.494, 0.18, 0.374, limePlaster, hx, 0.442, hz));
-  m.add(tiledRoof(0.57, 0.21, 0.44, coppiTile, coppiDark, hx, 0.442, hz));
-  for (const cx of [hx - 0.19, hx - 0.065, hx + 0.065, hx + 0.19]) {
-    m.add(box(0.018, 0.024, 0.048, darkWood, cx, 0.418, hz + 0.195));
-  }
-
-  // 3. Высокая кирпичная дымовая труба кричного горна у задней стены с чёрным устьем
-  const chimX = hx + 0.17;
-  const chimZ = hz - 0.23;
-  m.add(box(0.14, 0.72, 0.14, darkBrick, chimX, 0.39, chimZ));
-  m.add(box(0.17, 0.026, 0.17, travertine, chimX, 0.76, chimZ));
-  m.add(box(0.095, 0.01, 0.095, 0x0f172a, chimX, 0.774, chimZ));
-
-  // 4. Приподнятый деревянный водовод-акведук и верхнебойное водяное колесо (слева, x = -0.32)
+  // 2. Водовод-акведук, верхнебойное колесо и длинный кулачковый вал внутрь цеха (z = -0.10)
   const wheelX = -0.32;
-  const wheelZ = -0.14;
+  const shaftZ = -0.1;
+  const shaftY = 0.19;
 
-  for (const bz of [-0.38, -0.26]) {
-    m.add(box(0.11, 0.32, 0.07, stone, wheelX, 0.19, bz));
-  }
-  m.add(box(0.11, 0.032, 0.24, oakWood, wheelX, 0.36, -0.28));
-  m.add(box(0.072, 0.016, 0.24, waterBlue, wheelX, 0.376, -0.28));
-  m.add(box(0.064, 0.105, 0.022, waterFoam, wheelX, 0.322, -0.165));
-  m.add(box(0.11, 0.014, 0.24, waterFoam, wheelX, 0.05, wheelZ));
-
-  m.add(box(0.055, 0.165, 0.095, stone, wheelX - 0.085, 0.112, wheelZ));
-  const mainAxle = cyl(0.022, 0.022, 0.28, 10, darkWood, -0.23, 0.19, wheelZ);
-  mainAxle.rotation.z = Math.PI / 2;
-  m.add(mainAxle);
-
-  const medRotor = waterWheel(
-    0.145,
-    0.088,
-    oakWood,
-    darkWood,
-    warmTimber,
+  const waterSys = buildMillWaterSystem({
     wheelX,
-    0.19,
-    wheelZ,
-  );
-  m.add(medRotor);
+    wheelZ: shaftZ,
+    wheelRadius: 0.145,
+    wheelWidth: 0.088,
+    wheelY: shaftY,
+    axleLen: 0.44,
+    axleCenterX: -0.16,
+    flumeY: 0.36,
+    stoneColor: stone,
+    oakColor: oakWood,
+    darkWood,
+    timberColor: warmTimber,
+  });
+  m.add(waterSys.group);
 
-  // 5. Открытый кричный горн с пылающим жаром и хвостовой молот на наковальне (спереди)
-  const forgeX = -0.14;
-  const forgeZ = 0.23;
-  m.add(box(0.18, 0.17, 0.16, brick, forgeX, 0.115, forgeZ));
-  m.add(box(0.2, 0.02, 0.18, travertine, forgeX, 0.205, forgeZ));
-  m.add(
-    romanArch(
-      0.036,
-      0.016,
-      0.028,
-      brick,
-      forgeX,
-      0.125,
-      forgeZ + 0.075,
-      travertine,
-    ),
-  );
-  m.add(
-    solidArchGlow(
-      0.035,
-      0.06,
-      0.022,
-      fireOrange,
-      fireOrange,
-      forgeX,
-      0.065,
-      forgeZ + 0.074,
-      0.35,
-    ),
-  );
+  // Каменный подшипниковый устой в месте входа кулачкового вала в цех и железные кулачки на валу
+  m.add(box(0.06, 0.16, 0.09, travertine, -0.17, 0.11, shaftZ));
+  const hammerX = -0.03;
+  const camCollar = cyl(0.044, 0.044, 0.048, 12, iron, hammerX, shaftY, shaftZ);
+  camCollar.rotation.z = Math.PI / 2;
+  m.add(camCollar);
 
-  const anvilX = 0.08;
-  const anvilZ = 0.24;
-  m.add(cyl(0.048, 0.054, 0.085, 10, oakWood, anvilX, 0.072, anvilZ));
-  m.add(box(0.09, 0.042, 0.048, iron, anvilX, 0.135, anvilZ));
-  m.add(
-    box(0.045, 0.018, 0.028, fireOrange, anvilX, 0.164, anvilZ, fireOrange),
-  );
+  // 3. Открытый спереди каменно-бревенчатый корпус кричного цеха под черепичной кровлей coppi
+  const hx = 0.1;
+  const hz = -0.14;
+  const hw = 0.56;
+  const hd = 0.44;
+  const frontZ = hz + hd / 2;
+  const backZ = hz - hd / 2;
 
-  for (const pz of [anvilZ - 0.045, anvilZ + 0.045]) {
-    m.add(box(0.02, 0.19, 0.02, darkWood, anvilX + 0.085, 0.125, pz));
+  // Каменный фундамент цеха
+  m.add(box(hw + 0.03, 0.045, hd + 0.03, darkStone, hx, 0.052, hz));
+
+  // Задняя и правая глухие каменные стены с контрфорсами + невысокая левая стенка под валом
+  m.add(box(hw, 0.31, 0.048, stone, hx, 0.215, backZ + 0.024));
+  m.add(box(0.048, 0.31, hd, stone, hx + hw / 2 - 0.024, 0.215, hz));
+  m.add(box(0.048, 0.13, hd, stone, hx - hw / 2 + 0.024, 0.125, hz));
+
+  for (const bx of Array.of(hx - hw / 2 + 0.024, hx + hw / 2 - 0.024)) {
+    m.add(box(0.058, 0.31, 0.058, darkStone, bx, 0.215, backZ + 0.024));
   }
-  const hammerBeam = box(
-    0.18,
-    0.022,
-    0.024,
-    warmTimber,
-    anvilX + 0.04,
-    0.22,
-    anvilZ,
+
+  // Передние дубовые опорные столбы на каменных базах и мощный прогон (весь передний пролёт открыт!)
+  for (const px of Array.of(hx - hw / 2 + 0.028, hx + hw / 2 - 0.028)) {
+    m.add(box(0.056, 0.05, 0.056, travertine, px, 0.085, frontZ - 0.028));
+    m.add(box(0.034, 0.26, 0.034, darkWood, px, 0.23, frontZ - 0.028));
+    const brace = box(
+      0.022,
+      0.095,
+      0.022,
+      oakWood,
+      px + (px < hx ? 0.032 : -0.032),
+      0.325,
+      frontZ - 0.028,
+    );
+    brace.rotation.z = px < hx ? -0.72 : 0.72;
+    m.add(brace);
+  }
+  m.add(box(hw + 0.02, 0.03, 0.042, darkWood, hx, 0.37, frontZ - 0.028));
+  m.add(box(hw + 0.02, 0.024, hd + 0.02, darkWood, hx, 0.375, hz));
+
+  // Черепичная кровля coppi со светлым тимпаном и консолями
+  m.add(
+    buildCoppiRoof({
+      w: hw + 0.08,
+      h: 0.21,
+      d: hd + 0.08,
+      x: hx,
+      y: 0.387,
+      z: hz,
+      roofColor: coppiTile,
+      ridgeColor: coppiDark,
+      gableColor: limePlaster,
+      consoleColor: darkWood,
+      withGable: true,
+      consolesZ: hd / 2 + 0.015,
+      consoleXs: Array.of(hx - 0.21, hx - 0.07, hx + 0.07, hx + 0.21),
+    }),
   );
-  hammerBeam.rotation.z = -0.18;
-  m.add(hammerBeam);
-  m.add(box(0.042, 0.055, 0.042, iron, anvilX, 0.215, anvilZ));
 
-  // 6. Кадка с водой для закалки, куча древесного угля и стопа кованых железных полос
-  m.add(cyl(0.038, 0.034, 0.078, 10, oakWood, 0.24, 0.069, 0.16));
-  m.add(cyl(0.032, 0.032, 0.008, 10, waterBlue, 0.24, 0.11, 0.16));
+  // 4. Кричный горн с вытяжным зонтом, дутьевыми мехами и кирпичной трубой внутри цеха (справа, fx = 0.21)
+  const fx = 0.21;
+  const fz = -0.19;
 
-  m.add(cyl(0.028, 0.068, 0.055, 10, charcoalBlack, 0.34, 0.058, 0.18));
+  m.add(box(0.22, 0.16, 0.22, brick, fx, 0.125, fz));
+  m.add(box(0.24, 0.02, 0.24, travertine, fx, 0.212, fz));
+  m.add(
+    buildArchedFirebox({
+      x: fx,
+      z: fz + 0.104,
+      baseY: 0.085,
+      legH: 0.06,
+      innerR: 0.038,
+      archThick: 0.016,
+      depth: 0.032,
+      wallColor: brick,
+      keystoneColor: travertine,
+      pillarColor: brick,
+      fireColor: fireOrange,
+      fireEmissive: fireGold,
+      emissiveIntensity: 0.5,
+    }),
+  );
 
-  m.add(box(0.2, 0.016, 0.14, darkWood, 0.27, 0.038, 0.32));
+  // Вытяжной зонт над кричным горном и труба через кровлю
+  m.add(box(0.21, 0.16, 0.2, darkBrick, fx, 0.302, fz));
+  m.add(
+    buildEra2Chimney({
+      x: fx,
+      y: 0.6,
+      z: fz,
+      w: 0.13,
+      h: 0.44,
+      brickColor: darkBrick,
+      trimColor: travertine,
+    }),
+  );
+
+  // Клиновые дутьевые меха у боковой стенки горна
+  m.add(box(0.11, 0.045, 0.12, oakWood, 0.07, 0.11, -0.24));
+  m.add(box(0.095, 0.028, 0.1, leatherTan, 0.07, 0.145, -0.24));
+  m.add(box(0.11, 0.014, 0.12, darkWood, 0.07, 0.164, -0.24));
+
+  // 5. Вододействующий хвостовой (кричный) молот на оси кулачкового вала и наковальня с крицей (слева, x = -0.03)
+  const pivotZ = -0.015;
+  const anvilZ = 0.065;
+
+  // Две массивные дубовые стойки станины молота с верхней перекладиной и цапфами
+  for (const sx of Array.of(hammerX - 0.042, hammerX + 0.042)) {
+    m.add(box(0.024, 0.23, 0.028, darkWood, sx, 0.175, pivotZ));
+  }
+  m.add(box(0.12, 0.024, 0.032, darkWood, hammerX, 0.285, pivotZ));
+  const trunnion = cyl(0.012, 0.012, 0.11, 8, iron, hammerX, 0.205, pivotZ);
+  trunnion.rotation.z = Math.PI / 2;
+  m.add(trunnion);
+
+  // Дубовое рычажное топорище молота (хвостовик под кулачком вала z = -0.10, боёк над наковальней z = +0.065)
+  const helve = box(0.026, 0.028, 0.21, warmTimber, hammerX, 0.212, -0.02);
+  helve.rotation.x = -0.14;
+  m.add(helve);
+  m.add(box(0.048, 0.062, 0.048, iron, hammerX, 0.205, anvilZ));
+
+  // Наковальня на окованной дубовой колоде с раскалённой крицей и клещами
+  m.add(cyl(0.056, 0.064, 0.088, 10, oakWood, hammerX, 0.088, anvilZ));
+  m.add(cyl(0.062, 0.062, 0.011, 10, iron, hammerX, 0.115, anvilZ));
+  m.add(box(0.095, 0.044, 0.054, iron, hammerX, 0.152, anvilZ));
+  m.add(box(0.052, 0.02, 0.034, fireOrange, hammerX, 0.182, anvilZ, fireGold));
+
+  // 6. Двор кричного передела: каменное корыто закалки, чугунные чушки, уголь и готовые железные полосы
+  // Каменная закалочная ванна слева спереди
+  m.add(box(0.18, 0.068, 0.12, stone, -0.24, 0.064, 0.22));
+  m.add(box(0.195, 0.014, 0.135, travertine, -0.24, 0.102, 0.22));
+  m.add(box(0.145, 0.01, 0.088, waterBlue, -0.24, 0.1, 0.22));
+
+  // Стопа кованых железных полос (готовая продукция) слева спереди
+  m.add(box(0.22, 0.016, 0.14, darkWood, -0.19, 0.038, 0.35));
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 2; col++) {
       m.add(
         box(
-          0.14,
+          0.16,
           0.016,
-          0.032,
+          0.034,
           row === 2 ? steelBar : iron,
-          0.27,
+          -0.19,
           0.054 + row * 0.019,
-          0.295 + col * 0.048,
+          0.325 + col * 0.048,
         ),
       );
     }
   }
 
-  return { group: m, rotor: medRotor };
+  // Ларь с древесным углём по центру спереди
+  m.add(box(0.15, 0.072, 0.13, oakWood, 0.04, 0.066, 0.29));
+  m.add(box(0.125, 0.035, 0.105, charcoalBlack, 0.04, 0.106, 0.29));
+
+  // Штабель сырых чугунных чушек (входное сырьё) справа спереди
+  m.add(box(0.2, 0.016, 0.16, darkWood, 0.27, 0.038, 0.25));
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 2; col++) {
+      m.add(
+        box(
+          0.14,
+          0.02,
+          0.038,
+          castIron,
+          0.27,
+          0.056 + row * 0.022,
+          0.22 + col * 0.058,
+        ),
+      );
+    }
+  }
+
+  return { group: m, rotor: waterSys.rotor };
 }
 
 function buildIndustrialFineryForge() {
@@ -244,12 +252,12 @@ function buildIndustrialFineryForge() {
   m.add(box(0.22, 0.022, 0.86, waterBlue, -0.3, 0.032, 0));
 
   m.add(box(0.56, 0.5, 0.48, brick, 0.08, 0.27, -0.12));
-  for (const dx of [-0.18, 0.0, 0.18, 0.34]) {
+  for (const dx of Array.of(-0.18, 0.0, 0.18, 0.34)) {
     m.add(box(0.04, 0.52, 0.51, darkBrick, dx, 0.27, -0.12));
   }
   m.add(pitchedRoof(0.62, 0.18, 0.54, steel, 0.08, 0.52, -0.12));
 
-  for (const dx of [-0.08, 0.18]) {
+  for (const dx of Array.of(-0.08, 0.18)) {
     m.add(box(0.12, 0.12, 0.025, fireOrange, dx, 0.16, 0.125, fireGold));
   }
 
@@ -310,15 +318,15 @@ export function buildFineryForge(g) {
     modern,
   };
   g.userData.eraChimneys = {
-    medieval: [{ x: 0.25, y: 0.81, z: -0.4, color: "dark" }],
-    industrial: [{ x: 0.34, y: 1.0, z: -0.24, color: "dark" }],
+    medieval: Array.of({ x: 0.21, y: 0.86, z: -0.19, color: "dark" }),
+    industrial: Array.of({ x: 0.34, y: 1.0, z: -0.24, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.eraSparks = {
-    medieval: [
-      { x: -0.14, y: 0.13, z: 0.32, spread: 0.03, height: 0.2 },
-      { x: 0.08, y: 0.17, z: 0.24, spread: 0.035, height: 0.18 },
-    ],
+    medieval: Array.of(
+      { x: -0.03, y: 0.19, z: 0.065, spread: 0.035, height: 0.2 },
+      { x: 0.21, y: 0.14, z: -0.07, spread: 0.03, height: 0.18 },
+    ),
     industrial: Array.of(),
     modern: Array.of(),
   };

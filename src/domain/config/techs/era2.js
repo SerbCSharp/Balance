@@ -74,7 +74,7 @@ export const ERA2_TECHS = {
       { type: "UNLOCK_BUILDING", target: "windmill" },
       {
         type: "BUILDING_SPEED_MULTIPLIER",
-        targets: ["grain_farm", "windmill", "bakery"],
+        targets: ["grain_farm", "bakery"],
         value: 1.25,
       },
     ],

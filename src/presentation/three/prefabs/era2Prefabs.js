@@ -466,9 +466,10 @@ export function buildDormerWindow({
   g.add(box(w, h, d, wallColor, x, y, z));
   g.add(pitchedRoof(w + 0.03, h * 0.58, d + 0.02, roofColor, x, y + h / 2, z));
   const frontZ = z + d / 2;
-  g.add(box(w * 0.58, h * 0.68, 0.018, trimColor, x, y, frontZ + 0.001));
+  const winY = y + h * 0.14;
+  g.add(box(w * 0.56, h * 0.56, 0.018, trimColor, x, winY, frontZ + 0.001));
   g.add(
-    box(w * 0.4, h * 0.46, 0.022, 0xfef08a, x, y, frontZ + 0.003, 0xf59e0b),
+    box(w * 0.38, h * 0.38, 0.022, 0xfef08a, x, winY, frontZ + 0.003, 0xf59e0b),
   );
   return g;
 }

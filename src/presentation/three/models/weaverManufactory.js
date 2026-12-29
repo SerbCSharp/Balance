@@ -4,36 +4,17 @@ import {
   cyl,
   cone,
   pitchedRoof,
-  romanArch,
-  renaissanceColumn,
   pedimentWindow,
-  tiledRoof,
 } from "../meshPrimitives.js";
-
-function addWeaverQuoins(
-  parent,
-  cornerX,
-  cornerZ,
-  dirX,
-  dirZ,
-  startY,
-  rows,
-  stepY,
-  color,
-) {
-  for (let row = 0; row < rows; row++) {
-    const ry = startY + row * stepY;
-    const isLongX = row % 2 === 0;
-    const qw = isLongX ? 0.062 : 0.044;
-    const qd = isLongX ? 0.044 : 0.062;
-    const cx = cornerX - dirX * (qw / 2);
-    const cz = cornerZ - dirZ * (qd / 2);
-    parent.add(box(qw, stepY * 0.72, qd, color, cx, ry, cz));
-  }
-}
+import {
+  buildCornerQuoins,
+  buildArcadeLoggia,
+  buildCoppiRoof,
+  buildGuildSign,
+} from "../prefabs/era2Prefabs.js";
 
 function buildMedievalWeaverManufactory() {
-  // Архитектура II эпохи (Ренессанс — Флорентийский цех ткачей Arte della Lana с арочной лоджией и бельведером, Группа А)
+  // Архитектура II эпохи (Ренессанс — Флорентийский цех ткачей Arte della Lana с арочной лоджией и бельведером)
   const m = new THREE.Group();
   const stone = 0x64748b;
   const darkStone = 0x475569;
@@ -65,78 +46,41 @@ function buildMedievalWeaverManufactory() {
   // Каменный стилобат (y = 0.04..0.09)
   m.add(box(0.62, 0.05, 0.36, darkStone, hx, 0.065, hz));
 
-  // Задняя стена и боковые устои лоджии (внешние грани: hx ± 0.296, hz ± 0.15)
+  // Задняя стена и боковые устои лоджии
   m.add(box(0.58, 0.22, 0.04, limePlaster, hx, 0.2, hz - 0.13));
-  for (const dx of [hx - 0.27, hx + 0.27]) {
+  for (const dx of Array.of(hx - 0.27, hx + 0.27)) {
     m.add(box(0.052, 0.22, 0.3, limePlaster, dx, 0.2, hz));
   }
 
-  // Перевязанный угловой руст строго на внешних углах 1-го этажа (выступает на 8 мм за стену)
-  addWeaverQuoins(
-    m,
-    hx - 0.304,
-    hz - 0.158,
-    -1,
-    -1,
-    0.125,
-    3,
-    0.062,
-    travertine,
+  // Перевязанный угловой руст на углах 1-го этажа (префаб buildCornerQuoins)
+  m.add(
+    buildCornerQuoins({
+      x: hx,
+      z: hz,
+      halfW: 0.296,
+      halfD: 0.15,
+      startY: 0.125,
+      rows: 3,
+      stepY: 0.062,
+      longSize: 0.062,
+      shortSize: 0.044,
+      outset: 0.008,
+      color: travertine,
+    }),
   );
-  addWeaverQuoins(
-    m,
-    hx - 0.304,
-    hz + 0.158,
-    -1,
-    1,
-    0.125,
-    3,
-    0.062,
-    travertine,
-  );
-  addWeaverQuoins(
-    m,
-    hx + 0.304,
-    hz - 0.158,
-    1,
-    -1,
-    0.125,
-    3,
-    0.062,
-    travertine,
-  );
-  addWeaverQuoins(m, hx + 0.304, hz + 0.158, 1, 1, 0.125, 3, 0.062, travertine);
 
-  // Классические ренессансные колонны и 4 полуциркульные арки лоджии до самого карниза
-  const colXs = [hx - 0.244, hx - 0.122, hx, hx + 0.122, hx + 0.244];
-  for (let i = 1; i < colXs.length - 1; i++) {
-    m.add(
-      renaissanceColumn(
-        0.015,
-        0.148,
-        marbleWhite,
-        colXs[i],
-        0.09,
-        hz + 0.14,
-        travertine,
-      ),
-    );
-  }
-  for (let i = 0; i < colXs.length - 1; i++) {
-    const midX = (colXs[i] + colXs[i + 1]) / 2;
-    m.add(
-      romanArch(
-        0.045,
-        0.017,
-        0.032,
-        limePlaster,
-        midX,
-        0.238,
-        hz + 0.14,
-        marbleWhite,
-      ),
-    );
-  }
+  // Арочная лоджия с 4 полуциркульными арками (префаб buildArcadeLoggia)
+  m.add(
+    buildArcadeLoggia({
+      colXs: Array.of(hx - 0.244, hx - 0.122, hx, hx + 0.122, hx + 0.244),
+      baseY: 0.09,
+      archY: 0.238,
+      z: hz + 0.14,
+      wallColor: limePlaster,
+      columnColor: marbleWhite,
+      trimColor: travertine,
+    }),
+  );
 
   // Дверь мастерской в глубине галереи
   m.add(box(0.105, 0.175, 0.022, oakWood, hx + 0.08, 0.175, hz - 0.105));
@@ -146,44 +90,46 @@ function buildMedievalWeaverManufactory() {
 
   // Второй этаж: тёплая штукатурка с пилястрами и окнами с треугольными сандриками (y = 0.326..0.51)
   m.add(box(0.58, 0.184, 0.34, warmStucco, hx, 0.418, hz));
-  for (const px of [hx - 0.275, hx - 0.09, hx + 0.09, hx + 0.275]) {
+  for (const px of Array.of(hx - 0.275, hx - 0.09, hx + 0.09, hx + 0.275)) {
     m.add(box(0.026, 0.184, 0.024, travertine, px, 0.418, hz + 0.168));
   }
-  for (const wx of [hx - 0.18, hx, hx + 0.18]) {
+  for (const wx of Array.of(hx - 0.18, hx, hx + 0.18)) {
     m.add(pedimentWindow(0.064, 0.08, wx, 0.418, hz + 0.174));
   }
 
-  // 3. Характерный флорентийский сушильный этаж-бельведер (altana) с сукном под перекладиной (без Z-fighting)
+  // 3. Флорентийский сушильный этаж-бельведер (altana) с сукном под перекладиной
   m.add(box(0.61, 0.022, 0.37, travertine, hx, 0.521, hz));
-  for (const px of [hx - 0.27, hx - 0.09, hx + 0.09, hx + 0.27]) {
-    for (const pz of [hz - 0.15, hz + 0.15]) {
+  for (const px of Array.of(hx - 0.27, hx - 0.09, hx + 0.09, hx + 0.27)) {
+    for (const pz of Array.of(hz - 0.15, hz + 0.15)) {
       m.add(box(0.024, 0.125, 0.024, darkWood, px, 0.59, pz));
     }
   }
   m.add(box(0.56, 0.014, 0.014, warmTimber, hx, 0.625, hz + 0.15));
-  for (const [cx, col] of [
-    [hx - 0.18, clothCrimson],
-    [hx, clothCobalt],
-    [hx + 0.18, clothGold],
-  ]) {
+  for (const [cx, col] of Array.of(
+    Array.of(hx - 0.18, clothCrimson),
+    Array.of(hx, clothCobalt),
+    Array.of(hx + 0.18, clothGold),
+  )) {
     m.add(box(0.11, 0.084, 0.01, col, cx, 0.574, hz + 0.15));
   }
 
-  // Поперечная рельефная терракотовая кровля coppi
-  const mainRoof = tiledRoof(
-    0.41,
-    0.15,
-    0.61,
-    terracotta,
-    coppiTile,
-    hx,
-    0.652,
-    hz,
+  // Поперечная рельефная терракотовая кровля coppi (префаб buildCoppiRoof)
+  m.add(
+    buildCoppiRoof({
+      w: 0.41,
+      h: 0.15,
+      d: 0.61,
+      x: hx,
+      y: 0.652,
+      z: hz,
+      roofColor: terracotta,
+      ridgeColor: coppiTile,
+      withGable: false,
+      rotated: true,
+    }),
   );
-  mainRoof.rotation.y = Math.PI / 2;
-  m.add(mainRoof);
 
-  // 4. Угловая гильдейская башня с гладкой штукатуркой, межэтажным поясом и окнами (без руста)
+  // 4. Угловая гильдейская башня с гладкой штукатуркой, межэтажным поясом и окнами
   const tx = 0.32;
   const tz = -0.21;
   m.add(box(0.21, 0.05, 0.27, darkStone, tx, 0.065, tz));
@@ -196,7 +142,7 @@ function buildMedievalWeaverManufactory() {
   m.add(box(0.058, 0.076, 0.02, travertine, tx, 0.73, tz - 0.126));
   m.add(box(0.04, 0.058, 0.024, 0xfef08a, tx, 0.73, tz - 0.128, 0xf59e0b));
 
-  for (const wy of [0.45, 0.73]) {
+  for (const wy of Array.of(0.45, 0.73)) {
     m.add(box(0.02, 0.076, 0.062, travertine, tx + 0.096, wy, tz));
     m.add(box(0.024, 0.058, 0.044, 0xfef08a, tx + 0.098, wy, tz, 0xf59e0b));
   }
@@ -206,18 +152,24 @@ function buildMedievalWeaverManufactory() {
   m.add(towerCap);
   m.add(cyl(0.008, 0.012, 0.08, 8, brass, tx, 1.073, tz));
 
-  // Цеховая вывеска гильдии ткачей на кованом кронштейне
-  m.add(box(0.1, 0.015, 0.015, iron, -0.39, 0.47, hz + 0.18));
-  const guildSign = cyl(0.038, 0.038, 0.015, 12, brass, -0.42, 0.415, hz + 0.2);
-  guildSign.rotation.z = Math.PI / 2;
-  m.add(guildSign);
+  // Цеховая вывеска гильдии ткачей на кованом кронштейне (префаб buildGuildSign)
+  m.add(
+    buildGuildSign({
+      x: -0.39,
+      y: 0.47,
+      z: hz + 0.18,
+      dir: -1,
+      ironColor: iron,
+      emblemColor: brass,
+    }),
+  );
 
   // 5. Живая анимация: большое прядильно-мотальное колесо (medRotor) и ткацкий стан (слева спереди)
   const wheelX = -0.3;
   const wheelZ = 0.2;
 
   m.add(box(0.09, 0.024, 0.22, darkWood, wheelX, 0.052, wheelZ));
-  for (const sx of [wheelX - 0.032, wheelX + 0.032]) {
+  for (const sx of Array.of(wheelX - 0.032, wheelX + 0.032)) {
     m.add(box(0.016, 0.17, 0.02, oakWood, sx, 0.145, wheelZ - 0.03));
   }
   m.add(box(0.018, 0.12, 0.018, oakWood, wheelX, 0.12, wheelZ + 0.085));
@@ -238,8 +190,8 @@ function buildMedievalWeaverManufactory() {
   // Горизонтальный деревянный ткацкий стан
   const loomX = -0.11;
   const loomZ = 0.24;
-  for (const dx of [loomX - 0.075, loomX + 0.075]) {
-    for (const dz of [loomZ - 0.085, loomZ + 0.085]) {
+  for (const dx of Array.of(loomX - 0.075, loomX + 0.075)) {
+    for (const dz of Array.of(loomZ - 0.085, loomZ + 0.085)) {
       m.add(box(0.022, 0.24, 0.022, darkWood, dx, 0.16, dz));
     }
   }
@@ -248,12 +200,12 @@ function buildMedievalWeaverManufactory() {
   m.add(box(0.145, 0.028, 0.028, clothCream, loomX, 0.165, loomZ - 0.075));
 
   // 6. Красильные чаны и прилавок с рулонами ткани (справа спереди)
-  for (const [vx, vz, dyeCol] of [
-    [0.14, 0.12, clothCobalt],
-    [0.29, 0.12, clothCrimson],
-  ]) {
+  for (const [vx, vz, dyeCol] of Array.of(
+    Array.of(0.14, 0.12, clothCobalt),
+    Array.of(0.29, 0.12, clothCrimson),
+  )) {
     m.add(cyl(0.058, 0.052, 0.11, 12, oakWood, vx, 0.092, vz));
-    for (const hy of [0.068, 0.125]) {
+    for (const hy of Array.of(0.068, 0.125)) {
       m.add(cyl(0.06, 0.06, 0.011, 12, iron, vx, hy, vz));
     }
     m.add(cyl(0.048, 0.048, 0.008, 12, dyeCol, vx, 0.148, vz));
@@ -262,13 +214,13 @@ function buildMedievalWeaverManufactory() {
   m.add(box(0.28, 0.08, 0.14, oakWood, 0.22, 0.078, 0.3));
   m.add(box(0.3, 0.018, 0.16, darkWood, 0.22, 0.125, 0.3));
 
-  for (const [rx, ry, col] of [
-    [0.15, 0.152, clothCrimson],
-    [0.22, 0.152, clothCobalt],
-    [0.29, 0.152, clothGold],
-    [0.185, 0.186, clothCream],
-    [0.255, 0.186, clothCrimson],
-  ]) {
+  for (const [rx, ry, col] of Array.of(
+    Array.of(0.15, 0.152, clothCrimson),
+    Array.of(0.22, 0.152, clothCobalt),
+    Array.of(0.29, 0.152, clothGold),
+    Array.of(0.185, 0.186, clothCream),
+    Array.of(0.255, 0.186, clothCrimson),
+  )) {
     const roll = cyl(0.022, 0.022, 0.13, 10, col, rx, ry, 0.3);
     roll.rotation.x = Math.PI / 2;
     m.add(roll);
@@ -291,13 +243,13 @@ function buildIndustrialWeaverManufactory() {
   m.add(box(0.88, 0.03, 0.88, stone, 0, 0.015, 0));
 
   m.add(box(0.7, 0.56, 0.48, brick, -0.05, 0.3, -0.12));
-  for (const dx of [-0.38, -0.16, 0.06, 0.28]) {
+  for (const dx of Array.of(-0.38, -0.16, 0.06, 0.28)) {
     m.add(box(0.045, 0.58, 0.51, darkBrick, dx, 0.3, -0.12));
   }
   m.add(pitchedRoof(0.76, 0.18, 0.54, steel, -0.05, 0.58, -0.12));
 
-  for (const fy of [0.24, 0.44]) {
-    for (const dx of [-0.27, -0.05, 0.17]) {
+  for (const fy of Array.of(0.24, 0.44)) {
+    for (const dx of Array.of(-0.27, -0.05, 0.17)) {
       m.add(box(0.12, 0.11, 0.025, 0xfef08a, dx, fy, 0.125, 0xf59e0b));
     }
   }
@@ -306,17 +258,17 @@ function buildIndustrialWeaverManufactory() {
   m.add(cyl(0.048, 0.065, 0.78, 12, brick, 0.34, 0.58, -0.24));
   m.add(cyl(0.068, 0.068, 0.025, 12, iron, 0.34, 0.96, -0.24));
 
-  for (const lx of [-0.22, 0.02]) {
+  for (const lx of Array.of(-0.22, 0.02)) {
     m.add(box(0.18, 0.11, 0.15, iron, lx, 0.085, 0.25));
     m.add(box(0.15, 0.02, 0.12, clothCream, lx, 0.145, 0.25));
   }
 
   m.add(box(0.24, 0.06, 0.16, steel, 0.26, 0.06, 0.27));
-  for (const [rx, ry, col] of [
-    [0.2, 0.115, clothRed],
-    [0.31, 0.115, clothBlue],
-    [0.255, 0.165, clothCream],
-  ]) {
+  for (const [rx, ry, col] of Array.of(
+    Array.of(0.2, 0.115, clothRed),
+    Array.of(0.31, 0.115, clothBlue),
+    Array.of(0.255, 0.165, clothCream),
+  )) {
     const roll = cyl(0.026, 0.026, 0.14, 10, col, rx, ry, 0.27);
     roll.rotation.x = Math.PI / 2;
     m.add(roll);
@@ -339,19 +291,19 @@ function buildModernWeaverManufactory() {
   m.add(box(0.74, 0.46, 0.5, wallLight, -0.03, 0.25, -0.12));
   m.add(box(0.76, 0.045, 0.52, accentBlue, -0.03, 0.46, -0.12));
   m.add(pitchedRoof(0.78, 0.14, 0.54, steel, -0.03, 0.485, -0.12));
-  for (const dx of [-0.24, 0.18]) {
+  for (const dx of Array.of(-0.24, 0.18)) {
     m.add(box(0.2, 0.13, 0.025, 0xbae6fd, dx, 0.31, 0.135, 0x38bdf8));
   }
-  for (const lx of [-0.24, -0.02]) {
+  for (const lx of Array.of(-0.24, -0.02)) {
     m.add(box(0.18, 0.13, 0.16, steel, lx, 0.095, 0.26));
     m.add(box(0.16, 0.025, 0.14, accentBlue, lx, 0.165, 0.26));
   }
   m.add(box(0.26, 0.03, 0.18, steel, 0.25, 0.045, 0.27));
-  for (const [rx, ry, col] of [
-    [0.19, 0.09, clothBlue],
-    [0.31, 0.09, clothGold],
-    [0.25, 0.145, clothWhite],
-  ]) {
+  for (const [rx, ry, col] of Array.of(
+    Array.of(0.19, 0.09, clothBlue),
+    Array.of(0.31, 0.09, clothGold),
+    Array.of(0.25, 0.145, clothWhite),
+  )) {
     const roll = cyl(0.028, 0.028, 0.15, 12, col, rx, ry, 0.27);
     roll.rotation.x = Math.PI / 2;
     m.add(roll);
@@ -374,7 +326,7 @@ export function buildWeaverManufactory(g) {
   };
   g.userData.eraChimneys = {
     medieval: Array.of(),
-    industrial: [{ x: 0.34, y: 1.0, z: -0.24, color: "dark" }],
+    industrial: Array.of({ x: 0.34, y: 1.0, z: -0.24, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;

@@ -1,16 +1,18 @@
 import * as THREE from "three";
+import { box, cyl, pitchedRoof, pedimentWindow } from "../meshPrimitives.js";
 import {
-  box,
-  cyl,
-  cone,
-  pitchedRoof,
-  romanArch,
-  pedimentWindow,
-  tiledRoof,
-} from "../meshPrimitives.js";
+  buildCornerQuoins,
+  buildArcadeLoggia,
+  buildCoppiRoof,
+  buildSteppedGable,
+  buildRenaissanceDoor,
+  buildDormerWindow,
+  buildEra2Chimney,
+  buildGuildSign,
+} from "../prefabs/era2Prefabs.js";
 
 function buildMedievalPrintingPress() {
-  // Архитектура II эпохи (Ренессанс — Антверпенский печатный дом Плантена-Моретуса XVI века)
+  // Архитектура II эпохи (Ренессанс — Антверпенский печатный двор Плантена-Моретуса XVI века с аркадой печатного зала, наборным реалом и книжной лавкой)
   const m = new THREE.Group();
   const stone = 0x64748b;
   const darkStone = 0x475569;
@@ -38,154 +40,213 @@ function buildMedievalPrintingPress() {
   m.add(box(0.9, 0.03, 0.9, darkStone, 0, 0.015, 0));
   m.add(box(0.84, 0.01, 0.84, lightStone, 0, 0.035, 0));
 
-  // 2. Левое высокое крыло — кирпично-белокаменный купеческий дом со ступенчатым ренессансным щипцом
+  // 2. Левое высокое крыло — кирпично-белокаменный печатный дом со светлой аркадой печатного зала и ступенчатым щипцом
   const lx = -0.17;
   const lz = -0.17;
+  const lw = 0.4;
+  const ld = 0.42;
+  const frontZ = lz + ld / 2;
 
-  m.add(box(0.38, 0.055, 0.42, darkStone, lx, 0.068, lz));
-  m.add(box(0.36, 0.52, 0.4, brick, lx, 0.355, lz));
-
-  // Белокаменные горизонтальные тяги и перевязанный угловой руст
-  for (const hy of [0.22, 0.38, 0.56]) {
-    m.add(box(0.385, 0.02, 0.425, travertine, lx, hy, lz));
+  m.add(box(lw + 0.02, 0.055, ld + 0.02, darkStone, lx, 0.068, lz));
+  // Задняя стена и боковые устои аркады 1-го этажа (y = 0.095..0.335)
+  m.add(box(lw, 0.24, 0.045, brick, lx, 0.215, lz - ld / 2 + 0.022));
+  for (const sx of [lx - lw / 2 + 0.026, lx + lw / 2 - 0.026]) {
+    m.add(box(0.052, 0.24, ld, brick, sx, 0.215, lz));
   }
-  for (let row = 0; row < 5; row++) {
-    const ry = 0.14 + row * 0.09;
-    const isLongX = row % 2 === 0;
-    const qw = isLongX ? 0.052 : 0.036;
-    const qd = isLongX ? 0.036 : 0.052;
-    const ox = 0.184 - qw / 2;
-    const oz = 0.204 - qd / 2;
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        m.add(box(qw, 0.044, qd, travertine, lx + sx * ox, ry, lz + sz * oz));
-      }
-    }
+  // Тёмный интерьер печатного зала в глубине аркады
+  m.add(box(lw - 0.11, 0.22, 0.02, 0x1e293b, lx, 0.205, lz - ld / 2 + 0.052));
+
+  // Двухарочная светлая лоджия печатного зала (префаб buildArcadeLoggia — для дневного света наборщикам)
+  m.add(
+    buildArcadeLoggia({
+      colXs: [lx - 0.148, lx, lx + 0.148],
+      baseY: 0.095,
+      archY: 0.245,
+      z: frontZ - 0.022,
+      colRadius: 0.015,
+      colHeight: 0.15,
+      archThick: 0.018,
+      archDepth: 0.036,
+      wallColor: brick,
+      columnColor: marbleWhite,
+      trimColor: travertine,
+    }),
+  );
+
+  // Второй этаж — корректорская и сушильня оттисков (y = 0.35..0.61)
+  m.add(box(lw, 0.26, ld, brick, lx, 0.48, lz));
+  for (const hy of [0.345, 0.618]) {
+    m.add(box(lw + 0.026, 0.022, ld + 0.026, travertine, lx, hy, lz));
+  }
+  m.add(
+    buildCornerQuoins({
+      x: lx,
+      z: lz,
+      halfW: lw / 2,
+      halfD: ld / 2,
+      startY: 0.14,
+      rows: 5,
+      stepY: 0.092,
+      longSize: 0.054,
+      shortSize: 0.038,
+      outset: 0.004,
+      color: travertine,
+    }),
+  );
+
+  for (const wx of [lx - 0.092, lx + 0.092]) {
+    m.add(pedimentWindow(0.068, 0.092, wx, 0.48, frontZ + 0.004));
   }
 
-  // Рельефная черепичная кровля coppi и двусторонний ступенчатый щипец
-  m.add(tiledRoof(0.42, 0.26, 0.44, coppiTile, coppiDark, lx, 0.615, lz));
+  // Черепичная кровля coppi и двусторонний ступенчатый щипец с кран-балкой (префабы buildCoppiRoof, buildSteppedGable)
+  m.add(
+    buildCoppiRoof({
+      w: lw + 0.04,
+      h: 0.26,
+      d: ld + 0.04,
+      x: lx,
+      y: 0.629,
+      z: lz,
+      roofColor: coppiTile,
+      ridgeColor: coppiDark,
+      withGable: false,
+    }),
+  );
 
   for (const sideZ of [1, -1]) {
-    const gableZ = lz + sideZ * 0.232;
-    m.add(box(0.35, 0.082, 0.03, brick, lx, 0.654, gableZ));
-    m.add(box(0.25, 0.08, 0.03, brick, lx, 0.734, gableZ));
-    m.add(box(0.15, 0.08, 0.03, brick, lx, 0.814, gableZ));
-    m.add(box(0.085, 0.06, 0.03, brick, lx, 0.884, gableZ));
-
-    m.add(box(0.38, 0.018, 0.038, marbleWhite, lx, 0.698, gableZ));
-    m.add(box(0.28, 0.018, 0.038, marbleWhite, lx, 0.778, gableZ));
-    m.add(box(0.18, 0.018, 0.038, marbleWhite, lx, 0.858, gableZ));
-    m.add(cone(0.022, 0.058, 8, brass, lx, 0.942, gableZ));
-
-    for (const px of [lx - 0.125, lx + 0.125]) {
-      m.add(
-        cone(0.014, 0.038, 6, travertine, px, 0.804, gableZ + sideZ * 0.012),
-      );
-    }
-
-    const atticZ = gableZ + sideZ * 0.014;
-    m.add(box(0.084, 0.094, 0.018, travertine, lx, 0.725, atticZ));
+    const gableZ = lz + sideZ * (ld / 2 + 0.022);
     m.add(
-      box(
-        0.062,
-        0.072,
-        0.022,
-        0xfef08a,
-        lx,
-        0.725,
-        atticZ + sideZ * 0.002,
-        0xf59e0b,
-      ),
+      buildSteppedGable({
+        x: lx,
+        z: gableZ,
+        sideZ,
+        wallColor: brick,
+        trimColor: marbleWhite,
+        finialColor: brass,
+        depth: 0.03,
+        tiers: [
+          { w: 0.36, h: 0.085, y: 0.668 },
+          { w: 0.25, h: 0.082, y: 0.752 },
+          { w: 0.14, h: 0.078, y: 0.832 },
+        ],
+        obeliskX: 0.13,
+        obeliskY: 0.818,
+        winY: 0.74,
+        winW: 0.062,
+        winH: 0.074,
+        withCraneBeam: true,
+      }),
     );
   }
 
-  // Окна наборного зала на высоком крыле с контрастными сандриками
-  for (const [wx, wy, ww, wh] of [
-    [lx - 0.088, 0.47, 0.064, 0.086],
-    [lx + 0.088, 0.47, 0.064, 0.086],
-    [lx - 0.088, 0.3, 0.064, 0.078],
-    [lx + 0.088, 0.3, 0.064, 0.078],
-  ]) {
-    m.add(pedimentWindow(ww, wh, wx, wy, lz + 0.204));
-  }
-
-  // Парадный арочный портал печатного дома
-  const portalZ = lz + 0.2;
-  m.add(box(0.19, 0.03, 0.08, travertine, lx, 0.055, portalZ + 0.04));
-  for (const px of [lx - 0.056, lx + 0.056]) {
-    m.add(box(0.026, 0.145, 0.03, travertine, px, 0.142, portalZ + 0.012));
-  }
-  m.add(
-    romanArch(
-      0.043,
-      0.026,
-      0.03,
-      travertine,
-      lx,
-      0.215,
-      portalZ + 0.012,
-      marbleWhite,
-    ),
-  );
-  m.add(box(0.088, 0.145, 0.024, oakWood, lx, 0.142, portalZ + 0.01));
-
-  // 3. Правое пристроенное крыло — светлая книжная лавка и переплётная с поперечной черепичной кровлей
-  const rx = 0.2;
+  // 3. Правое пристроенное крыло — книжная лавка и переплётная мастерская с поперечной кровлей coppi
+  const rx = 0.21;
   const rz = -0.18;
+  const rightFrontZ = rz + 0.18;
 
   m.add(box(0.36, 0.055, 0.38, darkStone, rx, 0.068, rz));
   m.add(box(0.34, 0.34, 0.36, limePlaster, rx, 0.265, rz));
   m.add(box(0.37, 0.026, 0.39, travertine, rx, 0.445, rz));
   m.add(box(0.36, 0.02, 0.38, travertine, rx, 0.275, rz));
 
-  // Окна переплётной мастерской с треугольными сандриками
   for (const wx of [rx - 0.082, rx + 0.082]) {
-    m.add(pedimentWindow(0.064, 0.078, wx, 0.358, rz + 0.184));
-  }
-  // Дверь книжной лавки в каменном наличнике
-  m.add(box(0.125, 0.175, 0.022, travertine, rx + 0.07, 0.183, rz + 0.181));
-  m.add(box(0.1, 0.165, 0.026, oakWood, rx + 0.07, 0.178, rz + 0.183));
-
-  // Поперечная рельефная черепичная кровля coppi с консолями и люкарной с окошком
-  const rightRoof = tiledRoof(
-    0.4,
-    0.17,
-    0.38,
-    coppiTile,
-    coppiDark,
-    rx,
-    0.458,
-    rz,
-  );
-  rightRoof.rotation.y = Math.PI / 2;
-  m.add(rightRoof);
-  for (const cx of [rx - 0.11, rx + 0.02, rx + 0.13]) {
-    m.add(box(0.02, 0.026, 0.05, darkWood, cx, 0.432, rz + 0.195));
+    m.add(pedimentWindow(0.064, 0.078, wx, 0.358, rightFrontZ + 0.004));
   }
 
-  m.add(box(0.095, 0.085, 0.09, stuccoGold, rx - 0.04, 0.535, rz + 0.15));
   m.add(
-    pitchedRoof(0.125, 0.052, 0.11, coppiTile, rx - 0.04, 0.578, rz + 0.15),
+    buildRenaissanceDoor({
+      x: rx + 0.07,
+      y: 0.18,
+      z: rightFrontZ,
+      w: 0.11,
+      h: 0.165,
+      frameColor: darkWood,
+      leafColor: oakWood,
+      ironColor: iron,
+      surroundColor: travertine,
+      withPediment: true,
+    }),
   );
-  m.add(box(0.058, 0.058, 0.018, travertine, rx - 0.04, 0.535, rz + 0.196));
+
+  // Витринное окно книжной лавки слева от двери
   m.add(
-    box(0.04, 0.04, 0.022, 0xfef08a, rx - 0.04, 0.535, rz + 0.198, 0xf59e0b),
+    box(0.11, 0.105, 0.02, travertine, rx - 0.075, 0.185, rightFrontZ + 0.002),
+  );
+  m.add(
+    box(
+      0.088,
+      0.084,
+      0.024,
+      0xfef08a,
+      rx - 0.075,
+      0.185,
+      rightFrontZ + 0.004,
+      0xf59e0b,
+    ),
   );
 
-  // Кирпичная труба на стыке корпусов с чёрным устьем дымохода
-  m.add(box(0.1, 0.3, 0.1, darkBrick, 0.03, 0.72, -0.26));
-  m.add(box(0.13, 0.022, 0.13, travertine, 0.03, 0.87, -0.26));
-  m.add(box(0.072, 0.01, 0.072, 0x0f172a, 0.03, 0.882, -0.26));
+  m.add(
+    buildCoppiRoof({
+      w: 0.4,
+      h: 0.17,
+      d: 0.36,
+      x: rx + 0.01,
+      y: 0.458,
+      z: rz,
+      roofColor: coppiTile,
+      ridgeColor: coppiDark,
+      gableColor: limePlaster,
+      consoleColor: darkWood,
+      withGable: true,
+      rotated: true,
+      consolesZ: 0.195,
+      consoleXs: [rx - 0.11, rx + 0.02, rx + 0.13],
+    }),
+  );
 
-  // Цеховой знак гильдии печатников (латунный раскрытый фолиант на кованом кронштейне, без Z-fighting)
-  m.add(box(0.11, 0.016, 0.016, iron, lx - 0.21, 0.48, lz + 0.22));
-  m.add(box(0.055, 0.068, 0.016, brass, lx - 0.24, 0.43, lz + 0.22));
-  m.add(box(0.042, 0.054, 0.024, paperWhite, lx - 0.24, 0.43, lz + 0.22));
+  m.add(
+    buildDormerWindow({
+      x: rx + 0.02,
+      y: 0.515,
+      z: rz + 0.115,
+      w: 0.088,
+      h: 0.075,
+      d: 0.068,
+      wallColor: stuccoGold,
+      roofColor: coppiTile,
+      trimColor: travertine,
+    }),
+  );
 
-  // 4. Наборная касса-реал со шрифтами и стопка чистой бумаги (слева спереди)
+  // Кирпичная труба словолитни (отливки литер) на стыке корпусов (префаб buildEra2Chimney)
+  m.add(
+    buildEra2Chimney({
+      x: 0.04,
+      y: 0.72,
+      z: -0.26,
+      w: 0.1,
+      h: 0.3,
+      brickColor: darkBrick,
+      trimColor: travertine,
+    }),
+  );
+
+  // Цеховой знак гильдии печатников (латунный раскрытый фолиант, префаб buildGuildSign)
+  m.add(
+    buildGuildSign({
+      x: lx - lw / 2 - 0.02,
+      y: 0.48,
+      z: frontZ + 0.01,
+      dir: -1,
+      ironColor: iron,
+      emblemColor: brass,
+      shape: "book",
+    }),
+  );
+
+  // 4. Наборный реал с кассой литерного шрифта, слитками гарта (чугуна) и стопой чистой бумаги (слева спереди)
   const caseX = -0.32;
-  const caseZ = 0.22;
+  const caseZ = 0.21;
   m.add(box(0.15, 0.14, 0.12, oakWood, caseX, 0.11, caseZ));
   const typeTray = box(0.16, 0.018, 0.14, warmTimber, caseX, 0.19, caseZ);
   typeTray.rotation.x = 0.28;
@@ -193,11 +254,18 @@ function buildMedievalPrintingPress() {
   const leadFont = box(0.13, 0.01, 0.11, lightStone, caseX, 0.196, caseZ);
   leadFont.rotation.x = 0.28;
   m.add(leadFont);
-  m.add(box(0.09, 0.045, 0.11, paperCream, caseX, 0.062, 0.34));
 
-  // 5. Деревянный винтовой печатный станок Гутенберга (рукоять винта отведена вперёд под 60°)
-  const prX = -0.035;
-  const prZ = 0.25;
+  // Стопка чистой бумаги и чугунные чушки-литерный металл рядом с реалом
+  m.add(box(0.085, 0.042, 0.1, paperCream, caseX - 0.03, 0.061, 0.34));
+  for (let row = 0; row < 2; row++) {
+    m.add(
+      box(0.072, 0.016, 0.032, iron, caseX + 0.055, 0.048 + row * 0.018, 0.34),
+    );
+  }
+
+  // 5. Деревянный винтовой печатный станок Гутенберга с талером, тимпаном и маца-подушками для краски (центр спереди)
+  const prX = -0.04;
+  const prZ = 0.24;
 
   m.add(box(0.18, 0.024, 0.15, darkWood, prX, 0.052, prZ));
   for (const sx of [prX - 0.07, prX + 0.07]) {
@@ -206,9 +274,10 @@ function buildMedievalPrintingPress() {
   m.add(box(0.18, 0.034, 0.04, darkWood, prX, 0.33, prZ));
   m.add(box(0.12, 0.02, 0.1, warmTimber, prX, 0.23, prZ));
 
-  m.add(box(0.125, 0.024, 0.16, oakWood, prX, 0.15, prZ + 0.02));
-  m.add(box(0.085, 0.012, 0.11, iron, prX, 0.166, prZ + 0.02));
-  m.add(box(0.066, 0.008, 0.078, paperWhite, prX, 0.175, prZ + 0.02));
+  // Выдвижной талер с отпечатанным листом бумаги и откидной рамкой-тимпаном
+  m.add(box(0.125, 0.024, 0.16, oakWood, prX, 0.15, prZ + 0.025));
+  m.add(box(0.085, 0.012, 0.11, iron, prX, 0.166, prZ + 0.025));
+  m.add(box(0.068, 0.008, 0.082, paperWhite, prX, 0.175, prZ + 0.025));
 
   const screwGroup = new THREE.Group();
   screwGroup.position.set(prX, 0.28, prZ);
@@ -218,20 +287,29 @@ function buildMedievalPrintingPress() {
   screwGroup.add(cyl(0.012, 0.012, 0.034, 8, brass, 0.072, 0.01, 0));
   m.add(screwGroup);
 
-  // 6. Книжный прилавок с переплетёнными фолиантами (справа спереди)
-  m.add(box(0.29, 0.08, 0.15, oakWood, 0.245, 0.078, 0.285));
-  m.add(box(0.31, 0.018, 0.17, darkWood, 0.245, 0.125, 0.285));
+  // 6. Переплётный стол с обжимным прессом и готовыми переплетёнными фолиантами (справа спереди)
+  m.add(box(0.3, 0.08, 0.16, oakWood, 0.24, 0.078, 0.28));
+  m.add(box(0.32, 0.018, 0.18, darkWood, 0.24, 0.125, 0.28));
 
+  // Малый переплётный обжимной пресс на левом краю стола
+  const bindX = 0.145;
+  for (const dx of [bindX - 0.034, bindX + 0.034]) {
+    m.add(box(0.012, 0.11, 0.014, darkWood, dx, 0.185, 0.28));
+  }
+  m.add(box(0.085, 0.016, 0.09, oakWood, bindX, 0.235, 0.28));
+  m.add(box(0.068, 0.055, 0.082, bookCrimson, bindX, 0.162, 0.28));
+  m.add(cyl(0.008, 0.008, 0.045, 8, iron, bindX, 0.258, 0.28));
+
+  // Стопки готовых книг в кожаных переплётах с золотым обрезом
   for (const [bx, by, bw, bd, col] of [
-    [0.155, 0.15, 0.08, 0.105, bookCrimson],
-    [0.155, 0.18, 0.075, 0.1, bookCobalt],
-    [0.155, 0.208, 0.07, 0.09, bookEmerald],
-    [0.265, 0.15, 0.085, 0.11, bookCobalt],
-    [0.265, 0.18, 0.08, 0.1, bookCrimson],
-    [0.345, 0.15, 0.06, 0.085, paperWhite],
+    [0.255, 0.15, 0.082, 0.11, bookCrimson],
+    [0.255, 0.18, 0.078, 0.105, bookCobalt],
+    [0.255, 0.208, 0.072, 0.095, bookEmerald],
+    [0.345, 0.15, 0.068, 0.095, bookCobalt],
+    [0.345, 0.178, 0.064, 0.09, paperWhite],
   ]) {
-    m.add(box(bw, 0.024, bd, col, bx, by, 0.285));
-    m.add(box(bw - 0.01, 0.016, bd - 0.01, paperCream, bx, by, 0.287));
+    m.add(box(bw, 0.024, bd, col, bx, by, 0.28));
+    m.add(box(bw - 0.01, 0.016, bd - 0.01, paperCream, bx, by, 0.282));
   }
 
   return m;
@@ -262,11 +340,9 @@ function buildIndustrialPrintingPress() {
       m.add(box(0.12, 0.11, 0.025, 0xfef08a, dx, fy, 0.125, 0xf59e0b));
     }
   }
-
   m.add(box(0.16, 0.2, 0.16, darkBrick, 0.34, 0.12, -0.24));
   m.add(cyl(0.048, 0.065, 0.78, 12, brick, 0.34, 0.58, -0.24));
   m.add(cyl(0.068, 0.068, 0.025, 12, iron, 0.34, 0.96, -0.24));
-
   m.add(box(0.28, 0.14, 0.16, iron, -0.22, 0.1, 0.25));
   for (const [rx, ry] of [
     [-0.29, 0.19],
@@ -279,7 +355,6 @@ function buildIndustrialPrintingPress() {
     gear.rotation.x = Math.PI / 2;
     m.add(gear);
   }
-
   m.add(box(0.32, 0.06, 0.18, steel, 0.18, 0.06, 0.27));
   for (const [bx, by, col] of [
     [0.09, 0.115, bookRed],
@@ -289,10 +364,8 @@ function buildIndustrialPrintingPress() {
   ]) {
     m.add(box(0.11, 0.032, 0.13, col, bx, by, 0.27));
   }
-
   return m;
 }
-
 function buildModernPrintingPress() {
   const m = new THREE.Group();
   const concrete = 0x64748b;
@@ -339,7 +412,7 @@ export function buildPrintingPress(g) {
     modern,
   };
   g.userData.eraChimneys = {
-    medieval: [{ x: 0.03, y: 0.9, z: -0.26, color: "light", scale: 0.65 }],
+    medieval: [{ x: 0.04, y: 0.9, z: -0.26, color: "light", scale: 0.65 }],
     industrial: [{ x: 0.34, y: 1.0, z: -0.24, color: "dark" }],
     modern: Array.of(),
   };

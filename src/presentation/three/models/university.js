@@ -3,39 +3,19 @@ import {
   box,
   cyl,
   cone,
-  pitchedRoof,
-  romanArch,
-  renaissanceColumn,
   pedimentWindow,
   balustrade,
-  tiledRoof,
+  getGlassDomeMaterial,
 } from "../meshPrimitives.js";
-
-function addCornerQuoins(
-  parent,
-  cornerX,
-  cornerZ,
-  dirX,
-  dirZ,
-  startY,
-  rows,
-  stepY,
-  color,
-) {
-  for (let row = 0; row < rows; row++) {
-    const ry = startY + row * stepY;
-    const isLongX = row % 2 === 0;
-    const qw = isLongX ? 0.064 : 0.042;
-    const qd = isLongX ? 0.042 : 0.064;
-    const cx = cornerX - dirX * (qw / 2 - 0.004);
-    const cz = cornerZ - dirZ * (qd / 2 - 0.004);
-    parent.add(box(qw, stepY * 0.68, qd, color, cx, ry, cz));
-  }
-}
+import {
+  buildCornerQuoins,
+  buildArcadeLoggia,
+  buildCoppiRoof,
+} from "../prefabs/era2Prefabs.js";
 
 function buildMedievalUniversity() {
+  // Архитектура II эпохи (Ренессанс — Итальянский коллегиум с аркадой-лоджией, куполом Брунеллески и армиллярной сферой)
   const m = new THREE.Group();
-  const stone = 0x64748b;
   const darkStone = 0x475569;
   const travertine = 0xcbd5e1;
   const marbleWhite = 0xf8fafc;
@@ -59,46 +39,42 @@ function buildMedievalUniversity() {
   m.add(box(0.82, 0.055, 0.34, darkStone, 0, 0.068, cz));
   m.add(box(0.78, 0.252, 0.04, limePlaster, 0, 0.216, cz - 0.13));
 
-  // Боковые устои лоджии с угловым рустом строго на углах (спереди и сзади)
-  for (const sx of [-0.355, 0.355]) {
+  // Боковые устои лоджии с перевязанным угловым рустом (префаб buildCornerQuoins)
+  for (const sx of Array.of(-0.355, 0.355)) {
     m.add(box(0.068, 0.252, 0.28, limePlaster, sx, 0.216, cz));
   }
+  m.add(
+    buildCornerQuoins({
+      x: 0,
+      z: cz,
+      halfW: 0.389,
+      halfD: 0.144,
+      startY: 0.13,
+      rows: 3,
+      stepY: 0.072,
+      longSize: 0.064,
+      shortSize: 0.042,
+      outset: 0.004,
+      color: travertine,
+    }),
+  );
 
-  addCornerQuoins(m, -0.389, cz - 0.148, -1, -1, 0.13, 3, 0.072, travertine);
-  addCornerQuoins(m, 0.389, cz - 0.148, 1, -1, 0.13, 3, 0.072, travertine);
-  addCornerQuoins(m, -0.389, cz + 0.14, -1, 1, 0.13, 3, 0.072, travertine);
-  addCornerQuoins(m, 0.389, cz + 0.14, 1, 1, 0.13, 3, 0.072, travertine);
-
-  // Классические колонны и монолитные полуциркульные арки до самого карниза
-  const colXs = [-0.26, -0.086, 0.086, 0.26];
-  for (const cx of colXs) {
-    m.add(
-      renaissanceColumn(
-        0.019,
-        0.16,
-        marbleWhite,
-        cx,
-        0.095,
-        cz + 0.13,
-        travertine,
-      ),
-    );
-  }
-  for (let i = 0; i < colXs.length - 1; i++) {
-    const midX = (colXs[i] + colXs[i + 1]) / 2;
-    m.add(
-      romanArch(
-        0.066,
-        0.022,
-        0.038,
-        limePlaster,
-        midX,
-        0.255,
-        cz + 0.13,
-        marbleWhite,
-      ),
-    );
-  }
+  // Классическая ренессансная лоджия (префаб buildArcadeLoggia)
+  m.add(
+    buildArcadeLoggia({
+      colXs: Array.of(-0.26, -0.086, 0.086, 0.26),
+      baseY: 0.095,
+      archY: 0.255,
+      z: cz + 0.13,
+      colRadius: 0.019,
+      colHeight: 0.16,
+      archThick: 0.022,
+      archDepth: 0.038,
+      wallColor: limePlaster,
+      columnColor: marbleWhite,
+      trimColor: travertine,
+    }),
+  );
 
   // Парадные двери в глубине галереи
   m.add(box(0.13, 0.18, 0.024, oakWood, 0, 0.18, cz - 0.105));
@@ -109,44 +85,64 @@ function buildMedievalUniversity() {
   m.add(box(0.78, 0.21, 0.3, warmStucco, 0, 0.472, cz));
   m.add(box(0.83, 0.026, 0.35, travertine, 0, 0.588, cz));
 
-  // Окна второго этажа подняты выше коньков флигелей — никакого пересечения с крышами
-  for (const wx of [-0.173, 0, 0.173]) {
+  for (const wx of Array.of(-0.173, 0, 0.173)) {
     m.add(pedimentWindow(0.06, 0.082, wx, 0.482, cz + 0.152));
   }
 
-  // Рельефная терракотовая кровля coppi
-  const mainRoof = tiledRoof(
-    0.36,
-    0.15,
-    0.84,
-    coppiTile,
-    coppiDark,
-    0,
-    0.601,
-    cz,
+  // Рельефная терракотовая кровля coppi (префаб buildCoppiRoof)
+  m.add(
+    buildCoppiRoof({
+      w: 0.36,
+      h: 0.15,
+      d: 0.84,
+      x: 0,
+      y: 0.601,
+      z: cz,
+      roofColor: coppiTile,
+      ridgeColor: coppiDark,
+      withGable: false,
+      rotated: true,
+    }),
   );
-  mainRoof.rotation.y = Math.PI / 2;
-  m.add(mainRoof);
 
-  // 3. Два боковых крыла коллегиума с угловым рустом и более пологой кровлей (не задевает окна 2-го этажа)
-  for (const sx of [-0.3, 0.3]) {
+  // 3. Два боковых крыла коллегиума с угловым рустом и кровлей coppi
+  for (const sx of Array.of(-0.3, 0.3)) {
     const wz = 0.06;
     m.add(box(0.22, 0.05, 0.3, darkStone, sx, 0.065, wz));
     m.add(box(0.2, 0.25, 0.28, limePlaster, sx, 0.21, wz));
     m.add(box(0.225, 0.024, 0.305, travertine, sx, 0.345, wz));
 
-    addCornerQuoins(m, sx - 0.1, wz - 0.14, -1, -1, 0.13, 3, 0.068, travertine);
-    addCornerQuoins(m, sx + 0.1, wz - 0.14, 1, -1, 0.13, 3, 0.068, travertine);
-    addCornerQuoins(m, sx - 0.1, wz + 0.14, -1, 1, 0.13, 3, 0.068, travertine);
-    addCornerQuoins(m, sx + 0.1, wz + 0.14, 1, 1, 0.13, 3, 0.068, travertine);
+    m.add(
+      buildCornerQuoins({
+        x: sx,
+        z: wz,
+        halfW: 0.1,
+        halfD: 0.14,
+        startY: 0.13,
+        rows: 3,
+        stepY: 0.068,
+        longSize: 0.064,
+        shortSize: 0.042,
+        outset: 0.004,
+        color: travertine,
+      }),
+    );
 
     m.add(pedimentWindow(0.058, 0.082, sx, 0.215, wz + 0.142));
 
-    // Светлый треугольный тимпан и кровля (не врезаются в карниз marcapiano и не выходят за устой)
-    const wingRoofZ = 0.075;
-    m.add(pitchedRoof(0.198, 0.078, 0.275, limePlaster, sx, 0.357, wingRoofZ));
     m.add(
-      tiledRoof(0.216, 0.088, 0.305, coppiDark, darkWood, sx, 0.357, wingRoofZ),
+      buildCoppiRoof({
+        w: 0.216,
+        h: 0.088,
+        d: 0.305,
+        x: sx,
+        y: 0.357,
+        z: 0.075,
+        roofColor: coppiDark,
+        ridgeColor: darkWood,
+        gableColor: limePlaster,
+        withGable: true,
+      }),
     );
   }
 
@@ -192,7 +188,7 @@ function buildMedievalUniversity() {
     m.add(rib);
   }
 
-  // Изящный ажурный световой фонарь (лантерна) с 8 тонкими колонками, конусом и золотым шаром
+  // Световой фонарь (лантерна) с 8 колонками, конусом и золотым шпилем
   m.add(cyl(0.036, 0.04, 0.012, 8, travertine, 0, 1.196, cz));
   m.add(cyl(0.014, 0.014, 0.044, 8, 0xfef08a, 0, 1.222, cz));
   for (let i = 0; i < 8; i++) {
@@ -238,7 +234,7 @@ function buildMedievalUniversity() {
   // 6. Мраморная балюстрада переднего двора и входные обелиски с фонарями
   m.add(balustrade(0.22, -0.16, 0.044, 0.34, 0, travertine, marbleWhite));
   m.add(balustrade(0.22, 0.16, 0.044, 0.34, 0, travertine, marbleWhite));
-  for (const px of [-0.28, 0.28]) {
+  for (const px of Array.of(-0.28, 0.28)) {
     m.add(box(0.048, 0.14, 0.048, travertine, px, 0.11, 0.34));
     m.add(box(0.032, 0.04, 0.032, 0xfef08a, px, 0.2, 0.34, 0xf59e0b));
   }
@@ -246,101 +242,81 @@ function buildMedievalUniversity() {
   return { group: m, rotor: medRotor };
 }
 
-function buildIndustrialUniversity() {
+function buildFuturisticUniversity() {
+  // Архитектура VI эпохи (Горизонт 2126 — Цифровой научно-исследовательский кампус)
   const m = new THREE.Group();
-  const stone = 0x475569;
-  const lightStone = 0x94a3b8;
-  const brick = 0x991b1b;
-  const darkBrick = 0x7f1d1d;
-  const roofSlate = 0x1e293b;
-  const copperGreen = 0x0d9488;
-  const brass = 0xd97706;
-
-  m.add(box(0.9, 0.03, 0.9, stone, 0, 0.015, 0));
-  m.add(box(0.84, 0.012, 0.84, lightStone, 0, 0.036, 0));
-
-  m.add(box(0.78, 0.06, 0.44, stone, 0, 0.07, -0.14));
-  m.add(box(0.74, 0.48, 0.4, brick, 0, 0.34, -0.14));
-  m.add(pitchedRoof(0.8, 0.2, 0.46, roofSlate, 0, 0.58, -0.14));
-
-  for (const dx of [-0.34, -0.16, 0.16, 0.34]) {
-    m.add(box(0.042, 0.5, 0.43, darkBrick, dx, 0.34, -0.14));
-  }
-
-  for (const fy of [0.24, 0.44]) {
-    for (const dx of [-0.25, 0.0, 0.25]) {
-      m.add(box(0.11, 0.11, 0.025, 0xfef08a, dx, fy, 0.065, 0xf59e0b));
-    }
-  }
-
-  m.add(box(0.24, 0.1, 0.12, lightStone, 0, 0.09, 0.1));
-  m.add(box(0.2, 0.36, 0.08, darkBrick, 0, 0.3, 0.08));
-  m.add(pitchedRoof(0.24, 0.12, 0.12, stone, 0, 0.48, 0.08));
-
-  m.add(box(0.22, 0.28, 0.22, brick, 0, 0.86, -0.14));
-  m.add(cyl(0.12, 0.13, 0.14, 16, lightStone, 0, 1.07, -0.14));
-  m.add(cone(0.14, 0.14, 16, copperGreen, 0, 1.21, -0.14));
-  m.add(cyl(0.008, 0.014, 0.1, 6, brass, 0, 1.32, -0.14));
-
-  for (const [bx, bz] of [
-    [-0.22, 0.26],
-    [0.22, 0.26],
-  ]) {
-    m.add(box(0.18, 0.04, 0.07, lightStone, bx, 0.06, bz));
-  }
-
-  return m;
-}
-
-function buildModernUniversity() {
-  const m = new THREE.Group();
-  const concrete = 0x64748b;
-  const deck = 0xcbd5e1;
+  const concrete = 0x94a3b8;
+  const deckSlab = 0xcbd5e1;
   const wallWhite = 0xf8fafc;
-  const accentBlue = 0x0284c7;
+  const hydroCyan = 0x38bdf8;
+  const deepCyan = 0x0284c7;
+  const ecoTeal = 0x14b8a6;
+  const darkTeal = 0x0f766e;
   const steel = 0x334155;
   const lawnGreen = 0x16a34a;
 
-  m.add(box(0.9, 0.03, 0.9, concrete, 0, 0.015, 0));
-  m.add(box(0.84, 0.012, 0.84, deck, 0, 0.036, 0));
+  // 1. Многоуровневая плита научного кампуса
+  m.add(box(0.92, 0.03, 0.92, concrete, 0, 0.015, 0));
+  m.add(box(0.86, 0.016, 0.86, deckSlab, 0, 0.034, 0));
 
-  m.add(box(0.76, 0.56, 0.4, wallWhite, 0, 0.32, -0.16));
-  m.add(box(0.78, 0.045, 0.42, accentBlue, 0, 0.58, -0.16));
-  m.add(box(0.8, 0.03, 0.44, steel, 0, 0.615, -0.16));
+  // 2. Главный двухкрылый корпус моделирования с панорамным остеклением (сзади)
+  m.add(box(0.8, 0.44, 0.38, wallWhite, 0, 0.26, -0.18));
+  m.add(box(0.82, 0.038, 0.4, hydroCyan, 0, 0.49, -0.18, deepCyan));
+  m.add(box(0.84, 0.026, 0.42, steel, 0, 0.52, -0.18));
 
-  for (const fy of [0.26, 0.45]) {
-    m.add(box(0.68, 0.11, 0.025, 0xbae6fd, 0, fy, 0.045, 0x38bdf8));
+  for (const fy of Array.of(0.2, 0.37)) {
+    m.add(box(0.7, 0.1, 0.024, 0xbae6fd, 0, fy, 0.015, hydroCyan));
   }
 
-  m.add(box(0.32, 0.16, 0.18, wallWhite, 0, 0.12, 0.12));
-  m.add(box(0.28, 0.09, 0.025, 0xbae6fd, 0, 0.13, 0.215, 0x38bdf8));
-  m.add(box(0.34, 0.025, 0.2, accentBlue, 0, 0.21, 0.12));
+  // 3. Стеклянный купол квантово-голографического лекционного зала на крыше (с вращающимся ядром)
+  m.add(cyl(0.18, 0.19, 0.06, 22, wallWhite, 0, 0.56, -0.18));
+  m.add(cyl(0.185, 0.185, 0.02, 22, ecoTeal, 0, 0.595, -0.18, darkTeal));
 
-  m.add(cyl(0.13, 0.13, 0.14, 20, wallWhite, 0.22, 0.69, -0.16));
-  m.add(cone(0.14, 0.13, 20, accentBlue, 0.22, 0.825, -0.16));
+  const futRotor = new THREE.Group();
+  futRotor.position.set(0, 0.68, -0.18);
+  futRotor.add(cyl(0.048, 0.048, 0.048, 14, hydroCyan, 0, 0, 0, deepCyan));
+  futRotor.add(box(0.18, 0.014, 0.02, ecoTeal, 0, 0, 0, darkTeal));
+  futRotor.add(box(0.02, 0.014, 0.18, ecoTeal, 0, 0, 0, darkTeal));
+  m.add(futRotor);
 
-  for (const lx of [-0.26, 0.26]) {
-    m.add(box(0.2, 0.022, 0.2, lawnGreen, lx, 0.052, 0.26));
+  const domeMat = getGlassDomeMaterial(0xbae6fd, deepCyan);
+  const domeMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.175, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    domeMat,
+  );
+  domeMesh.position.set(0, 0.605, -0.18);
+  m.add(domeMesh);
+
+  // 4. Входной стеклянный атриум и парковые скверы кампуса (спереди)
+  m.add(box(0.28, 0.18, 0.18, wallWhite, 0, 0.13, 0.1));
+  m.add(box(0.24, 0.11, 0.024, 0xbae6fd, 0, 0.14, 0.195, hydroCyan));
+  m.add(box(0.3, 0.024, 0.2, ecoTeal, 0, 0.23, 0.1, darkTeal));
+
+  for (const lx of Array.of(-0.27, 0.27)) {
+    m.add(box(0.22, 0.024, 0.22, lawnGreen, lx, 0.052, 0.24));
+    m.add(cone(0.045, 0.11, 10, 0x15803d, lx, 0.115, 0.24));
   }
 
-  return m;
+  return { group: m, rotor: futRotor };
 }
 
 export function buildUniversity(g) {
   const med = buildMedievalUniversity();
-  const industrial = buildIndustrialUniversity();
-  const modern = buildModernUniversity();
-  industrial.visible = false;
-  modern.visible = false;
+  const fut = buildFuturisticUniversity();
+  fut.group.visible = false;
 
-  g.add(med.group, industrial, modern);
-  g.userData.rotor = med.rotor;
+  const rotor = new THREE.Group();
+  rotor.position.set(0, 0, 0);
+  rotor.userData.subRotors = Array.of(med.rotor, fut.rotor);
+  g.add(rotor);
+  g.userData.rotor = rotor;
   g.userData.rotorAxis = "y";
+
+  g.add(med.group, fut.group);
   g.userData.eraModels = {
     medieval: med.group,
-    industrial,
-    modern,
+    futuristic: fut.group,
   };
 
-  return 1.3;
+  return 1.32;
 }
