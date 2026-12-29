@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, cyl, cone, pitchedRoof } from "../meshPrimitives.js";
+import { box, cyl, pitchedRoof } from "../meshPrimitives.js";
 import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
 import { buildGrindstone } from "../prefabs/era1Prefabs.js";
 

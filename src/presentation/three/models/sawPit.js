@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, cyl } from "../meshPrimitives.js";
-import { buildTimberRoof, buildLogPile } from "../prefabs/era1Prefabs.js";
+import { buildTimberCanopy, buildLogPile } from "../prefabs/era1Prefabs.js";
 
 export function buildSawPit(g) {
   const darkWood = 0x3d3126;
@@ -24,9 +24,7 @@ export function buildSawPit(g) {
   const pitZ = -0.06;
 
   g.add(box(0.5, 0.008, 0.34, 0x171717, pitX, 0.04, pitZ));
-  g.add(
-    box(0.18, 0.014, 0.14, sawdust, pitX + 0.04, 0.048, pitZ, 0, "soil"),
-  );
+  g.add(box(0.18, 0.014, 0.14, sawdust, pitX + 0.04, 0.048, pitZ, 0, "soil"));
 
   for (let row = 0; row < 2; row++) {
     const ry = 0.05 + row * 0.028;
@@ -47,17 +45,7 @@ export function buildSawPit(g) {
   // Продольные мостки верхнего пильщика поверх сруба
   for (const dz of Array.of(-0.145, 0.145)) {
     g.add(
-      box(
-        0.52,
-        0.016,
-        0.062,
-        boardTint,
-        pitX,
-        0.096,
-        pitZ + dz,
-        0,
-        "wood",
-      ),
+      box(0.52, 0.016, 0.062, boardTint, pitX, 0.096, pitZ + dz, 0, "wood"),
     );
   }
 
@@ -91,9 +79,7 @@ export function buildSawPit(g) {
 
   // 3. Поперечные дубовые лежни и обтёсанный ствол на пилении
   for (const dx of Array.of(-0.23, 0.08)) {
-    g.add(
-      box(0.046, 0.038, 0.42, darkWood, dx, 0.123, pitZ, 0, "wood"),
-    );
+    g.add(box(0.046, 0.038, 0.42, darkWood, dx, 0.123, pitZ, 0, "wood"));
     g.add(box(0.054, 0.02, 0.14, iron, dx, 0.148, pitZ));
   }
 
@@ -125,14 +111,25 @@ export function buildSawPit(g) {
   g.userData.rotorMode = "reciprocating";
   g.userData.rotorAmp = 0.05;
 
-  // 5. Открытый навес на брёвнах-стойках с тёсовой крышей (префаб buildTimberRoof)
+  // 5. Открытый навес с тёсовой крышей (префаб buildTimberCanopy), прогонами и раскосами
+  g.add(
+    buildTimberCanopy({
+      x: pitX,
+      z: pitZ,
+      baseY: 0.03,
+      postSpanX: 0.58,
+      postSpanZ: 0.5,
+      postH: 0.495,
+      postSize: 0.036,
+      roofSpanX: 0.68,
+      roofHeight: 0.22,
+      roofLengthZ: 0.58,
+    }),
+  );
+
   for (const dx of Array.of(-0.36, 0.22)) {
-    for (const dz of Array.of(-0.31, 0.19)) {
-      g.add(cyl(0.02, 0.024, 0.48, 8, darkWood, dx, 0.268, dz));
-    }
     g.add(box(0.03, 0.03, 0.54, darkWood, dx, 0.51, pitZ));
   }
-
   for (const [bx, rot] of Array.of(
     Array.of(-0.31, -0.68),
     Array.of(0.17, 0.68),
@@ -142,25 +139,11 @@ export function buildSawPit(g) {
     g.add(brace);
   }
 
-  g.add(
-    buildTimberRoof({
-      spanX: 0.68,
-      height: 0.22,
-      lengthZ: 0.58,
-      ridgeRadius: 0.016,
-      x: pitX,
-      y: 0.525,
-      z: pitZ,
-    }),
-  );
-
   // 6. Штабель готовых струганых досок на прокладках (слева спереди)
   g.add(box(0.4, 0.022, 0.16, darkWood, -0.15, 0.039, 0.33, 0, "wood"));
   for (let row = 0; row < 3; row++) {
     const py = 0.062 + row * 0.036;
-    g.add(
-      box(0.38, 0.022, 0.145, freshPlank, -0.15, py, 0.33, 0, "wood"),
-    );
+    g.add(box(0.38, 0.022, 0.145, freshPlank, -0.15, py, 0.33, 0, "wood"));
     if (row < 2) {
       g.add(box(0.022, 0.013, 0.155, darkWood, -0.27, py + 0.018, 0.33));
       g.add(box(0.022, 0.013, 0.155, darkWood, -0.03, py + 0.018, 0.33));
@@ -182,12 +165,8 @@ export function buildSawPit(g) {
     }),
   );
 
-  g.add(
-    box(0.19, 0.05, 0.14, sawdust, 0.28, 0.053, 0.33, 0, "soil"),
-  );
-  g.add(
-    box(0.12, 0.035, 0.09, cutCream, 0.28, 0.09, 0.33, 0, "soil"),
-  );
+  g.add(box(0.19, 0.05, 0.14, sawdust, 0.28, 0.053, 0.33, 0, "soil"));
+  g.add(box(0.12, 0.035, 0.09, cutCream, 0.28, 0.09, 0.33, 0, "soil"));
   g.add(box(0.044, 0.06, 0.012, agedWood, 0.16, 0.062, 0.33));
   const shovel = box(0.015, 0.21, 0.015, weatheredTimber, 0.16, 0.165, 0.35);
   shovel.rotation.x = 0.24;
