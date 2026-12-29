@@ -359,7 +359,7 @@ export const EN_UI_LOCALE = {
     techTipRoad: "Cost: {cost} • Road speed: {pct}%",
     techBadgeGlobalSpeed: "⚡ +{pct}% production speed",
     techBadgeWarehouseCap: "📦 Warehouse capacity ×{mult}",
-    techBadgeMarketCap: "🏪 Market stall capacity ×{mult}",
+    techBadgeMarketCap: "📦 Market stall capacity ×{mult}",
     techBadgeTransport: "🚚 {label}: speed {pct}%, cargo ×{cap}",
     techBadgeFleet: "⛵ {label}: {parts}",
     techFleetVoyage: "voyage {sec}s",
@@ -375,9 +375,6 @@ export const EN_UI_LOCALE = {
     econBottlenecks: "Bottlenecks: {list}",
     econHealthy:
       "Current output covers demand — check road or warehouse bottlenecks.",
-    econConsumersTitle: "Used by (consumers):",
-    econConsumerPop: "Housing (×{n})",
-    econConsumerPier: "Trading Pier (auto-barter)",
     econConsumerFull: "0 (stock full)",
     econChainTitle: "{name} — from product to raw materials",
     econLocateSub: "click a building to locate and select it",

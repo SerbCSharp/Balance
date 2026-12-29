@@ -389,7 +389,7 @@ export function buildLeanToShed({
   return g;
 }
 
-/** Дымоход I эпохи без каменного пояса и с аккуратным устьем (+10%, вровень со срезом трубы) */
+/** Дымоход I эпохи без каменного пояса и с аккуратным устьем */
 export function buildEra1Chimney({
   tiers,
   capSize,
@@ -459,6 +459,7 @@ export function buildEra1Chimney({
   );
   return g;
 }
+
 /** Бревенчатый сруб с перерубами по углам */
 export function buildLogWalls({
   w,
@@ -522,6 +523,8 @@ export function buildStoneWell({
   roofW = 0.15,
   roofH = 0.065,
   roofD = 0.17,
+  roofColor = 0xffffff,
+  roofSurface = "wood",
   postH = 0.165,
   withRoller = true,
 } = {}) {
@@ -551,11 +554,11 @@ export function buildStoneWell({
       roofW,
       roofH,
       roofD,
-      0xffffff,
+      roofColor,
       x,
       topY + postH * 0.88,
       z,
-      "wood",
+      roofSurface,
     ),
   );
   if (withRoller) {

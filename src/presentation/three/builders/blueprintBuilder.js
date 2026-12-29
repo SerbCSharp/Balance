@@ -5,6 +5,8 @@ import {
   cone,
   pitchedRoof,
   stonePlinth,
+  pedimentWindow,
+  balustrade,
 } from "../meshPrimitives.js";
 import {
   buildTimberRoof,
@@ -27,8 +29,23 @@ import {
   buildTimberCanopy,
   buildClayFirebox,
 } from "../prefabs/era1Prefabs.js";
+import {
+  buildCornerQuoins,
+  buildCoppiRoof,
+  buildArcadeLoggia,
+  buildArchedPortal,
+  buildRenaissanceDoor,
+  buildShutteredWindow,
+  buildSteppedGable,
+  buildGuildSign,
+  buildTimberLouvreWindow,
+  buildDormerWindow,
+  buildEra2Chimney,
+  buildArchedFirebox,
+} from "../prefabs/era2Prefabs.js";
 
 const PREFAB_REGISTRY = {
+  // Эпоха I
   timberRoof: buildTimberRoof,
   thatchedRoof: buildThatchedRoof,
   stoneFoundation: buildStoneFoundation,
@@ -48,6 +65,31 @@ const PREFAB_REGISTRY = {
   streetLantern: buildStreetLantern,
   timberCanopy: buildTimberCanopy,
   clayFirebox: buildClayFirebox,
+
+  // Эпоха II
+  cornerQuoins: buildCornerQuoins,
+  coppiRoof: buildCoppiRoof,
+  arcadeLoggia: buildArcadeLoggia,
+  archedPortal: buildArchedPortal,
+  renaissanceDoor: buildRenaissanceDoor,
+  shutteredWindow: buildShutteredWindow,
+  steppedGable: buildSteppedGable,
+  guildSign: buildGuildSign,
+  timberLouvreWindow: buildTimberLouvreWindow,
+  dormerWindow: buildDormerWindow,
+  era2Chimney: buildEra2Chimney,
+  archedFirebox: buildArchedFirebox,
+  pedimentWindow: ({ w, h, x = 0, y = 0, z = 0, ...opts } = {}) =>
+    pedimentWindow(w, h, x, y, z, opts),
+  balustrade: ({
+    length,
+    x = 0,
+    y = 0,
+    z = 0,
+    rotY = 0,
+    color = 0xcbd5e1,
+    topColor = 0xf8fafc,
+  } = {}) => balustrade(length, x, y, z, rotY, color, topColor),
 };
 
 function applyTransform(obj, { pos, rot } = {}) {

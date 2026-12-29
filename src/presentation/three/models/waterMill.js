@@ -3,6 +3,7 @@ import { box, cyl, waterWheel } from "../meshPrimitives.js";
 import {
   buildTimberFrameBox,
   buildThatchedRoof,
+  buildPeasantDoor,
   buildPeasantWindow,
   buildGrainSack,
 } from "../prefabs/era1Prefabs.js";
@@ -22,7 +23,6 @@ export function buildWaterMill(g) {
   const linenSack = 0xe8dec8;
   const foliageDark = 0x4b6e52;
   const foliageLight = 0x628056;
-  const iron = 0x262626;
 
   // 1. Луговой берег, грунтовый подъезд и каменный мельничный ручей (верх на y = 0.026)
   g.add(box(0.9, 0.026, 0.9, meadowGreen, 0, 0.013, 0, 0, "soil"));
@@ -175,25 +175,19 @@ export function buildWaterMill(g) {
   annexRoof.rotation.y = Math.PI / 2;
   g.add(annexRoof);
 
-  // Дверь лабаза, деревянный помост и ступени с перилами
+  // Дверь лабаза (префаб buildPeasantDoor), деревянный помост и ступени с перилами
   const doorX = -0.335;
-  g.add(box(0.096, 0.185, 0.016, darkOak, doorX, 0.215, frontAnnexZ + 0.01));
   g.add(
-    box(
-      0.078,
-      0.17,
-      0.012,
-      boardTint,
-      doorX,
-      0.215,
-      frontAnnexZ + 0.016,
-      0,
-      "wood",
-    ),
+    buildPeasantDoor({
+      x: doorX,
+      y: 0.215,
+      z: frontAnnexZ - 0.01,
+      w: 0.096,
+      h: 0.185,
+      frameColor: darkOak,
+      plankColor: boardTint,
+    }),
   );
-  for (const hy of Array.of(0.17, 0.26)) {
-    g.add(box(0.068, 0.009, 0.012, iron, doorX, hy, frontAnnexZ + 0.02));
-  }
 
   g.add(
     box(
@@ -262,7 +256,7 @@ export function buildWaterMill(g) {
     0,
     0,
     12,
-    iron,
+    0x262626,
   );
   wheelMesh.rotation.y = Math.PI / 2;
   rotor.add(wheelMesh);

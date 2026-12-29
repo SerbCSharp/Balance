@@ -1,5 +1,10 @@
 import * as THREE from "three";
-import { box, cyl, pitchedRoof, getGlassDomeMaterial } from "../meshPrimitives.js";
+import {
+  box,
+  cyl,
+  pitchedRoof,
+  getGlassDomeMaterial,
+} from "../meshPrimitives.js";
 
 function buildIndustrialSteelworks() {
   const m = new THREE.Group();
@@ -141,6 +146,11 @@ export function buildSteelworks(g) {
   const futuristic = buildFuturisticSteelworks(g);
   futuristic.visible = false;
 
+  const bessemerSparks = [
+    { x: 0.28, y: 0.58, z: -0.12, scale: 0.3 },
+    { x: 0.28, y: 1.13, z: -0.12, scale: 0.24 },
+  ];
+
   g.add(industrial, futuristic);
   g.userData.eraModels = {
     medieval: industrial,
@@ -154,10 +164,13 @@ export function buildSteelworks(g) {
     modern: [{ x: 0.28, y: 1.14, z: -0.12, color: "dark" }],
     futuristic: [],
   };
+  g.userData.eraSparks = {
+    medieval: bessemerSparks,
+    industrial: bessemerSparks,
+    modern: bessemerSparks,
+    futuristic: [],
+  };
   g.userData.chimneys = g.userData.eraChimneys.industrial;
-  g.userData.sparks = [
-    { x: 0.28, y: 0.58, z: -0.12, scale: 0.3 },
-    { x: 0.28, y: 1.13, z: -0.12, scale: 0.24 },
-  ];
+  g.userData.sparks = g.userData.eraSparks.industrial;
   return 1.2;
 }

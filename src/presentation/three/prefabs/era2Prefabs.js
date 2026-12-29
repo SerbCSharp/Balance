@@ -64,6 +64,9 @@ export function buildCoppiRoof({
   withGable = true,
   rotated = false,
   consolesZ = null,
+  bothSidesConsoles = false,
+  consoleY = -0.024,
+  consoleSize = [0.018, 0.024, 0.05],
   consoleXs = Array.of(),
 } = {}) {
   const g = new THREE.Group();
@@ -92,8 +95,23 @@ export function buildCoppiRoof({
   g.add(roofPart);
 
   if (consolesZ !== null && consoleXs.length > 0) {
-    for (const cx of consoleXs) {
-      g.add(box(0.018, 0.024, 0.05, consoleColor, cx - x, -0.024, consolesZ));
+    const zSides = bothSidesConsoles
+      ? Array.of(consolesZ, -consolesZ)
+      : Array.of(consolesZ);
+    for (const cz of zSides) {
+      for (const cx of consoleXs) {
+        g.add(
+          box(
+            consoleSize[0],
+            consoleSize[1],
+            consoleSize[2],
+            consoleColor,
+            cx - x,
+            consoleY,
+            cz,
+          ),
+        );
+      }
     }
   }
 
@@ -163,7 +181,12 @@ export function buildArchedPortal({
   stoneColor = 0x94a3b8,
   keystoneColor = 0x475569,
   doorColor = 0x78350f,
+  ironColor = null,
   withStep = true,
+  stepW = null,
+  stepH = 0.02,
+  stepD = 0.055,
+  stepZOffset = 0.02,
 } = {}) {
   const g = new THREE.Group();
   const doorW = innerR * 2;
@@ -172,13 +195,13 @@ export function buildArchedPortal({
   if (withStep) {
     g.add(
       box(
-        doorW + pillarW * 2 + 0.01,
-        0.02,
-        0.055,
+        stepW ?? doorW + pillarW * 2 + 0.01,
+        stepH,
+        stepD,
         stoneColor,
         x,
-        baseY + 0.005,
-        z + 0.02,
+        baseY + stepH / 2 - 0.005,
+        z + stepZOffset,
       ),
     );
   }
@@ -203,6 +226,14 @@ export function buildArchedPortal({
     ),
   );
   g.add(box(doorW, doorH, depth * 0.85, doorColor, x, centerY, z + 0.006));
+
+  if (ironColor) {
+    for (const hy of Array.of(baseY + doorH * 0.3, baseY + doorH * 0.76)) {
+      g.add(
+        box(doorW * 0.86, 0.012, depth * 0.96, ironColor, x, hy, z + 0.009),
+      );
+    }
+  }
 
   return g;
 }
@@ -331,7 +362,9 @@ export function buildSteppedGable({
   winY = 0.885,
   winW = 0.064,
   winH = 0.072,
+  sillColor = null,
   withCraneBeam = false,
+  craneBeamY = null,
 } = {}) {
   const g = new THREE.Group();
 
@@ -376,9 +409,32 @@ export function buildSteppedGable({
   g.add(
     box(winW, winH, 0.022, 0xfef08a, x, winY, winZ + sideZ * 0.002, 0xf59e0b),
   );
+  if (sillColor) {
+    g.add(
+      box(
+        winW + 0.032,
+        0.012,
+        0.026,
+        sillColor,
+        x,
+        winY - winH / 2 - 0.015,
+        winZ + sideZ * 0.003,
+      ),
+    );
+  }
 
   if (withCraneBeam && sideZ === 1 && topTier) {
-    g.add(box(0.022, 0.022, 0.08, 0x451a03, x, topTier.y - 0.01, z + 0.036));
+    g.add(
+      box(
+        0.022,
+        0.022,
+        0.08,
+        0x451a03,
+        x,
+        craneBeamY ?? topTier.y - 0.01,
+        z + 0.036,
+      ),
+    );
   }
 
   return g;
@@ -418,7 +474,6 @@ export function buildGuildSign({
   }
   return g;
 }
-
 /** Жалюзийное окно сушильного яруса / бельведера II эпохи */
 export function buildTimberLouvreWindow({
   x = 0,
@@ -449,7 +504,6 @@ export function buildTimberLouvreWindow({
   }
   return g;
 }
-
 /** Слуховое окно-люкарна на черепичной кровле II эпохи */
 export function buildDormerWindow({
   x = 0,
@@ -545,10 +599,11 @@ export function buildEra2Chimney({
   h = 0.52,
   brickColor = 0x7f1d1d,
   trimColor = 0xcbd5e1,
+  surface = null,
 } = {}) {
   const g = new THREE.Group();
   const topY = y + h / 2;
-  g.add(box(w, h, w, brickColor, x, y, z));
+  g.add(box(w, h, w, brickColor, x, y, z, 0, surface));
   g.add(box(w + 0.03, 0.024, w + 0.03, trimColor, x, topY + 0.01, z));
   g.add(box(w * 0.68, 0.01, w * 0.68, 0x0f172a, x, topY + 0.024, z));
   return g;
