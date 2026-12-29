@@ -5,6 +5,7 @@ import {
   resolveBuildingInputs,
   resolveBuildingOutputs,
   resolveBuildingCycleTime,
+  resolveBuildingPopulationCapacity,
 } from "../../domain/services/buildingKind.js";
 import { getGroupedBuildEntries } from "./buildCategories.js";
 import {
@@ -104,7 +105,9 @@ export class BuildMenuView extends BaseView {
 
     const kind = getBuildingKind(cfg);
     if (kind === "residential" || kind === "monument") {
-      return t("buildCap", { cap: cfg.populationCapacity || 0 });
+      return t("buildCap", {
+        cap: resolveBuildingPopulationCapacity(cfg, this.state.unlockedTechs),
+      });
     }
     if (kind === "storage") {
       const weight = cfg.storageSlotWeight || 1;

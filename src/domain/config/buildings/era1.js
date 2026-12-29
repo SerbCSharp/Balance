@@ -35,6 +35,15 @@ export const ERA1_BUILDINGS = {
     wearRate: 0.0025,
     repairResource: "planks",
     obsoleteAfterTech: "steam_power",
+    visualStages: [
+      { afterTech: "improved_kilns_and_guilds", model: "renaissance" },
+    ],
+    stageNames: [
+      {
+        afterTech: "improved_kilns_and_guilds",
+        nameKey: "saw_pit_renaissance",
+      },
+    ],
   },
   quarry: {
     name: "Каменоломня",
@@ -64,6 +73,13 @@ export const ERA1_BUILDINGS = {
     visualStages: [
       { afterTech: "improved_kilns_and_guilds", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
+    ],
+    stageNames: [
+      {
+        afterTech: "improved_kilns_and_guilds",
+        nameKey: "quarry_renaissance",
+      },
+      { afterTech: "electrification", nameKey: "quarry_modern" },
     ],
   },
 
@@ -142,6 +158,12 @@ export const ERA1_BUILDINGS = {
     visualStages: [
       { afterTech: "improved_kilns_and_guilds", model: "industrial" },
     ],
+    stageNames: [
+      {
+        afterTech: "improved_kilns_and_guilds",
+        nameKey: "brick_kiln_renaissance",
+      },
+    ],
   },
 
   // --- 4. СЫРОДУТНАЯ МЕТАЛЛУРГИЯ И КУЗНЕЧНОЕ ДЕЛО ---
@@ -186,6 +208,10 @@ export const ERA1_BUILDINGS = {
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
     ],
+    stageNames: [
+      { afterTech: "steam_power", nameKey: "iron_mine_industrial" },
+      { afterTech: "electrification", nameKey: "iron_mine_modern" },
+    ],
   },
   bloomery: {
     name: "Сыродутная печь (Домница)",
@@ -204,10 +230,20 @@ export const ERA1_BUILDINGS = {
     category: "metallurgy",
     buildCost: { bricks: 10, stone: 8 },
     inputs: { iron: 1, charcoal: 1 },
-    modernInputs: {
-      afterTech: "steam_power",
-      inputs: { iron: 1, coke: 1 },
-    },
+    modernInputs: [
+      {
+        afterTech: "blast_furnace_cast_iron",
+        inputs: { iron: 1, charcoal: 1 },
+        outputs: { iron_tools: 3 },
+        cycleTime: 18,
+      },
+      {
+        afterTech: "steam_power",
+        inputs: { iron: 1, coke: 1 },
+        outputs: { iron_tools: 3 },
+        cycleTime: 18,
+      },
+    ],
     outputs: { iron_tools: 2 },
     workersRequired: 2,
     cycleTime: 16,
@@ -215,10 +251,15 @@ export const ERA1_BUILDINGS = {
     repairResource: "iron",
     obsoleteAfterTech: "robotics_and_composites",
     visualStages: [
+      { afterTech: "blast_furnace_cast_iron", model: "renaissance" },
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
     ],
     stageNames: [
+      {
+        afterTech: "blast_furnace_cast_iron",
+        nameKey: "blacksmith_renaissance",
+      },
       { afterTech: "steam_power", nameKey: "blacksmith_industrial" },
       { afterTech: "electrification", nameKey: "blacksmith_modern" },
     ],
@@ -236,10 +277,16 @@ export const ERA1_BUILDINGS = {
     wearRate: 0.0015,
     repairResource: "planks",
     visualStages: [
+      { afterTech: "textile_manufactories", model: "renaissance" },
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
     ],
     stageNames: [
+      {
+        afterTech: "textile_manufactories",
+        nameKey: "sheep_farm_renaissance",
+      },
+      { afterTech: "steam_power", nameKey: "sheep_farm_industrial" },
       { afterTech: "electrification", nameKey: "sheep_farm_modern" },
     ],
   },

@@ -8,9 +8,19 @@ export const BASE_BUILDINGS = {
     wearRate: 0.001,
     repairResource: "planks",
     visualStages: [
+      { afterTech: "improved_kilns_and_guilds", model: "renaissance" },
       { afterTech: "steam_power", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
       { afterTech: "hydrogen_metallurgy", model: "futuristic" },
+    ],
+    stageNames: [
+      {
+        afterTech: "improved_kilns_and_guilds",
+        nameKey: "warehouse_renaissance",
+      },
+      { afterTech: "steam_power", nameKey: "warehouse_industrial" },
+      { afterTech: "electrification", nameKey: "warehouse_modern" },
+      { afterTech: "hydrogen_metallurgy", nameKey: "warehouse_futuristic" },
     ],
   },
   market: {
@@ -41,6 +51,13 @@ export const BASE_BUILDINGS = {
     kind: "residential",
     buildCost: { wood: 8, planks: 6 },
     inputs: { bread: 1 },
+    modernInputs: {
+      afterTech: "agronomy_and_windmills",
+      populationCapacity: 5,
+      cycleTime: 48,
+      inputs: { bread: 2, clothes: 1 },
+      luxuryInputs: { books: 1, glass: 1 },
+    },
     outputs: {},
     populationCapacity: 4,
     cycleTime: 24,

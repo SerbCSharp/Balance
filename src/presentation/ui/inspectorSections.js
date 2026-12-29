@@ -4,6 +4,7 @@ import {
   renderTradingPierHeader,
   renderTradingPierOffers,
 } from "./pierInspector.js";
+import { resolveBuildingPopulationCapacity } from "../../domain/services/buildingKind.js";
 import {
   getActiveLuxuryInputs,
   getMarketDemandedGoods,
@@ -84,8 +85,11 @@ export function renderInspectorBody(gameState, b) {
   }
 
   if (b.kind === "residential") {
-    const effCap = b.effectivePopulationCapacity;
-    const baseCap = b.config.populationCapacity;
+    const effCap = b.getEffectivePopulationCapacity(gameState.unlockedTechs);
+    const baseCap = resolveBuildingPopulationCapacity(
+      b.config,
+      gameState.unlockedTechs,
+    );
     const capWarn =
       effCap < baseCap
         ? ` <span style="color:#fbbf24">${t("inspWearMax", { cap: effCap })}</span>`
@@ -109,7 +113,7 @@ export function renderInspectorBody(gameState, b) {
         gameState.unlockedTechs,
       );
       rows.push(
-        `<div class="insp-row"><span>${t("inspConsumption")}</span> ${formatCost(b.config.inputs)}</div>`,
+        `<div class="insp-row"><span>${t("inspConsumption")}</span> ${formatCost(b.getActiveInputs(gameState.unlockedTechs))}</div>`,
       );
       const activeLuxury = getActiveLuxuryInputs(
         b.config,

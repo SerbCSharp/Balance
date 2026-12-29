@@ -267,6 +267,9 @@ export const ERA2_BUILDINGS = {
     wearRate: 0.0035,
     repairResource: "iron_tools",
     visualStages: [{ afterTech: "industrial_chemistry", model: "modern" }],
+    stageNames: [
+      { afterTech: "industrial_chemistry", nameKey: "sulfur_mine_modern" },
+    ],
   },
   powder_mill: {
     name: "Пороховая мельница",

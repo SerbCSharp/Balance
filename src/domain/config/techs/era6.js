@@ -17,6 +17,7 @@ export const ERA6_TECHS = {
     },
     effects: [
       { type: "UNLOCK_BUILDING", target: "electrolyzer_plant" },
+      { type: "WAREHOUSE_CAPACITY_MULTIPLIER", value: 2.5 },
       {
         type: "FLEET_UPGRADE",
         shipTier: "hydro_trimaran",

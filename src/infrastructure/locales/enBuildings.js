@@ -6,6 +6,20 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildings: {
+    sulfur_mine_modern: "Frasch Sulfur Complex",
+    sheep_farm_renaissance: "Merino Sheepfold",
+    sheep_farm_industrial: "Woolen Farmstead",
+    quarry_renaissance: "Marble Quarry",
+    quarry_modern: "Mechanized Quarry",
+    brick_kiln_renaissance: "Twin-Hearth Brickworks",
+    iron_mine_industrial: "Steam Iron Mine",
+    iron_mine_modern: "Automated Iron Mining Complex",
+    blacksmith_renaissance: "Guild Smithy",
+    saw_pit_renaissance: "Water Sawmill",
+    warehouse_renaissance: "Merchant Warehouse",
+    warehouse_industrial: "Brick Warehouse",
+    warehouse_modern: "Mechanized Warehouse",
+    warehouse_futuristic: "Autonomous Storage Terminal",
     market_renaissance: "Market Loggia",
     market_industrial: "Covered Market Hall",
     market_modern: "Shopping Center",
@@ -116,6 +130,14 @@ export const EN_BUILDINGS_LOCALE = {
   buildingDescs: {
     warehouse:
       "Serves nearby buildings and increases global storage capacity for all goods.",
+    warehouse_renaissance:
+      "Renaissance stone warehouse with an unloading loggia, tiled roof, and hoist gable.",
+    warehouse_industrial:
+      "Multi-story brick warehouse with a clock tower and overhead hoist beam.",
+    warehouse_modern:
+      "Electrified warehouse complex with loading docks and rooftop solar panels.",
+    warehouse_futuristic:
+      "Climate-controlled composite storage terminal with expanded capacity.",
     truck_depot:
       "Large distribution warehouse with double storage capacity (×2) and extended road range.",
     drone_hub:
@@ -138,7 +160,7 @@ export const EN_BUILDINGS_LOCALE = {
     peasant_house:
       "Basic housing for 4 residents; consumes bread from a nearby market.",
     peasant_house_industrial:
-      "Upgraded Renaissance farmstead with a masonry chimney, tiled roof, shuttered windows, and a separate barn.",
+      "Upgraded Renaissance farmstead for 5 residents; consumes bread and clothes (plus books and glass for comfort) from a market.",
     burgher_house:
       "Townhouse for 10 residents; requires bread and clothes from a market.",
     tenement_house:
@@ -153,12 +175,20 @@ export const EN_BUILDINGS_LOCALE = {
     lumberjack_modern:
       "Electrified timber complex; operates 30% faster when placed in a forest.",
     saw_pit: "Saws logs into wooden planks for construction.",
+    saw_pit_renaissance:
+      "Renaissance water-powered sawmill with an overshot wheel and crank-driven frame saw; saws planks 50% faster.",
     steam_sawmill: "High-output steam-powered sawmill.",
     steam_sawmill_modern:
       "Electrified timber processing complex with cyclone dust extraction and automated sawlines.",
     quarry: "Quarries building stone from bedrock.",
+    quarry_renaissance:
+      "Renaissance stone quarry with a slewing derrick crane for dressed limestone and marble blocks.",
+    quarry_modern:
+      "Mechanized quarry with hydraulic excavator and dump truck for industrial stone extraction.",
     clay_pit: "Extracts clay for brickmaking.",
     brick_kiln: "Fires clay using wood into sturdy building bricks.",
+    brick_kiln_renaissance:
+      "Improved twin-hearth brickworks with a tall draft chimney and drying shed.",
     grain_farm:
       "Grows grain; +35% faster on fertile plains and +50% near a fertilizer factory.",
     grain_farm_modern:
@@ -170,13 +200,23 @@ export const EN_BUILDINGS_LOCALE = {
     bakery_modern: "Electrified industrial bakery producing bread at scale.",
     charcoal_burners: "Burns wood into charcoal for early metallurgy.",
     iron_mine: "Extracts iron ore from an iron vein.",
+    iron_mine_industrial:
+      "Steam-powered iron mine with a steel headframe for deep ore extraction.",
+    iron_mine_modern:
+      "Automated iron mining complex with beneficiation plant and ore silos.",
     bloomery: "Early furnace smelting iron ore into wrought iron.",
     blacksmith: "Forges iron tools for construction and mine maintenance.",
+    blacksmith_renaissance:
+      "Renaissance stone guild smithy with an arched forge hall and bench vise; forges more tools from the same metal.",
     blacksmith_industrial:
       "Industrial forge shop with trip hammer for tool production.",
     blacksmith_modern:
       "Electrified tool factory with hydraulic stamping presses.",
     sheep_farm: "Raises sheep for wool and hides.",
+    sheep_farm_renaissance:
+      "Renaissance stone sheepfold with tiled roof, washing basin, and shearing shed; operates 25% faster.",
+    sheep_farm_industrial:
+      "Industrial brick sheep farmstead for high-volume wool and hide production.",
     sheep_farm_modern: "Modern livestock complex producing wool and hides.",
     parchment_maker: "Cures hides into parchment for monastic scribes.",
     monastery_scriptorium: "Copies books into manuscripts for early research.",
@@ -220,6 +260,8 @@ export const EN_BUILDINGS_LOCALE = {
     saltpeter_works_modern:
       "Chemical synthesis unit producing granulated saltpeter.",
     sulfur_mine: "Mines native sulfur on a sulfur vein.",
+    sulfur_mine_modern:
+      "Superheated-water Frasch sulfur extraction well complex with rotary granulator; mines sulfur 50% faster.",
     powder_mill: "Mixes saltpeter, sulfur, and coal into gunpowder.",
     powder_mill_industrial:
       "Mechanized gunpowder plant with incorporating edge-runner mills.",

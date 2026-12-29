@@ -1,7 +1,16 @@
 import { findNearestWithinRadius } from "./spatialQuery.js";
+import {
+  resolveBuildingInputs,
+  resolveBuildingCycleTime,
+  resolveBuildingLuxuryInputs,
+} from "./buildingKind.js";
 
-export function getActiveLuxuryInputs(houseCfg, luxuryGoodsConfig, unlockedTechs) {
-  const raw = houseCfg?.luxuryInputs;
+export function getActiveLuxuryInputs(
+  houseCfg,
+  luxuryGoodsConfig,
+  unlockedTechs,
+) {
+  const raw = resolveBuildingLuxuryInputs(houseCfg, unlockedTechs);
   if (!raw || !luxuryGoodsConfig || !unlockedTechs) return {};
 
   const active = {};
@@ -26,8 +35,8 @@ export function findNearestMarket(house, markets, radiusBonuses = {}) {
   return hit ? hit.item : null;
 }
 
-function tryBuyGoodsFromMarket(house, market) {
-  const inputs = house.config.inputs || {};
+function tryBuyGoodsFromMarket(house, market, unlockedTechs = null) {
+  const inputs = resolveBuildingInputs(house.config, unlockedTechs);
   for (const [res, qty] of Object.entries(inputs)) {
     if ((market.marketStalls[res] || 0) < qty) {
       return false;
@@ -140,7 +149,7 @@ function stepMarketHouse(
   }
 
   house.consumptionTimer += dt;
-  const cycleTime = house.config.cycleTime || 24;
+  const cycleTime = resolveBuildingCycleTime(house.config, unlockedTechs);
   if (house.consumptionTimer < cycleTime) return;
   house.consumptionTimer -= cycleTime;
 
@@ -152,7 +161,7 @@ function stepMarketHouse(
   }
 
   const market = findNearestMarket(house, markets, radiusBonuses);
-  const fed = market ? tryBuyGoodsFromMarket(house, market) : false;
+  const fed = market ? tryBuyGoodsFromMarket(house, market, unlockedTechs) : false;
 
   if (fed) {
     if (house.residents < effectiveCap) {
@@ -198,7 +207,7 @@ export function stepResidentialBuildings(
       house.consumptionTimer = 0;
     }
 
-    const effectiveCap = house.effectivePopulationCapacity;
+    const effectiveCap = house.getEffectivePopulationCapacity(unlockedTechs);
     const isShutdown =
       house.condition < house.maintenanceConfig.shutdownThreshold;
 

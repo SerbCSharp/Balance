@@ -8,7 +8,6 @@ import {
   fenceBox,
 } from "../meshPrimitives.js";
 import { buildBlueprintGroup } from "../builders/blueprintBuilder.js";
-import { buildEra1Chimney } from "../prefabs/era1Prefabs.js";
 import {
   buildCoppiRoof,
   buildRenaissanceDoor,
@@ -417,6 +416,7 @@ function buildRenaissancePeasantHouse(seed = 0) {
   const stoneTint = 0xc4bfb6;
   const darkStone = 0x78736a;
   const brickTint = 0x993322;
+  const travertine = 0xcbd5e1;
   const grassGreen = 0x89ab6c;
   const soilTint = 0x59422c;
   const iron = 0x1e293b;
@@ -547,23 +547,26 @@ function buildRenaissancePeasantHouse(seed = 0) {
       0xd97706,
     ),
   );
-  // Кирпичный дымоход без каменного пояса и с широким низким устьем
+  // Кирпичный дымоход с контрастным травертиновым оголовком и широким устьем
   const chimX = hx + 0.14 * dir;
   const chimZ = hz - 0.05;
   root.add(
-    buildEra1Chimney({
-      tiers: Array.of({
-        size: [0.092, 0.21, 0.092],
-        color: brickTint,
-        pos: [chimX, roofBaseY + 0.245, chimZ],
-        surface: "plaster",
-      }),
-      capSize: [0.104, 0.014, 0.104],
-      capPos: [chimX, roofBaseY + 0.354, chimZ],
-      flueSize: [0.072, 0.006, 0.072],
-      fluePos: [chimX, roofBaseY + 0.362, chimZ],
-    }),
+    box(
+      0.092,
+      0.21,
+      0.092,
+      brickTint,
+      chimX,
+      roofBaseY + 0.245,
+      chimZ,
+      0,
+      "plaster",
+    ),
   );
+  root.add(
+    box(0.114, 0.022, 0.114, travertine, chimX, roofBaseY + 0.355, chimZ),
+  );
+  root.add(box(0.074, 0.008, 0.074, 0x0f172a, chimX, roofBaseY + 0.369, chimZ));
   // Дверь главного дома со ступенями и козырьком (префаб buildRenaissanceDoor)
   const doorH = 0.185;
   const doorY = wallBaseY + doorH / 2;

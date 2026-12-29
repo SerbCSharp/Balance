@@ -3,6 +3,7 @@ import {
   resolveBuildingInputs,
   resolveBuildingOutputs,
   resolveBuildingCycleTime,
+  resolveBuildingPopulationCapacity,
 } from "../services/buildingKind.js";
 import {
   isMonumentComplete,
@@ -146,11 +147,11 @@ export class Building {
     return stepMonumentConstruction(this, dt);
   }
 
-  get effectivePopulationCapacity() {
+  getEffectivePopulationCapacity(unlockedTechs = null) {
     const baseCap = this.isMonument
       ? getMonumentPopulationCapacity(this)
       : this.kind === "residential"
-        ? this.config.populationCapacity || 0
+        ? resolveBuildingPopulationCapacity(this.config, unlockedTechs)
         : 0;
     if (baseCap <= 0) return 0;
     if (this.condition < this.maintenanceConfig.shutdownThreshold) return 0;
@@ -160,6 +161,10 @@ export class Building {
       return this.isMonument ? cap : Math.max(1, cap);
     }
     return baseCap;
+  }
+
+  get effectivePopulationCapacity() {
+    return this.getEffectivePopulationCapacity(null);
   }
 
   getActiveInputs(unlockedTechs = null) {

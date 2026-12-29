@@ -171,8 +171,8 @@ export function accumulateResidentialBuilding(
   helpers,
 ) {
   const { ensureRate, addConsumerInstance, addConsumer } = helpers;
-  const cyclesPerMin = 60 / (b.config.cycleTime || 24);
-  const baseInputs = b.config.inputs || {};
+  const cyclesPerMin = 60 / b.getActiveCycleTime(gameState.unlockedTechs);
+  const baseInputs = b.getActiveInputs(gameState.unlockedTechs);
   const luxuryInputs = getActiveLuxuryInputs(
     b.config,
     gameState.balanceConfig.luxuryGoods,

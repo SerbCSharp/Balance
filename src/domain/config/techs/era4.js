@@ -32,11 +32,8 @@ export const ERA4_TECHS = {
         ],
         value: 1.25,
       },
-      {
-        type: "BUILDING_RADIUS_BONUS",
-        targets: ["warehouse", "market"],
-        value: 1,
-      },
+      { type: "WAREHOUSE_CAPACITY_MULTIPLIER", value: 2.0 },
+      { type: "MARKET_CAPACITY_MULTIPLIER", value: 3.5 },
     ],
   },
   petrochemistry: {

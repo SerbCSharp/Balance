@@ -69,3 +69,43 @@ export function resolveBuildingCycleTime(cfg, unlockedTechs = null) {
 
   return resolved;
 }
+
+export function resolveBuildingPopulationCapacity(cfg, unlockedTechs = null) {
+  if (!cfg) return 0;
+  let resolved = cfg.populationCapacity || 0;
+  const stages = getModernInputStages(cfg);
+
+  if (stages.length > 0 && unlockedTechs) {
+    for (const stage of stages) {
+      if (
+        stage?.afterTech &&
+        unlockedTechs.has(stage.afterTech) &&
+        stage.populationCapacity !== undefined
+      ) {
+        resolved = stage.populationCapacity;
+      }
+    }
+  }
+
+  return resolved;
+}
+
+export function resolveBuildingLuxuryInputs(cfg, unlockedTechs = null) {
+  if (!cfg) return {};
+  let resolved = cfg.luxuryInputs || {};
+  const stages = getModernInputStages(cfg);
+
+  if (stages.length > 0 && unlockedTechs) {
+    for (const stage of stages) {
+      if (
+        stage?.afterTech &&
+        unlockedTechs.has(stage.afterTech) &&
+        stage.luxuryInputs
+      ) {
+        resolved = stage.luxuryInputs;
+      }
+    }
+  }
+
+  return resolved;
+}

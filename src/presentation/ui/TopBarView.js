@@ -18,7 +18,11 @@ export class TopBarView extends BaseView {
     const pop = EconomyService.getTotalPopulation(buildings);
     const totalCap = buildings
       .filter((b) => b.kind === "residential" || b.kind === "monument")
-      .reduce((s, b) => s + b.effectivePopulationCapacity, 0);
+      .reduce(
+        (s, b) =>
+          s + b.getEffectivePopulationCapacity(this.state.unlockedTechs),
+        0,
+      );
 
     const reqWorkers = buildings.reduce(
       (s, b) => s + (b.isPaused ? 0 : b.workersRequired),
@@ -107,4 +111,3 @@ export class TopBarView extends BaseView {
     this.patchContent(this.el, html);
   }
 }
-

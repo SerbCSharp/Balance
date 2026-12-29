@@ -45,6 +45,11 @@ export const ERA2_TECHS = {
       { type: "UNLOCK_BUILDING", target: "fulling_mill" },
       { type: "UNLOCK_BUILDING", target: "weaver_manufactory" },
       { type: "UNLOCK_BUILDING", target: "cotton_mill" },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["sheep_farm"],
+        value: 1.25,
+      },
     ],
   },
   agronomy_and_windmills: {
@@ -98,6 +103,13 @@ export const ERA2_TECHS = {
         targets: ["brick_kiln", "quarry"],
         value: 1.3,
       },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["saw_pit"],
+        value: 1.5,
+      },
+      { type: "WAREHOUSE_CAPACITY_MULTIPLIER", value: 1.25 },
+      { type: "MARKET_CAPACITY_MULTIPLIER", value: 1.5 },
     ],
   },
   papermaking_and_printing: {

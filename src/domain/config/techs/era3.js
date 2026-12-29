@@ -63,12 +63,7 @@ export const ERA3_TECHS = {
     effects: [
       { type: "UNLOCK_BUILDING", target: "steelworks" },
       { type: "UNLOCK_BUILDING", target: "tenement_house" },
-      {
-        type: "BUILDING_RADIUS_BONUS",
-        targets: ["market"],
-        value: 1,
-      },
-      { type: "MARKET_CAPACITY_MULTIPLIER", value: 1.5 },
+      { type: "MARKET_CAPACITY_MULTIPLIER", value: 2.5 },
       {
         type: "FLEET_UPGRADE",
         shipTier: "steamer",
@@ -95,6 +90,11 @@ export const ERA3_TECHS = {
         type: "BUILDING_SPEED_MULTIPLIER",
         targets: ["saltpeter_works", "quarry", "iron_mine", "coal_mine"],
         value: 1.25,
+      },
+      {
+        type: "BUILDING_SPEED_MULTIPLIER",
+        targets: ["sulfur_mine"],
+        value: 1.5,
       },
     ],
   },
