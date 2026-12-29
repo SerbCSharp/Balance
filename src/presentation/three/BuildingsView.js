@@ -160,7 +160,7 @@ export class BuildingsView {
             rObj.userData._phase = 0;
           }
           rObj.userData._phase += spin * 3.4;
-          const amp = group.userData.rotorAmp || 0.05;
+          const amp = rObj.userData.rotorAmp || 0.05;
           rObj.position[axis] =
             rObj.userData._basePos + Math.sin(rObj.userData._phase) * amp;
           rObj.rotation.z = Math.sin(rObj.userData._phase) * 0.08;
@@ -168,7 +168,21 @@ export class BuildingsView {
           const subRotors = group.userData.rotor.userData?.subRotors;
           if (Array.isArray(subRotors) && subRotors.length > 0) {
             for (const sub of subRotors) {
-              sub.rotation[axis] += spin;
+              if (!isRotorChainVisible(sub, group)) continue;
+              const subAxis = sub.userData?.rotorAxis || axis;
+              if (sub.userData?.rotorMode === "reciprocating") {
+                if (sub.userData._basePos === undefined) {
+                  sub.userData._basePos = sub.position[subAxis];
+                  sub.userData._phase = 0;
+                }
+                sub.userData._phase += spin * 3.4;
+                const amp = sub.userData.rotorAmp || 0.05;
+                sub.position[subAxis] =
+                  sub.userData._basePos + Math.sin(sub.userData._phase) * amp;
+                sub.rotation.z = Math.sin(sub.userData._phase) * 0.08;
+              } else {
+                sub.rotation[subAxis] += spin;
+              }
               sub.updateMatrix();
             }
           } else {

@@ -112,6 +112,9 @@ function buildMedievalSawPit() {
   // 4. Возвратно-поступательное движение продольной пилы
   const rotor = new THREE.Group();
   rotor.position.set(pitX + 0.045, 0.26, pitZ);
+  rotor.userData.rotorMode = "reciprocating";
+  rotor.userData.rotorAxis = "y";
+  rotor.userData.rotorAmp = 0.045;
 
   const sawBlade = box(0.044, 0.33, 0.008, bladeSteel, 0, -0.02, 0);
   sawBlade.rotation.z = -0.1;
