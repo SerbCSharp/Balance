@@ -118,15 +118,26 @@ function buildTemplate(type, seed) {
   const topHeight = builder(group, seed);
 
   const protectedSet = new Set();
+  const dynamicNodes = new Set();
   const subRotors = Array.isArray(group.userData.rotor?.userData?.subRotors)
     ? group.userData.rotor.userData.subRotors
     : [];
 
-  if (group.userData.rotor) protectedSet.add(group.userData.rotor);
+  const protectChain = (node) => {
+    if (!node) return;
+    dynamicNodes.add(node);
+    let curr = node;
+    while (curr && curr !== group) {
+      protectedSet.add(curr);
+      curr = curr.parent;
+    }
+  };
+
+  protectChain(group.userData.rotor);
   for (const sub of subRotors) {
-    if (sub) protectedSet.add(sub);
+    protectChain(sub);
   }
-  if (group.userData.shipGroup) protectedSet.add(group.userData.shipGroup);
+  protectChain(group.userData.shipGroup);
 
   const dynamicRoots = new Set();
   if (group.userData.eraModels) {
@@ -157,8 +168,6 @@ function buildTemplate(type, seed) {
     mergeStaticSubtree(subRoot, protectedSet);
   }
 
-  const subRotorSet = new Set(subRotors);
-
   group.traverse((child) => {
     if (child.isMesh) {
       if (child.geometry) child.geometry.userData.shared = true;
@@ -169,12 +178,8 @@ function buildTemplate(type, seed) {
 
     let isDynamic = false;
     let curr = child;
-    while (curr) {
-      if (
-        curr === group.userData.rotor ||
-        subRotorSet.has(curr) ||
-        curr === group.userData.shipGroup
-      ) {
+    while (curr && curr !== group) {
+      if (dynamicNodes.has(curr)) {
         isDynamic = true;
         break;
       }
@@ -208,12 +213,19 @@ function cloneTemplateGroup(templateGroup) {
 
   if (srcData.rotor) {
     dstData.rotor = nodeMap.get(srcData.rotor) || null;
-    if (dstData.rotor && Array.isArray(srcData.rotor.userData?.subRotors)) {
-      dstData.rotor.userData = {
-        subRotors: srcData.rotor.userData.subRotors
-          .map((sub) => nodeMap.get(sub))
-          .filter(Boolean),
-      };
+    if (dstData.rotor) {
+      dstData.rotor.userData = { ...srcData.rotor.userData };
+      if (Array.isArray(srcData.rotor.userData?.subRotors)) {
+        dstData.rotor.userData.subRotors = srcData.rotor.userData.subRotors
+          .map((srcSub) => {
+            const dstSub = nodeMap.get(srcSub);
+            if (dstSub) {
+              dstSub.userData = { ...srcSub.userData };
+            }
+            return dstSub;
+          })
+          .filter(Boolean);
+      }
     }
   }
   if (srcData.rotorAxis) dstData.rotorAxis = srcData.rotorAxis;
