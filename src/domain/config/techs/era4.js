@@ -6,6 +6,7 @@ export const ERA4_TECHS = {
     prerequisites: ["bessemer_steel", "glass_and_optics"],
     requirements: {
       minPopulation: 200,
+      minPopulationEra: 3,
       producedStats: { steel: 500, lenses: 100 },
       researchCost: { steel: 120, lenses: 40, blueprints: 100 },
       researchTime: 160,
@@ -43,6 +44,7 @@ export const ERA4_TECHS = {
     prerequisites: ["industrial_chemistry", "bessemer_steel"],
     requirements: {
       minPopulation: 220,
+      minPopulationEra: 3,
       producedStats: { chemicals: 300 },
       researchCost: { steel: 150, chemicals: 80, blueprints: 120 },
       researchTime: 170,
@@ -78,6 +80,7 @@ export const ERA4_TECHS = {
     prerequisites: ["electrification", "petrochemistry"],
     requirements: {
       minPopulation: 260,
+      minPopulationEra: 3,
       producedStats: { electric_motors: 150, polymers: 200 },
       researchCost: { electric_motors: 50, steel: 200, blueprints: 150 },
       researchTime: 180,
@@ -91,6 +94,7 @@ export const ERA4_TECHS = {
     prerequisites: ["electrification", "petrochemistry"],
     requirements: {
       minPopulation: 300,
+      minPopulationEra: 3,
       producedStats: { polymers: 300, glass: 400 },
       researchCost: { polymers: 100, lenses: 60, blueprints: 180 },
       researchTime: 200,

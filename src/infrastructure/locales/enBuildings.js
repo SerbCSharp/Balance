@@ -142,7 +142,7 @@ export const EN_BUILDINGS_LOCALE = {
       "Large distribution warehouse with double storage capacity (×2) and extended road range.",
     drone_hub:
       "Aerial logistics warehouse (×3 storage) delivering cargo directly by drone without roads.",
-    market: "Supplies nearby houses with bread and clothes.",
+    market: "Supplies nearby houses with bread, clothes, and comfort goods.",
     market_renaissance:
       "Renaissance stone market loggia with an arched weigh-house, tiered stone fountain, and orderly stalls.",
     market_industrial:
@@ -158,15 +158,15 @@ export const EN_BUILDINGS_LOCALE = {
     trading_pier_futuristic:
       "Autonomous hydrogen port with a magnetic gantry bridge serving high-speed trimarans.",
     peasant_house:
-      "Basic housing for 4 residents; consumes bread from a nearby market.",
+      "Basic housing for 4 residents; consumes bread from a nearby market (max prosperity: 20%).",
     peasant_house_industrial:
-      "Upgraded Renaissance farmstead for 5 residents; consumes bread and clothes (plus books and glass for comfort) from a market.",
+      "Upgraded Renaissance farmstead for 5 residents; consumes bread and clothes from a market (max prosperity: 40%).",
     burgher_house:
-      "Townhouse for 10 residents; requires bread and clothes from a market.",
+      "Townhouse for 12 residents; requires bread and clothes, plus books and glass (max prosperity: 80%).",
     tenement_house:
-      "Multi-story apartment building for 25 residents; consumes bread and clothes.",
+      "Multi-story apartment building for 24 residents; consumes bread, clothes, books, glass, and microchips (max prosperity: 100%).",
     bio_residence:
-      "Self-sustaining 1×1 housing module for 60 residents; runs on grid power without markets.",
+      "Self-sustaining 1×1 housing module for 60 residents; runs on grid power without markets (prosperity: 100%).",
     eco_arcology:
       "4-stage megaproject for 150 residents with a closed biosphere needing no markets.",
     lumberjack: "Harvests timber; operates 30% faster when placed in a forest.",

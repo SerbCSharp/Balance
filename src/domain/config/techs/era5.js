@@ -6,6 +6,7 @@ export const ERA5_TECHS = {
     prerequisites: ["electronics"],
     requirements: {
       minPopulation: 350,
+      minPopulationEra: 3,
       producedStats: { microchips: 200 },
       researchCost: { microchips: 100, polymers: 150, blueprints: 220 },
       researchTime: 220,
@@ -19,6 +20,7 @@ export const ERA5_TECHS = {
     prerequisites: ["computing_and_ai", "industrial_chemistry"],
     requirements: {
       minPopulation: 400,
+      minPopulationEra: 3,
       producedStats: { steel: 1500, chemicals: 1000 },
       researchCost: { steel: 400, microchips: 150, blueprints: 260 },
       researchTime: 250,
@@ -36,6 +38,7 @@ export const ERA5_TECHS = {
     prerequisites: ["computing_and_ai", "mass_production"],
     requirements: {
       minPopulation: 450,
+      minPopulationEra: 3,
       producedStats: { electric_motors: 600, microchips: 500 },
       researchCost: { microchips: 200, electric_motors: 150, blueprints: 300 },
       researchTime: 280,
@@ -59,6 +62,7 @@ export const ERA5_TECHS = {
     prerequisites: ["robotics_and_composites", "nuclear_energy"],
     requirements: {
       minPopulation: 500,
+      minPopulationEra: 3,
       producedStats: { robots: 200, composites: 400 },
       researchCost: { robots: 80, composites: 150, blueprints: 350 },
       researchTime: 300,
@@ -76,6 +80,7 @@ export const ERA5_TECHS = {
     prerequisites: ["green_energy_and_drones"],
     requirements: {
       minPopulation: 550,
+      minPopulationEra: 3,
       producedStats: { robots: 350, composites: 700, lithium: 500 },
       researchCost: {
         composites: 250,

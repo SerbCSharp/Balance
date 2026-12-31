@@ -33,12 +33,17 @@ export class ResearchCommand {
 
     const req = tech.requirements || {};
 
-    // 2. Проверка минимального населения
-    const pop = EconomyService.getTotalPopulation(gameState.getBuildingsList());
+    // 2. Проверка минимального населения указанного класса и выше
+    const minEra = req.minPopulationEra || 1;
+    const pop = EconomyService.getPopulationAtLeastEra(
+      gameState.getBuildingsList(),
+      minEra,
+    );
     if (req.minPopulation && pop < req.minPopulation) {
       return {
         canResearch: false,
-        reasonKey: "errMinPop",
+        reasonKey: minEra > 1 ? "errMinPopClass" : "errMinPop",
+        minPopulationEra: minEra,
         reasonParams: { cur: pop, req: req.minPopulation },
       };
     }
@@ -73,6 +78,7 @@ export class ResearchCommand {
         reasonParams: check.reasonParams,
         prereqTechId: check.prereqTechId,
         resourceId: check.resourceId,
+        minPopulationEra: check.minPopulationEra,
       };
     }
 

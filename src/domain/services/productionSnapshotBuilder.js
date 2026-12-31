@@ -4,6 +4,8 @@ import {
   resolveBuildingOutputs,
 } from "./buildingKind.js";
 import {
+  accumulateBuildingMaintenance,
+  accumulateRoadMaintenance,
   accumulateProductionBuilding,
   accumulatePierBuilding,
   accumulateResidentialBuilding,
@@ -48,7 +50,9 @@ function createHelpers(acc) {
       key,
       kind,
       buildingType = null,
+      roadType = null,
       targetRes = null,
+      count = 1,
       rate = 0,
       full = false,
     },
@@ -60,6 +64,7 @@ function createHelpers(acc) {
         key,
         kind,
         buildingType,
+        roadType,
         targetRes,
         count: 0,
         rate: 0,
@@ -67,7 +72,7 @@ function createHelpers(acc) {
       });
     }
     const entry = map.get(key);
-    entry.count += 1;
+    entry.count += count;
     entry.rate += rate;
     if (full) entry.fullCount += 1;
   };
@@ -94,14 +99,16 @@ export function buildProductionSnapshot(gameState) {
   const acc = createEmptyAccumulator();
   const helpers = createHelpers(acc);
   const maint = gameState.balanceConfig.maintenance || {};
+  const shutdownThreshold = maint.shutdownThreshold ?? 25;
   const ctx = {
     fullThreshold:
       gameState.storage.getMaxCapacityPerResource() * FULL_STOCK_RATIO,
     capMult: gameState.cartCapacityMultiplier || 1.0,
     criticalThreshold: maint.criticalThreshold ?? 60,
     criticalPenalty: maint.criticalPenaltyMultiplier ?? 0.5,
+    shutdownThreshold,
+    repairAmount: maint.repairAmount ?? 10,
   };
-  const shutdownThreshold = maint.shutdownThreshold ?? 25;
 
   const buildings = gameState.getBuildingsList();
   const activeMarkets = buildings.filter(
@@ -109,11 +116,13 @@ export function buildProductionSnapshot(gameState) {
   );
 
   for (const b of buildings) {
+    accumulateBuildingMaintenance(gameState, b, ctx, helpers);
+
     const kind = getBuildingKind(b.config);
     if (kind === "production") {
       accumulateProductionBuilding(gameState, b, ctx, acc, helpers);
     } else if (kind === "pier") {
-      accumulatePierBuilding(gameState, b, shutdownThreshold, helpers);
+      accumulatePierBuilding(gameState, b, ctx, helpers);
     } else if (kind === "residential") {
       accumulateResidentialBuilding(
         gameState,
@@ -125,12 +134,17 @@ export function buildProductionSnapshot(gameState) {
     }
   }
 
+  accumulateRoadMaintenance(gameState, ctx, helpers);
+
   for (const entry of Object.values(acc.rates)) {
     entry.net = entry.produced - entry.consumed;
   }
 
   const byRateDesc = (a, b) =>
-    b.rate - a.rate || a.buildingId.localeCompare(b.buildingId);
+    b.rate - a.rate ||
+    (a.buildingId || a.roadType || "").localeCompare(
+      b.buildingId || b.roadType || "",
+    );
   for (const list of Object.values(acc.producerInstancesByRes)) {
     list.sort(byRateDesc);
   }

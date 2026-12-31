@@ -6,6 +6,7 @@ export const ERA6_TECHS = {
     prerequisites: ["eco_arcology"],
     requirements: {
       minPopulation: 600,
+      minPopulationEra: 3,
       producedStats: { steel: 2500, lithium: 800 },
       researchCost: {
         steel: 450,
@@ -34,6 +35,7 @@ export const ERA6_TECHS = {
     prerequisites: ["hydrogen_metallurgy"],
     requirements: {
       minPopulation: 640,
+      minPopulationEra: 3,
       producedStats: { hydrogen: 400, polymers: 900 },
       researchCost: {
         hydrogen: 220,
@@ -55,6 +57,7 @@ export const ERA6_TECHS = {
     prerequisites: ["hydrogen_metallurgy"],
     requirements: {
       minPopulation: 680,
+      minPopulationEra: 6,
       producedStats: { hydrogen: 700, lithium: 1200 },
       researchCost: {
         hydrogen: 300,
@@ -76,6 +79,7 @@ export const ERA6_TECHS = {
     prerequisites: ["atmospheric_carbon_capture", "fusion_energy"],
     requirements: {
       minPopulation: 720,
+      minPopulationEra: 6,
       producedStats: { bio_carbon: 500, fusion_cells: 200 },
       researchCost: {
         bio_carbon: 240,

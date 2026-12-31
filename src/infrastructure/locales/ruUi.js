@@ -108,6 +108,11 @@ export const RU_UI_LOCALE = {
   },
 
   ui: {
+    popClass_2: "Бюргеры и выше",
+    popClass_3: "Доходные дома и выше",
+    popClass_6: "Био-дома / Аркология",
+    techPopClassReq: "Население ({cls}): от {pop}",
+    errMinPopClass: "Нужно населения ({cls}): {cur}/{req}",
     hkDemolish: "Режим сноса построек и дорог",
     toastDemolishMode: "🗑️ Режим сноса: ЛКМ — снести, ПКМ / D — выход",
     demolishTarget: "Снести: {name}",
@@ -115,7 +120,7 @@ export const RU_UI_LOCALE = {
     inspDemolishHint: "Снести эту постройку (возврат 50% ресурсов)",
     prosperity: "Благополучие",
     prosperityTip:
-      "Уровень жизни горожан: {pct}%\nБонус к науке: +{res}%\nБонус к производству: +{prod}%\nСнабжайте дома книгами, стеклом и микрочипами через рынки",
+      "Уровень жизни горожан: {pct}%\nБонус к производству: +{prod}%\n+20% за каждый вид товара: хлеб, одежда, книги, стекло и микрочипы",
     inspComfort: "Уровень жизни:",
     inspComfortGoods: "Товары комфорта:",
     population: "Жители",
@@ -270,6 +275,7 @@ export const RU_UI_LOCALE = {
     econHealthy:
       "Текущая выработка перекрывает спрос — проверь простои по дорогам и складам.",
     econConsumerFull: "0 (склад полон)",
+    econRepairLabel: "ремонт и обслуживание",
     econChainTitle: "{name} — от итога к сырью",
     econLocateSub: "нажмите на здание, чтобы перейти к нему",
     econLocateHint: "Показать и выбрать это здание на карте",

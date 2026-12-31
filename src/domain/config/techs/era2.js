@@ -168,6 +168,7 @@ export const ERA2_TECHS = {
     prerequisites: ["shipbuilding_and_trade", "glass_and_optics"],
     requirements: {
       minPopulation: 64,
+      minPopulationEra: 2,
       producedStats: {
         planks: 240,
         glass: 40,
@@ -195,6 +196,7 @@ export const ERA2_TECHS = {
     prerequisites: ["glass_and_optics"],
     requirements: {
       minPopulation: 70,
+      minPopulationEra: 2,
       producedStats: {
         glass: 50,
         charcoal: 250,

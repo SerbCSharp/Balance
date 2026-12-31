@@ -3,6 +3,7 @@ import {
   t,
   getResourceName,
   getBuildingName,
+  getRoadName,
 } from "../../infrastructure/i18n.js";
 
 export function formatSignedRate(val) {
@@ -21,13 +22,10 @@ export function getBalanceTone(net) {
 }
 
 function renderInstanceRow(gameState, item, isProduction) {
-  const bCfg = gameState.balanceConfig.buildings[item.buildingType];
-  const bName = getBuildingName(
-    item.buildingType,
-    bCfg?.name || item.buildingType,
-  );
   const unit = t("minShort") || "m";
   const rounded = Math.round(item.rate * 10) / 10;
+  const toneCls =
+    rounded > 0 ? (isProduction ? "is-prod" : "is-cons") : "is-idle";
 
   let rateStr = `0/${unit}`;
   if (rounded > 0) {
@@ -36,18 +34,37 @@ function renderInstanceRow(gameState, item, isProduction) {
       : `−${formatRateNumber(rounded)}/${unit}`;
   }
 
+  if (item.isRoad) {
+    const roadCfg = gameState.balanceConfig.roads?.[item.roadType];
+    const roadName = getRoadName(item.roadType, roadCfg?.name || item.roadType);
+    return `
+      <div class="econ-inst-row ${toneCls}" style="cursor:default">
+        <div class="econ-inst-info">
+          <span class="econ-inst-name">${roadName} <small>(${item.tileCount})</small></span>
+          <span class="econ-inst-status is-muted">${t("econRepairLabel")}</span>
+        </div>
+        <b class="econ-inst-rate">${rateStr}</b>
+      </div>
+    `;
+  }
+
+  const bCfg = gameState.balanceConfig.buildings[item.buildingType];
+  const bName = getBuildingName(
+    item.buildingType,
+    bCfg?.name || item.buildingType,
+  );
+
   let statusBadge = "";
-  if (item.isPier) {
-    statusBadge = `<span class="econ-inst-status is-info">${t("inspAutoBtn")}</span>`;
+  if (item.isRepair) {
+    statusBadge = `<span class="econ-inst-status is-muted">${t("econRepairLabel")}</span>`;
   } else if (item.full) {
     statusBadge = `<span class="econ-inst-status is-muted">${t("econConsumerFull")}</span>`;
   } else if (item.status && item.status !== "WORKING") {
     const st = getStatusInfo(item.status);
     statusBadge = `<span class="econ-inst-status" style="color:${st.color}">${st.text}</span>`;
+  } else if (item.isPier) {
+    statusBadge = `<span class="econ-inst-status is-info">${t("inspAutoBtn")}</span>`;
   }
-
-  const toneCls =
-    rounded > 0 ? (isProduction ? "is-prod" : "is-cons") : "is-idle";
 
   return `
     <button class="econ-inst-row ${toneCls}" data-locate-building="${item.buildingId}" title="${t("econLocateHint")}">

@@ -4,6 +4,14 @@ import {
   computeMarketRestockNeeds,
 } from "./residentialRules.js";
 
+const HOUSE_ERA_RANK = {
+  peasant_house: 1,
+  burgher_house: 2,
+  tenement_house: 3,
+  eco_arcology: 5,
+  bio_residence: 6,
+};
+
 export class EconomyService {
   constructor(consumerGoods = ["bread", "clothes"], luxuryGoods = null) {
     this.consumerGoods = consumerGoods;
@@ -13,6 +21,19 @@ export class EconomyService {
   static getTotalPopulation(buildings) {
     return buildings
       .filter((b) => b.kind === "residential" || b.kind === "monument")
+      .reduce((sum, h) => sum + (h.residents ?? 0), 0);
+  }
+
+  static getPopulationAtLeastEra(buildings, minEra = 1) {
+    if (!minEra || minEra <= 1) {
+      return this.getTotalPopulation(buildings);
+    }
+    return buildings
+      .filter(
+        (b) =>
+          (b.kind === "residential" || b.kind === "monument") &&
+          (HOUSE_ERA_RANK[b.type] || 1) >= minEra,
+      )
       .reduce((sum, h) => sum + (h.residents ?? 0), 0);
   }
 
@@ -155,12 +176,7 @@ export class EconomyService {
     }
   }
 
-  updateResidential(
-    buildings,
-    dt,
-    radiusBonuses = {},
-    unlockedTechs = null,
-  ) {
+  updateResidential(buildings, dt, radiusBonuses = {}, unlockedTechs = null) {
     stepResidentialBuildings(
       buildings,
       dt,

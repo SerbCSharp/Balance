@@ -70,8 +70,8 @@ export const BALANCE_CONFIG = {
   },
 
   prosperity: {
-    maxResearchBonus: 0.25,
-    maxProductionBonus: 0.15,
+    maxResearchBonus: 0,
+    maxProductionBonus: 0.5,
   },
 
   buildings: {

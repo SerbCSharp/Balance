@@ -4,8 +4,83 @@ import {
   findNearestMarket,
 } from "./residentialRules.js";
 
+export function accumulateBuildingMaintenance(gameState, b, ctx, helpers) {
+  const { repairAmount } = ctx;
+  const wearRate = b.config?.wearRate || 0;
+  const repairRes = b.config?.repairResource;
+  if (wearRate <= 0 || !repairRes || repairAmount <= 0) return;
+
+  const { ensureRate, addConsumerInstance, addConsumer } = helpers;
+  const repairRate = (wearRate * 60) / repairAmount;
+  if (repairRate <= 0) return;
+
+  ensureRate(repairRes).consumed += repairRate;
+  addConsumer(repairRes, {
+    key: `repair:${b.type}`,
+    kind: "repair",
+    buildingType: b.type,
+    rate: repairRate,
+  });
+  addConsumerInstance(repairRes, {
+    buildingId: b.id,
+    buildingType: b.type,
+    x: b.x,
+    y: b.y,
+    rate: repairRate,
+    status: b.isPaused ? "PAUSED" : b.status,
+    isPaused: Boolean(b.isPaused),
+    isRepair: true,
+  });
+}
+
+export function accumulateRoadMaintenance(gameState, ctx, helpers) {
+  const { repairAmount } = ctx;
+  if (repairAmount <= 0) return;
+
+  const { roads } = gameState.balanceConfig;
+  const grid = gameState.grid;
+  if (grid.roadTiles.size === 0 && grid.roadVersion > 0) {
+    grid.rebuildRoadIndex();
+  }
+
+  const countsByType = new Map();
+  for (const tile of grid.roadTiles) {
+    if (!tile.roadType) continue;
+    countsByType.set(tile.roadType, (countsByType.get(tile.roadType) || 0) + 1);
+  }
+
+  if (countsByType.size === 0) return;
+
+  const { ensureRate, addConsumerInstance, addConsumer } = helpers;
+  for (const [roadType, tileCount] of countsByType.entries()) {
+    const roadCfg = roads?.[roadType];
+    const wearRate = roadCfg?.wearRate || 0;
+    const repairRes = roadCfg?.repairResource;
+    if (wearRate <= 0 || !repairRes) continue;
+
+    const repairRate = (tileCount * wearRate * 60) / repairAmount;
+    if (repairRate <= 0) continue;
+
+    ensureRate(repairRes).consumed += repairRate;
+    addConsumer(repairRes, {
+      key: `road:${roadType}`,
+      kind: "road",
+      roadType,
+      count: tileCount,
+      rate: repairRate,
+    });
+    addConsumerInstance(repairRes, {
+      buildingId: null,
+      roadType,
+      tileCount,
+      rate: repairRate,
+      isRoad: true,
+    });
+  }
+}
+
 export function accumulateProductionBuilding(gameState, b, ctx, acc, helpers) {
-  const { fullThreshold, capMult, criticalThreshold, criticalPenalty } = ctx;
+  const { fullThreshold, capMult } = ctx;
   const { ensureRate, addProducerInstance, addConsumerInstance, addConsumer } =
     helpers;
 
@@ -15,22 +90,16 @@ export function accumulateProductionBuilding(gameState, b, ctx, acc, helpers) {
   const outputs = Object.entries(
     b.getActiveOutputs(gameState.unlockedTechs) || {},
   );
+  const cycleTime = b.getActiveCycleTime(gameState.unlockedTechs);
+
   const isAllOutputsFullStock =
     !b.isPaused &&
     b.status === "OUTPUT_FULL" &&
     outputs.length > 0 &&
     outputs.every(([res]) => gameState.storage.getAmount(res) >= fullThreshold);
 
-  let factor = b.isPaused ? 0 : Math.max(0, b.efficiency ?? 0);
-  if (isAllOutputsFullStock) {
-    factor = b.condition / 100;
-    if (b.condition < criticalThreshold) {
-      factor *= criticalPenalty;
-    }
-  }
-
-  const cycleTime = b.getActiveCycleTime(gameState.unlockedTechs);
-  const cyclesPerMin = (60 / cycleTime) * factor * mult;
+  const actualFactor = b.isPaused ? 0 : Math.max(0, b.efficiency ?? 0);
+  const actualCyclesPerMin = (60 / cycleTime) * actualFactor * mult;
 
   for (const [res, qty] of outputs) {
     const isByproductFull =
@@ -41,8 +110,9 @@ export function accumulateProductionBuilding(gameState, b, ctx, acc, helpers) {
         b.getMaxOutputBuffer(res, capMult, gameState.unlockedTechs) &&
       gameState.storage.getAmount(res) >= fullThreshold;
 
-    const prodRate = b.isPaused || isByproductFull ? 0 : qty * cyclesPerMin;
-    if (!b.isPaused && !isByproductFull) {
+    const prodRate =
+      b.isPaused || isByproductFull ? 0 : qty * actualCyclesPerMin;
+    if (prodRate > 0) {
       ensureRate(res).produced += prodRate;
     }
     if (!acc.producersByRes[res]) acc.producersByRes[res] = new Set();
@@ -65,19 +135,21 @@ export function accumulateProductionBuilding(gameState, b, ctx, acc, helpers) {
 
   const inputs = b.getActiveInputs(gameState.unlockedTechs);
   const primaryOutput = outputs[0]?.[0] || null;
+  const isDemandActive = !b.isPaused && !isAllOutputsFullStock;
+  const nominalCyclesPerMin = isDemandActive ? (60 / cycleTime) * mult : 0;
+
   for (const [res, qty] of Object.entries(inputs)) {
-    const consumedRate =
-      b.isPaused || isAllOutputsFullStock ? 0 : qty * cyclesPerMin;
+    const demandRate = isDemandActive ? qty * nominalCyclesPerMin : 0;
     if (!b.isPaused) {
-      if (!isAllOutputsFullStock) {
-        ensureRate(res).consumed += consumedRate;
+      if (demandRate > 0) {
+        ensureRate(res).consumed += demandRate;
       }
       addConsumer(res, {
         key: `bld:${b.type}`,
         kind: "building",
         buildingType: b.type,
         targetRes: primaryOutput,
-        rate: consumedRate,
+        rate: demandRate,
         full: isAllOutputsFullStock,
       });
     }
@@ -87,7 +159,7 @@ export function accumulateProductionBuilding(gameState, b, ctx, acc, helpers) {
       buildingType: b.type,
       x: b.x,
       y: b.y,
-      rate: consumedRate,
+      rate: demandRate,
       status: b.isPaused ? "PAUSED" : b.status,
       isPaused: Boolean(b.isPaused),
       full: isAllOutputsFullStock,
@@ -95,21 +167,10 @@ export function accumulateProductionBuilding(gameState, b, ctx, acc, helpers) {
   }
 }
 
-export function accumulatePierBuilding(
-  gameState,
-  b,
-  shutdownThreshold,
-  helpers,
-) {
-  if (
-    !b.autoTradeOffers?.size ||
-    !b.hasRoadAccess ||
-    b.cachedDeliveryTime === null ||
-    b.condition < shutdownThreshold
-  ) {
-    return;
-  }
+export function accumulatePierBuilding(gameState, b, ctx, helpers) {
+  if (!b.autoTradeOffers?.size) return;
 
+  const { fullThreshold, shutdownThreshold } = ctx;
   const { ensureRate, addProducerInstance, addConsumerInstance, addConsumer } =
     helpers;
   const dockDuration =
@@ -117,6 +178,11 @@ export function accumulatePierBuilding(
   const awayDuration =
     gameState.shipAwayDurationOverride ?? b.config.shipAwayDuration ?? 75;
   const visitsPerMin = 60 / (dockDuration + awayDuration);
+
+  const isPierOperational =
+    b.hasRoadAccess &&
+    b.cachedDeliveryTime !== null &&
+    b.condition >= shutdownThreshold;
 
   const offers = getAvailableTradeOffers(
     b,
@@ -126,37 +192,63 @@ export function accumulatePierBuilding(
   for (const offer of offers) {
     if (!b.autoTradeOffers.has(offer.id)) continue;
 
-    const receiveRes = Object.keys(offer.receive || {})[0] || null;
+    const receiveEntries = Object.entries(offer.receive || {});
+    const receiveRes = receiveEntries[0]?.[0] || null;
+    const isReceiveFull =
+      receiveEntries.length > 0 &&
+      receiveEntries.every(
+        ([res]) => gameState.storage.getAmount(res) >= fullThreshold,
+      );
+
+    const hasExportStock = gameState.storage.has(offer.give || {});
+    const canFulfillTrade =
+      isPierOperational && !isReceiveFull && hasExportStock;
+
+    const offerStatus = !isPierOperational
+      ? b.effectiveStatus
+      : isReceiveFull
+        ? "OUTPUT_FULL"
+        : !hasExportStock
+          ? "NO_INPUTS"
+          : b.status;
+
     for (const [res, qty] of Object.entries(offer.give || {})) {
-      const consumedRate = qty * visitsPerMin;
-      ensureRate(res).consumed += consumedRate;
+      const demandRate = isReceiveFull ? 0 : qty * visitsPerMin;
+      if (demandRate > 0) {
+        ensureRate(res).consumed += demandRate;
+      }
       addConsumer(res, {
         key: "pier:auto",
         kind: "pier",
         buildingType: b.type,
         targetRes: receiveRes,
-        rate: consumedRate,
+        rate: demandRate,
+        full: isReceiveFull,
       });
       addConsumerInstance(res, {
         buildingId: b.id,
         buildingType: b.type,
         x: b.x,
         y: b.y,
-        rate: consumedRate,
-        status: b.status,
+        rate: demandRate,
+        status: offerStatus,
+        full: isReceiveFull,
         isPier: true,
       });
     }
-    for (const [res, qty] of Object.entries(offer.receive || {})) {
-      const prodRate = qty * visitsPerMin;
-      ensureRate(res).produced += prodRate;
+
+    for (const [res, qty] of receiveEntries) {
+      const prodRate = canFulfillTrade ? qty * visitsPerMin : 0;
+      if (prodRate > 0) {
+        ensureRate(res).produced += prodRate;
+      }
       addProducerInstance(res, {
         buildingId: b.id,
         buildingType: b.type,
         x: b.x,
         y: b.y,
         rate: prodRate,
-        status: b.status,
+        status: offerStatus,
         isPier: true,
       });
     }
@@ -192,13 +284,13 @@ export function accumulateResidentialBuilding(
     (b.config.selfSustaining || Boolean(nearestMarket));
 
   for (const [res, qty] of Object.entries(baseInputs)) {
-    const consumedRate = isHouseActive ? qty * cyclesPerMin : 0;
-    if (consumedRate > 0) {
-      ensureRate(res).consumed += consumedRate;
+    const demandRate = isHouseActive ? qty * cyclesPerMin : 0;
+    if (demandRate > 0) {
+      ensureRate(res).consumed += demandRate;
       addConsumer(res, {
         key: "res:population",
         kind: "residential",
-        rate: consumedRate,
+        rate: demandRate,
       });
     }
     addConsumerInstance(res, {
@@ -206,7 +298,7 @@ export function accumulateResidentialBuilding(
       buildingType: b.type,
       x: b.x,
       y: b.y,
-      rate: consumedRate,
+      rate: demandRate,
       status: b.status,
       isResidential: true,
     });
@@ -215,14 +307,13 @@ export function accumulateResidentialBuilding(
   for (const [res, qty] of Object.entries(luxuryInputs)) {
     const hasStockOnMarket =
       nearestMarket && (nearestMarket.marketStalls[res] || 0) >= qty;
-    const consumedRate =
-      isHouseActive && hasStockOnMarket ? qty * cyclesPerMin : 0;
-    if (consumedRate > 0) {
-      ensureRate(res).consumed += consumedRate;
+    const demandRate = isHouseActive ? qty * cyclesPerMin : 0;
+    if (demandRate > 0) {
+      ensureRate(res).consumed += demandRate;
       addConsumer(res, {
         key: "res:population",
         kind: "residential",
-        rate: consumedRate,
+        rate: demandRate,
       });
     }
     addConsumerInstance(res, {
@@ -230,8 +321,12 @@ export function accumulateResidentialBuilding(
       buildingType: b.type,
       x: b.x,
       y: b.y,
-      rate: consumedRate,
-      status: hasStockOnMarket ? b.status : "NO_INPUTS",
+      rate: demandRate,
+      status: !isHouseActive
+        ? b.status
+        : hasStockOnMarket
+          ? "WORKING"
+          : "NO_INPUTS",
       isResidential: true,
     });
   }

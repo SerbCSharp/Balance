@@ -13,6 +13,10 @@ import {
   getTechDesc,
 } from "../../infrastructure/i18n.js";
 
+function getPopClassLabel(minEra) {
+  return t(`popClass_${minEra}`);
+}
+
 export function formatResearchStatusReason(gameState, status) {
   if (status?.reason) return status.reason;
   if (!status?.reasonKey) return "";
@@ -27,6 +31,9 @@ export function formatResearchStatusReason(gameState, status) {
   }
   if (status.resourceId) {
     params.res = getResourceName(status.resourceId);
+  }
+  if (status.minPopulationEra && status.minPopulationEra > 1) {
+    params.cls = getPopClassLabel(status.minPopulationEra);
   }
   return t(status.reasonKey, params);
 }
@@ -73,6 +80,15 @@ export function renderTechCard(gameState, tech) {
   const req = tech.requirements || {};
   const techTitle = getTechName(tech.id, tech.name);
   const techDesc = getTechDesc(tech.id);
+  const minPopEra = req.minPopulationEra || 1;
+
+  const popReqText =
+    minPopEra > 1
+      ? t("techPopClassReq", {
+          cls: getPopClassLabel(minPopEra),
+          pop: req.minPopulation || 0,
+        })
+      : t("techPopReq", { pop: req.minPopulation || 0 });
 
   const statsText = Object.entries(req.producedStats || {})
     .map(
@@ -110,7 +126,7 @@ export function renderTechCard(gameState, tech) {
   return `<div class="tech-card ${footer.cardClass}">
     <div class="tech-title">${techTitle} ${unlocked ? "✅" : ""}</div>
     ${descHtml}
-    <div class="tech-req">${t("techPopReq", { pop: req.minPopulation || 0 })}</div>
+    <div class="tech-req">${popReqText}</div>
     ${statsHtml}
     ${costHtml}
     ${renderTagSection("techOpens", effectTags)}

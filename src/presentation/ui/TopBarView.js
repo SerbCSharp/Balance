@@ -57,19 +57,17 @@ export class TopBarView extends BaseView {
     );
     let prosperityPill = "";
     if (pop > 0) {
-      const resPct = ((prosperity.researchMultiplier - 1) * 100).toFixed(1);
       const prodPct = ((prosperity.productionMultiplier - 1) * 100).toFixed(1);
       const prospTitle = escapeAttr(
         t("prosperityTip", {
           pct: prosperity.percent,
-          res: resPct,
           prod: prodPct,
         }),
       );
       const borderCol =
-        prosperity.percent >= 75
+        prosperity.percent >= 80
           ? "#4ade80"
-          : prosperity.percent >= 35
+          : prosperity.percent >= 40
             ? "#38bdf8"
             : "#64748b";
       prosperityPill = `<div class="stat-pill" data-tooltip="${prospTitle}" style="border-color:${borderCol}">✨ ${t("prosperity")}: <b>${prosperity.percent}%</b></div>`;

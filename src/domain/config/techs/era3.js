@@ -6,6 +6,7 @@ export const ERA3_TECHS = {
     prerequisites: ["gunpowder_and_alchemy"],
     requirements: {
       minPopulation: 90,
+      minPopulationEra: 2,
       producedStats: { pig_iron: 200, gunpowder: 60 },
       researchCost: { cast_iron_goods: 40, blueprints: 35 },
       researchTime: 100,
@@ -28,6 +29,7 @@ export const ERA3_TECHS = {
     prerequisites: ["coal_and_coking"],
     requirements: {
       minPopulation: 110,
+      minPopulationEra: 2,
       producedStats: { coke: 150, cast_iron_goods: 150 },
       researchCost: { cast_iron_goods: 60, lenses: 20, blueprints: 50 },
       researchTime: 120,
@@ -56,6 +58,7 @@ export const ERA3_TECHS = {
     prerequisites: ["steam_power"],
     requirements: {
       minPopulation: 130,
+      minPopulationEra: 2,
       producedStats: { steam_engines: 30, pig_iron: 400 },
       researchCost: { steam_engines: 10, bricks: 80, blueprints: 60 },
       researchTime: 130,
@@ -79,6 +82,7 @@ export const ERA3_TECHS = {
     prerequisites: ["steam_power"],
     requirements: {
       minPopulation: 140,
+      minPopulationEra: 3,
       producedStats: { sulfur: 100, saltpeter: 150 },
       researchCost: { glass: 50, steel: 40, blueprints: 70 },
       researchTime: 135,

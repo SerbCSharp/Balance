@@ -213,15 +213,19 @@ export const EN_UI_LOCALE = {
     lithium: "Lithium Deposit",
   },
   ui: {
+    popClass_2: "Burghers & above",
+    popClass_3: "Tenements & above",
+    popClass_6: "Bio-Residences / Arcology",
+    techPopClassReq: "Population ({cls}): {pop}+",
+    errMinPopClass: "Population needed ({cls}): {cur}/{req}",
     hkDemolish: "Toggle demolish mode (buildings & roads)",
     toastDemolishMode: "🗑️ Demolish mode: LMB to remove, RMB / D to exit",
     demolishTarget: "Demolish: {name}",
     inspBtnDemolish: "🗑️ Demolish",
     inspDemolishHint: "Demolish this building (50% resource refund)",
-
     prosperity: "Prosperity",
     prosperityTip:
-      "Citizen living standard: {pct}%\nResearch speed bonus: +{res}%\nProduction speed bonus: +{prod}%\nSupply houses with books, glass & microchips via markets",
+      "Citizen living standard: {pct}%\nProduction speed bonus: +{prod}%\n+20% per good type: bread, clothes, books, glass & microchips",
     inspComfort: "Living standard:",
     inspComfortGoods: "Comfort goods:",
     population: "Population",
@@ -376,6 +380,7 @@ export const EN_UI_LOCALE = {
     econHealthy:
       "Current output covers demand — check road or warehouse bottlenecks.",
     econConsumerFull: "0 (stock full)",
+    econRepairLabel: "repair & maintenance",
     econChainTitle: "{name} — from product to raw materials",
     econLocateSub: "click a building to locate and select it",
     econLocateHint: "Jump to and select this building on the map",

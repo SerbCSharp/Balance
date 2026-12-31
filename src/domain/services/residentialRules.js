@@ -5,6 +5,8 @@ import {
   resolveBuildingLuxuryInputs,
 } from "./buildingKind.js";
 
+const TOTAL_GOOD_SLOTS = 5;
+
 export function getActiveLuxuryInputs(
   houseCfg,
   luxuryGoodsConfig,
@@ -54,22 +56,25 @@ function buyLuxuryGoodsFromMarket(
   luxuryGoodsConfig,
   unlockedTechs,
 ) {
+  const baseCount = Object.keys(
+    resolveBuildingInputs(house.config, unlockedTechs),
+  ).length;
   const luxuryInputs = getActiveLuxuryInputs(
     house.config,
     luxuryGoodsConfig,
     unlockedTechs,
   );
   const entries = Object.entries(luxuryInputs);
-  if (entries.length === 0) return 1.0;
 
-  let satisfiedCount = 0;
+  let satisfiedLuxury = 0;
   for (const [res, qty] of entries) {
     if ((market.marketStalls[res] || 0) >= qty) {
       market.marketStalls[res] -= qty;
-      satisfiedCount++;
+      satisfiedLuxury++;
     }
   }
-  return satisfiedCount / entries.length;
+
+  return Math.min(1.0, (baseCount + satisfiedLuxury) / TOTAL_GOOD_SLOTS);
 }
 
 function stepMonumentPopulation(monument, dt) {
@@ -161,7 +166,9 @@ function stepMarketHouse(
   }
 
   const market = findNearestMarket(house, markets, radiusBonuses);
-  const fed = market ? tryBuyGoodsFromMarket(house, market, unlockedTechs) : false;
+  const fed = market
+    ? tryBuyGoodsFromMarket(house, market, unlockedTechs)
+    : false;
 
   if (fed) {
     if (house.residents < effectiveCap) {
@@ -192,7 +199,9 @@ export function stepResidentialBuildings(
 ) {
   const houses = buildings.filter((b) => b.kind === "residential");
   const monuments = buildings.filter((b) => b.kind === "monument");
-  const markets = buildings.filter((b) => b.kind === "market" && b.hasRoadAccess);
+  const markets = buildings.filter(
+    (b) => b.kind === "market" && b.hasRoadAccess,
+  );
 
   for (const monument of monuments) {
     stepMonumentPopulation(monument, dt);
