@@ -65,6 +65,7 @@
     ".classpath",
     ".factorypath",
     "CREDITS.txt",
+    "project_export.txt",
     "changelog.txt"
   ],
   "ignoreExtensions": [
