@@ -1,0 +1,139 @@
+import * as THREE from "three";
+import { box, cyl } from "../../meshPrimitives.js";
+import { buildTimberCanopy, buildBarrel } from "../../prefabs/era1Prefabs.js";
+
+export function buildMedievalClayPit() {
+  const m = new THREE.Group();
+  const darkWood = 0x3d3126;
+  const agedWood = 0x5c4a38;
+  const weatheredTimber = 0x7a6248;
+  const boardTint = 0x9c8770;
+  const clayGround = 0x785536;
+  const richClay = 0x96643a;
+  const wetClay = 0x593d24;
+  const lightOchre = 0xad7847;
+  const freshClay = 0xc28c57;
+  const waterBlue = 0x2b6cb0;
+  const iron = 0x262626;
+
+  // 1. Глинисто-земляная площадка выработки (верх на y = 0.03)
+  m.add(box(0.88, 0.03, 0.88, clayGround, 0, 0.015, 0, 0, "soil"));
+
+  // 2. U-образный ступенчатый глиняный борт карьера
+  m.add(box(0.84, 0.28, 0.24, richClay, 0, 0.17, -0.3, 0, "soil"));
+  m.add(box(0.58, 0.18, 0.19, lightOchre, -0.1, 0.4, -0.315, 0, "soil"));
+  m.add(box(0.32, 0.12, 0.15, richClay, -0.2, 0.55, -0.33, 0, "soil"));
+
+  // Левое и правое крылья карьера с нахлёстом на задний уступ без зазоров
+  m.add(box(0.22, 0.24, 0.26, richClay, -0.31, 0.15, -0.06, 0, "soil"));
+  m.add(box(0.16, 0.14, 0.2, lightOchre, -0.32, 0.34, -0.09, 0, "soil"));
+
+  m.add(box(0.22, 0.22, 0.24, lightOchre, 0.31, 0.14, -0.07, 0, "soil"));
+  m.add(box(0.16, 0.13, 0.18, richClay, 0.3, 0.315, -0.1, 0, "soil"));
+
+  // Открытый срез жирной гончарной глины в центре забоя
+  m.add(box(0.4, 0.22, 0.13, lightOchre, 0, 0.14, -0.12, 0, "soil"));
+  m.add(box(0.28, 0.12, 0.11, freshClay, -0.02, 0.31, -0.17, 0, "soil"));
+
+  // Дощатая крепь-опалубка склона
+  for (const dx of Array.of(-0.16, 0, 0.16)) {
+    m.add(box(0.026, 0.22, 0.03, darkWood, dx, 0.14, -0.045));
+  }
+  for (const py of Array.of(0.1, 0.185)) {
+    m.add(box(0.38, 0.024, 0.022, weatheredTimber, 0, py, -0.036, 0, "wood"));
+  }
+
+  // 3. Творильная яма для замачивания глины (слева в центре)
+  const pitX = -0.26;
+  const pitZ = 0.17;
+  m.add(box(0.24, 0.012, 0.2, wetClay, pitX, 0.036, pitZ, 0, "soil"));
+  m.add(box(0.11, 0.014, 0.085, waterBlue, pitX - 0.03, 0.04, pitZ + 0.02));
+
+  for (const dz of Array.of(-0.1, 0.1)) {
+    const logX = cyl(0.013, 0.013, 0.26, 8, agedWood, pitX, 0.044, pitZ + dz);
+    logX.rotation.z = Math.PI / 2;
+    m.add(logX);
+  }
+  for (const dx of Array.of(-0.12, 0.12)) {
+    const logZ = cyl(0.013, 0.013, 0.22, 8, darkWood, pitX + dx, 0.044, pitZ);
+    logZ.rotation.x = Math.PI / 2;
+    m.add(logZ);
+  }
+
+  // Деревянные сходни от забоя и заступ копача
+  const ramp = box(0.1, 0.016, 0.26, boardTint, -0.04, 0.048, 0.12, 0, "wood");
+  ramp.rotation.x = 0.08;
+  m.add(ramp);
+
+  m.add(box(0.044, 0.064, 0.013, 0x94a3b8, -0.11, 0.062, 0.03));
+  const shovelHandle = box(
+    0.015,
+    0.21,
+    0.015,
+    weatheredTimber,
+    -0.11,
+    0.165,
+    0.05,
+  );
+  shovelHandle.rotation.x = 0.24;
+  m.add(shovelHandle);
+
+  // 4. Живая анимация: деревянная глиномялка с вращающимся воротом
+  const millX = 0.11;
+  const millZ = 0.13;
+  m.add(cyl(0.092, 0.086, 0.125, 12, agedWood, millX, 0.092, millZ));
+  m.add(cyl(0.095, 0.095, 0.013, 12, iron, millX, 0.064, millZ));
+  m.add(cyl(0.08, 0.08, 0.01, 12, lightOchre, millX, 0.156, millZ));
+
+  const medRotor = new THREE.Group();
+  medRotor.position.set(millX, 0.185, millZ);
+  medRotor.add(cyl(0.015, 0.017, 0.135, 8, darkWood, 0, -0.02, 0));
+  medRotor.add(box(0.23, 0.017, 0.017, agedWood, 0.04, 0.045, 0));
+  medRotor.add(box(0.013, 0.088, 0.013, weatheredTimber, 0.145, 0.0, 0));
+  m.add(medRotor);
+
+  // 5. Одноколёсная деревянная тачка с горкой свежей глины (слева спереди)
+  m.add(box(0.14, 0.072, 0.14, weatheredTimber, -0.18, 0.084, 0.34, 0, "wood"));
+  m.add(box(0.11, 0.042, 0.11, freshClay, -0.18, 0.13, 0.34, 0, "soil"));
+  const wheel = cyl(0.035, 0.035, 0.02, 10, darkWood, -0.18, 0.052, 0.245);
+  wheel.rotation.z = Math.PI / 2;
+  m.add(wheel);
+  m.add(box(0.015, 0.015, 0.19, darkWood, -0.22, 0.074, 0.38));
+  m.add(box(0.015, 0.015, 0.19, darkWood, -0.14, 0.074, 0.38));
+
+  // 6. Навес-сушилка с тёсовой крышей (префаб buildTimberCanopy), стеллажами глиняных колобков и бадьёй
+  m.add(
+    buildTimberCanopy({
+      x: 0.32,
+      z: 0.24,
+      baseY: 0.03,
+      postSpanX: 0.2,
+      postSpanZ: 0.28,
+      postH: 0.28,
+      roofSpanX: 0.28,
+      roofHeight: 0.11,
+      roofLengthZ: 0.34,
+    }),
+  );
+
+  for (const py of Array.of(0.1, 0.195)) {
+    m.add(box(0.17, 0.018, 0.24, darkWood, 0.32, py, 0.24, 0, "wood"));
+    for (const dz of Array.of(0.16, 0.24, 0.32)) {
+      m.add(cyl(0.032, 0.038, 0.04, 8, richClay, 0.32, py + 0.029, dz));
+    }
+  }
+
+  m.add(
+    buildBarrel({
+      x: 0.18,
+      baseY: 0.03,
+      z: 0.35,
+      radius: 0.035,
+      height: 0.078,
+      woodColor: agedWood,
+      fillColor: waterBlue,
+    }),
+  );
+
+  return { group: m, rotor: medRotor };
+}

@@ -1,10 +1,8 @@
 import * as THREE from "three";
-import {
-  buildMedievalPierModel,
-  buildIndustrialPierModel,
-  buildModernPierModel,
-  buildFuturisticPierModel,
-} from "./pierModels.js";
+import { buildMedievalPier } from "./stages/medievalPier.js";
+import { buildIndustrialPier } from "./stages/industrialPier.js";
+import { buildModernPier } from "./stages/modernPier.js";
+import { buildFuturisticPier } from "./stages/futuristicPier.js";
 import {
   buildCogModel,
   buildCarrackModel,
@@ -21,10 +19,10 @@ export function buildTradingPier(g) {
   const sailCream = 0xfef3c7;
 
   // 1. Конструкция самого пирса: средневековый -> индустриальный -> современный -> автономный хаб
-  const medievalPier = buildMedievalPierModel();
-  const industrialPier = buildIndustrialPierModel();
-  const modernPier = buildModernPierModel();
-  const futuristicPier = buildFuturisticPierModel();
+  const medievalPier = buildMedievalPier();
+  const industrialPier = buildIndustrialPier();
+  const modernPier = buildModernPier();
+  const futuristicPier = buildFuturisticPier();
   industrialPier.visible = false;
   modernPier.visible = false;
   futuristicPier.visible = false;
