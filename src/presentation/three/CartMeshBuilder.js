@@ -253,34 +253,44 @@ export class CartMeshBuilder {
 
     // 1. Тяжёлое клёпаное шасси и бампер
     this.#addMesh(bodyGroup, "truckChassis", "iron", [0, 0.068, 0], true);
-    this.#addMesh(bodyGroup, "truckBumper", "steel", [0, 0.068, 0.176], true);
+    this.#addMesh(bodyGroup, "truckBumper", "steel", [0, 0.068, 0.182], true);
 
-    // 2. Паровой котёл с латунными обручами, топкой, трубой и фарами
+    // 2. Паровой котёл с передней дверцей дымовой коробки, латунными обручами, топкой, маховиком и трубой с устьем
     this.#addMesh(bodyGroup, "truckBoiler", "steel", [0, 0.126, 0.105], true);
-    for (const bz of [0.065, 0.105, 0.145]) {
+    this.#addMesh(bodyGroup, "truckBoilerCap", "iron", [0, 0.126, 0.164]);
+    for (const bz of [0.068, 0.105, 0.142]) {
       this.#addMesh(bodyGroup, "truckBoilerBand", "brass", [0, 0.126, bz]);
     }
     this.#addMesh(bodyGroup, "truckFirebox", "iron", [0, 0.088, 0.095], true);
     this.#addMesh(bodyGroup, "truckFireGlow", "firebox", [0, 0.084, 0.095]);
 
+    // Боковой латунный маховик паровой машины справа
+    this.#addMesh(bodyGroup, "truckFlywheel", "brass", [0.064, 0.128, 0.072]);
+    this.#addMesh(bodyGroup, "truckFlywheelHub", "iron", [0.064, 0.128, 0.072]);
+
+    // Дымовая труба с латунным раструбом и тёмным устьем сверху
     this.#addMesh(bodyGroup, "truckStack", "iron", [0, 0.205, 0.135], true);
-    this.#addMesh(bodyGroup, "truckStackCap", "brass", [0, 0.266, 0.135]);
+    this.#addMesh(bodyGroup, "truckStackCap", "brass", [0, 0.268, 0.135]);
+    this.#addMesh(bodyGroup, "truckStackFlue", "tire", [0, 0.278, 0.135]);
 
-    for (const lx of [-0.058, 0.058]) {
-      this.#addMesh(bodyGroup, "truckHeadlight", "light", [lx, 0.095, 0.172]);
+    for (const lx of [-0.06, 0.06]) {
+      this.#addMesh(bodyGroup, "truckHeadlight", "light", [lx, 0.096, 0.178]);
     }
 
-    // 3. Открытая кабина машиниста с латунными стойками и крышей
-    this.#addMesh(bodyGroup, "truckCabFloor", "darkWood", [0, 0.09, 0.015]);
-    this.#addMesh(bodyGroup, "truckCabBack", "cab", [0, 0.138, -0.022], true);
-    for (const sx of [-0.071, 0.071]) {
-      this.#addMesh(bodyGroup, "truckCabSide", "cab", [sx, 0.115, 0.015], true);
+    // 3. Кабина машиниста с лобовым окном, красными бортами и крышей с козырьком
+    this.#addMesh(bodyGroup, "truckCabFloor", "darkWood", [0, 0.09, 0.014]);
+    this.#addMesh(bodyGroup, "truckCabBack", "cab", [0, 0.138, -0.024], true);
+    this.#addMesh(bodyGroup, "truckCabFront", "cab", [0, 0.114, 0.052], true);
+    this.#addMesh(bodyGroup, "truckCabWindshield", "glass", [0, 0.158, 0.052]);
+    for (const sx of [-0.072, 0.072]) {
+      this.#addMesh(bodyGroup, "truckCabSide", "cab", [sx, 0.114, 0.014], true);
       this.#addMesh(bodyGroup, "truckCabPost", "brass", [sx, 0.138, 0.052]);
+      this.#addMesh(bodyGroup, "truckCabPost", "iron", [sx, 0.138, -0.024]);
     }
-    this.#addMesh(bodyGroup, "truckCabRoof", "iron", [0, 0.19, 0.014], true);
+    this.#addMesh(bodyGroup, "truckCabRoof", "iron", [0, 0.192, 0.016], true);
 
-    // 4. Грузовая платформа с решётчатыми бортами
-    const bedZ = -0.105;
+    // 4. Решётчатый деревянный кузов с просветами между рейками (чтобы груз читался сбоку)
+    const bedZ = -0.108;
     const bedFloorY = 0.09;
     this.#addMesh(
       bodyGroup,
@@ -289,15 +299,17 @@ export class CartMeshBuilder {
       [0, bedFloorY, bedZ],
       true,
     );
-    for (const sx of [-0.075, 0.075]) {
-      this.#addMesh(
-        bodyGroup,
-        "truckBedSide",
-        "body",
-        [sx, bedFloorY + 0.032, bedZ],
-        true,
-      );
-      for (const pz of [bedZ - 0.068, bedZ, bedZ + 0.068]) {
+    for (const sx of [-0.076, 0.076]) {
+      for (const ry of [bedFloorY + 0.022, bedFloorY + 0.048]) {
+        this.#addMesh(
+          bodyGroup,
+          "truckBedSideRail",
+          "body",
+          [sx, ry, bedZ],
+          true,
+        );
+      }
+      for (const pz of [bedZ - 0.072, bedZ, bedZ + 0.072]) {
         this.#addMesh(bodyGroup, "truckBedPost", "iron", [
           sx,
           bedFloorY + 0.036,
@@ -305,30 +317,39 @@ export class CartMeshBuilder {
         ]);
       }
     }
-    this.#addMesh(
-      bodyGroup,
-      "truckBedEnd",
-      "body",
-      [0, bedFloorY + 0.032, bedZ - 0.071],
-      true,
-    );
-
-    // 5. Массивные литые колёса со ступицами
-    for (const wx of [-0.092, 0.092]) {
-      this.#addMesh(group, "truckFrontWheel", "iron", [wx, 0.046, 0.11], true);
-      this.#addMesh(group, "truckFrontHub", "brass", [wx, 0.046, 0.11]);
-      this.#addMesh(group, "truckRearWheel", "iron", [wx, 0.062, -0.095], true);
-      this.#addMesh(group, "truckRearHub", "brass", [wx, 0.062, -0.095]);
+    for (const ry of [bedFloorY + 0.022, bedFloorY + 0.048]) {
+      this.#addMesh(
+        bodyGroup,
+        "truckBedEndRail",
+        "body",
+        [0, ry, bedZ - 0.074],
+        true,
+      );
     }
-    // 6. Груз в кузове (при движении на склад или с выбранным ресурсом)
+
+    // 5. Литые колёса со светлыми ободами и латунными ступицами
+    for (const wx of [-0.092, 0.092]) {
+      this.#addMesh(group, "truckFrontWheel", "tire", [wx, 0.046, 0.112], true);
+      this.#addMesh(group, "truckFrontRim", "steel", [wx, 0.046, 0.112]);
+      this.#addMesh(group, "truckFrontHub", "brass", [wx, 0.046, 0.112]);
+
+      this.#addMesh(group, "truckRearWheel", "tire", [wx, 0.062, -0.096], true);
+      this.#addMesh(group, "truckRearRim", "steel", [wx, 0.062, -0.096]);
+      this.#addMesh(group, "truckRearHub", "brass", [wx, 0.062, -0.096]);
+    }
+
+    // 6. Груз в кузове
     if (isLoaded || resourceId) {
       this.#addCargoToBed(bodyGroup, bedFloorY + 0.008, bedZ, resourceId);
     }
+
     if (bp.chimneys) {
       group.userData.chimneys = bp.chimneys.map((ch) => ({ ...ch }));
     }
+
     return group;
   }
+
   #addCargoToBed(parent, baseY, bedZ, resourceId) {
     if (TIMBER_RESOURCES.has(resourceId)) {
       const logs = [

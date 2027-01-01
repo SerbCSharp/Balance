@@ -21,11 +21,11 @@ export function buildCoalMine(g) {
     modern: mod.group,
   };
   g.userData.eraChimneys = {
-    medieval: Array.of({ x: -0.36, y: 0.96, z: -0.34, color: "dark" }),
-    industrial: Array.of({ x: -0.36, y: 0.96, z: -0.34, color: "dark" }),
+    medieval: Array.of({ x: 0.34, y: 0.94, z: -0.34, color: "dark" }),
+    industrial: Array.of({ x: 0.34, y: 0.94, z: -0.34, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.industrial;
 
-  return 0.98;
+  return 1.02;
 }

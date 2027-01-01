@@ -162,7 +162,7 @@ export class NatureView {
     });
     this.#applyWindShader(bushMat, 0.025, 0.02);
     this.bushMesh = new THREE.InstancedMesh(bushGeo, bushMat, count);
-    this.bushMesh.castShadow = true;
+    this.bushMesh.castShadow = false;
     this.bushMesh.receiveShadow = true;
     this.bushMesh.frustumCulled = false;
 

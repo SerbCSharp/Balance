@@ -30,7 +30,7 @@ export function buildBlacksmith(g) {
   g.userData.eraChimneys = {
     medieval: Array.of({ x: -0.245, y: 0.85, z: -0.15, color: "dark" }),
     renaissance: Array.of({ x: -0.21, y: 0.83, z: -0.21, color: "dark" }),
-    industrial: Array.of({ x: 0.31, y: 1.16, z: -0.24, color: "dark" }),
+    industrial: Array.of({ x: -0.36, y: 1.04, z: -0.34, color: "dark" }),
     modern: Array.of({ x: 0.32, y: 0.62, z: -0.22, color: "light" }),
   };
   g.userData.eraSparks = {
@@ -48,13 +48,10 @@ export function buildBlacksmith(g) {
       spread: 0.03,
       height: 0.18,
     }),
-    industrial: Array.of({
-      x: -0.22,
-      y: 0.22,
-      z: 0.21,
-      spread: 0.04,
-      height: 0.25,
-    }),
+    industrial: Array.of(
+      { x: -0.19, y: 0.24, z: -0.15, spread: 0.04, height: 0.22 },
+      { x: 0.27, y: 0.18, z: -0.12, spread: 0.04, height: 0.22 },
+    ),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;

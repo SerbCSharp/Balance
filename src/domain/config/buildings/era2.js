@@ -194,9 +194,11 @@ export const ERA2_BUILDINGS = {
       { afterTech: "electrification", model: "modern" },
     ],
     stageNames: [
+      { afterTech: "steam_power", nameKey: "sand_quarry_industrial" },
       { afterTech: "electrification", nameKey: "sand_quarry_modern" },
     ],
-  },    glassworks: {
+  },
+  glassworks: {
     name: "Стеклодувная мастерская",
     category: "glass",
     buildCost: { bricks: 16, stone: 12, iron_tools: 4 },
@@ -250,9 +252,16 @@ export const ERA2_BUILDINGS = {
     cycleTime: 12,
     wearRate: 0.0025,
     repairResource: "planks",
-    visualStages: [{ afterTech: "industrial_chemistry", model: "modern" }],
+    visualStages: [
+      { afterTech: "industrial_chemistry", model: "industrial" },
+      { afterTech: "electrification", model: "modern" },
+    ],
     stageNames: [
-      { afterTech: "industrial_chemistry", nameKey: "saltpeter_works_modern" },
+      {
+        afterTech: "industrial_chemistry",
+        nameKey: "saltpeter_works_industrial",
+      },
+      { afterTech: "electrification", nameKey: "saltpeter_works_modern" },
     ],
   },
   sulfur_mine: {
@@ -266,29 +275,9 @@ export const ERA2_BUILDINGS = {
     requiresDeposit: "sulfur",
     wearRate: 0.0035,
     repairResource: "iron_tools",
-    visualStages: [{ afterTech: "industrial_chemistry", model: "modern" }],
+    visualStages: [{ afterTech: "petrochemistry", model: "modern" }],
     stageNames: [
-      { afterTech: "industrial_chemistry", nameKey: "sulfur_mine_modern" },
-    ],
-  },
-  powder_mill: {
-    name: "Пороховая мельница",
-    category: "gunpowder",
-    buildCost: { stone: 20, planks: 14, cast_iron_goods: 5 },
-    inputs: { saltpeter: 3, charcoal: 1, sulfur: 1 },
-    modernInputs: {
-      afterTech: "coal_and_coking",
-      inputs: { saltpeter: 3, coal: 1, sulfur: 1 },
-    },
-    outputs: { gunpowder: 3 },
-    workersRequired: 3,
-    cycleTime: 12,
-    wearRate: 0.0035,
-    repairResource: "stone",
-    obsoleteAfterTech: "industrial_chemistry",
-    visualStages: [{ afterTech: "coal_and_coking", model: "industrial" }],
-    stageNames: [
-      { afterTech: "coal_and_coking", nameKey: "powder_mill_industrial" },
+      { afterTech: "petrochemistry", nameKey: "sulfur_mine_modern" },
     ],
   },
 };

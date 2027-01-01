@@ -1,20 +1,26 @@
+import * as THREE from "three";
 import { buildMedievalPowderMill } from "./stages/medievalPowderMill.js";
 import { buildIndustrialPowderMill } from "./stages/industrialPowderMill.js";
 import { buildModernPowderMill } from "./stages/modernPowderMill.js";
 
 export function buildPowderMill(g) {
   const med = buildMedievalPowderMill();
-  const industrial = buildIndustrialPowderMill();
+  const ind = buildIndustrialPowderMill();
   const modern = buildModernPowderMill();
-  industrial.visible = false;
+  ind.group.visible = false;
   modern.visible = false;
 
-  g.add(med.group, industrial, modern);
-  g.userData.rotor = med.rotor;
+  const rotor = new THREE.Group();
+  rotor.position.set(0, 0, 0);
+  rotor.userData.subRotors = Array.of(med.rotor, ...ind.rotors);
+  g.add(rotor);
+  g.userData.rotor = rotor;
   g.userData.rotorAxis = "x";
+
+  g.add(med.group, ind.group, modern);
   g.userData.eraModels = {
     medieval: med.group,
-    industrial,
+    industrial: ind.group,
     modern,
   };
   g.userData.eraChimneys = {

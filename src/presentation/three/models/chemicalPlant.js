@@ -15,8 +15,8 @@ export function buildChemicalPlant(g) {
     modern: modern.group,
   };
   g.userData.eraChimneys = {
-    medieval: Array.of({ x: 0.29, y: 1.04, z: -0.28, color: "dark" }),
-    industrial: Array.of({ x: 0.29, y: 1.04, z: -0.28, color: "dark" }),
+    medieval: Array.of({ x: -0.36, y: 1.0, z: -0.34, color: "dark" }),
+    industrial: Array.of({ x: -0.36, y: 1.0, z: -0.34, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.industrial;

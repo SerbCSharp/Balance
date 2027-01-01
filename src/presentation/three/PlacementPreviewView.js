@@ -251,7 +251,11 @@ export class PlacementPreviewView {
     let previewObj = null;
 
     if (isBuildingLike) {
-      previewObj = BuildingMeshFactory.create(selectedTool.id, 0).group;
+      previewObj = BuildingMeshFactory.create(
+        selectedTool.id,
+        0,
+        modelStage,
+      ).group;
 
       if (previewObj.userData.monumentStages) {
         for (const stageMesh of previewObj.userData.monumentStages) {

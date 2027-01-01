@@ -27,6 +27,7 @@ export const RU_BUILDINGS_LOCALE = {
     market_industrial: "Крытый рынок",
     market_modern: "Торговый центр",
     peasant_house_industrial: "Крестьянская усадьба",
+    sand_quarry_industrial: "Паровой песчаный карьер",
     sand_quarry_modern: "Гидромеханизированный песчаный комплекс",
     glassworks_modern: "Комбинат флоат-стекла",
     university_futuristic: "Научный кампус",
@@ -53,6 +54,7 @@ export const RU_BUILDINGS_LOCALE = {
     printing_press_modern: "Типография",
     glassworks_industrial: "Стекольный завод",
     optician_modern: "Оптико-механический завод",
+    saltpeter_works_industrial: "Селитряный завод",
     saltpeter_works_modern: "Цех синтеза селитры",
     powder_mill_industrial: "Пороховой завод",
     steelworks_futuristic: "Электродуговой сталецех",
@@ -69,6 +71,10 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    sand_quarry_industrial:
+      "Паровой карьер XIX века с рельсовым одноковшовым экскаватором и барабанным грохотом для промывки кварцевого песка.",
+    saltpeter_works_industrial:
+      "Выпарной селитряный завод XIX века с варочными сковородами и кристаллизационным амбаром; работает на 25% быстрее.",
     quarry_industrial:
       "Паровой карьер XIX века со щековой камнедробилкой, паровым деррик-краном и буровзрывной добычей порохом.",
     warehouse:

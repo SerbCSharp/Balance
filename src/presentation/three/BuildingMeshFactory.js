@@ -20,6 +20,9 @@ const MODEL_BUILDERS = {
 };
 
 const TEMPLATE_CACHE = new Map();
+const SHARED_MERGED_MATS = new Map();
+const _invRootMatrix = new THREE.Matrix4();
+const _relMatrix = new THREE.Matrix4();
 
 const RESIDENTIAL_VARIANTS = new Set([
   "peasant_house",
@@ -28,9 +31,64 @@ const RESIDENTIAL_VARIANTS = new Set([
   "bio_residence",
 ]);
 
+function isNodeVisibleFrom(node, stopRoot) {
+  let curr = node;
+  while (curr && curr !== stopRoot) {
+    if (!curr.visible) return false;
+    curr = curr.parent;
+  }
+  return true;
+}
+
+function getSharedVertexColoredMaterial(srcMat) {
+  const hasEmissive =
+    srcMat.emissive &&
+    (srcMat.emissive.r > 0 || srcMat.emissive.g > 0 || srcMat.emissive.b > 0);
+  if (hasEmissive || srcMat.transparent) {
+    return srcMat;
+  }
+
+  const mapUuid = srcMat.map ? srcMat.map.uuid : "nomap";
+  const key = `${mapUuid}:${srcMat.roughness}:${srcMat.metalness}:${srcMat.bumpScale}`;
+  let shared = SHARED_MERGED_MATS.get(key);
+  if (!shared) {
+    shared = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: srcMat.map || null,
+      bumpMap: srcMat.bumpMap || null,
+      bumpScale: srcMat.bumpScale || 0,
+      roughness: srcMat.roughness ?? 0.9,
+      metalness: srcMat.metalness ?? 0,
+      vertexColors: true,
+    });
+    shared.userData.shared = true;
+    shared.userData.hasTexture = Boolean(srcMat.map);
+    SHARED_MERGED_MATS.set(key, shared);
+  }
+  return shared;
+}
+
+function bakeColorAttribute(geo, color) {
+  const count = geo.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  const r = color.r;
+  const g = color.g;
+  const b = color.b;
+  for (let i = 0; i < count; i++) {
+    const idx = i * 3;
+    colors[idx] = r;
+    colors[idx + 1] = g;
+    colors[idx + 2] = b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+}
+
 function mergeStaticSubtree(root, protectedSet) {
+  if (root.userData?._merged) return;
+  if (root.userData) root.userData._merged = true;
+
   root.updateMatrixWorld(true);
-  const invRootMatrix = root.matrixWorld.clone().invert();
+  _invRootMatrix.copy(root.matrixWorld).invert();
 
   const buckets = new Map();
   const toRemove = Array.of();
@@ -39,39 +97,48 @@ function mergeStaticSubtree(root, protectedSet) {
     if (protectedSet.has(node)) return;
 
     if (node.isMesh && node.geometry && node.material) {
+      const targetMat = getSharedVertexColoredMaterial(node.material);
       const isSmallDetail = Boolean(node.geometry.userData?.isSmallDetail);
-      const key = `${node.material.uuid}:${isSmallDetail ? 1 : 0}`;
+      const key = `${targetMat.uuid}:${isSmallDetail ? 1 : 0}`;
 
-      let geo = node.geometry.index
+      const geo = node.geometry.index
         ? node.geometry.toNonIndexed()
         : node.geometry.clone();
 
-      if (!node.material.userData?.hasTexture && geo.attributes.uv) {
+      if (!targetMat.userData?.hasTexture && geo.attributes.uv) {
         geo.deleteAttribute("uv");
       }
 
-      const relMatrix = invRootMatrix.clone().multiply(node.matrixWorld);
-      geo.applyMatrix4(relMatrix);
+      if (targetMat.vertexColors) {
+        bakeColorAttribute(geo, node.material.color);
+      }
 
-      if (!buckets.has(key)) {
-        buckets.set(key, {
-          material: node.material,
+      _relMatrix.multiplyMatrices(_invRootMatrix, node.matrixWorld);
+      geo.applyMatrix4(_relMatrix);
+
+      let bucket = buckets.get(key);
+      if (!bucket) {
+        bucket = {
+          material: targetMat,
           isSmallDetail,
           geometries: Array.of(),
-        });
+        };
+        buckets.set(key, bucket);
       }
-      buckets.get(key).geometries.push(geo);
+      bucket.geometries.push(geo);
       toRemove.push(node);
       return;
     }
 
-    for (const child of [...node.children]) {
-      collect(child);
+    const children = node.children;
+    for (let i = 0; i < children.length; i++) {
+      collect(children[i]);
     }
   };
 
-  for (const child of [...root.children]) {
-    collect(child);
+  const rootChildren = root.children;
+  for (let i = 0; i < rootChildren.length; i++) {
+    collect(rootChildren[i]);
   }
 
   if (toRemove.length <= 1) {
@@ -81,7 +148,8 @@ function mergeStaticSubtree(root, protectedSet) {
     return;
   }
 
-  for (const mesh of toRemove) {
+  for (let i = 0; i < toRemove.length; i++) {
+    const mesh = toRemove[i];
     mesh.parent?.remove(mesh);
     if (!mesh.geometry.userData?.shared) {
       mesh.geometry.dispose();
@@ -95,7 +163,7 @@ function mergeStaticSubtree(root, protectedSet) {
         : mergeGeometries(geometries, false);
 
     if (geometries.length > 1) {
-      for (const g of geometries) g.dispose();
+      for (let i = 0; i < geometries.length; i++) geometries[i].dispose();
     }
 
     if (!mergedGeo) continue;
@@ -112,16 +180,38 @@ function mergeStaticSubtree(root, protectedSet) {
   }
 }
 
-function buildTemplate(type, seed) {
-  const group = new THREE.Group();
-  const builder = MODEL_BUILDERS[type] || buildPeasantHouse;
-  const topHeight = builder(group, seed);
+function finalizeStaticFlags(root, dynamicNodes) {
+  root.traverse((child) => {
+    if (child.isMesh) {
+      if (child.geometry) child.geometry.userData.shared = true;
+      const isSmall = Boolean(child.geometry?.userData?.isSmallDetail);
+      child.castShadow = !isSmall;
+      child.receiveShadow = true;
+    }
 
+    let isDynamic = false;
+    let curr = child;
+    while (curr && curr !== root) {
+      if (dynamicNodes.has(curr)) {
+        isDynamic = true;
+        break;
+      }
+      curr = curr.parent;
+    }
+
+    if (!isDynamic && child !== root) {
+      child.matrixAutoUpdate = false;
+      child.updateMatrix();
+    }
+  });
+}
+
+function collectProtectedAndDynamic(group) {
   const protectedSet = new Set();
   const dynamicNodes = new Set();
   const subRotors = Array.isArray(group.userData.rotor?.userData?.subRotors)
     ? group.userData.rotor.userData.subRotors
-    : [];
+    : Array.of();
 
   const protectChain = (node) => {
     if (!node) return;
@@ -139,58 +229,67 @@ function buildTemplate(type, seed) {
   }
   protectChain(group.userData.shipGroup);
 
-  const dynamicRoots = new Set();
   if (group.userData.eraModels) {
     for (const m of Object.values(group.userData.eraModels)) {
       protectedSet.add(m);
-      dynamicRoots.add(m);
     }
   }
   if (group.userData.monumentStages) {
     for (const m of group.userData.monumentStages) {
       protectedSet.add(m);
-      dynamicRoots.add(m);
     }
   }
   if (group.userData.monumentCranes) {
     protectedSet.add(group.userData.monumentCranes);
-    dynamicRoots.add(group.userData.monumentCranes);
   }
   if (group.userData.shipModels) {
     for (const m of Object.values(group.userData.shipModels)) {
       protectedSet.add(m);
-      dynamicRoots.add(m);
     }
   }
+
+  return { protectedSet, dynamicNodes };
+}
+
+function buildTemplate(type, seed, initialStage = "medieval") {
+  const group = new THREE.Group();
+  const builder = MODEL_BUILDERS[type] || buildPeasantHouse;
+  const topHeight = builder(group, seed);
+
+  const { protectedSet, dynamicNodes } = collectProtectedAndDynamic(group);
+  group.userData._protectedSet = protectedSet;
+  group.userData._dynamicNodes = dynamicNodes;
 
   mergeStaticSubtree(group, protectedSet);
-  for (const subRoot of dynamicRoots) {
-    mergeStaticSubtree(subRoot, protectedSet);
+
+  if (group.userData.eraModels) {
+    const models = group.userData.eraModels;
+    const targetModel = models[initialStage] || models.medieval;
+    if (targetModel) {
+      mergeStaticSubtree(targetModel, protectedSet);
+    }
+    for (const model of Object.values(models)) {
+      if (model && model !== targetModel && isNodeVisibleFrom(model, group)) {
+        mergeStaticSubtree(model, protectedSet);
+      }
+    }
   }
 
-  group.traverse((child) => {
-    if (child.isMesh) {
-      if (child.geometry) child.geometry.userData.shared = true;
-      const isSmall = Boolean(child.geometry?.userData?.isSmallDetail);
-      child.castShadow = !isSmall;
-      child.receiveShadow = true;
+  if (group.userData.monumentStages) {
+    for (const m of group.userData.monumentStages) {
+      if (m && m.visible) mergeStaticSubtree(m, protectedSet);
     }
+  }
+  if (group.userData.monumentCranes) {
+    mergeStaticSubtree(group.userData.monumentCranes, protectedSet);
+  }
+  if (group.userData.shipModels) {
+    for (const m of Object.values(group.userData.shipModels)) {
+      if (m && m.visible) mergeStaticSubtree(m, protectedSet);
+    }
+  }
 
-    let isDynamic = false;
-    let curr = child;
-    while (curr && curr !== group) {
-      if (dynamicNodes.has(curr)) {
-        isDynamic = true;
-        break;
-      }
-      curr = curr.parent;
-    }
-
-    if (!isDynamic && child !== group) {
-      child.matrixAutoUpdate = false;
-      child.updateMatrix();
-    }
-  });
+  finalizeStaticFlags(group, dynamicNodes);
 
   return { templateGroup: group, topHeight };
 }
@@ -277,14 +376,56 @@ function cloneTemplateGroup(templateGroup) {
 }
 
 export class BuildingMeshFactory {
-  static create(type, seed = 0) {
+  static ensureSubtreeMerged(rootGroup, targetNode) {
+    if (!rootGroup || !targetNode || targetNode.userData?._merged) return;
+
+    const protectedSet = new Set();
+    const dynamicNodes = new Set();
+    const subRotors = Array.isArray(
+      rootGroup.userData.rotor?.userData?.subRotors,
+    )
+      ? rootGroup.userData.rotor.userData.subRotors
+      : Array.of();
+
+    const protectChain = (node) => {
+      if (!node) return;
+      dynamicNodes.add(node);
+      let curr = node;
+      while (curr && curr !== rootGroup) {
+        protectedSet.add(curr);
+        curr = curr.parent;
+      }
+    };
+
+    protectChain(rootGroup.userData.rotor);
+    for (const sub of subRotors) protectChain(sub);
+    protectChain(rootGroup.userData.shipGroup);
+
+    mergeStaticSubtree(targetNode, protectedSet);
+    finalizeStaticFlags(targetNode, dynamicNodes);
+  }
+
+  static create(type, seed = 0, initialStage = "medieval") {
     const variant = RESIDENTIAL_VARIANTS.has(type) ? seed % 3 : 0;
     const cacheKey = `${type}:${variant}`;
 
     let entry = TEMPLATE_CACHE.get(cacheKey);
     if (!entry) {
-      entry = buildTemplate(type, seed);
+      entry = buildTemplate(type, seed, initialStage);
       TEMPLATE_CACHE.set(cacheKey, entry);
+    } else if (entry.templateGroup.userData.eraModels) {
+      const models = entry.templateGroup.userData.eraModels;
+      const targetModel = models[initialStage] || models.medieval;
+      if (targetModel && !targetModel.userData?._merged) {
+        mergeStaticSubtree(
+          targetModel,
+          entry.templateGroup.userData._protectedSet,
+        );
+        finalizeStaticFlags(
+          targetModel,
+          entry.templateGroup.userData._dynamicNodes,
+        );
+      }
     }
 
     return {

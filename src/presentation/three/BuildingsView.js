@@ -75,7 +75,7 @@ export class BuildingsView {
 
       let group = this.meshes.get(b.id);
       if (!group) {
-        group = this.#createBuildingMesh(b);
+        group = this.#createBuildingMesh(b, unlockedTechs);
         this.scene.add(group);
         this.meshes.set(b.id, group);
       } else {
@@ -98,9 +98,18 @@ export class BuildingsView {
           group.userData._lastCompletedStage = completed;
           group.userData.monumentStages.forEach((stageMesh, idx) => {
             stageMesh.visible = completed > idx;
+            if (stageMesh.visible) {
+              BuildingMeshFactory.ensureSubtreeMerged(group, stageMesh);
+            }
           });
           if (group.userData.monumentCranes) {
             group.userData.monumentCranes.visible = !b.isMonumentComplete;
+            if (group.userData.monumentCranes.visible) {
+              BuildingMeshFactory.ensureSubtreeMerged(
+                group,
+                group.userData.monumentCranes,
+              );
+            }
           }
         }
       }
@@ -114,6 +123,7 @@ export class BuildingsView {
           group.userData._activeStage = effectiveStage;
           const models = group.userData.eraModels;
           const activeModel = models[effectiveStage] || models.medieval;
+          BuildingMeshFactory.ensureSubtreeMerged(group, activeModel);
           for (const model of Object.values(models)) {
             model.visible = model === activeModel;
           }
@@ -203,6 +213,7 @@ export class BuildingsView {
           const activeModel =
             group.userData.shipModels[shipTier] ||
             group.userData.shipModels.cog;
+          BuildingMeshFactory.ensureSubtreeMerged(group, activeModel);
           for (const model of Object.values(group.userData.shipModels)) {
             model.visible = model === activeModel;
           }
@@ -250,11 +261,16 @@ export class BuildingsView {
     group.userData.rotation = building.rotation ?? 0;
   }
 
-  #createBuildingMesh(building) {
+  #createBuildingMesh(building, unlockedTechs = null) {
     const seed = building.x * 7 + building.y * 13;
+    const initialStage = resolveBuildingModelStage(
+      building.config,
+      unlockedTechs,
+    );
     const { group, topHeight } = BuildingMeshFactory.create(
       building.type,
       seed,
+      initialStage,
     );
     group.matrixAutoUpdate = false;
     this.#updateBuildingTransform(group, building);

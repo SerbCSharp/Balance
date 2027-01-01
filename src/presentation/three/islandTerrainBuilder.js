@@ -58,7 +58,7 @@ function applyCloudShadowShader(material, cloudTimeUniform) {
 
 function buildLayerMesh(grid, predicate, height, color, roughness, y) {
   const loops = extractContourLoops(grid, predicate).map((loop) =>
-    smoothLoopChaikin(loop, 2),
+    smoothLoopChaikin(loop, 1),
   );
   if (loops.length === 0) return null;
 
@@ -127,7 +127,6 @@ export function buildIslandTerrain(scene, grid) {
   if (beachMesh) {
     applyCloudShadowShader(beachMesh.material, cloudTimeUniform);
     beachMesh.receiveShadow = true;
-    beachMesh.castShadow = true;
   }
 
   const grassMesh = buildLayerMesh(
@@ -141,7 +140,6 @@ export function buildIslandTerrain(scene, grid) {
   if (grassMesh) {
     applyCloudShadowShader(grassMesh.material, cloudTimeUniform);
     grassMesh.receiveShadow = true;
-    grassMesh.castShadow = true;
   }
 
   const meshes = [rockMesh, beachMesh, grassMesh].filter(Boolean);

@@ -19,7 +19,7 @@ export function buildFoundry(g) {
   };
   g.userData.eraChimneys = {
     medieval: Array.of({ x: -0.17, y: 0.91, z: -0.21, color: "dark" }),
-    industrial: Array.of({ x: 0.34, y: 1.0, z: -0.24, color: "dark" }),
+    industrial: Array.of({ x: 0.28, y: 1.05, z: -0.18, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.eraSparks = {
@@ -27,16 +27,13 @@ export function buildFoundry(g) {
       { x: -0.17, y: 0.12, z: -0.02, spread: 0.035, height: 0.2 },
       { x: -0.17, y: 0.2, z: 0.23, spread: 0.03, height: 0.18 },
     ),
-    industrial: Array.of({
-      x: -0.18,
-      y: 0.24,
-      z: 0.25,
-      spread: 0.04,
-      height: 0.22,
-    }),
+    industrial: Array.of(
+      { x: 0.28, y: 1.04, z: -0.18, spread: 0.04, height: 0.24 },
+      { x: -0.02, y: 0.22, z: 0.25, spread: 0.04, height: 0.22 },
+    ),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;
   g.userData.sparks = g.userData.eraSparks.medieval;
-  return 1.06;
+  return 1.14;
 }

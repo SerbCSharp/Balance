@@ -5,7 +5,7 @@ export function pseudoRand(seed) {
   return v - Math.floor(v);
 }
 
-export function createCanvasPair(size = 128) {
+export function createCanvasPair(size = 64) {
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = size;
   colorCanvas.height = size;
@@ -15,7 +15,6 @@ export function createCanvasPair(size = 128) {
   bumpCanvas.width = size;
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext("2d");
-
   bCtx.fillStyle = "#808080";
   bCtx.fillRect(0, 0, size, size);
 

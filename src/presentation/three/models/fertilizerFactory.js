@@ -30,6 +30,24 @@ export function buildFertilizerFactory(g) {
     industrial,
     modern,
   };
+  g.userData.eraChimneys = {
+    medieval: Array.of({
+      x: 0.36,
+      y: 0.92,
+      z: -0.34,
+      color: "light",
+      scale: 0.72,
+    }),
+    industrial: Array.of({
+      x: 0.36,
+      y: 0.92,
+      z: -0.34,
+      color: "light",
+      scale: 0.72,
+    }),
+    modern: Array.of(),
+  };
+  g.userData.chimneys = g.userData.eraChimneys.industrial;
 
-  return 0.86;
+  return 0.96;
 }

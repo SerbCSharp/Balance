@@ -25,6 +25,7 @@ export const EN_BUILDINGS_LOCALE = {
     market_industrial: "Covered Market Hall",
     market_modern: "Shopping Center",
     peasant_house_industrial: "Yeoman Homestead",
+    sand_quarry_industrial: "Steam Sand Quarry",
     sand_quarry_modern: "Hydromechanized Sand Complex",
     glassworks_modern: "Float Glass Plant",
     university_futuristic: "Research Campus",
@@ -87,6 +88,7 @@ export const EN_BUILDINGS_LOCALE = {
     optician: "Optician Workshop",
     optician_modern: "Optical-Mechanical Plant",
     saltpeter_works: "Saltpeter Works",
+    saltpeter_works_industrial: "Saltpeter Works",
     saltpeter_works_modern: "Saltpeter Synthesis Plant",
     sulfur_mine: "Sulfur Mine",
     powder_mill: "Powder Mill",
@@ -129,6 +131,10 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    sand_quarry_industrial:
+      "19th-century steam sand quarry with a rail-mounted steam shovel and rotary washing drum for quartz sand.",
+    saltpeter_works_industrial:
+      "19th-century saltpeter refinery with evaporating pans and a crystallization barn; operates 25% faster.",
     quarry_industrial:
       "19th-century steam quarry with a jaw crusher, steam derrick crane, and black-powder blasting.",
     warehouse:

@@ -2,25 +2,45 @@ import * as THREE from "three";
 import { box, cyl } from "../../meshPrimitives.js";
 import { buildBlueprintGroup } from "../../builders/blueprintBuilder.js";
 
+function createBeamBetween(x0, y0, z0, x1, y1, z1, thickness, color) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const dz = z1 - z0;
+  const len = Math.hypot(dx, dy, dz);
+  const mesh = box(
+    thickness,
+    len,
+    thickness,
+    color,
+    (x0 + x1) / 2,
+    (y0 + y1) / 2,
+    (z0 + z1) / 2,
+  );
+  const dir = new THREE.Vector3(dx, dy, dz).normalize();
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  return mesh;
+}
+
 export function buildSteamQuarry() {
   const brick = 0x991b1b;
   const darkBrick = 0x7f1d1d;
-  const rockDark = 0x334155;
-  const rockMid = 0x475569;
-  const rockLight = 0x64748b;
-  const trim = 0xcbd5e1;
+  const rockDark = 0x9c968b;
+  const rockMid = 0xb3ada1;
+  const rockLight = 0xc8c2b8;
+  const cutStone = 0xe2e8f0;
   const slate = 0x475569;
-  const iron = 0x1e293b;
-  const steel = 0x334155;
+  const iron = 0x334155;
+  const steel = 0x475569;
   const brass = 0xd97706;
-  const darkWood = 0x451a03;
   const oakWood = 0x78350f;
   const fireOrange = 0xf97316;
   const fireGold = 0xfef08a;
 
-  const craneX = 0.08;
-  const craneZ = -0.02;
-  const loadX = craneX - 0.17;
+  const craneX = 0.06;
+  const craneZ = 0.0;
+  const mastX = craneX - 0.02;
+  const mastZ = craneZ;
+  const loadX = craneX - 0.16;
   const loadZ = craneZ + 0.14;
 
   const crushX = -0.25;
@@ -30,62 +50,62 @@ export function buildSteamQuarry() {
     // 1. Щебёночно-каменная площадка парового карьера (верх y = 0.03)
     {
       box: [0.9, 0.03, 0.9],
-      color: rockMid,
+      color: 0x8c857b,
       pos: [0, 0.015, 0],
       surface: "soil",
     },
 
-    // 2. Ступенчатый гранитный скальный массив со следами буровзрывной добычи (сзади)
+    // 2. Ступенчатый известняково-мраморный массив в единой породе с I–II эпохами
     {
-      box: [0.86, 0.44, 0.24],
+      box: [0.84, 0.34, 0.22],
       color: rockMid,
-      pos: [0, 0.25, -0.3],
-      surface: "stone",
+      pos: [0, 0.2, -0.31],
+      surface: "soil",
     },
     {
-      box: [0.62, 0.34, 0.18],
+      box: [0.58, 0.24, 0.16],
       color: rockLight,
-      pos: [-0.09, 0.62, -0.32],
-      surface: "stone",
+      pos: [-0.1, 0.49, -0.33],
+      surface: "soil",
     },
     {
-      box: [0.38, 0.24, 0.14],
+      box: [0.34, 0.16, 0.12],
       color: rockDark,
-      pos: [-0.18, 0.88, -0.34],
-      surface: "stone",
+      pos: [-0.19, 0.69, -0.345],
+      surface: "soil",
     },
 
-    // Боковые скальные крылья с пороховыми шпурами и обрушенной каменной осыпью
+    // Боковые скальные крылья с нахлёстом вглубь заднего уступа
     {
-      box: [0.22, 0.34, 0.24],
+      box: [0.21, 0.26, 0.22],
       color: rockDark,
-      pos: [-0.31, 0.2, -0.06],
-      surface: "stone",
+      pos: [-0.305, 0.16, -0.12],
+      surface: "soil",
     },
     {
-      box: [0.16, 0.2, 0.18],
+      box: [0.15, 0.15, 0.16],
       color: rockMid,
-      pos: [-0.32, 0.46, -0.09],
-      surface: "stone",
+      pos: [-0.315, 0.365, -0.15],
+      surface: "soil",
     },
     {
-      box: [0.22, 0.3, 0.22],
+      box: [0.21, 0.22, 0.2],
       color: rockLight,
-      pos: [0.31, 0.18, -0.07],
-      surface: "stone",
+      pos: [0.305, 0.14, -0.13],
+      surface: "soil",
     },
 
-    // Отколотый взрывом уступ породы и шпуры закладки пороха
+    // Отколотый взрывом уступ светлого камня и шпуры закладки пороха
     {
-      box: [0.36, 0.2, 0.15],
-      color: trim,
-      pos: [-0.04, 0.13, -0.14],
-      surface: "stone",
+      box: [0.34, 0.16, 0.13],
+      color: cutStone,
+      pos: [-0.03, 0.11, -0.155],
+      surface: "soil",
     },
-    ...Array.of(-0.14, -0.04, 0.06).map((sx) => ({
+    ...Array.of(-0.13, -0.03, 0.07).map((sx) => ({
       cyl: [0.01, 0.01, 0.04, 8],
-      color: 0x090d16,
-      pos: [sx, 0.24, -0.14],
+      color: 0x1e293b,
+      pos: [sx, 0.2, -0.155],
     })),
 
     // 3. Паровой деррик-кран на клёпаной платформе с вертикальным котлом (по центру)
@@ -118,39 +138,21 @@ export function buildSteamQuarry() {
       pos: [craneX + 0.065, 0.52, craneZ - 0.045],
     },
     {
-      cyl: [0.036, 0.026, 0.03, 10],
+      cyl: [0.038, 0.026, 0.028, 12],
       color: brass,
-      pos: [craneX + 0.065, 0.695, craneZ - 0.045],
+      pos: [craneX + 0.065, 0.698, craneZ - 0.045],
     },
     {
-      cyl: [0.026, 0.026, 0.006, 10],
+      cyl: [0.028, 0.028, 0.006, 12],
       color: 0x090d16,
-      pos: [craneX + 0.065, 0.712, craneZ - 0.045],
+      pos: [craneX + 0.065, 0.715, craneZ - 0.045],
     },
 
-    // Стальная мачта, подкос, стрела крана и подвешенный каменный блок
+    // Стальная мачта крана, трос и подвешенный каменный блок
     {
       box: [0.042, 0.66, 0.042],
       color: iron,
-      pos: [craneX - 0.02, 0.4, craneZ],
-    },
-    {
-      box: [0.028, 0.52, 0.028],
-      color: steel,
-      pos: [craneX + 0.06, 0.34, craneZ - 0.09],
-      rot: [0.34, 0, -0.32],
-    },
-    {
-      box: [0.032, 0.032, 0.36],
-      color: steel,
-      pos: [craneX - 0.09, 0.68, craneZ + 0.07],
-      rot: [-0.22, -0.62, 0],
-    },
-    {
-      box: [0.022, 0.022, 0.24],
-      color: brass,
-      pos: [craneX - 0.065, 0.54, craneZ + 0.05],
-      rot: [-0.78, -0.62, 0],
+      pos: [mastX, 0.4, mastZ],
     },
     {
       box: [0.01, 0.34, 0.01],
@@ -159,9 +161,9 @@ export function buildSteamQuarry() {
     },
     {
       box: [0.135, 0.1, 0.115],
-      color: trim,
+      color: cutStone,
       pos: [loadX, 0.3, loadZ],
-      surface: "stone",
+      surface: "soil",
     },
     {
       box: [0.145, 0.014, 0.125],
@@ -176,7 +178,6 @@ export function buildSteamQuarry() {
       pos: [crushX, 0.095, crushZ],
       surface: "riveted_iron",
     },
-    // Загрузочная воронка дробилки
     {
       box: [0.16, 0.075, 0.14],
       color: steel,
@@ -187,40 +188,38 @@ export function buildSteamQuarry() {
       color: rockLight,
       pos: [crushX, 0.235, crushZ],
     },
-    // Кучка дробленого щебня на выходе из дробилки
     {
       box: [0.16, 0.045, 0.12],
-      color: trim,
+      color: cutStone,
       pos: [crushX, 0.052, crushZ + 0.13],
       surface: "soil",
     },
 
-    // 5. Кирпично-чугунный пороховой погреб / будка взрывников (справа-сзади у края)
+    // 5. Кирпично-чугунный пороховой погреб / будка взрывников (справа, с чистым зазором от скалы)
     {
-      box: [0.18, 0.19, 0.18],
+      box: [0.16, 0.18, 0.16],
       color: darkBrick,
-      pos: [0.33, 0.125, 0.08],
+      pos: [0.34, 0.12, 0.07],
       surface: "red_brick",
     },
     {
-      roof: [0.21, 0.08, 0.21],
+      roof: [0.19, 0.075, 0.19],
       color: slate,
-      pos: [0.33, 0.22, 0.08],
+      pos: [0.34, 0.21, 0.07],
       surface: "slate_roof",
     },
     {
-      box: [0.085, 0.14, 0.02],
+      box: [0.08, 0.13, 0.02],
       color: iron,
-      pos: [0.33, 0.1, 0.172],
+      pos: [0.34, 0.095, 0.152],
       surface: "riveted_iron",
     },
-    // Бочонок чёрного пороха у будки
     {
       prefab: "barrel",
       props: {
-        x: 0.21,
+        x: 0.22,
         baseY: 0.03,
-        z: 0.12,
+        z: 0.11,
         radius: 0.032,
         height: 0.075,
         woodColor: oakWood,
@@ -232,9 +231,9 @@ export function buildSteamQuarry() {
     {
       prefab: "narrowGaugeTrack",
       props: {
-        x: 0.26,
+        x: 0.27,
         baseY: 0.03,
-        zStart: 0.18,
+        zStart: 0.19,
         zEnd: 0.43,
         gauge: 0.12,
         sleeperStep: 0.055,
@@ -243,31 +242,75 @@ export function buildSteamQuarry() {
     {
       box: [0.16, 0.095, 0.19],
       color: steel,
-      pos: [0.26, 0.112, 0.31],
+      pos: [0.27, 0.112, 0.315],
       surface: "riveted_iron",
     },
     {
       box: [0.17, 0.014, 0.2],
       color: iron,
-      pos: [0.26, 0.162, 0.31],
+      pos: [0.27, 0.162, 0.315],
     },
     {
       box: [0.135, 0.045, 0.16],
-      color: trim,
-      pos: [0.26, 0.185, 0.31],
-      surface: "stone",
+      color: cutStone,
+      pos: [0.27, 0.185, 0.315],
+      surface: "soil",
     },
-    ...Array.of(0.188, 0.332).flatMap((wx) =>
-      Array.of(0.245, 0.375).map((wz) => ({
-        cyl: [0.025, 0.025, 0.016, 10],
-        color: iron,
-        pos: [wx, 0.065, wz],
-        rot: [0, 0, Math.PI / 2],
-      })),
+    ...Array.of(0.194, 0.346).flatMap((wx) =>
+      Array.of(0.25, 0.38).flatMap((wz) =>
+        Array.of(
+          {
+            cyl: [0.025, 0.025, 0.016, 10],
+            color: iron,
+            pos: [wx, 0.065, wz],
+            rot: [0, 0, Math.PI / 2],
+          },
+          {
+            cyl: [0.01, 0.01, 0.022, 8],
+            color: brass,
+            pos: [wx, 0.065, wz],
+            rot: [0, 0, Math.PI / 2],
+          },
+        ),
+      ),
     ),
   );
 
   const m = buildBlueprintGroup(items);
+
+  // Точная стыковка стрелы, оранжевой укосины и заднего подкоса парового крана без зазоров
+  m.add(
+    createBeamBetween(
+      mastX,
+      0.69,
+      mastZ,
+      loadX - 0.015,
+      0.69,
+      loadZ + 0.015,
+      0.032,
+      steel,
+    ),
+    createBeamBetween(
+      mastX,
+      0.51,
+      mastZ,
+      (mastX + loadX) / 2 - 0.01,
+      0.69,
+      (mastZ + loadZ) / 2 + 0.01,
+      0.022,
+      brass,
+    ),
+    createBeamBetween(
+      craneX + 0.08,
+      0.075,
+      craneZ - 0.09,
+      mastX,
+      0.52,
+      mastZ,
+      0.026,
+      steel,
+    ),
+  );
 
   // Живая анимация: чугунный маховик камнедробилки Блейка на левом торце (ось X)
   const indRotor = new THREE.Group();
