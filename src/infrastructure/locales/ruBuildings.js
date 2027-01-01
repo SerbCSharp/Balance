@@ -12,6 +12,7 @@ export const RU_BUILDINGS_LOCALE = {
     sheep_farm_renaissance: "Племенная овчарня",
     sheep_farm_industrial: "Шерстоводческая ферма",
     quarry_renaissance: "Мраморный карьер",
+    quarry_industrial: "Паровой каменный карьер",
     quarry_modern: "Механизированный карьер",
     brick_kiln_renaissance: "Двухтопочный кирпичный завод",
     iron_mine_industrial: "Паровой железный рудник",
@@ -68,6 +69,8 @@ export const RU_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    quarry_industrial:
+      "Паровой карьер XIX века со щековой камнедробилкой, паровым деррик-краном и буровзрывной добычей порохом.",
     warehouse:
       "Обслуживает ближайшие постройки и увеличивает лимит хранения всех товаров.",
     warehouse_renaissance:

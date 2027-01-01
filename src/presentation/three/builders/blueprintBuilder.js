@@ -43,6 +43,15 @@ import {
   buildEra2Chimney,
   buildArchedFirebox,
 } from "../prefabs/era2Prefabs.js";
+import {
+  buildIndustrialWindow,
+  buildIndustrialHall,
+  buildClerestoryRoof,
+  buildIndustrialChimney,
+  buildSteamBoiler,
+  buildNarrowGaugeTrack,
+  buildCoalBunker,
+} from "../prefabs/era3Prefabs.js";
 
 const PREFAB_REGISTRY = {
   // Эпоха I
@@ -90,6 +99,15 @@ const PREFAB_REGISTRY = {
     color = 0xcbd5e1,
     topColor = 0xf8fafc,
   } = {}) => balustrade(length, x, y, z, rotY, color, topColor),
+
+  // Эпоха III
+  industrialWindow: buildIndustrialWindow,
+  industrialHall: buildIndustrialHall,
+  clerestoryRoof: buildClerestoryRoof,
+  industrialChimney: buildIndustrialChimney,
+  steamBoiler: buildSteamBoiler,
+  narrowGaugeTrack: buildNarrowGaugeTrack,
+  coalBunker: buildCoalBunker,
 };
 
 function applyTransform(obj, { pos, rot } = {}) {

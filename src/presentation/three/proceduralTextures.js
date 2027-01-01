@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ERA1_TEXTURE_GENERATORS } from "./textures/era1Textures.js";
 import { ERA2_TEXTURE_GENERATORS } from "./textures/era2Textures.js";
+import { ERA3_TEXTURE_GENERATORS } from "./textures/era3Textures.js";
 
 const TEXTURE_CACHE = new Map();
 const MATERIAL_CACHE = new Map();
@@ -8,6 +9,7 @@ const MATERIAL_CACHE = new Map();
 const GENERATORS = {
   ...ERA1_TEXTURE_GENERATORS,
   ...ERA2_TEXTURE_GENERATORS,
+  ...ERA3_TEXTURE_GENERATORS,
 };
 
 /** Единые цвета материалов по эпохам (меняются в одном месте для всех зданий эпохи) */
@@ -23,6 +25,11 @@ const SURFACE_COLORS = {
   wood_era2: 0xb08458,
   stone_era2: 0xc8c2b8,
   plaster_era2: 0xf4ebd9,
+
+  // Эпоха III: Индустриальная революция (жжёный кирпич, клёпаное железо, фальцевая кровля)
+  red_brick: 0xa62626,
+  riveted_iron: 0x5c6b7e,
+  slate_roof: 0x7b8899,
 };
 
 const TEXTURE_BASE_KEY = {
@@ -52,12 +59,15 @@ export function getTexturedMaterial(
     }
   }
 
+  const isMetal =
+    surfaceType === "riveted_iron" || surfaceType === "slate_roof";
   mat = new THREE.MeshStandardMaterial({
     color: effectiveColor,
     map: texPair?.map || null,
     bumpMap: texPair?.bumpMap || null,
     bumpScale: texPair?.bumpMap ? bumpScale : 0,
-    roughness,
+    roughness: isMetal ? 0.72 : roughness,
+    metalness: isMetal ? 0.18 : 0,
   });
   mat.userData.shared = true;
   mat.userData.hasTexture = Boolean(texPair?.map);

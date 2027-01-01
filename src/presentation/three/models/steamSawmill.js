@@ -15,8 +15,8 @@ export function buildSteamSawmill(g) {
     modern,
   };
   g.userData.eraChimneys = {
-    medieval: Array.of({ x: 0.32, y: 0.96, z: -0.24, color: "dark" }),
-    industrial: Array.of({ x: 0.32, y: 0.96, z: -0.24, color: "dark" }),
+    medieval: Array.of({ x: 0.35, y: 0.96, z: -0.28, color: "dark" }),
+    industrial: Array.of({ x: 0.35, y: 0.96, z: -0.28, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.industrial;

@@ -24,8 +24,8 @@ export function buildSteelworks(g) {
   g.userData.rotorAxis = "x";
 
   const bessemerSparks = Array.of(
-    { x: 0.28, y: 0.58, z: -0.12, scale: 0.3 },
-    { x: 0.28, y: 1.13, z: -0.12, scale: 0.24 },
+    { x: 0.25, y: 0.64, z: -0.15, scale: 0.32 },
+    { x: 0.25, y: 1.19, z: -0.15, scale: 0.24 },
   );
 
   g.add(ind.group, fut.group);
@@ -36,9 +36,9 @@ export function buildSteelworks(g) {
     futuristic: fut.group,
   };
   g.userData.eraChimneys = {
-    medieval: Array.of({ x: 0.28, y: 1.14, z: -0.12, color: "dark" }),
-    industrial: Array.of({ x: 0.28, y: 1.14, z: -0.12, color: "dark" }),
-    modern: Array.of({ x: 0.28, y: 1.14, z: -0.12, color: "dark" }),
+    medieval: Array.of({ x: 0.25, y: 1.2, z: -0.15, color: "dark" }),
+    industrial: Array.of({ x: 0.25, y: 1.2, z: -0.15, color: "dark" }),
+    modern: Array.of({ x: 0.25, y: 1.2, z: -0.15, color: "dark" }),
     futuristic: Array.of(),
   };
   g.userData.eraSparks = {
@@ -49,5 +49,5 @@ export function buildSteelworks(g) {
   };
   g.userData.chimneys = g.userData.eraChimneys.industrial;
   g.userData.sparks = g.userData.eraSparks.industrial;
-  return 1.2;
+  return 1.24;
 }

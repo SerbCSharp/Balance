@@ -25,13 +25,7 @@ export function buildIronMine(g) {
   };
   g.userData.eraChimneys = {
     medieval: Array.of(),
-    industrial: Array.of({
-      x: 0.37,
-      y: 0.64,
-      z: 0.06,
-      color: "dark",
-      scale: 0.6,
-    }),
+    industrial: Array.of({ x: -0.36, y: 0.96, z: -0.34, color: "dark" }),
     modern: Array.of(),
   };
   g.userData.chimneys = g.userData.eraChimneys.medieval;

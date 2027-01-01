@@ -10,6 +10,7 @@ export const EN_BUILDINGS_LOCALE = {
     sheep_farm_renaissance: "Merino Sheepfold",
     sheep_farm_industrial: "Woolen Farmstead",
     quarry_renaissance: "Marble Quarry",
+    quarry_industrial: "Steam Stone Quarry",
     quarry_modern: "Mechanized Quarry",
     brick_kiln_renaissance: "Twin-Hearth Brickworks",
     iron_mine_industrial: "Steam Iron Mine",
@@ -128,6 +129,8 @@ export const EN_BUILDINGS_LOCALE = {
   },
 
   buildingDescs: {
+    quarry_industrial:
+      "19th-century steam quarry with a jaw crusher, steam derrick crane, and black-powder blasting.",
     warehouse:
       "Serves nearby buildings and increases global storage capacity for all goods.",
     warehouse_renaissance:

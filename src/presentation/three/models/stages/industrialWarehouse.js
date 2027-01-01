@@ -1,70 +1,427 @@
 import * as THREE from "three";
-import {
-  box,
-  cyl,
-  cone,
-  pitchedRoof,
-  windowBox,
-} from "../../meshPrimitives.js";
+import { box, cyl, cone, pitchedRoof } from "../../meshPrimitives.js";
+import { buildBlueprintGroup } from "../../builders/blueprintBuilder.js";
 
 export function buildIndustrialWarehouse() {
-  const m = new THREE.Group();
   const brick = 0x991b1b;
   const darkBrick = 0x7f1d1d;
   const stone = 0x64748b;
   const trim = 0xcbd5e1;
   const steel = 0x334155;
   const iron = 0x1e293b;
+  const slate = 0x475569;
   const timber = 0x78350f;
+  const darkWood = 0x451a03;
   const brass = 0xd97706;
+  const sackCloth = 0xfef3c7;
 
-  m.add(box(0.92, 0.03, 0.92, 0x94a3b8, 0, 0.015, 0));
-  m.add(box(0.86, 0.12, 0.74, stone, 0, 0.08, -0.04));
-  m.add(box(0.88, 0.025, 0.76, trim, 0, 0.145, -0.04));
+  const hallX = -0.11;
+  const hallZ = -0.09;
+  const hallW = 0.6;
+  const hallD = 0.54;
+  const hallFrontZ = hallZ + hallD / 2;
+  const hallBackZ = hallZ - hallD / 2;
+  const hallLeftX = hallX - hallW / 2;
 
-  m.add(box(0.62, 0.48, 0.6, brick, -0.1, 0.39, -0.06));
-  for (const dx of Array.of(-0.4, -0.18, 0.04, 0.2)) {
-    m.add(box(0.045, 0.5, 0.64, darkBrick, dx, 0.39, -0.06));
-  }
-  m.add(box(0.66, 0.03, 0.64, trim, -0.1, 0.64, -0.06));
-  for (const dx of Array.of(-0.28, 0.08)) {
-    m.add(windowBox(0.12, 0.12, dx, 0.5, 0.245, iron));
-  }
-  m.add(pitchedRoof(0.68, 0.24, 0.66, steel, -0.1, 0.65, -0.06));
-  m.add(box(0.32, 0.07, 0.4, iron, -0.1, 0.88, -0.06));
-  m.add(box(0.28, 0.038, 0.42, 0xbae6fd, -0.1, 0.87, -0.06, 0x38bdf8));
-  m.add(pitchedRoof(0.36, 0.065, 0.44, steel, -0.1, 0.915, -0.06));
+  const towerX = 0.31;
+  const towerZ = -0.13;
+  const towerW = 0.22;
+  const towerD = 0.44;
+  const towerFrontZ = towerZ + towerD / 2;
 
-  m.add(box(0.22, 0.56, 0.46, darkBrick, 0.31, 0.43, -0.1));
-  m.add(box(0.25, 0.03, 0.49, trim, 0.31, 0.72, -0.1));
-  const clock = cyl(0.055, 0.055, 0.02, 14, 0xfef08a, 0.31, 0.58, 0.135);
-  clock.rotation.x = Math.PI / 2;
-  m.add(clock);
-  const towerCap = cone(0.16, 0.2, 4, steel, 0.31, 0.83, -0.1);
-  towerCap.rotation.y = Math.PI / 4;
-  m.add(towerCap);
+  const items = Array.of(
+    // 1. Заводская булыжно-гранитная площадка (верх y = 0.03)
+    {
+      box: [0.92, 0.03, 0.92],
+      color: 0x475569,
+      pos: [0, 0.015, 0],
+      surface: "cobblestone",
+    },
 
-  m.add(cyl(0.045, 0.055, 0.08, 12, iron, -0.26, 0.99, -0.18));
+    // 2. Высокая гранитная погрузочная рампа (дебаркадер) вдоль всего фасада
+    {
+      box: [0.86, 0.085, 0.72],
+      color: stone,
+      pos: [0, 0.072, -0.02],
+      surface: "stone",
+    },
+    {
+      box: [0.88, 0.02, 0.74],
+      color: trim,
+      pos: [0, 0.124, -0.02],
+    },
+
+    // 3. Основной трёхъярусный кирпичный корпус пакгауза с пилястрами и анкерными крестами
+    {
+      prefab: "industrialHall",
+      props: {
+        w: hallW,
+        h: 0.56,
+        d: hallD,
+        x: hallX,
+        y: 0.134,
+        z: hallZ,
+        plinthH: 0.045,
+        baysX: 3,
+        wallColor: brick,
+        pilasterColor: darkBrick,
+        trimColor: trim,
+        ironColor: iron,
+      },
+    },
+    // Межэтажный каменный пояс (карниз) между 2-м и 3-м ярусами
+    {
+      box: [hallW + 0.036, 0.018, hallD + 0.036],
+      color: trim,
+      pos: [hallX, 0.44, hallZ],
+    },
+
+    // 4. Двускатная фальцевая кровля + компактный зенитный световой фонарь в средней части конька (без пересечения с фронтоном)
+    {
+      roof: [hallW + 0.06, 0.23, hallD + 0.05],
+      color: slate,
+      pos: [hallX, 0.71, hallZ],
+      surface: "slate_roof",
+    },
+    {
+      box: [0.27, 0.075, 0.22],
+      color: iron,
+      pos: [hallX, 0.91, hallZ - 0.03],
+    },
+    {
+      box: [0.278, 0.042, 0.19],
+      color: 0xfef08a,
+      emissive: 0xf59e0b,
+      pos: [hallX, 0.912, hallZ - 0.03],
+    },
+    {
+      roof: [0.31, 0.055, 0.25],
+      color: slate,
+      pos: [hallX, 0.948, hallZ - 0.03],
+      surface: "slate_roof",
+    },
+
+    // 5. Кирпичный щипец-фронтон над центральной погрузочной шахтой и выносная чугунная кран-балка
+    {
+      box: [0.19, 0.16, 0.045],
+      color: brick,
+      pos: [hallX, 0.79, hallFrontZ + 0.012],
+      surface: "red_brick",
+    },
+    {
+      roof: [0.22, 0.085, 0.055],
+      color: slate,
+      pos: [hallX, 0.87, hallFrontZ + 0.012],
+      surface: "slate_roof",
+    },
+    {
+      box: [0.23, 0.016, 0.06],
+      color: trim,
+      pos: [hallX, 0.87, hallFrontZ + 0.014],
+    },
+
+    // Чугунная кран-балка (укосина) с роликом, цепью и подвешенным товарным ящиком
+    {
+      box: [0.034, 0.038, 0.24],
+      color: iron,
+      pos: [hallX, 0.84, hallFrontZ + 0.11],
+    },
+    {
+      box: [0.024, 0.11, 0.024],
+      color: iron,
+      pos: [hallX, 0.785, hallFrontZ + 0.055],
+      rot: [0.75, 0, 0],
+    },
+    {
+      cyl: [0.022, 0.022, 0.028, 10],
+      color: brass,
+      pos: [hallX, 0.835, hallFrontZ + 0.21],
+      rot: [0, 0, Math.PI / 2],
+    },
+    {
+      box: [0.01, 0.19, 0.01],
+      color: iron,
+      pos: [hallX, 0.73, hallFrontZ + 0.21],
+    },
+    {
+      box: [0.115, 0.095, 0.115],
+      color: timber,
+      pos: [hallX, 0.59, hallFrontZ + 0.21],
+      surface: "wood",
+    },
+    {
+      box: [0.122, 0.014, 0.122],
+      color: iron,
+      pos: [hallX, 0.59, hallFrontZ + 0.21],
+    },
+
+    // 6. Вертикальная погрузочная шахта: ворота на 1-м ярусе и двустворчатые люки на 2-м и 3-м ярусах
+    {
+      box: [0.16, 0.23, 0.026],
+      color: darkWood,
+      pos: [hallX, 0.27, hallFrontZ + 0.006],
+      surface: "wood",
+    },
+    {
+      box: [0.012, 0.232, 0.03],
+      color: iron,
+      pos: [hallX, 0.27, hallFrontZ + 0.008],
+    },
+    {
+      box: [0.18, 0.02, 0.034],
+      color: trim,
+      pos: [hallX, 0.392, hallFrontZ + 0.006],
+    },
+
+    // Верхний разгрузочный люк 3-го яруса под кран-балкой
+    {
+      box: [0.135, 0.165, 0.024],
+      color: darkWood,
+      pos: [hallX, 0.56, hallFrontZ + 0.006],
+      surface: "wood",
+    },
+    {
+      box: [0.01, 0.168, 0.028],
+      color: iron,
+      pos: [hallX, 0.56, hallFrontZ + 0.008],
+    },
+    {
+      box: [0.155, 0.018, 0.032],
+      color: trim,
+      pos: [hallX, 0.65, hallFrontZ + 0.006],
+    },
+
+    // 7. Складские зарешёченные окна XIX века по бокам от погрузочной шахты и на заднем фасаде
+    ...Array.of(hallX - 0.195, hallX + 0.195).flatMap((wx) =>
+      Array.of(
+        {
+          prefab: "industrialWindow",
+          props: {
+            x: wx,
+            y: 0.3,
+            z: hallFrontZ + 0.004,
+            w: 0.095,
+            h: 0.14,
+            cols: 2,
+            rows: 3,
+          },
+        },
+        {
+          prefab: "industrialWindow",
+          props: {
+            x: wx,
+            y: 0.56,
+            z: hallFrontZ + 0.004,
+            w: 0.095,
+            h: 0.14,
+            cols: 2,
+            rows: 3,
+          },
+        },
+        {
+          prefab: "industrialWindow",
+          props: {
+            x: wx,
+            y: 0.56,
+            z: hallBackZ - 0.004,
+            w: 0.095,
+            h: 0.14,
+            rotY: Math.PI,
+            cols: 2,
+            rows: 3,
+          },
+        },
+      ),
+    ),
+
+    // Задние ворота приёмки и окна на левом торце корпуса
+    {
+      box: [0.15, 0.21, 0.024],
+      color: iron,
+      pos: [hallX, 0.26, hallBackZ - 0.006],
+      surface: "riveted_iron",
+    },
+    {
+      box: [0.17, 0.02, 0.032],
+      color: trim,
+      pos: [hallX, 0.372, hallBackZ - 0.006],
+    },
+    ...Array.of(hallZ - 0.12, hallZ + 0.12).map((wz) => ({
+      prefab: "industrialWindow",
+      props: {
+        x: hallLeftX - 0.004,
+        y: 0.56,
+        z: wz,
+        w: 0.105,
+        h: 0.14,
+        rotY: -Math.PI / 2,
+        cols: 2,
+        rows: 3,
+      },
+    })),
+
+    // 8. Наклонный клёпаный козырёк дебаркадера на чугунных кронштейнах
+    {
+      box: [0.58, 0.02, 0.15],
+      color: slate,
+      pos: [hallX, 0.425, hallFrontZ + 0.075],
+      rot: [0.16, 0, 0],
+      surface: "riveted_iron",
+    },
+    ...Array.of(hallX - 0.24, hallX - 0.1, hallX + 0.1, hallX + 0.24).map(
+      (bx) => ({
+        box: [0.016, 0.07, 0.016],
+        color: iron,
+        pos: [bx, 0.388, hallFrontZ + 0.045],
+        rot: [0.75, 0, 0],
+      }),
+    ),
+
+    // 9. Кирпичная часовая башня справа с рустом, циферблатом со стрелками и сланцевым шатром
+    {
+      box: [towerW, 0.62, towerD],
+      color: darkBrick,
+      pos: [towerX, 0.444, towerZ],
+      surface: "red_brick",
+    },
+    {
+      box: [towerW + 0.028, 0.022, towerD + 0.028],
+      color: trim,
+      pos: [towerX, 0.44, towerZ],
+    },
+    {
+      box: [towerW + 0.036, 0.026, towerD + 0.036],
+      color: trim,
+      pos: [towerX, 0.765, towerZ],
+    },
+    // Башенные часы в латунной оправе со стрелками
+    {
+      cyl: [0.06, 0.06, 0.018, 16],
+      color: brass,
+      pos: [towerX, 0.63, towerFrontZ + 0.008],
+      rot: [Math.PI / 2, 0, 0],
+    },
+    {
+      cyl: [0.048, 0.048, 0.022, 16],
+      color: 0xfef08a,
+      pos: [towerX, 0.63, towerFrontZ + 0.01],
+      rot: [Math.PI / 2, 0, 0],
+    },
+    {
+      box: [0.006, 0.034, 0.006],
+      color: iron,
+      pos: [towerX, 0.644, towerFrontZ + 0.022],
+    },
+    {
+      box: [0.028, 0.006, 0.006],
+      color: iron,
+      pos: [towerX + 0.012, 0.63, towerFrontZ + 0.022],
+    },
+    {
+      prefab: "industrialWindow",
+      props: {
+        x: towerX,
+        y: 0.3,
+        z: towerFrontZ + 0.004,
+        w: 0.095,
+        h: 0.14,
+        cols: 2,
+        rows: 3,
+      },
+    },
+    // Шатер башни и латунный шпиль
+    {
+      cone: [0.165, 0.22, 4],
+      color: slate,
+      pos: [towerX, 0.885, towerZ],
+      rot: [0, Math.PI / 4, 0],
+    },
+    {
+      cyl: [0.008, 0.012, 0.08, 8],
+      color: brass,
+      pos: [towerX, 1.02, towerZ],
+    },
+
+    // 10. Узкоколейный рельсовый путь вдоль рампы и складские товары XIX века
+    {
+      prefab: "narrowGaugeTrack",
+      props: {
+        x: 0,
+        baseY: 0.03,
+        zStart: 0.38,
+        zEnd: 0.42,
+        gauge: 0.78,
+      },
+    },
+    {
+      box: [0.125, 0.11, 0.125],
+      color: timber,
+      pos: [-0.32, 0.189, 0.27],
+      surface: "wood",
+    },
+    {
+      box: [0.132, 0.014, 0.132],
+      color: iron,
+      pos: [-0.32, 0.189, 0.27],
+    },
+    {
+      box: [0.105, 0.095, 0.105],
+      color: 0x92400e,
+      pos: [-0.32, 0.291, 0.27],
+      surface: "wood",
+    },
+    {
+      prefab: "grainSack",
+      props: {
+        x: 0.08,
+        baseY: 0.134,
+        z: 0.27,
+        radiusTop: 0.038,
+        radiusBot: 0.044,
+        height: 0.095,
+        clothColor: sackCloth,
+        tieColor: darkWood,
+      },
+    },
+    {
+      prefab: "barrel",
+      props: {
+        x: 0.22,
+        baseY: 0.134,
+        z: 0.26,
+        radius: 0.042,
+        height: 0.12,
+        woodColor: timber,
+        hoopColor: iron,
+      },
+    },
+    {
+      prefab: "barrel",
+      props: {
+        x: 0.33,
+        baseY: 0.134,
+        z: 0.26,
+        radius: 0.042,
+        height: 0.12,
+        woodColor: darkWood,
+        hoopColor: iron,
+      },
+    },
+  );
+
+  const m = buildBlueprintGroup(items);
+
+  // Аккуратный чугунно-латунный турбодефлектор на коньке за световым фонарём (x = hallX, z = hallZ - 0.20)
+  const ventX = hallX;
+  const ventZ = hallZ - 0.2;
+  m.add(cyl(0.032, 0.04, 0.075, 12, iron, ventX, 0.96, ventZ));
+  m.add(cyl(0.044, 0.044, 0.012, 12, trim, ventX, 0.998, ventZ));
   const indRotor = new THREE.Group();
-  indRotor.position.set(-0.26, 1.05, -0.18);
-  indRotor.add(cyl(0.065, 0.065, 0.055, 12, brass, 0, 0, 0));
-  indRotor.add(box(0.15, 0.014, 0.024, trim, 0, 0.01, 0));
-  indRotor.add(box(0.024, 0.014, 0.15, trim, 0, 0.01, 0));
+  indRotor.position.set(ventX, 1.022, ventZ);
+  indRotor.add(cyl(0.022, 0.028, 0.03, 12, brass, 0, 0, 0));
+  indRotor.add(box(0.095, 0.008, 0.014, trim, 0, 0.004, 0));
+  indRotor.add(box(0.014, 0.008, 0.095, trim, 0, 0.004, 0));
+  indRotor.add(cone(0.046, 0.028, 12, steel, 0, 0.024, 0));
   m.add(indRotor);
-
-  m.add(box(0.28, 0.31, 0.024, iron, -0.1, 0.31, 0.245));
-  m.add(box(0.24, 0.27, 0.02, steel, -0.1, 0.31, 0.26));
-  m.add(box(0.04, 0.05, 0.24, brass, -0.1, 0.55, 0.32));
-  m.add(box(0.014, 0.14, 0.014, iron, -0.1, 0.47, 0.42));
-  m.add(box(0.12, 0.1, 0.12, timber, -0.1, 0.36, 0.42));
-  const canopy = box(0.62, 0.025, 0.18, steel, -0.1, 0.48, 0.32);
-  canopy.rotation.x = 0.14;
-  m.add(canopy);
-
-  m.add(box(0.13, 0.12, 0.13, timber, -0.32, 0.21, 0.3));
-  m.add(box(0.11, 0.1, 0.11, brass, -0.32, 0.32, 0.3));
-  m.add(cyl(0.045, 0.045, 0.13, 10, iron, 0.24, 0.22, 0.28));
-  m.add(cyl(0.045, 0.045, 0.13, 10, 0x1d4ed8, 0.34, 0.22, 0.28));
-
   return { group: m, rotor: indRotor };
 }

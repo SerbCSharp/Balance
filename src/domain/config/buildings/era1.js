@@ -71,7 +71,8 @@ export const ERA1_BUILDINGS = {
     repairResource: "iron_tools",
     obsoleteAfterTech: "green_energy_and_drones",
     visualStages: [
-      { afterTech: "improved_kilns_and_guilds", model: "industrial" },
+      { afterTech: "improved_kilns_and_guilds", model: "renaissance" },
+      { afterTech: "coal_and_coking", model: "industrial" },
       { afterTech: "electrification", model: "modern" },
     ],
     stageNames: [
@@ -79,6 +80,7 @@ export const ERA1_BUILDINGS = {
         afterTech: "improved_kilns_and_guilds",
         nameKey: "quarry_renaissance",
       },
+      { afterTech: "coal_and_coking", nameKey: "quarry_industrial" },
       { afterTech: "electrification", nameKey: "quarry_modern" },
     ],
   },
